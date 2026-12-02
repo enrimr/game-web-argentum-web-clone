@@ -106,6 +106,12 @@ class SocketClient {
             this.emit('map_changed', data);
         });
 
+        // Evento: Movimiento rechazado por el servidor (posición autoritativa)
+        this.socket.on('movement_rejected', (data) => {
+            console.warn('🚫 Movimiento rechazado:', data.reason, data.correctPosition);
+            this.emit('movement_rejected', data);
+        });
+
         // Evento: Mensaje de chat
         this.socket.on('chat_message', (data) => {
             console.log('💬 Mensaje de chat recibido:', data);

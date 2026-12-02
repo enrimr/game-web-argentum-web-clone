@@ -455,6 +455,17 @@ function setupMultiplayerListeners() {
         }
     });
 
+    // El servidor rechazó un movimiento: volver a la posición que el servidor considera válida.
+    // Sin esto el cliente se desincroniza y el servidor rechaza todos los movimientos siguientes
+    // (valida que cada paso sea adyacente a la última posición aceptada).
+    socketClient.on('movement_rejected', (data) => {
+        const pos = data?.correctPosition;
+        if (!pos || !gameState.player) return;
+        if (pos.map && gameState.currentMap && pos.map !== gameState.currentMap) return;
+        gameState.player.x = pos.x;
+        gameState.player.y = pos.y;
+    });
+
     // Cuando un jugador sale
     socketClient.on('player_left', (data) => {
         const player = gameState.onlinePlayers.get(data.socketId);
