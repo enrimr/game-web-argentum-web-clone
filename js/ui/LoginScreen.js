@@ -1489,7 +1489,8 @@ export class LoginScreen {
                 onlinePlayers: data.onlinePlayers || [],
                 npcs: data.npcs || [],  // ✅ AGREGAR NPCs
                 characterData: data.characterData,
-                startPosition: data.startPosition
+                startPosition: data.startPosition,
+                mapsVersion: data.mapsVersion || null
             };
             
             console.log('💾 Datos guardados en __MULTIPLAYER_INIT_DATA__:', {
