@@ -30,6 +30,7 @@ import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { initMouseControls } from './MouseControls.js';
 import { initDebugPanel } from '../ui/DebugPanel.js';
 import { preloadAllMaps, getPreloadedMap } from '../world/PreloadedMaps.js';
+import { syncMapsFromServer } from '../world/MapSync.js';
 import { botManager } from '../systems/BotManager.js';
 import { updatePlayerAppearance } from '../graphics/renderers/RendererCore.js';
 import { audioManager } from '../systems/AudioManager.js';
@@ -129,6 +130,10 @@ function setupLoginEvents() {
                 console.log('Apariencia del personaje:', event.detail.character.appearance);
             }
             
+            // El servidor es el maestro de los mapas: descargar los nuevos/actualizados
+            // antes de procesar posiciones y generar el mapa inicial
+            await syncMapsFromServer({ expectedVersion: window.__MULTIPLAYER_INIT_DATA__?.mapsVersion });
+
             // NUEVO: Procesar datos de multiplayer si ya están disponibles
             if (window.__MULTIPLAYER_INIT_DATA__) {
                 console.log('📦 Datos de multiplayer ya disponibles, procesándolos...');

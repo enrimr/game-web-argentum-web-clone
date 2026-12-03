@@ -21,6 +21,10 @@ export function loadMapFromJson(mapId, filePath) {
             return response.json();
         })
         .then(data => {
+            // En partidas online el servidor es el maestro: no pisar mapas ya sincronizados
+            if (window.__SERVER_MAP_IDS__?.has(mapId)) {
+                return window.__PRELOADED_MAPS__[mapId];
+            }
             window.__PRELOADED_MAPS__[mapId] = data;
             console.log(`✅ Mapa ${mapId} cargado con éxito desde ${filePath}`);
             return data;
