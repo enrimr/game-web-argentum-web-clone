@@ -500,15 +500,43 @@ export const STATIC_WORLD_MAPS = {
 /**
  * Get static map configuration
  */
+// Tipos de NPC de los JSON del servidor -> tipos definidos en NPCTypes.js del web
+const JSON_NPC_TO_WEB = {
+    priest: 'healer_city', guard: 'guard_city', merchant: 'merchant_general',
+    blacksmith: 'blacksmith_ullathorpe', guide: 'trainer_skills', training_master: 'trainer_skills'
+};
+function toWebNpc(npc) {
+    const base = String(npc.type || '').split('_')[0];
+    return { ...npc, type: JSON_NPC_TO_WEB[npc.type] || JSON_NPC_TO_WEB[base] || npc.type };
+}
+
 export function getStaticMap(mapId) {
-    return STATIC_WORLD_MAPS[mapId] || null;
+    const local = STATIC_WORLD_MAPS[mapId] || null;
+    // Los JSON de js/world/maps (copia de los del servidor, generados por buildWorld.js)
+    // mandan sobre la definición local: portales, conexiones y capa base iguales en web, Godot y servidor.
+    const json = (typeof window !== 'undefined' && window.__PRELOADED_MAPS__) ? window.__PRELOADED_MAPS__[mapId] : null;
+    if (!json) return local;
+    return {
+        ...(local || {}),
+        name: json.name || local?.name,
+        description: json.description || local?.description,
+        type: json.type || local?.type,
+        safeZone: json.safeZone ?? local?.safeZone,
+        fileSource: local?.fileSource || `js/world/maps/${mapId}.json`,
+        layout: undefined,
+        npcs: local?.npcs || (json.npcs || []).map(toWebNpc),
+        enemies: json.enemies || local?.enemies,
+        portals: json.portals || local?.portals || [],
+        adjacentMaps: json.adjacentMaps || {},
+        playerSpawn: json.playerSpawn
+    };
 }
 
 /**
  * Check if map is static
  */
 export function isStaticMap(mapId) {
-    return mapId in STATIC_WORLD_MAPS;
+    return mapId in STATIC_WORLD_MAPS || !!(typeof window !== 'undefined' && window.__PRELOADED_MAPS__?.[mapId]);
 }
 
 /**
