@@ -180,6 +180,11 @@ export class UnifiedMapGenerator {
             return mapData;
         }
 
+        // Ullathorpe: layout antiguo con edificios si el JSON no está disponible
+        if (mapType === 'newbie_city') {
+            return new SpecialMapStrategy().generate(mapType);
+        }
+
         // Fallback to procedural generation
         console.log(`⚠️ Mapa estático ${mapType} no encontrado, usando generación procedural`);
         return ProceduralMapGenerator.generateMap(mapType);

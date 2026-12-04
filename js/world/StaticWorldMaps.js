@@ -74,8 +74,6 @@ export const STATIC_WORLD_MAPS = {
             spawnAreas: 'walkable'
         },
         portals: [
-            { x: 25, y: 3, targetMap: 'newbie_field', targetX: 25, targetY: 35, name: 'Campo Norte' },
-            { x: 35, y: 15, targetMap: 'canarias_capital', targetX: 10, targetY: 10, name: '🏙️ Islas Canarias' }
         ],
         connections: {}
     },
@@ -524,7 +522,7 @@ export function getStaticMap(mapId) {
         safeZone: json.safeZone ?? local?.safeZone,
         fileSource: local?.fileSource || `js/world/maps/${mapId}.json`,
         layout: undefined,
-        npcs: local?.npcs || (json.npcs || []).map(toWebNpc),
+        npcs: json.npcs?.length ? json.npcs.map(toWebNpc) : (local?.npcs || []),
         enemies: json.enemies || local?.enemies,
         portals: json.portals || local?.portals || [],
         adjacentMaps: json.adjacentMaps || {},
