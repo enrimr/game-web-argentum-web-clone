@@ -33,3 +33,18 @@ console.log('✅ guards.test: OK');
     assert.ok(evil.isGhost, 'el bot muere y pasa a fantasma');
     console.log('✅ guards.test (bots online): OK');
 }
+
+// Guardia paralizado (npc_status_changed del servidor): el renderer lo marca
+{
+const { isGuardParalyzed } = await import('../js/systems/GuardStatus.js');
+const { gameState: gs } = await import('../js/state.js');
+const g = new NPC('guard_city', 3, 3, 'newbie_city');
+g.mapIndex = 1;
+gs.currentMap = 'newbie_city';
+gs.paralyzedGuards = new Map([['newbie_city:1', 10000]]);
+assert.strictEqual(isGuardParalyzed(g, 5000), true, 'paralizado mientras dura');
+assert.strictEqual(isGuardParalyzed(g, 20000), false, 'se acaba la parálisis');
+g.mapIndex = 2;
+assert.strictEqual(isGuardParalyzed(g, 5000), false, 'otro guardia no');
+console.log('✅ guards.test (parálisis): OK');
+}
