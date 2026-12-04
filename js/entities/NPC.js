@@ -551,6 +551,18 @@ export class NPC extends Character {
      * @param {object} gameState - Game state object
      */
     update(timestamp, gameState) {
+        // Online: los guardias los mueve el servidor (guards_state / guard_moved)
+        if (gameState.isOnline) {
+            const gs = gameState.guardState;
+            const pos = gs && gs.map === this.currentMap && this.mapIndex !== undefined
+                ? gs.positions[this.mapIndex] : null;
+            if (pos && (pos.x !== this.x || pos.y !== this.y)) {
+                this.x = pos.x;
+                this.y = pos.y;
+            }
+            return;
+        }
+
         // Guards actively hunt evil faction members
         if (this.type === 'guard' && this.attacksOnCriminal) {
             this.guardBehavior(gameState);

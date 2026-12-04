@@ -903,6 +903,22 @@ function setupMultiplayerListeners() {
         // Mostrar efecto visual de combate si está en la pantalla
     });
 
+    // Guardias (los mueve el servidor; NPC.update aplica las posiciones)
+    socketClient.on('guards_state', (data) => {
+        const positions = {};
+        for (const g of data.guards || []) positions[g.index] = { x: g.x, y: g.y };
+        gameState.guardState = { map: data.map, positions };
+    });
+    socketClient.on('guard_moved', (data) => {
+        const gs = gameState.guardState;
+        if (gs && gs.map === data.map) gs.positions[data.index] = { x: data.x, y: data.y };
+    });
+    socketClient.on('guard_justice', (data) => {
+        if (gameState.player) gameState.player.criminalStatus = data.criminalStatus;
+        addChatMessage('system', `⚖️ La guardia te ha impartido justicia: -${data.reduction} puntos (${data.oldStatus} → ${data.criminalStatus})`);
+        updateUI();
+    });
+
     // Cuando somos atacados por un NPC
     socketClient.on('npc_attacked_player', (data) => {
         console.log('⚠️ EVENTO npc_attacked_player recibido:', data);

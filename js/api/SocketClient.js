@@ -232,6 +232,11 @@ class SocketClient {
             this.emit('npc_attacked_player', data);
         });
 
+        // Guardias gestionados por el servidor
+        for (const ev of ['guards_state', 'guard_moved', 'guard_justice']) {
+            this.socket.on(ev, (data) => this.emit(ev, data));
+        }
+
         // Evento: Resultado de ataque a NPC
         this.socket.on('attack_npc_result', (data) => {
             console.log('⚔️ Resultado de ataque a NPC:', data);
