@@ -561,7 +561,7 @@ export function generateNPCs(mapType) {
     const staticMap = getStaticMap(mapType);
     if (staticMap && staticMap.npcs) {
         // Use static map NPC definitions
-        for (const npcSpawn of staticMap.npcs) {
+        for (const [mapIndex, npcSpawn] of staticMap.npcs.entries()) {
             // Find walkable position near preferred location
             let x = npcSpawn.x;
             let y = npcSpawn.y;
@@ -584,6 +584,7 @@ export function generateNPCs(mapType) {
 
             // Create NPC instance with currentMap
             const npc = new NPC(npcSpawn.type, x, y, mapType);
+            npc.mapIndex = mapIndex; // índice en map.npcs (los guardias online se identifican así)
             npcs.push(npc);
         }
     } else {
