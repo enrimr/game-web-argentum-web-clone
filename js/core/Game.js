@@ -720,6 +720,15 @@ function setupMultiplayerListeners() {
         updateUI();
     });
 
+    // El servidor rechaza la resurrección (p. ej. lejos de un sacerdote): seguimos siendo fantasma
+    socketClient.on('resurrect_result', (data) => {
+        if (!data || data.success || data.reason === 'Ya estás vivo') return;
+        gameState.player.isGhost = true;
+        gameState.player.hp = 0;
+        addChatMessage('system', `⛪ No se pudo resucitar: ${data.reason || 'error'}`);
+        updateUI();
+    });
+
     // Cuando cambia el estado de un jugador (muerte/resurrección)
     socketClient.on('player_state_changed', (data) => {
         console.log('👻 EVENTO player_state_changed recibido:', data);
