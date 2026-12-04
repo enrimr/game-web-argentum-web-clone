@@ -913,6 +913,39 @@ function setupMultiplayerListeners() {
         const gs = gameState.guardState;
         if (gs && gs.map === data.map) gs.positions[data.index] = { x: data.x, y: data.y };
     });
+    // Guardias muertos (p. ej. por jugadores de Godot): se quitan del mapa hasta que reaparecen
+    const hideGuard = (map, index) => {
+        if (map !== gameState.currentMap) return;
+        const i = gameState.npcs.findIndex(n => n.mapIndex === index && String(n.type).startsWith('guard'));
+        if (i < 0) return;
+        gameState.deadGuards = gameState.deadGuards || new Map();
+        gameState.deadGuards.set(index, gameState.npcs[i]);
+        gameState.npcs.splice(i, 1);
+    };
+    socketClient.on('guards_state', (data) => {
+        for (const g of data.guards || []) if (g.alive === false) hideGuard(data.map, g.index);
+    });
+    socketClient.on('guard_died', (data) => hideGuard(data.map, data.index));
+    socketClient.on('guard_respawned', (data) => {
+        const npc = gameState.deadGuards && gameState.deadGuards.get(data.index);
+        if (!npc) return;
+        gameState.deadGuards.delete(data.index);
+        if (data.map !== gameState.currentMap || npc.currentMap !== data.map) return;
+        if (gameState.npcs.some(n => n.mapIndex === data.index)) return; // mapa recargado: ya está
+        npc.x = data.x;
+        npc.y = data.y;
+        if (gameState.guardState && gameState.guardState.map === data.map) {
+            gameState.guardState.positions[data.index] = { x: data.x, y: data.y };
+        }
+        gameState.npcs.push(npc);
+    });
+    // El servidor corrige la vida que le hemos reportado (no se fía del cliente)
+    socketClient.on('hp_corrected', (data) => {
+        if (!gameState.player || gameState.player.isGhost) return;
+        if (typeof data.maxHp === 'number') gameState.player.maxHp = data.maxHp;
+        gameState.player.hp = Math.max(0, Math.min(data.hp, gameState.player.maxHp));
+        updateUI();
+    });
     socketClient.on('guard_justice', (data) => {
         if (gameState.player) gameState.player.criminalStatus = data.criminalStatus;
         addChatMessage('system', `⚖️ La guardia te ha impartido justicia: -${data.reduction} puntos (${data.oldStatus} → ${data.criminalStatus})`);
