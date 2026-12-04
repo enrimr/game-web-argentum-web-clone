@@ -43,8 +43,13 @@ export function preloadAllMaps() {
     
     // Lista de mapas a precargar
     const mapsList = [
-        // ===== MAPAS EXISTENTES =====
+        // Generados por calima-online-server/src/scripts/buildWorld.js (copia de los del servidor)
+        { id: 'newbie_city', path: 'js/world/maps/newbie_city.json' },
         { id: 'training_fields', path: 'js/world/maps/training_fields.json' },
+        { id: 'mountain_city', path: 'js/world/maps/mountain_city.json' },
+        { id: 'bandit_cave', path: 'js/world/maps/bandit_cave.json' },
+        { id: 'forest_crypt', path: 'js/world/maps/forest_crypt.json' },
+        { id: 'mountain_dungeon_deep', path: 'js/world/maps/mountain_dungeon_deep.json' },
 
         // ===== ZONA 1: BOSQUES EXTERIORES =====
         { id: 'forest_outskirts_1', path: 'js/world/maps/forest_outskirts_1.json' },

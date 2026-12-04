@@ -214,7 +214,9 @@ const WORLD_MAP_LAYOUT = {
  */
 export function checkMapEdgeTransition() {
     const player = gameState.player;
-    const currentMapLayout = WORLD_MAP_LAYOUT[gameState.currentMap];
+    // Las conexiones del JSON del mapa (las mismas que usan servidor y Godot) mandan
+    const jsonAdjacent = typeof window !== 'undefined' ? window.__PRELOADED_MAPS__?.[gameState.currentMap]?.adjacentMaps : null;
+    const currentMapLayout = jsonAdjacent ? { adjacentMaps: jsonAdjacent } : WORLD_MAP_LAYOUT[gameState.currentMap];
 
     if (!currentMapLayout) {
         return null; // Current map doesn't have world position defined
