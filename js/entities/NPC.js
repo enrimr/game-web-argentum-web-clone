@@ -560,6 +560,11 @@ export class NPC extends Character {
                 this.x = pos.x;
                 this.y = pos.y;
             }
+            // Los bots solo existen en este cliente: el guardia (que mueve el servidor)
+            // ataca aquí a los bots malvados que tenga al lado
+            if (this.type === 'guard' && this.attacksOnCriminal) {
+                this.attackAdjacentBots(gameState);
+            }
             return;
         }
 
@@ -571,6 +576,37 @@ export class NPC extends Character {
         // Future: implement patrol routes, reactions, etc.
     }
     
+    /**
+     * Online: ataca (en local) a un bot malvado adyacente, con el mismo daño y cadencia que offline.
+     * @param {object} gameState - Game state object
+     * @param {object} [deps] - {shouldGuardAttack, botEnterGhostMode} (inyectables para tests)
+     * @returns {Promise<object|null>} bot atacado o null
+     */
+    async attackAdjacentBots(gameState, deps = null) {
+        const now = Date.now();
+        if (this._botAttackPending || now - (this.lastBotAttackTime || 0) < 1000) return null;
+        if (!gameState.bots || gameState.bots.length === 0) return null;
+        this._botAttackPending = true;
+        try {
+            const { shouldGuardAttack } = deps || await import('../systems/Factions.js');
+            const bot = gameState.bots.find(b => !b.isGhost && b.currentMap === this.currentMap
+                && Math.abs(b.x - this.x) + Math.abs(b.y - this.y) === 1 && shouldGuardAttack(b.faction));
+            if (!bot) return null;
+            this.lastBotAttackTime = now;
+            bot.attackedByGuard = true;
+            bot.hostile = true;
+            const damage = Math.floor(Math.random() * (this.damage.max - this.damage.min + 1)) + this.damage.min;
+            bot.hp -= damage;
+            if (bot.hp <= 0) {
+                const { botEnterGhostMode } = deps || await import('../systems/Combat.js');
+                botEnterGhostMode(bot);
+            }
+            return bot;
+        } finally {
+            this._botAttackPending = false;
+        }
+    }
+
     /**
      * Guard behavior - detect, chase, and attack evil faction members and criminals
      * @param {object} gameState - Game state object
