@@ -10,9 +10,12 @@
  */
 export const MAP_CONFIG = {
     // Special newbie maps with enhanced features
+    // Ullathorpe se carga de js/world/maps/newbie_city.json (mismo mapa que servidor y Godot,
+    // generado por buildWorld.js); el layout antiguo solo queda como fallback.
     newbie_city: {
-        type: 'special',
-        generator: 'SpecialMapGenerator',
+        type: 'static',
+        generator: 'StaticMapLoader',
+        fileSource: 'newbie_city.json',
         cache: true,
         safeZone: true,
         description: 'Ciudad inicial con edificios detallados',

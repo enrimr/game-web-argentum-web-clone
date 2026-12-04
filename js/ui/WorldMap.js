@@ -4,7 +4,7 @@
  */
 
 import { gameState } from '../state.js';
-import { MAP_DEFINITIONS, WORLD_CONNECTIONS } from '../world/MapDefinitions.js';
+import { WORLD_MAP_LAYOUT } from '../world/WorldMapLayout.js';
 
 // World map variables
 let worldMapCanvas = null;
@@ -152,384 +152,235 @@ function centerWorldMapOnScreen() {
 
 /**
  * Render the world map
+ * Fondo: img/world_map.png, generada con tools/renderWorldMap.mjs a partir de los mapas reales.
+ * Conexiones (caminos, entradas a cuevas/mazmorras y piedras de viaje) de WorldMapLayout.js.
  */
-export function renderWorldMap() {
-    // Initialize canvas if not already done
-    initWorldMapCanvas();
+const L = WORLD_MAP_LAYOUT;
+const LINK_STYLE = {
+    road: { color: '#f5deb3', dash: [], width: 3, label: 'Camino entre zonas' },
+    entrance: { color: '#f87171', dash: [6, 4], width: 2, label: 'Entrada a cueva/mazmorra' },
+    waystone: { color: '#a78bfa', dash: [2, 6], width: 2, label: 'Piedra de viaje' }
+};
+const TYPE_LABEL = { city: '🏘️ Ciudad', field: '🏞️ Campo', forest: '🌲 Bosque', mountain: '⛰️ Montaña', dungeon: '🕳️ Cueva/Mazmorra' };
+let worldMapImage = null;
+let selectedMapId = null;
 
+function getWorldMapImage() {
+    if (!worldMapImage) {
+        worldMapImage = new Image();
+        worldMapImage.onload = () => { if (worldMapVisible) renderWorldMap(); };
+        worldMapImage.src = L.image;
+    }
+    return worldMapImage;
+}
+
+const center = m => ({ x: m.x + m.w / 2, y: m.y + m.h / 2 });
+
+export function renderWorldMap() {
+    initWorldMapCanvas();
     if (!worldMapVisible || !worldMapCanvas || !worldMapCtx) return;
 
     const canvas = worldMapCanvas;
     const ctx = worldMapCtx;
+    canvas.width = L.width;
+    canvas.height = L.height;
+    canvas.style.maxHeight = '75vh';
+    canvas.style.imageRendering = 'auto';
+    canvas.style.maxWidth = '100%';
+    canvas.style.height = 'auto';
+    canvas.style.width = 'auto';
 
-    // Aumentar significativamente el tamaño del canvas para mejor visibilidad
-    canvas.width = 1000;
-    canvas.height = 900;
+    const img = getWorldMapImage();
+    if (img.complete && img.naturalWidth) {
+        ctx.drawImage(img, 0, 0, L.width, L.height);
+    } else {
+        ctx.fillStyle = '#c4b084';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
-    // Clear canvas completely before drawing anything
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Draw background gradient
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, '#0f172a');
-    gradient.addColorStop(0.5, '#1e293b');
-    gradient.addColorStop(1, '#334155');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Dibujar zonas de fondo para separar visualmente las áreas
-    drawZoneBackgrounds(ctx);
-
-    // Añadir título principal
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('🗺️ MAPA DEL MUNDO - CALIMA ONLINE', canvas.width / 2, 35);
-
-    // Dibujar conexiones primero (detrás de los mapas)
     drawConnections(ctx);
-
-    // Dibujar cada mapa como un rectángulo más grande y con colores por zona
-    drawMapNodes(ctx);
-
-    // Dibujar indicador de posición del jugador
+    drawMapLabels(ctx);
     drawPlayerIndicator(ctx);
-
-    // Dibujar leyenda mejorada
     drawLegend(ctx);
-
-    // Área para mostrar información del mapa al hacer clic (más grande)
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-    ctx.fillRect(20, canvas.height - 100, canvas.width - 40, 80);
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(20, canvas.height - 100, canvas.width - 40, 80);
-
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = '16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Haz clic en cualquier mapa para ver más información detallada', canvas.width / 2, canvas.height - 65);
-
-    // Instrucción de cierre
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('Haz clic en ✕ para cerrar el mapa', canvas.width / 2, canvas.height - 30);
+    drawInfoPanel(ctx);
 }
 
-/**
- * Dibuja los fondos de zona para separar visualmente las áreas
- */
-function drawZoneBackgrounds(ctx) {
-    const canvas = ctx.canvas;
-
-    // Zona de ciudad (verde claro)
-    ctx.fillStyle = 'rgba(34, 197, 94, 0.1)';
-    ctx.fillRect(150, 720, 150, 80);
-
-    // Zona de campos (amarillo)
-    ctx.fillStyle = 'rgba(251, 191, 36, 0.1)';
-    ctx.fillRect(250, 720, 400, 80);
-
-    // Zona de bosques exteriores (verde oscuro)
-    ctx.fillStyle = 'rgba(34, 197, 94, 0.15)';
-    ctx.fillRect(300, 620, 300, 80);
-
-    // Zona de bosque oscuro (morado oscuro)
-    ctx.fillStyle = 'rgba(139, 92, 246, 0.15)';
-    ctx.fillRect(300, 320, 200, 280);
-
-    // Zona de montañas (gris) - ahora mucho más separada
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.1)';
-    ctx.fillRect(300, 40, 120, 240);
-
-    // Zona de mazmorras (rojo)
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
-    ctx.fillRect(600, 90, 120, 400);
-
-    // Etiquetas de zona
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'left';
-
-    ctx.fillText('🏘️ Ciudad Inicial', 160, 710);
-    ctx.fillText('🏞️ Campos', 260, 710);
-    ctx.fillText('🌲 Bosques', 310, 610);
-    ctx.fillText('🌑 Bosque Oscuro', 310, 310);
-    ctx.fillText('⛰️ Montañas', 310, 30);
-    ctx.fillText('🏔️ Mazmorras', 610, 80);
-}
-
-/**
- * Dibuja las conexiones entre mapas
- */
 function drawConnections(ctx) {
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 4]);
-    ctx.shadowColor = '#fbbf24';
-    ctx.shadowBlur = 2;
-
-    for (const connection of WORLD_CONNECTIONS) {
-        const map1 = MAP_DEFINITIONS[connection[0]];
-        const map2 = MAP_DEFINITIONS[connection[1]];
-
-        if (map1 && map2) {
+    ctx.save();
+    for (const [a, b, kind] of L.links) {
+        const ma = L.maps[a], mb = L.maps[b];
+        if (!ma || !mb) continue;
+        const st = LINK_STYLE[kind] || LINK_STYLE.road;
+        let p1 = center(ma), p2 = center(mb);
+        if (kind !== 'road') {
+            // Desde el portal real hacia el portal de vuelta
+            const pa = ma.portals.find(p => p.to === b), pb = mb.portals.find(p => p.to === a);
+            if (pa) p1 = pa;
+            if (pb) p2 = pb;
+        }
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+        ctx.lineWidth = st.width + 2;
+        ctx.setLineDash(st.dash);
+        ctx.beginPath();
+        if (kind === 'waystone') {
+            // Arco para distinguir el teletransporte de los caminos
+            const mx = (p1.x + p2.x) / 2 - (p2.y - p1.y) * 0.25, my = (p1.y + p2.y) / 2 + (p2.x - p1.x) * 0.25;
+            ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y);
+        } else {
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.width;
+        ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // Marcadores de portales
+    for (const m of Object.values(L.maps)) {
+        for (const p of m.portals) {
+            const way = /piedra de viaje/i.test(p.name || '');
+            ctx.fillStyle = way ? '#a78bfa' : '#f87171';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(map1.worldX, map1.worldY);
-            ctx.lineTo(map2.worldX, map2.worldY);
+            ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+            ctx.fill();
             ctx.stroke();
         }
     }
-
-    ctx.setLineDash([]); // Reset line dash
-    ctx.shadowBlur = 0;
+    ctx.restore();
 }
 
-/**
- * Dibuja los nodos de mapa con colores diferenciados por zona
- */
-function drawMapNodes(ctx) {
-    for (const [mapKey, mapDef] of Object.entries(MAP_DEFINITIONS)) {
-        const isCurrentMap = mapKey === gameState.currentMap;
-        const canAccess = isMapAccessible(mapKey);
-
-        // Determinar colores según zona
-        const colors = getZoneColors(mapDef.zone, isCurrentMap, canAccess);
-
-        // Dibujar rectángulo más grande (80x60 en lugar de 50x40)
-        const rectWidth = 80;
-        const rectHeight = 60;
-
-        // Sombra para profundidad
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetX = 3;
-        ctx.shadowOffsetY = 3;
-
-        ctx.fillStyle = colors.fill;
-        ctx.fillRect(mapDef.worldX - rectWidth/2, mapDef.worldY - rectHeight/2, rectWidth, rectHeight);
-
-        // Borde
-        ctx.strokeStyle = colors.border;
-        ctx.lineWidth = isCurrentMap ? 4 : 3;
-        ctx.strokeRect(mapDef.worldX - rectWidth/2, mapDef.worldY - rectHeight/2, rectWidth, rectHeight);
-
-        ctx.shadowBlur = 0;
-
-        // Dibujar nombre del mapa con mejor legibilidad
-        ctx.fillStyle = '#ffffff';
-        ctx.font = mapDef.isDungeon ? 'bold 11px sans-serif' : 'bold 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.shadowColor = 'black';
-        ctx.shadowBlur = 4;
-
-        // Extraer nombre sin emoji
-        const nameWithoutEmoji = mapDef.name.split(' ').slice(1).join(' ');
-
-        // Mostrar nombre en múltiples líneas si es necesario
-        const words = nameWithoutEmoji.split(' ');
-        if (words.length > 2) {
-            // Tres líneas para nombres largos
-            const line1 = words.slice(0, 2).join(' ');
-            const line2 = words.slice(2).join(' ');
-            ctx.fillText(line1, mapDef.worldX, mapDef.worldY - 8);
-            ctx.fillText(line2, mapDef.worldX, mapDef.worldY + 6);
-        } else if (words.length > 1) {
-            // Dos líneas
-            ctx.fillText(words[0], mapDef.worldX, mapDef.worldY - 5);
-            ctx.fillText(words.slice(1).join(' '), mapDef.worldX, mapDef.worldY + 10);
-        } else {
-            // Una línea
-            ctx.fillText(nameWithoutEmoji, mapDef.worldX, mapDef.worldY + 4);
+function drawMapLabels(ctx) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 13px serif';
+    for (const [id, m] of Object.entries(L.maps)) {
+        const c = center(m);
+        const name = (m.name || id).replace(/^\S+\s/, '');
+        const isCurrent = id === gameState.currentMap, isSelected = id === selectedMapId;
+        if (isCurrent || isSelected) {
+            ctx.strokeStyle = isCurrent ? '#fbbf24' : '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(m.x + 1.5, m.y + 1.5, m.w - 3, m.h - 3);
         }
-
-        ctx.shadowBlur = 0;
+        const tw = ctx.measureText(name).width + 12;
+        ctx.fillStyle = 'rgba(40, 26, 12, 0.72)';
+        ctx.fillRect(c.x - tw / 2, m.y + m.h - 24, tw, 18);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(name, c.x, m.y + m.h - 10);
     }
+    ctx.restore();
 }
 
-/**
- * Dibuja el indicador de posición del jugador
- */
 function drawPlayerIndicator(ctx) {
-    const currentMapDef = MAP_DEFINITIONS[gameState.currentMap];
-    if (currentMapDef) {
-        // Círculo grande y visible
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(currentMapDef.worldX, currentMapDef.worldY - 35, 12, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Borde blanco brillante
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Icono de estrella
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '16px monospace';
-        ctx.fillText('★', currentMapDef.worldX - 5, currentMapDef.worldY - 30);
-
-        // Texto "TÚ ESTÁS AQUÍ"
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.fillText('¡TÚ ESTÁS AQUÍ!', currentMapDef.worldX, currentMapDef.worldY - 50);
-    }
+    const m = L.maps[gameState.currentMap];
+    if (!m) return;
+    const px = gameState.player?.x, py = gameState.player?.y;
+    const tile = m.w / 60;
+    const x = Number.isFinite(px) ? m.x + (px + 0.5) * tile : m.x + m.w / 2;
+    const y = Number.isFinite(py) ? m.y + (py + 0.5) * tile : m.y + m.h / 2;
+    ctx.save();
+    ctx.fillStyle = '#ef4444';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'black';
+    ctx.shadowBlur = 4;
+    ctx.fillText('¡ESTÁS AQUÍ!', x, y - 14);
+    ctx.restore();
 }
 
-/**
- * Dibuja la leyenda mejorada
- */
 function drawLegend(ctx) {
-    const canvas = ctx.canvas;
-    const legendX = canvas.width - 220;
-    const legendY = 70;
-
-    // Fondo de la leyenda
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-    ctx.fillRect(legendX - 10, legendY - 20, 210, 140);
+    const x = 14, y = 14, w = 230, h = 30 + Object.keys(LINK_STYLE).length * 20 + 20;
+    ctx.save();
+    ctx.fillStyle = 'rgba(40, 26, 12, 0.8)';
+    ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 2;
-    ctx.strokeRect(legendX - 10, legendY - 20, 210, 140);
-
-    // Título de leyenda
+    ctx.strokeRect(x, y, w, h);
     ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 15px serif';
     ctx.textAlign = 'left';
-    ctx.fillText('LEYENDA', legendX, legendY);
-
-    // Elementos de la leyenda
-    ctx.fillStyle = '#ffffff';
+    ctx.fillText('🗺️ Mundo de Calima', x + 10, y + 20);
     ctx.font = '12px sans-serif';
-
-    const legendItems = [
-        { color: '#4ade80', text: 'Tu ubicación actual' },
-        { color: '#60a5fa', text: 'Áreas accesibles' },
-        { color: '#8b5cf6', text: 'Áreas por explorar' },
-        { color: '#ef4444', text: 'Marcador de jugador' },
-        { color: '#fbbf24', text: 'Conexiones entre mapas' }
-    ];
-
-    legendItems.forEach((item, index) => {
-        const y = legendY + 25 + (index * 18);
-
-        // Color de ejemplo
-        ctx.fillStyle = item.color;
-        ctx.fillRect(legendX, y - 8, 15, 12);
-
-        // Texto
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(item.text, legendX + 25, y);
+    Object.values(LINK_STYLE).forEach((st, i) => {
+        const ly = y + 40 + i * 20;
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.width;
+        ctx.setLineDash(st.dash);
+        ctx.beginPath();
+        ctx.moveTo(x + 10, ly - 4);
+        ctx.lineTo(x + 40, ly - 4);
+        ctx.stroke();
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(st.label, x + 50, ly);
     });
-
-    // Instrucción adicional
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '11px sans-serif';
-    ctx.fillText('Haz clic en un mapa', legendX, legendY + 120);
-    ctx.fillText('para ver detalles', legendX, legendY + 135);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(x + 25, y + h - 14, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillText('Tu posición', x + 50, y + h - 10);
+    ctx.restore();
 }
 
-/**
- * Determina si un mapa es accesible
- */
-function isMapAccessible(mapKey) {
-    // Lógica simple: todos los mapas son accesibles por ahora
-    return true;
-}
-
-/**
- * Obtiene colores según la zona del mapa
- */
-function getZoneColors(zone, isCurrent, canAccess) {
-    const baseColors = {
-        city: { fill: '#22c55e', border: '#16a34a' },
-        fields: { fill: '#eab308', border: '#ca8a04' },
-        forest: { fill: '#16a34a', border: '#15803d' },
-        dark_forest: { fill: '#7c3aed', border: '#6d28d9' },
-        mountain: { fill: '#64748b', border: '#475569' },
-        dungeon: { fill: '#dc2626', border: '#b91c1c' }
-    };
-
-    const colors = baseColors[zone] || { fill: '#8b5cf6', border: '#7c3aed' };
-
-    if (isCurrent) {
-        return { fill: '#4ade80', border: '#22c55e' };
-    } else if (!canAccess) {
-        return { fill: '#64748b', border: '#475569' };
+function drawInfoPanel(ctx) {
+    const canvas = ctx.canvas;
+    const m = selectedMapId ? L.maps[selectedMapId] : null;
+    const y0 = canvas.height - 70;
+    ctx.save();
+    ctx.fillStyle = 'rgba(40, 26, 12, 0.82)';
+    ctx.fillRect(14, y0, canvas.width - 28, 56);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, y0, canvas.width - 28, 56);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef3c7';
+    if (m) {
+        ctx.font = 'bold 14px serif';
+        ctx.fillText(`${m.name} · ${TYPE_LABEL[m.type] || m.type}`, canvas.width / 2, y0 + 20);
+        ctx.font = '12px sans-serif';
+        const desc = (m.description || '').slice(0, 110);
+        ctx.fillText(desc, canvas.width / 2, y0 + 38);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText(selectedMapId === gameState.currentMap ? '✅ Estás aquí' : 'Viaja por los bordes, portales o piedras de viaje', canvas.width / 2, y0 + 52);
+    } else {
+        ctx.font = '13px sans-serif';
+        ctx.fillText('Haz clic en una zona para ver su información · ✕ para cerrar', canvas.width / 2, y0 + 33);
     }
+    ctx.restore();
+}
 
-    return colors;
+function mapAtEvent(event) {
+    const rect = worldMapCanvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * (worldMapCanvas.width / rect.width);
+    const y = (event.clientY - rect.top) * (worldMapCanvas.height / rect.height);
+    for (const [id, m] of Object.entries(L.maps)) {
+        if (x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h) return id;
+    }
+    return null;
 }
 
 /**
  * World map click handler
  */
 function handleWorldMapClick(event) {
-    // Initialize canvas if not already done
     initWorldMapCanvas();
-    
     if (!worldMapVisible || !worldMapCanvas || !worldMapCtx) return;
-
-    const rect = worldMapCanvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    // Clear previous info area
-    const canvas = worldMapCanvas;
-    const ctx = worldMapCtx;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-    ctx.fillRect(10, canvas.height - 80, canvas.width - 20, 70);
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(10, canvas.height - 80, canvas.width - 20, 70);
-
-    // Check if clicked on a map (rectángulos de 80x60 píxeles)
-    let clickedOnMap = false;
-    for (const [mapKey, mapDef] of Object.entries(MAP_DEFINITIONS)) {
-        const rectWidth = 80;
-        const rectHeight = 60;
-        if (x >= mapDef.worldX - rectWidth/2 && x <= mapDef.worldX + rectWidth/2 &&
-            y >= mapDef.worldY - rectHeight/2 && y <= mapDef.worldY + rectHeight/2) {
-
-            clickedOnMap = true;
-            
-            // Display map info directly on canvas
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(mapDef.name, canvas.width / 2, canvas.height - 60);
-            
-            ctx.font = '11px sans-serif';
-            ctx.fillText(mapDef.description, canvas.width / 2, canvas.height - 40);
-            
-            const statusText = mapKey === gameState.currentMap ? '✅ Estás aquí' : '🔍 Disponible para explorar';
-            ctx.fillText(statusText, canvas.width / 2, canvas.height - 20);
-            
-            // Update traditional HTML details div too if it exists
-            const detailsDiv = document.getElementById('worldMapDetails');
-            if (detailsDiv) {
-                detailsDiv.innerHTML = `
-                    <strong>${mapDef.name}</strong><br>
-                    ${mapDef.description}<br>
-                    <em>Estado: ${mapKey === gameState.currentMap ? 'Estás aquí' : 'Disponible'}</em>
-                `;
-
-                // If it's not the current map, offer to travel
-                if (mapKey !== gameState.currentMap) {
-                    // For now, just show info. In a full implementation, we could check if player can travel
-                    detailsDiv.innerHTML += '<br><em>Viaja usando portales en el mapa</em>';
-                }
-            }
-
-            break;
-        }
-    }
-    
-    // If didn't click on any map, show default message
-    if (!clickedOnMap) {
-        ctx.fillStyle = '#ffd700';
-        ctx.font = '14px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Haz clic en un mapa para ver más información', canvas.width / 2, canvas.height - 45);
+    selectedMapId = mapAtEvent(event);
+    renderWorldMap();
+    const m = selectedMapId ? L.maps[selectedMapId] : null;
+    const detailsDiv = document.getElementById('worldMapDetails');
+    if (detailsDiv && m) {
+        detailsDiv.innerHTML = `<strong>${m.name}</strong><br>${m.description}<br><em>Estado: ${selectedMapId === gameState.currentMap ? 'Estás aquí' : 'Disponible'}</em>`;
     }
 }
 
@@ -537,29 +388,9 @@ function handleWorldMapClick(event) {
  * World map hover handler
  */
 function handleWorldMapHover(event) {
-    // Initialize canvas if not already done
     initWorldMapCanvas();
-    
     if (!worldMapVisible || !worldMapCanvas) return;
-
-    const rect = worldMapCanvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    let hoveredMap = null;
-
-    // Check if hovering over a map (rectángulos de 80x60 píxeles)
-    for (const [mapKey, mapDef] of Object.entries(MAP_DEFINITIONS)) {
-        const rectWidth = 80;
-        const rectHeight = 60;
-        if (x >= mapDef.worldX - rectWidth/2 && x <= mapDef.worldX + rectWidth/2 &&
-            y >= mapDef.worldY - rectHeight/2 && y <= mapDef.worldY + rectHeight/2) {
-            hoveredMap = mapDef;
-            break;
-        }
-    }
-
-    worldMapCanvas.style.cursor = hoveredMap ? 'pointer' : 'default';
+    worldMapCanvas.style.cursor = mapAtEvent(event) ? 'pointer' : 'default';
 }
 
 /**
