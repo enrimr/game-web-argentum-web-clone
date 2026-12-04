@@ -4,6 +4,12 @@
  */
 
 import socketClient from '../api/SocketClient.js';
+import { ITEM_TYPES } from '../systems/ItemTypes.js';
+import { playerSpells, addSpellToPlayer } from '../systems/MagicSystem.js';
+import {
+    inventoryFromServer, inventoryToServer, equipmentFromServer, equipmentToServer,
+    spellKeysFromServer, spellsToServer
+} from '../systems/CharacterFormat.js';
 
 class MultiplayerManager {
     constructor() {
@@ -118,9 +124,10 @@ class MultiplayerManager {
                 y: player.y,
                 map: gameState.currentMap
             },
-            inventory: gameState.inventory || [],
-            equipment: gameState.equipment || {},
-            spells: gameState.spells || []
+            // Formato del modelo Character del servidor (el mismo que usa Godot)
+            inventory: inventoryToServer(player.inventory),
+            equipment: equipmentToServer(player.equipped),
+            spells: spellsToServer(playerSpells)
         };
 
         socketClient.socket.emit('update_stats', fullState);
@@ -199,20 +206,27 @@ class MultiplayerManager {
         }
 
         // Cargar inventario
-        if (characterData.inventory) {
-            gameState.inventory = characterData.inventory;
+        // Inventario: formato del servidor/Godot ({slot,itemId,quantity}) o el antiguo del web ({type,quantity})
+        if (Array.isArray(characterData.inventory) && characterData.inventory.length > 0) {
+            player.inventory = inventoryFromServer(characterData.inventory, id => !!ITEM_TYPES[id]);
             console.log(`✅ Inventario cargado: ${characterData.inventory.length} items`);
         }
 
         // Cargar equipamiento
         if (characterData.equipment) {
-            gameState.equipment = characterData.equipment;
+            player.equipped = equipmentFromServer(characterData.equipment, player.equipped);
+            // Solo equipado si el objeto sigue en el inventario
+            for (const slot of ['weapon', 'shield', 'body', 'head']) {
+                if (player.equipped[slot] && !player.inventory.some(i => i.type === player.equipped[slot])) {
+                    player.equipped[slot] = null;
+                }
+            }
             console.log(`✅ Equipamiento cargado`);
         }
 
         // Cargar hechizos
-        if (characterData.spells) {
-            gameState.spells = characterData.spells;
+        if (Array.isArray(characterData.spells)) {
+            spellKeysFromServer(characterData.spells).forEach(key => addSpellToPlayer(key));
             console.log(`✅ Hechizos cargados: ${characterData.spells.length} hechizos`);
         }
 
