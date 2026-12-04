@@ -925,7 +925,29 @@ function setupMultiplayerListeners() {
     socketClient.on('guards_state', (data) => {
         for (const g of data.guards || []) if (g.alive === false) hideGuard(data.map, g.index);
     });
-    socketClient.on('guard_died', (data) => hideGuard(data.map, data.index));
+    socketClient.on('guard_died', (data) => {
+        hideGuard(data.map, data.index);
+        setGuardParalyzed(data.map, data.index, 0);
+    });
+    // Guardias paralizados (por hechizos de cualquier jugador): se dibujan con un aura azul
+    const setGuardParalyzed = (map, index, ms) => {
+        gameState.paralyzedGuards = gameState.paralyzedGuards || new Map();
+        const key = `${map}:${index}`;
+        if (ms > 0) gameState.paralyzedGuards.set(key, Date.now() + ms);
+        else gameState.paralyzedGuards.delete(key);
+    };
+    socketClient.on('guards_state', (data) => {
+        for (const g of data.guards || []) setGuardParalyzed(data.map, g.index, g.paralyzedMs || 0);
+    });
+    socketClient.on('npc_status_changed', (data) => {
+        if (!data || !data.isGuard || data.effect !== 'paralyzed') return;
+        // Sin duración (versiones antiguas del servidor): 5 s, como el hechizo
+        setGuardParalyzed(data.map, data.index, data.active ? (data.duration || 5000) : 0);
+        if (data.active && data.map === gameState.currentMap) {
+            const npc = gameState.npcs.find(n => n.mapIndex === data.index && String(n.type).startsWith('guard'));
+            if (npc) addChatMessage('combat', `✨ ${npc.name} queda paralizado.`);
+        }
+    });
     socketClient.on('guard_respawned', (data) => {
         const npc = gameState.deadGuards && gameState.deadGuards.get(data.index);
         if (!npc) return;

@@ -3,6 +3,7 @@
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
  */
 
+import { isGuardParalyzed } from '../../systems/GuardStatus.js';
 import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
 import { ITEM_TYPES } from '../../systems/ItemTypes.js';
@@ -166,6 +167,11 @@ export function renderNPCs(camera, ctx) {
                 ctx.textAlign = 'center';
                 ctx.fillText(npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 
+                // Guardia paralizado (online): aura azul y etiqueta
+                if (isGuardParalyzed(npc)) {
+                    drawParalyzedEffect(screenPos, ctx);
+                }
+
                 // Si el NPC está meditando, mostrar el efecto de meditación
                 if (npc.meditating) {
                     drawDBZMeditationEffects(screenPos, ctx);
@@ -173,6 +179,23 @@ export function renderNPCs(camera, ctx) {
             }
         }
     }
+}
+
+function drawParalyzedEffect(screenPos, ctx) {
+    const t = Date.now() / 200;
+    ctx.save();
+    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t);
+    ctx.fillStyle = '#60a5fa';
+    ctx.fillRect(screenPos.x, screenPos.y, TILE_SIZE, TILE_SIZE);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(screenPos.x + 1, screenPos.y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PARALIZADO', screenPos.x + TILE_SIZE / 2, screenPos.y - 3);
+    ctx.restore();
 }
 
 /**

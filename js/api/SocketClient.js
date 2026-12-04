@@ -233,7 +233,7 @@ class SocketClient {
         });
 
         // Guardias gestionados por el servidor
-        for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected']) {
+        for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed']) {
             this.socket.on(ev, (data) => this.emit(ev, data));
         }
 
