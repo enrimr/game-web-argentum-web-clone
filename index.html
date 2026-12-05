@@ -77,14 +77,14 @@
             <span>Mana: <span id="mana">50</span>/<span id="manaMax">50</span></span>
             <span>Oro: <span id="gold">0</span></span>
             <span>Pos: <span id="playerPos">5,5</span></span>
-            <span>MapaID: <span id="currentMapId">field</span></span>
+            <span class="debug-stat">MapaID: <span id="currentMapId">field</span></span>
             <span>Facción: <span id="playerFaction">Sin Facción</span></span>
             <span>Status: <span id="criminalStatus">Ciudadano (0)</span></span>
         </div>
         <div class="stats-compact">
-            <span class="stat-hp">❤️ <span id="hp">100</span>/<span id="hpMax">100</span></span>
-            <span class="stat-gold">💰 <span id="gold">0</span></span>
-            <span class="stat-level">⭐ <span id="level">1</span></span>
+            <span class="stat-hp">❤️ <span id="hpCompact">100</span>/<span id="hpMaxCompact">100</span></span>
+            <span class="stat-gold">💰 <span id="goldCompact">0</span></span>
+            <span class="stat-level">⭐ <span id="levelCompact">1</span></span>
         </div>
     </div>
 
@@ -98,19 +98,19 @@
             </div>
             
             <!-- HP con barra -->
-            <div class="mini-stat hp-stat">
+            <div class="mini-stat hp-stat" title="Vida">
                 <div class="mini-stat-bar hp-bar" id="miniHpBar" style="width: 100%;"></div>
                 <span class="mini-stat-text"><span id="miniHp">100</span>/<span id="miniHpMax">100</span></span>
             </div>
             
             <!-- Mana con barra -->
-            <div class="mini-stat mana-stat">
+            <div class="mini-stat mana-stat" title="Maná">
                 <div class="mini-stat-bar mana-bar" id="miniManaBar" style="width: 100%;"></div>
                 <span class="mini-stat-text"><span id="miniMana">50</span>/<span id="miniManaMax">50</span></span>
             </div>
             
             <!-- EXP con barra -->
-            <div class="mini-stat exp-stat">
+            <div class="mini-stat exp-stat" title="Experiencia">
                 <div class="mini-stat-bar exp-bar" id="miniExpBar" style="width: 0%;"></div>
                 <span class="mini-stat-text"><span id="miniExp">0</span>/<span id="miniExpMax">100</span></span>
             </div>

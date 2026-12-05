@@ -2011,3 +2011,48 @@ body {
         font-size: 16px;
     }
 }
+
+/* ===== Feedback de vida estilo MMORPG (ver js/ui/HudFeedback.js) ===== */
+/* Color de la barra según la vida restante: verde → ámbar → rojo */
+.mini-stat-bar.hp-bar[data-state="ok"] {
+    background: linear-gradient(90deg, #15803d 0%, #22c55e 100%);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+}
+.mini-stat-bar.hp-bar[data-state="warn"] {
+    background: linear-gradient(90deg, #b45309 0%, #f59e0b 100%);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+.mini-stat-bar.hp-bar[data-state="critical"] {
+    background: linear-gradient(90deg, #991b1b 0%, #ef4444 100%);
+    animation: hp-bar-blink 0.9s ease-in-out infinite;
+}
+@keyframes hp-bar-blink { 50% { filter: brightness(1.5); } }
+
+/* Viñeta roja pulsante con vida crítica y destello al recibir daño */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0;
+    box-shadow: inset 0 0 120px 30px rgba(220, 38, 38, 0.65);
+    transition: opacity 0.3s ease;
+}
+body.hp-critical::after { animation: hp-vignette 1.2s ease-in-out infinite; }
+body.hp-hit::after { animation: hp-hit-flash 0.35s ease-out; }
+body.hp-critical.hp-hit::after { animation: hp-hit-flash 0.35s ease-out, hp-vignette 1.2s ease-in-out 0.35s infinite; }
+@keyframes hp-vignette { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+@keyframes hp-hit-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+
+/* Fantasma: pantalla desaturada como en WoW mientras buscas al sacerdote */
+body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition: filter 0.6s ease; }
+
+/* Datos de depuración fuera de la cabecera del jugador */
+.stats .debug-stat { display: none; }
+
+/* Accesibilidad: sin animaciones si el sistema lo pide */
+@media (prefers-reduced-motion: reduce) {
+    body.hp-critical::after, body.hp-hit::after, .mini-stat-bar.hp-bar[data-state="critical"] { animation: none; }
+    body.hp-critical::after { opacity: 0.45; }
+}
