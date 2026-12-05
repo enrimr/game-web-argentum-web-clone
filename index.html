@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1220">
     <title>Calima Online - MMORPG 2D</title>
     
     <!-- Prevent FOUC (Flash of Unstyled Content) -->
@@ -325,6 +326,18 @@
                         <span class="menu-icon">📊</span>
                         <span>Habilidades</span>
                     </button>
+                    <button onclick="toggleMusic(); closeMobileMenu();" class="menu-item">
+                        <span class="menu-icon">🎵</span>
+                        <span>Música on/off</span>
+                    </button>
+                    <button onclick="toggleSfx(); closeMobileMenu();" class="menu-item">
+                        <span class="menu-icon">🔊</span>
+                        <span>Efectos on/off</span>
+                    </button>
+                    <button onclick="closeMobileMenu(); document.getElementById('exitGameButton')?.click();" class="menu-item menu-item-exit">
+                        <span class="menu-icon">🚪</span>
+                        <span>Salir del juego</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -338,6 +351,7 @@
         import { toggleWorldMap } from './js/ui/WorldMap.js';
         import { toggleMapEditor } from './js/ui/MapEditor.js';
         import { toggleSpellsPanel } from './js/ui/SpellsUI.js';
+        import { initMobileControls, notifyMobileChat, toggleMobileChat } from './js/ui/MobileControls.js';
         import { toggleSkillsPanel } from './js/ui/SkillsPanel.js';
 
         // Initialize preloader UI elements
@@ -610,6 +624,13 @@
                 minimalistHUD.style.display = 'block';
             }
 
+            // Controles táctiles (cruceta, acciones, menú y chat en el HUD)
+            initMobileControls();
+            // Al enfocar el chat en móvil, abrirlo para ver lo que se escribe
+            document.getElementById('chatInput')?.addEventListener('focus', () => {
+                if (window.innerWidth <= 768) toggleMobileChat(document, true);
+            });
+
             // Chat toggle
             const chatLog = document.getElementById('chatLog');
             const chatToggle = document.getElementById('toggleChat');
@@ -639,6 +660,7 @@
                     if (chatLog.style.display === 'none') {
                         chatNotification.style.display = 'block';
                     }
+                    if (window.innerWidth <= 768) notifyMobileChat();
                 };
             }
         }
