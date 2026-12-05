@@ -29,30 +29,34 @@ export function releaseAllDirections(keyMap = keys) {
 }
 
 const DPAD_HTML = `
-    <div class="touch-dpad" aria-label="Cruceta de movimiento">
-        <button type="button" class="touch-btn dpad-up" data-dir="up" aria-label="Arriba">▲</button>
-        <button type="button" class="touch-btn dpad-left" data-dir="left" aria-label="Izquierda">◀</button>
-        <button type="button" class="touch-btn dpad-right" data-dir="right" aria-label="Derecha">▶</button>
-        <button type="button" class="touch-btn dpad-down" data-dir="down" aria-label="Abajo">▼</button>
+    <div class="touch-panel touch-dpad" aria-label="Cruceta de movimiento">
+        <button type="button" class="touch-btn dpad-up" data-dir="up" aria-label="Arriba"><span class="dpad-arrow"></span></button>
+        <button type="button" class="touch-btn dpad-left" data-dir="left" aria-label="Izquierda"><span class="dpad-arrow"></span></button>
+        <span class="dpad-center" aria-hidden="true"></span>
+        <button type="button" class="touch-btn dpad-right" data-dir="right" aria-label="Derecha"><span class="dpad-arrow"></span></button>
+        <button type="button" class="touch-btn dpad-down" data-dir="down" aria-label="Abajo"><span class="dpad-arrow"></span></button>
     </div>
-    <div class="touch-actions">
-        <button type="button" class="touch-btn action-attack" data-action="attack" aria-label="Atacar / interactuar">⚔️</button>
-        <button type="button" class="touch-btn action-door" data-action="door" aria-label="Abrir o cerrar puerta">🚪</button>
-        <button type="button" class="touch-btn action-shoot" data-action="shoot" aria-label="Disparar">🏹</button>
+    <div class="touch-panel touch-actions">
+        <button type="button" class="touch-btn action-door" data-action="door" aria-label="Abrir o cerrar puerta"><span class="action-icon">🚪</span><span class="action-label">Puerta</span><span class="action-key">E</span></button>
+        <button type="button" class="touch-btn action-shoot" data-action="shoot" aria-label="Disparar"><span class="action-icon">🏹</span><span class="action-label">Disparar</span><span class="action-key">X</span></button>
+        <button type="button" class="touch-btn action-attack" data-action="attack" aria-label="Atacar / interactuar"><span class="action-icon">⚔️</span><span class="action-label">Atacar</span><span class="action-key">ESP</span></button>
     </div>`;
 
 /**
- * Crea los controles táctiles sobre el canvas y los botones rápidos del HUD.
+ * Crea la consola de control (cruceta + acciones) y los botones rápidos del HUD.
+ * Usa los mismos paneles que la barra rápida: en vertical va acoplada bajo las
+ * barras (sin tapar el mapa); en horizontal el CSS la superpone a los lados.
  * Idempotente: si ya existen no hace nada.
  */
 export function initMobileControls(doc = document) {
+    const container = doc.querySelector('.game-container');
     const mainGame = doc.querySelector('.main-game');
-    if (!mainGame || doc.querySelector('.touch-controls')) return;
+    if (!container || !mainGame || doc.querySelector('.touch-controls')) return;
 
     const wrap = doc.createElement('div');
     wrap.className = 'touch-controls';
     wrap.innerHTML = DPAD_HTML;
-    mainGame.appendChild(wrap);
+    container.appendChild(wrap);
 
     // El minimapa vive en la barra lateral, oculta en móvil: llevarlo sobre el mapa
     const minimap = doc.getElementById('minimapContainer');

@@ -49,4 +49,10 @@ assert.ok(/#debug-toggle[^{]*\{\s*display: none !important/.test(mobileBlock), '
 assert.ok(/font-size: 16px/.test(mobileBlock), 'inputs a 16px para evitar el zoom de iOS');
 assert.ok(/\.mobile-bottom-bars \{[^}]*position: static/.test(mobileBlock), 'barras inferiores en el flujo, sin solaparse');
 
+// Controles integrados con el diseño: paneles dorados como la barra rápida, acoplados (no flotando sobre el mapa)
+assert.ok(/\.touch-panel \{[^}]*border: 2px solid #ffd700/.test(mobileBlock), 'controles con el panel dorado del HUD');
+assert.ok(/\.touch-controls \{[^}]*order: 4/.test(mobileBlock), 'en vertical la consola va acoplada bajo las barras');
+const mc = fs.readFileSync(new URL('../js/ui/MobileControls.js', import.meta.url), 'utf8');
+assert.ok(mc.includes('container.appendChild(wrap)'), 'la consola no se superpone al canvas');
+
 console.log('✅ mobileUi.test.mjs OK');
