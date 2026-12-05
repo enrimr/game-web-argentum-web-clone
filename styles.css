@@ -2056,3 +2056,241 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     body.hp-critical::after, body.hp-hit::after, .mini-stat-bar.hp-bar[data-state="critical"] { animation: none; }
     body.hp-critical::after { opacity: 0.45; }
 }
+
+/* ===================================================================
+   Interfaz móvil (≤768px) — rediseño inspirado en MMORPG móviles
+   (Tibia Mobile, Albion Online, Ragnarok M):
+   HUD compacto arriba · mundo a pantalla casi completa · cruceta y
+   acciones sobre el mapa · chat plegable · barra rápida abajo.
+   Va al final para prevalecer sobre las reglas móviles antiguas.
+   =================================================================== */
+.touch-controls, .hud-quick-buttons { display: none; }
+
+@media (max-width: 768px) {
+    html, body {
+        height: 100%;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    body { height: 100dvh; }
+
+    .game-container {
+        height: 100dvh;
+        padding: calc(env(safe-area-inset-top, 0px) + 58px) 6px calc(env(safe-area-inset-bottom, 0px) + 6px);
+        gap: 6px;
+        touch-action: manipulation;
+    }
+
+    /* Botón de depuración 🛠️: tapaba el HUD; en móvil no se usa */
+    #debug-toggle, #debug-panel { display: none !important; }
+
+    /* --- HUD superior: ocupa todo el ancho y nunca se desborda --- */
+    .minimalist-hud {
+        top: calc(env(safe-area-inset-top, 0px) + 6px);
+        left: 6px;
+        right: 6px;
+        padding: 4px;
+        border-width: 1px;
+        border-color: rgba(255, 215, 0, 0.6);
+        background: rgba(8, 12, 24, 0.88);
+        backdrop-filter: blur(4px);
+        display: flex !important;
+        align-items: center;
+        gap: 4px;
+    }
+    .mini-stats-row {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: auto 1fr 1fr auto;
+        grid-template-areas:
+            "lvl hp mana gold"
+            "exp exp exp exp";
+        gap: 3px 4px;
+        align-items: center;
+    }
+    .mini-stats-row > :nth-child(1) { grid-area: lvl; }
+    .mini-stats-row > .hp-stat { grid-area: hp; }
+    .mini-stats-row > .mana-stat { grid-area: mana; }
+    .mini-stats-row > .exp-stat { grid-area: exp; height: 6px; min-width: 0; }
+    .mini-stats-row > .exp-stat .mini-stat-text { display: none; }
+    .mini-stats-row > :nth-child(5) { grid-area: gold; }
+    /* Mapa y posición: secundarios, ya están en el menú/minimapa */
+    .mini-stats-row > :nth-child(n+6) { display: none; }
+    .mini-stat { min-width: 0; height: 20px; }
+    .mini-stat-text { font-size: 11px; }
+    .mini-stat-simple { height: 20px; padding: 0 5px; }
+    .mini-stat-value { font-size: 11px; }
+
+    .hud-quick-buttons { display: flex; gap: 4px; flex-shrink: 0; }
+    .hud-quick-btn {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 215, 0, 0.5);
+        background: rgba(255, 215, 0, 0.12);
+        color: #ffd700;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .hud-quick-btn:active { background: rgba(255, 215, 0, 0.3); }
+    .hud-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #ef4444;
+        border: 1px solid #000;
+    }
+    .hud-badge[hidden] { display: none; }
+
+    /* --- Mundo: el mapa ocupa el espacio libre, sin franjas que desplacen el toque --- */
+    .game-area { order: 1; flex: 1 1 auto; min-height: 0; }
+    .main-game { min-height: 0; position: relative; }
+    #gameCanvas {
+        min-height: 0;
+        height: auto;
+        flex: 0 1 auto;
+        aspect-ratio: 640 / 416;
+        max-height: 100%;
+        border-width: 2px;
+        border-radius: 8px;
+        touch-action: none;
+    }
+
+    /* --- Chat plegable bajo el mapa --- */
+    .chat-section {
+        order: 2;
+        padding: 4px 6px;
+        border-width: 1px;
+        border-radius: 8px;
+        margin: 0;
+        background: rgba(8, 12, 24, 0.85);
+    }
+    .chat-section .chat-header { display: none; }
+    .chat-log,
+    .chat-log[style] {
+        display: block !important;
+        height: 34px;
+        padding: 2px 4px;
+        font-size: 11px;
+        background: transparent;
+    }
+    .chat-log p { margin: 1px 0; }
+    .chat-form { display: none; }
+    body.mobile-chat-open .chat-log { height: 26vh; }
+    body.mobile-chat-open .chat-form { display: block; margin-top: 4px; }
+    .chat-input-row { flex-wrap: nowrap; gap: 4px; }
+    /* ≥16px evita que iOS haga zoom al escribir */
+    .chat-target-selector,
+    .chat-player-selector,
+    .chat-input,
+    .chat-send-btn {
+        font-size: 16px;
+        min-height: 40px;
+    }
+    .chat-target-selector { min-width: 0; width: 88px; flex: 0 0 auto; }
+    .chat-input { min-width: 0; flex: 1 1 auto; }
+    .chat-send-btn { min-width: 0; padding: 0 10px; flex: 0 0 auto; }
+
+    /* --- Barra rápida + hechizos: en el flujo, nunca se solapan --- */
+    .mobile-bottom-bars {
+        order: 3;
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        pointer-events: auto;
+    }
+    .inventory-bottom {
+        padding: 3px 4px !important;
+        border-width: 1px !important;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .inventory-bottom .inventory { gap: 4px !important; }
+    .inventory-bottom .item-slot,
+    .spell-slot {
+        width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        flex: 0 0 auto;
+    }
+    .mobile-spells-container { margin-left: 0; }
+    .mobile-spells-bar { position: static; padding: 3px 4px; border-width: 1px; gap: 4px; }
+    .spell-page-btn { width: 32px; height: 20px; padding: 0; }
+
+    /* --- Controles táctiles sobre el mapa --- */
+    .touch-controls {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 20;
+    }
+    .touch-btn {
+        pointer-events: auto;
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 215, 0, 0.55);
+        background: rgba(0, 0, 0, 0.45);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 18px;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        cursor: pointer;
+    }
+    .touch-btn.pressed { background: rgba(255, 215, 0, 0.45); transform: scale(0.94); }
+
+    .touch-dpad {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        width: 138px;
+        height: 138px;
+    }
+    .touch-dpad .touch-btn { width: 46px; height: 46px; border-radius: 10px; }
+    .dpad-up { left: 46px; top: 0; }
+    .dpad-down { left: 46px; bottom: 0; }
+    .dpad-left { left: 0; top: 46px; }
+    .dpad-right { right: 0; top: 46px; }
+
+    .touch-actions {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        width: 130px;
+        height: 130px;
+    }
+    .action-attack { right: 0; bottom: 0; width: 68px; height: 68px; font-size: 28px; border-color: #ef4444; }
+    .action-door { right: 76px; bottom: 6px; width: 48px; height: 48px; }
+    .action-shoot { right: 12px; bottom: 76px; width: 48px; height: 48px; }
+
+    /* Minimapa movido sobre el mapa (ver MobileControls) */
+    .main-game > .minimap-container {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 21;
+        margin: 0;
+        width: 42%;
+        max-width: 200px;
+    }
+    .main-game > .minimap-container canvas { width: 100% !important; height: auto !important; }
+    .main-game > .minimap-container .minimap-legend { display: none; }
+
+    /* Menú: hoja inferior con botones grandes en dos columnas */
+    .menu-content { padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+    .menu-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .menu-item { padding: 12px; font-size: 14px; font-family: inherit; min-height: 48px; text-align: left; }
+    .menu-item-exit { grid-column: 1 / -1; border-color: rgba(239, 68, 68, 0.6); }
+}

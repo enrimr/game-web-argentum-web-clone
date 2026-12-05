@@ -14,6 +14,7 @@ import { getEntityAtPosition, getTargetDescription } from './EntityDetection.js'
 import { screenToWorld, updatePlayerFacingTowardsTarget, isPlayerFacingTarget } from './CoordinateUtils.js';
 import { setAutoMoveTarget } from './AutoMovement.js';
 import { getSpellsUIState, handleTargetSelection } from '../ui/SpellsUI.js';
+import { canvasPointFromClient } from './CanvasPoint.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -33,13 +34,11 @@ export function handleCanvasClick(event) {
     const canvas = document.getElementById('gameCanvas');
     const rect = canvas.getBoundingClientRect();
 
-    // Obtener coordenadas del clic relativo al canvas
-    // Ajustar por cualquier escalado del canvas
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-
-    const screenX = (event.clientX - rect.left) * scaleX;
-    const screenY = (event.clientY - rect.top) * scaleY;
+    // Coordenadas del clic en el canvas, descontando las franjas de object-fit: contain
+    const point = canvasPointFromClient(event.clientX, event.clientY, rect, canvas.width, canvas.height);
+    if (!point.inside) return; // Toque en la franja negra: ignorar
+    const screenX = point.x;
+    const screenY = point.y;
 
     // Obtener posición de la cámara para debugging
     const camera = getCameraPosition();
