@@ -7,6 +7,7 @@ import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { toggleEquipItem } from '../systems/Inventory.js';
+import { applyHpFeedback, barPercent, hpState } from './HudFeedback.js';
 // Note: We import the Inventory module dynamically when needed to avoid circular dependencies
 
 const { MAX_INVENTORY_SLOTS, INVENTORY_SLOTS_PER_PAGE } = CONFIG;
@@ -77,6 +78,13 @@ function updatePlayerStats() {
     document.getElementById('mana').textContent = gameState.player.mana;
     document.getElementById('manaMax').textContent = gameState.player.maxMana;
     document.getElementById('gold').textContent = gameState.player.gold;
+    // Indicadores compactos (cabecera estrecha); antes reutilizaban los mismos IDs y nunca se actualizaban
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setText('hpCompact', gameState.player.hp);
+    setText('hpMaxCompact', gameState.player.maxHp);
+    setText('goldCompact', gameState.player.gold);
+    setText('levelCompact', gameState.player.level);
+    applyHpFeedback(gameState.player.hp, gameState.player.maxHp, !!gameState.player.isGhost);
 
     // Update level and experience
     const levelEl = document.getElementById('level');
@@ -174,16 +182,14 @@ function updateMobileHUD() {
 
     // Update barras de progreso
     if (miniHpBar) {
-        const hpPercent = (gameState.player.hp / gameState.player.maxHp) * 100;
-        miniHpBar.style.width = hpPercent + '%';
+        miniHpBar.style.width = barPercent(gameState.player.hp, gameState.player.maxHp) + '%';
+        miniHpBar.dataset.state = hpState(gameState.player.hp, gameState.player.maxHp);
     }
     if (miniManaBar) {
-        const manaPercent = (gameState.player.mana / gameState.player.maxMana) * 100;
-        miniManaBar.style.width = manaPercent + '%';
+        miniManaBar.style.width = barPercent(gameState.player.mana, gameState.player.maxMana) + '%';
     }
     if (miniExpBar) {
-        const expPercent = (currentExp / expToNext) * 100;
-        miniExpBar.style.width = expPercent + '%';
+        miniExpBar.style.width = barPercent(currentExp, expToNext) + '%';
     }
 
     // Update stats simples (Nivel, Oro, Mapa, Pos)
