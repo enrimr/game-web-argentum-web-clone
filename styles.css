@@ -2127,15 +2127,16 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         position: relative;
         width: 40px;
         height: 40px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 215, 0, 0.5);
-        background: rgba(255, 215, 0, 0.12);
+        border-radius: 5px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.1);
         color: #ffd700;
+        font-family: 'Courier New', monospace;
         font-size: 18px;
         line-height: 1;
         cursor: pointer;
     }
-    .hud-quick-btn:active { background: rgba(255, 215, 0, 0.3); }
+    .hud-quick-btn:active { background: rgba(255, 215, 0, 0.2); border-color: #ffd700; }
     .hud-badge {
         position: absolute;
         top: 4px;
@@ -2225,55 +2226,140 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     .mobile-spells-bar { position: static; padding: 3px 4px; border-width: 1px; gap: 4px; }
     .spell-page-btn { width: 32px; height: 20px; padding: 0; }
 
-    /* --- Controles táctiles sobre el mapa --- */
+    /* --- Consola de control: mismo lenguaje que la barra rápida
+       (panel negro, borde dorado 2px, ranuras cuadradas, Courier).
+       En vertical va acoplada abajo, al alcance del pulgar, sin tapar el mapa. --- */
     .touch-controls {
-        display: block;
-        position: absolute;
-        inset: 0;
+        order: 4;
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 8px;
         pointer-events: none;
-        z-index: 20;
+    }
+    .touch-panel {
+        pointer-events: auto;
+        background: rgba(0, 0, 0, 0.85);
+        border: 2px solid #ffd700;
+        border-radius: 6px;
+        padding: 5px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     }
     .touch-btn {
-        pointer-events: auto;
-        position: absolute;
+        position: relative;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        border-radius: 50%;
-        border: 2px solid rgba(255, 215, 0, 0.55);
-        background: rgba(0, 0, 0, 0.45);
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 18px;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 5px;
+        color: #ffd700;
+        font-family: 'Courier New', monospace;
         user-select: none;
         -webkit-user-select: none;
         touch-action: none;
         cursor: pointer;
+        transition: background 0.1s, border-color 0.1s, box-shadow 0.1s;
     }
-    .touch-btn.pressed { background: rgba(255, 215, 0, 0.45); transform: scale(0.94); }
+    .touch-btn.pressed {
+        background: rgba(255, 215, 0, 0.2);
+        border-color: #ffd700;
+        box-shadow: 0 0 8px rgba(255, 215, 0, 0.5), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
 
+    /* Cruceta: cruz de ranuras 3x3 con flechas doradas dibujadas en CSS */
     .touch-dpad {
-        position: absolute;
-        left: 10px;
-        bottom: 10px;
-        width: 138px;
-        height: 138px;
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(3, 44px);
+        gap: 3px;
     }
-    .touch-dpad .touch-btn { width: 46px; height: 46px; border-radius: 10px; }
-    .dpad-up { left: 46px; top: 0; }
-    .dpad-down { left: 46px; bottom: 0; }
-    .dpad-left { left: 0; top: 46px; }
-    .dpad-right { right: 0; top: 46px; }
+    .dpad-up { grid-area: 1 / 2; }
+    .dpad-left { grid-area: 2 / 1; }
+    .dpad-center { grid-area: 2 / 2; }
+    .dpad-right { grid-area: 2 / 3; }
+    .dpad-down { grid-area: 3 / 2; }
+    .dpad-arrow {
+        width: 0;
+        height: 0;
+        border-left: 7px solid transparent;
+        border-right: 7px solid transparent;
+        border-bottom: 10px solid currentColor;
+    }
+    .dpad-down .dpad-arrow { transform: rotate(180deg); }
+    .dpad-left .dpad-arrow { transform: rotate(-90deg); }
+    .dpad-right .dpad-arrow { transform: rotate(90deg); }
+    .dpad-center {
+        align-self: center;
+        justify-self: center;
+        width: 12px;
+        height: 12px;
+        transform: rotate(45deg);
+        border: 2px solid rgba(255, 215, 0, 0.5);
+        background: rgba(255, 215, 0, 0.12);
+    }
 
+    /* Acciones: ranuras como las del inventario, con nombre y tecla */
     .touch-actions {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        width: 130px;
-        height: 130px;
+        display: grid;
+        grid-template-columns: 52px 76px;
+        grid-template-rows: 1fr 1fr;
+        gap: 4px;
     }
-    .action-attack { right: 0; bottom: 0; width: 68px; height: 68px; font-size: 28px; border-color: #ef4444; }
-    .action-door { right: 76px; bottom: 6px; width: 48px; height: 48px; }
-    .action-shoot { right: 12px; bottom: 76px; width: 48px; height: 48px; }
+    .touch-actions .touch-btn { min-height: 52px; }
+    .action-door { grid-area: 1 / 1; }
+    .action-shoot { grid-area: 2 / 1; }
+    .action-attack {
+        grid-area: 1 / 2 / 3 / 3;
+        border-color: rgba(239, 68, 68, 0.7);
+        background: rgba(239, 68, 68, 0.15);
+    }
+    .action-attack.pressed { border-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+    .action-icon { font-size: 20px; line-height: 1; }
+    .action-attack .action-icon { font-size: 30px; }
+    .action-label {
+        margin-top: 3px;
+        font-size: 9px;
+        font-weight: bold;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.85);
+    }
+    .action-key {
+        position: absolute;
+        top: 1px;
+        right: 3px;
+        font-size: 8px;
+        font-weight: bold;
+        color: #ffd700;
+        opacity: 0.8;
+    }
+
+    /* En vertical el mapa no estira: el chat queda pegado debajo
+       y la consola baja al alcance del pulgar */
+    .game-area { flex: 0 1 auto; }
+
+    /* Pantallas bajas / horizontal: cruceta y acciones en columnas
+       laterales, el mapa y las barras en el centro, sin taparse */
+    @media (max-height: 560px) {
+        .game-container {
+            position: relative;
+            padding-left: calc(env(safe-area-inset-left, 0px) + 158px);
+            padding-right: calc(env(safe-area-inset-right, 0px) + 158px);
+        }
+        .game-area { flex: 1 1 auto; }
+        .touch-controls {
+            position: absolute;
+            left: calc(env(safe-area-inset-left, 0px) + 6px);
+            right: calc(env(safe-area-inset-right, 0px) + 6px);
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+            margin: 0;
+        }
+        .touch-dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
+    }
 
     /* Minimapa movido sobre el mapa (ver MobileControls) */
     .main-game > .minimap-container {
