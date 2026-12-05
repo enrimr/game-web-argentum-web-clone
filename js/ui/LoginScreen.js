@@ -221,7 +221,7 @@ export class LoginScreen {
                     
                     <div class="server-status">
                         <div id="statusIndicator" class="status-indicator status-online"></div>
-                        <span id="serverStatusText">Servidor online - 127 jugadores conectados</span>
+                        <span id="serverStatusText">Comprobando servidor...</span>
                     </div>
                 </div>
                 
@@ -1745,7 +1745,10 @@ export class LoginScreen {
             if (response.ok && data.success) {
                 this.isServerOnline = true;
                 statusIndicator.className = 'status-indicator status-online';
-                statusText.textContent = 'Servidor online - Conectado';
+                const n = Number.isFinite(data.onlinePlayers) ? data.onlinePlayers : null;
+                statusText.textContent = n === null
+                    ? 'Servidor online - Conectado'
+                    : `Servidor online - ${n} ${n === 1 ? 'jugador conectado' : 'jugadores conectados'}`;
             } else {
                 throw new Error('Servidor offline');
             }
