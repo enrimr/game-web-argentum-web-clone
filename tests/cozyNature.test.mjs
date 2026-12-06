@@ -32,3 +32,13 @@ assert.strictEqual(getCozyNatureSprite({}, mtn, M, 1, 1, 32), null);
 assert.strictEqual(getCozyNatureSprite({ cozyStones: [] }, mtn, G, 1, 1, 32), null);
 
 console.log('✅ cozyNature tests OK');
+
+// Altura de la montaña: borde 0, rodeada 1, interior profundo 2; en cuevas -1 (sin nieve)
+import { mountainElevation } from '../js/graphics/sprites/CozyNature.js';
+const big = Array.from({ length: 12 }, (_, y) => Array.from({ length: 30 }, (_, x) => (x >= 2 && x <= 10 && y >= 2 && y <= 10 ? M : G)));
+assert.strictEqual(mountainElevation(big, 2, 5), 0);
+assert.strictEqual(mountainElevation(big, 3, 5), 1);
+assert.strictEqual(mountainElevation(big, 6, 6), 2);
+const cave = Array.from({ length: 10 }, (_, y) => Array.from({ length: 10 }, (_, x) => (y === 5 ? U : M)));
+assert.strictEqual(mountainElevation(cave, 1, 1), -1);
+console.log('✅ mountainElevation OK');

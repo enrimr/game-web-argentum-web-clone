@@ -67,6 +67,11 @@ export function preloadAllMaps() {
         { id: 'mountain_pass_middle', path: 'js/world/maps/mountain_pass_middle.json' },
         { id: 'mountain_pass_upper', path: 'js/world/maps/mountain_pass_upper.json' },
         { id: 'mountain_peak', path: 'js/world/maps/mountain_peak.json' },
+        { id: 'volcano_crater', path: 'js/world/maps/volcano_crater.json' },
+
+        // ===== ZONA 4: COSTA Y DESIERTO =====
+        { id: 'sunny_coast', path: 'js/world/maps/sunny_coast.json' },
+        { id: 'desert_ruins', path: 'js/world/maps/desert_ruins.json' },
 
         // ===== MAZMORRAS =====
         { id: 'forest_cave', path: 'js/world/maps/forest_cave.json' },

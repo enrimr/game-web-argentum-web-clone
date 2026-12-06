@@ -286,6 +286,33 @@ export const MAP_CONFIG = {
         worldPosition: { x: 110, y: 20 },
         fileSource: 'mountain_peak.json'
     },
+    volcano_crater: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Ríos de lava, géiseres y obsidiana junto al paso de montaña.',
+        worldPosition: null,
+        fileSource: 'volcano_crater.json'
+    },
+    sunny_coast: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Playa con palmeras, conchas y arrecifes de coral al sur del bosque.',
+        worldPosition: null,
+        fileSource: 'sunny_coast.json'
+    },
+    desert_ruins: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Dunas, cactus y los muros caídos de una ciudad antigua.',
+        worldPosition: null,
+        fileSource: 'desert_ruins.json'
+    },
 
     // Mazmorras
     forest_cave: {
