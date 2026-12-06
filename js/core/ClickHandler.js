@@ -34,8 +34,9 @@ export function handleCanvasClick(event) {
     const canvas = document.getElementById('gameCanvas');
     const rect = canvas.getBoundingClientRect();
 
-    // Coordenadas del clic en el canvas, descontando las franjas de object-fit: contain
-    const point = canvasPointFromClient(event.clientX, event.clientY, rect, canvas.width, canvas.height);
+    // Coordenadas del clic en el canvas, según object-fit (contain: franjas; cover: recorte)
+    const fit = getComputedStyle(canvas).objectFit;
+    const point = canvasPointFromClient(event.clientX, event.clientY, rect, canvas.width, canvas.height, fit);
     if (!point.inside) return; // Toque en la franja negra: ignorar
     const screenX = point.x;
     const screenY = point.y;
