@@ -2375,14 +2375,61 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .main-game { height: 100%; }
         .main-game > .controls { display: none; }
         .chat-section { order: 0; position: relative; z-index: 2; background: rgba(8, 12, 24, 0.72); }
-        .mobile-bottom-bars { position: relative; z-index: 2; }
+        /* Inventario y hechizos: una sola fila pegada al borde inferior */
+        .mobile-bottom-bars {
+            position: fixed;
+            left: 6px;
+            right: 6px;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+            z-index: 2;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 4px;
+        }
         .mobile-bottom-bars > * { pointer-events: auto; }
-        /* Consola fija abajo, al alcance del pulgar */
+        .game-container { --bar-slot: min(32px, calc((100vw - 114px) / 10)); }
+        .inventory-bottom { flex: 0 1 auto; min-width: 0; }
+        .inventory-bottom .inventory,
+        .mobile-spells-bar { gap: 3px !important; }
+        /* 10 casillas (6 objetos + 4 hechizos) repartidas en el ancho libre:
+           ~114px se van en bordes, huecos y botones de página */
+        .inventory-bottom .item-slot,
+        .spell-slot {
+            width: var(--bar-slot) !important;
+            height: var(--bar-slot) !important;
+            min-height: var(--bar-slot) !important;
+            font-size: 13px;
+        }
+        .inventory-bottom { display: flex; align-items: center; gap: 3px; }
+        .inventory-bottom .inventory-pagination,
+        .spells-pagination {
+            display: flex !important;
+            flex-direction: column;
+            gap: 2px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+        }
+        .inventory-bottom .page-indicator { display: none !important; }
+        .inventory-bottom .inv-page-btn,
+        .spell-page-btn {
+            width: 22px;
+            height: calc((var(--bar-slot) - 2px) / 2) !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-sizing: border-box;
+            font-size: 9px !important;
+            line-height: 1;
+        }
+        .mobile-spells-container { flex: 0 0 auto; gap: 3px; }
+        /* Consola fija justo encima de la fila de barras (casilla + 3px·2 + bordes) */
         .touch-controls {
             position: fixed;
             left: 6px;
             right: 6px;
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+            bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar-slot) + 22px);
             z-index: 2;
             margin: 0;
         }
