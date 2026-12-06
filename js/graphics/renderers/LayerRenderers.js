@@ -12,6 +12,7 @@ import { getTileSprite } from './SpriteHelpers.js';
 import { sprites } from './RendererCore.js';
 import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.js';
 import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/CozyObjects.js';
+import { getCozyNatureSprite } from '../sprites/CozyNature.js';
 import { layerVisibility } from './RendererCore.js';
 
 const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -101,7 +102,8 @@ export function renderMap(camera, ctx) {
                     if (buildingFound) continue;
                 }
 
-                const sprite = getCozyBaseSprite(sprites, tile, worldX, worldY) ||
+                const sprite = getCozyNatureSprite(sprites, gameState.map, tile, worldX, worldY, TILE_SIZE) ||
+                    getCozyBaseSprite(sprites, tile, worldX, worldY) ||
                     (tile === TILES.FACADE && getCozyHouseSprite(gameState, tile, worldX, worldY, TILE_SIZE)) ||
                     getTileSprite(tile);
 
