@@ -2342,18 +2342,51 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
        y la consola baja al alcance del pulgar */
     .game-area { flex: 0 1 auto; }
 
-    /* Vertical: el canvas es más alto que ancho (13x15 casillas, ver config.js).
-       Ocupa todo el ancho, borde fino, y deja sitio a chat, barras y consola. */
+    /* Vertical: el mapa ocupa TODA la pantalla, detrás de la interfaz.
+       La vista tiene la proporción de la pantalla (ver getViewportTiles en config.js)
+       y object-fit: cover elimina cualquier franja. HUD, chat, barras y consola
+       flotan encima; los huecos entre ellos dejan pasar el toque al mapa. */
     @media (orientation: portrait) {
-        .game-container { padding-left: 4px; padding-right: 4px; gap: 4px; }
-        #gameCanvas {
-            aspect-ratio: auto;
-            width: 100%;
-            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 330px);
-            border-width: 1px;
-            border-radius: 6px;
+        .game-container {
+            position: relative;
+            padding: calc(env(safe-area-inset-top, 0px) + 58px) 6px calc(env(safe-area-inset-bottom, 0px) + 6px);
+            gap: 6px;
+            overflow: hidden;
         }
-        body .main-game > .minimap-container { width: 30%; max-width: 130px; top: 6px; right: 6px; opacity: 0.9; }
+        #gameCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            width: 100vw;
+            height: 100dvh;
+            max-height: none;
+            aspect-ratio: auto;
+            object-fit: cover;
+            border: none;
+            border-radius: 0;
+            pointer-events: auto;
+        }
+        /* Capas sobre el mapa: no bloquean el toque salvo en sus propios paneles */
+        .game-area,
+        .main-game,
+        .mobile-bottom-bars,
+        .touch-controls { pointer-events: none; }
+        .game-area { order: 1; flex: 1 1 auto; position: relative; z-index: 1; }
+        .main-game { height: 100%; }
+        .main-game > .controls { display: none; }
+        .chat-section { order: 0; position: relative; z-index: 2; background: rgba(8, 12, 24, 0.72); }
+        .mobile-bottom-bars { position: relative; z-index: 2; }
+        .mobile-bottom-bars > * { pointer-events: auto; }
+        .touch-controls { position: relative; z-index: 2; margin-top: 0; }
+        .touch-panel { background: rgba(0, 0, 0, 0.72); }
+        body .main-game > .minimap-container {
+            pointer-events: auto;
+            width: 30%;
+            max-width: 130px;
+            top: 0;
+            right: 0;
+            opacity: 0.9;
+        }
     }
 
     /* Pantallas bajas / horizontal: cruceta y acciones en columnas

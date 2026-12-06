@@ -19,15 +19,26 @@ export const SERVER_CONFIG = {
 };
 
 // ==================== VISTA DEL MAPA EN MÓVIL ====================
-// En un móvil en vertical la vista de 20x13 casillas (apaisada) quedaba como una
-// franja pequeña. Ahí se muestran menos casillas y más altas para que el mapa
-// ocupe más pantalla y cada casilla se vea más grande.
+// En un móvil en vertical el mapa ocupa toda la pantalla (los controles van encima).
+// Se muestran MOBILE_PORTRAIT_COLUMNS casillas de ancho y tantas filas como pide
+// la proporción de la pantalla, así el canvas la llena sin franjas negras.
 export const DESKTOP_VIEWPORT = { width: 20, height: 13 };
-export const MOBILE_PORTRAIT_VIEWPORT = { width: 13, height: 15 };
+export const MOBILE_PORTRAIT_COLUMNS = 11;
+const MOBILE_MIN_ROWS = 13;
+const MOBILE_MAX_ROWS = 40; // = MAP_HEIGHT
 
 export function getViewportTiles(win = (typeof window !== 'undefined' ? window : undefined)) {
     const mobilePortrait = !!win?.matchMedia?.('(max-width: 768px) and (orientation: portrait)')?.matches;
-    return mobilePortrait ? MOBILE_PORTRAIT_VIEWPORT : DESKTOP_VIEWPORT;
+    if (!mobilePortrait) return DESKTOP_VIEWPORT;
+    const w = win.innerWidth || 390;
+    const h = win.innerHeight || 844;
+    // ceil: el canvas queda un poco más alto que la pantalla y object-fit: cover recorta
+    // como mucho media casilla arriba/abajo en vez de dejar franjas a los lados.
+    const rows = Math.ceil(MOBILE_PORTRAIT_COLUMNS * h / w);
+    return {
+        width: MOBILE_PORTRAIT_COLUMNS,
+        height: Math.max(MOBILE_MIN_ROWS, Math.min(MOBILE_MAX_ROWS, rows)),
+    };
 }
 
 const VIEWPORT_TILES = getViewportTiles();
