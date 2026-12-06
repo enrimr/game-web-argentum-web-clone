@@ -4,7 +4,8 @@ import assert from 'assert';
 import fs from 'fs';
 import { canvasPointFromClient } from '../js/core/CanvasPoint.js';
 import {
-    isMobileViewport, setVirtualKey, releaseAllDirections, DPAD_KEYS, ACTION_KEYS
+    isMobileViewport, setVirtualKey, releaseAllDirections, DPAD_KEYS, ACTION_KEYS,
+    toggleTouchControls, loadTouchControlsHidden, TOUCH_HIDDEN_KEY
 } from '../js/ui/MobileControls.js';
 
 // --- Toque sobre canvas con object-fit: contain (franjas negras arriba/abajo) ---
@@ -33,6 +34,29 @@ setVirtualKey('ArrowLeft', true, keys);
 assert.strictEqual(keys.ArrowUp, true);
 releaseAllDirections(keys);
 assert.ok(!keys.ArrowUp && !keys.ArrowLeft, 'ninguna dirección queda pulsada');
+
+// --- Ajuste: ocultar controles táctiles (persistente) ---
+{
+    const cls = new Set();
+    const label = { textContent: '' };
+    const fakeDoc = {
+        body: { classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), contains: c => cls.has(c) } },
+        querySelector: () => label
+    };
+    const store = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+    assert.strictEqual(loadTouchControlsHidden(store), false, 'visibles por defecto');
+    assert.strictEqual(toggleTouchControls(fakeDoc, undefined, store), true);
+    assert.ok(cls.has('touch-controls-hidden'));
+    assert.strictEqual(store.d[TOUCH_HIDDEN_KEY], '1');
+    assert.strictEqual(label.textContent, 'Mostrar controles');
+    assert.strictEqual(loadTouchControlsHidden(store), true, 'se recuerda');
+    assert.strictEqual(toggleTouchControls(fakeDoc, undefined, store), false);
+    assert.ok(!cls.has('touch-controls-hidden'));
+    assert.strictEqual(label.textContent, 'Ocultar controles');
+}
+const css0 = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+assert.ok(/body\.touch-controls-hidden \.touch-controls\s*\{\s*display: none/.test(css0));
+assert.ok(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('id="menuTouchControlsBtn"'));
 
 assert.ok(isMobileViewport(390));
 assert.ok(!isMobileViewport(1280));

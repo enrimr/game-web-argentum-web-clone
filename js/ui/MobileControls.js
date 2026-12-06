@@ -53,6 +53,8 @@ export function initMobileControls(doc = document) {
     const mainGame = doc.querySelector('.main-game');
     if (!container || !mainGame || doc.querySelector('.touch-controls')) return;
 
+    applyTouchControlsHidden(doc, loadTouchControlsHidden());
+
     const wrap = doc.createElement('div');
     wrap.className = 'touch-controls';
     wrap.innerHTML = DPAD_HTML;
@@ -142,4 +144,31 @@ export function notifyMobileChat(doc = document) {
     const badge = doc.getElementById('hudChatBadge');
     if (badge) badge.hidden = false;
     return true;
+}
+
+/** Ajuste persistente: ocultar la consola táctil (cruceta + acciones) */
+export const TOUCH_HIDDEN_KEY = 'touchControlsHidden';
+
+function defaultStorage() {
+    try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; }
+}
+
+export function loadTouchControlsHidden(storage = defaultStorage()) {
+    try { return !!storage && storage.getItem(TOUCH_HIDDEN_KEY) === '1'; } catch (_) { return false; }
+}
+
+export function applyTouchControlsHidden(doc = document, hidden) {
+    doc.body.classList.toggle('touch-controls-hidden', !!hidden);
+    const label = doc.querySelector('#menuTouchControlsBtn .menu-touch-label');
+    if (label) label.textContent = hidden ? 'Mostrar controles' : 'Ocultar controles';
+    if (hidden) releaseAllDirections();
+    return !!hidden;
+}
+
+/** Alterna (o fuerza) la visibilidad y la guarda */
+export function toggleTouchControls(doc = document, force, storage = defaultStorage()) {
+    const hidden = force !== undefined ? !!force : !doc.body.classList.contains('touch-controls-hidden');
+    applyTouchControlsHidden(doc, hidden);
+    try { if (storage) storage.setItem(TOUCH_HIDDEN_KEY, hidden ? '1' : '0'); } catch (_) { /* noop */ }
+    return hidden;
 }

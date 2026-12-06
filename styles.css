@@ -2377,7 +2377,15 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .chat-section { order: 0; position: relative; z-index: 2; background: rgba(8, 12, 24, 0.72); }
         .mobile-bottom-bars { position: relative; z-index: 2; }
         .mobile-bottom-bars > * { pointer-events: auto; }
-        .touch-controls { position: relative; z-index: 2; margin-top: 0; }
+        /* Consola fija abajo, al alcance del pulgar */
+        .touch-controls {
+            position: fixed;
+            left: 6px;
+            right: 6px;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+            z-index: 2;
+            margin: 0;
+        }
         .touch-panel { background: rgba(0, 0, 0, 0.72); }
         body .main-game > .minimap-container {
             pointer-events: auto;
@@ -2427,3 +2435,6 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     .menu-item { padding: 12px; font-size: 14px; font-family: inherit; min-height: 48px; text-align: left; }
     .menu-item-exit { grid-column: 1 / -1; border-color: rgba(239, 68, 68, 0.6); }
 }
+
+/* Ajuste: controles táctiles ocultos (menú → Ocultar controles) */
+body.touch-controls-hidden .touch-controls { display: none !important; }

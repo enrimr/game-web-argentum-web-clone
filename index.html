@@ -334,6 +334,10 @@
                         <span class="menu-icon">🔊</span>
                         <span>Efectos on/off</span>
                     </button>
+                    <button id="menuTouchControlsBtn" onclick="toggleTouchControls(); closeMobileMenu();" class="menu-item">
+                        <span class="menu-icon">🎮</span>
+                        <span class="menu-touch-label">Ocultar controles</span>
+                    </button>
                     <button onclick="closeMobileMenu(); document.getElementById('exitGameButton')?.click();" class="menu-item menu-item-exit">
                         <span class="menu-icon">🚪</span>
                         <span>Salir del juego</span>
@@ -351,7 +355,8 @@
         import { toggleWorldMap } from './js/ui/WorldMap.js';
         import { toggleMapEditor } from './js/ui/MapEditor.js';
         import { toggleSpellsPanel } from './js/ui/SpellsUI.js';
-        import { initMobileControls, notifyMobileChat, toggleMobileChat } from './js/ui/MobileControls.js';
+        import { initMobileControls, notifyMobileChat, toggleMobileChat, toggleTouchControls } from './js/ui/MobileControls.js';
+        window.toggleTouchControls = () => toggleTouchControls();
         import { toggleSkillsPanel } from './js/ui/SkillsPanel.js';
 
         // Initialize preloader UI elements
