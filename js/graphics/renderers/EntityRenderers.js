@@ -16,6 +16,7 @@ import { drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
+import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -35,7 +36,7 @@ export function renderPlayer(camera, ctx) {
     const playerSprite = getAnimatedPlayerSprite();
 
     // Draw the base sprite
-    ctx.drawImage(playerSprite, playerScreenPos.x, playerScreenPos.y);
+    drawOutlinedSprite(ctx, playerSprite, playerScreenPos.x, playerScreenPos.y, TILE_SIZE);
     
     // Draw equipment layers (armor, helmet, weapon, shield)
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
@@ -51,7 +52,7 @@ export function renderPlayer(camera, ctx) {
         ctx.fillStyle = '#60a5fa'; // Blue color for player
         ctx.font = 'bold 10px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(gameState.player.name, playerScreenPos.x + TILE_SIZE/2, playerScreenPos.y + TILE_SIZE + 10);
+        drawOutlinedText(ctx, gameState.player.name, playerScreenPos.x + TILE_SIZE/2, playerScreenPos.y + TILE_SIZE + 10);
     }
 }
 
@@ -100,7 +101,7 @@ export function renderBots(camera, ctx) {
             
             if (playerSprite) {
                 // Draw base character sprite (ghost sprite ya tiene su propio estilo)
-                ctx.drawImage(playerSprite, screenPos.x, screenPos.y);
+                drawOutlinedSprite(ctx, playerSprite, screenPos.x, screenPos.y, TILE_SIZE);
                 
                 // Draw equipment layers (armor, helmet, weapon, shield) - only if not a ghost
                 if (bot.equipment && !bot.isGhost) {
@@ -117,19 +118,19 @@ export function renderBots(camera, ctx) {
                 }
                 ctx.font = 'bold 10px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(bot.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, bot.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 
                 // Draw faction below the name with color from faction system
                 if (bot.faction) {
                     ctx.fillStyle = factionColor;
                     ctx.font = '8px monospace';
-                    ctx.fillText(`<${bot.faction}>`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 20);
+                    drawOutlinedText(ctx, `<${bot.faction}>`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 20);
                 }
                 
                 // Draw level indicator below the faction
                 ctx.fillStyle = '#22c55e'; // Green for level
                 ctx.font = '8px monospace';
-                ctx.fillText(`Lv.${bot.level}`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 30);
+                drawOutlinedText(ctx, `Lv.${bot.level}`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 30);
             }
         }
     }
@@ -159,13 +160,13 @@ export function renderNPCs(camera, ctx) {
             const screenPos = worldToScreen(npc.x, npc.y);
             const npcSprite = sprites[npc.sprite];
             if (npcSprite) {
-                ctx.drawImage(npcSprite, screenPos.x, screenPos.y);
+                drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE);
 
                 // Draw NPC name below sprite
                 ctx.fillStyle = '#fbbf24';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 
                 // Guardia paralizado (online): aura azul y etiqueta
                 if (isGuardParalyzed(npc)) {
@@ -194,7 +195,7 @@ function drawParalyzedEffect(screenPos, ctx) {
     ctx.fillStyle = '#93c5fd';
     ctx.font = 'bold 9px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('PARALIZADO', screenPos.x + TILE_SIZE / 2, screenPos.y - 3);
+    drawOutlinedText(ctx, 'PARALIZADO', screenPos.x + TILE_SIZE / 2, screenPos.y - 3);
     ctx.restore();
 }
 
@@ -219,7 +220,7 @@ export function renderEnemies(camera, ctx) {
             // Choose sprite based on enemy type
             const enemySprite = getEnemySprite(enemy.type);
 
-            ctx.drawImage(enemySprite, screenPos.x, screenPos.y);
+            drawOutlinedSprite(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE);
 
             // Draw enemy health bar
             renderHealthBar(screenPos.x, screenPos.y, enemy.hp, enemy.maxHp, ctx);
@@ -399,13 +400,13 @@ export function renderSyncedNPCs(camera, ctx) {
                 // Usar sprite de NPC estándar
                 const npcSprite = sprites.npc || sprites.player;
                 if (npcSprite) {
-                    ctx.drawImage(npcSprite, screenPos.x, screenPos.y);
+                    drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE);
                 }
             } else if (enemyType) {
                 // Usar sprite de enemigo
                 const enemySprite = getEnemySprite(enemyType);
                 if (enemySprite) {
-                    ctx.drawImage(enemySprite, screenPos.x, screenPos.y);
+                    drawOutlinedSprite(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE);
                 }
             }
             
@@ -417,7 +418,7 @@ export function renderSyncedNPCs(camera, ctx) {
                 ctx.fillStyle = '#fbbf24';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
             }
         }
     }
