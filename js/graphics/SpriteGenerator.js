@@ -5,6 +5,7 @@
 
 import { createSprite } from './sprites/SpriteCore.js';
 import { generateTerrainSprites } from './sprites/TerrainSprites.js';
+import { generateCozyTerrainSprites } from './sprites/CozyTerrain.js';
 import { generateBuildingSprites } from './sprites/BuildingSprites.js';
 import { generateCharacterSprites } from './sprites/CharacterSprites.js';
 import { generateEnemySprites } from './sprites/EnemySprites.js';
@@ -18,6 +19,7 @@ export function generateAllSprites(TILE_SIZE) {
     // Combina todos los sprites generados en un solo objeto
     return {
         ...generateTerrainSprites(TILE_SIZE),
+        ...generateCozyTerrainSprites(TILE_SIZE),
         ...generateBuildingSprites(TILE_SIZE),
         ...generateCharacterSprites(TILE_SIZE),
         ...generateEnemySprites(TILE_SIZE),
