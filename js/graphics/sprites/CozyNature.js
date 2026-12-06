@@ -27,6 +27,21 @@ export const NATURE_PALETTE = {
     flag: '#a39a88', flagLight: '#b5ad9b', flagDark: '#958c7a', mortar: '#7d7464',
     wallTop: '#2e2d33', wallTopLight: '#3a3940', brick: '#6b6775', brickLight: '#827d8c', brickDark: '#57535f', brickMortar: '#3f3c46',
     plank: '#a9763f', plankLight: '#c99a5e', plankDark: '#7a5129', rail: '#6e4526',
+    snow: '#eef3f6', snowShade: '#c8d4de', snowEdge: '#9fb0bf',
+    alpine: '#8fae5a', alpineDark: '#6c8c45',
+    // Costa
+    sand: '#e8d49a', sandDark: '#d4bc7e', sandLight: '#f4e6b8',
+    shell: ['#8a5a4a', '#e9a98f', '#f6cdb8', '#fff0e4'],
+    coral: ['#7a2e3e', '#d9566b', '#f08a8f', '#ffc2b8'], coralB: ['#7a4a1e', '#e0893a', '#f5b25a', '#ffe0a0'],
+    palmTrunk: ['#5a3c22', '#8a6038', '#b08452'], palmLeaf: ['#2f6b34', '#4f9a3e', '#7cc25a', '#a8dc7a'],
+    cactus: ['#2e5a2e', '#4f8c3f', '#74b356', '#a6d67e'],
+    // Volcán
+    basalt: ['#17141a', '#2c2830', '#433d47', '#5e5662', '#7a7280'],
+    obsidian: ['#0b0a12', '#1b1828', '#2e2a44', '#5d5888', '#b8b4f0'],
+    lava: ['#7a1a0c', '#c2350f', '#ec6a17', '#ffa531', '#ffe27a'],
+    crust: '#3a2420', crustLight: '#55352c',
+    steam: 'rgba(240,244,248,0.55)', steamLight: 'rgba(255,255,255,0.75)',
+    pool: '#5fb8c9', poolLight: '#a9e4ec',
 };
 const NP = NATURE_PALETTE;
 
@@ -149,6 +164,18 @@ export function generateCozyNatureSprites(TILE_SIZE) {
         ashVariants: v3((g, i) => speckled(g, 730 + i, NP.ash, NP.ashDark, NP.ashLight, 1)),
         flagVariants: v3((g, i) => paintFlagstones(g, 740 + i)),
         cozyColumn: gridSprite(TILE_SIZE, paintColumn),
+        // Costa, desierto y volcán
+        duneVariants: v3((g, i) => paintDune(g, 760 + i)),
+        lavaVariants: v3((g, i) => paintLava(g, 770 + i)),
+        cozyShells: v3((g, i) => paintShell(g, 780 + i)),
+        cozyCorals: v3((g, i) => paintCoral(g, 790 + i)),
+        cozyPalms: [0, 1].map(i => gridSprite(TILE_SIZE, g => paintPalm(g, i))),
+        cozyCacti: [0, 1].map(i => gridSprite(TILE_SIZE, g => paintCactus(g, i))),
+        cozyBasalt: v3((g, i) => paintBoulder(g, NP.basalt, BOULDER_SHAPES[i], 800 + i, false)),
+        cozyObsidian: v3((g, i) => paintObsidian(g, 810 + i)),
+        cozyGeyser: gridSprite(TILE_SIZE, paintGeyser),
+        cozyVolcano: gridSprite(TILE_SIZE, paintVolcano),
+        cozyRuins: [0, 1].map(i => gridSprite(TILE_SIZE, g => paintRuins(g, 820 + i))),
     };
 }
 
@@ -192,6 +219,226 @@ function paintColumn(g) {
     band(0, 3, 2, 14);   // capitel
     band(12, 15, 2, 14); // basa
     g[7][9] = g[8][9] = outline; // desconchón
+}
+
+// ── Costa, desierto y volcán ────────────────────────────────────────────────
+
+const inGrid = (x, y) => x >= 0 && y >= 0 && x < ART && y < ART;
+const put = (g, x, y, c) => { if (inGrid(x, y)) g[y][x] = c; };
+
+/** Contorno de 1 px alrededor de lo pintado con `pred` */
+function outlineWhere(g, pred, color) {
+    const add = [];
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (pred(x, y)) continue;
+        if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => inGrid(x + dx, y + dy) && pred(x + dx, y + dy))) add.push([x, y]);
+    }
+    for (const [x, y] of add) g[y][x] = color;
+}
+
+/** Duna: arena con ondas de viento (cresta clara, sombra debajo) */
+function paintDune(g, seed) {
+    speckled(g, seed, PALETTE.sand, PALETTE.sandDark, PALETTE.sandLight, 0);
+    // Una o dos ondas suaves por casilla, rotas a trozos para que no formen rejilla
+    for (let k = 0; k < 2; k++) {
+        const y0 = 4 + k * 7 + Math.floor(hash2(k, 0, seed) * 3);
+        for (let x = 0; x < ART; x++) {
+            if (hash2(x >> 2, k, seed + 2) < 0.3) continue;
+            const y = y0 + Math.round(Math.sin((x + hash2(k, 1, seed) * 8) / 3) * 1.2);
+            put(g, x, y, PALETTE.sandLight); put(g, x, y + 1, PALETTE.sandDark);
+        }
+    }
+}
+
+/** Lava: placas de costra oscura flotando sobre roca fundida con brillos */
+function paintLava(g, seed) {
+    const [deep, red, orange, yellow, white] = NP.lava;
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        const n = (hash2(x >> 1, y >> 1, seed) + hash2((x + 1) >> 2, (y + 3) >> 2, seed + 1)) / 2;
+        g[y][x] = n < 0.18 ? NP.crust : n < 0.26 ? NP.crustLight : n < 0.42 ? red : n < 0.7 ? orange : n < 0.86 ? yellow : white;
+        if (n >= 0.26 && n < 0.3) g[y][x] = deep;
+    }
+    // Burbujas
+    for (let k = 0; k < 2; k++) {
+        const x = 2 + Math.floor(hash2(k, 5, seed) * 11), y = 2 + Math.floor(hash2(5, k, seed) * 11);
+        put(g, x, y, white); put(g, x + 1, y, yellow); put(g, x, y + 1, orange);
+    }
+}
+
+function paintShell(g, seed) {
+    const [outline, dark, mid, light] = NP.shell;
+    const cx = 5 + Math.floor(hash2(1, 0, seed) * 6), cy = 6 + Math.floor(hash2(0, 1, seed) * 5);
+    // Concha en abanico (semicírculo con nervios) y una estrella o caracola pequeña
+    const inShell = (x, y) => y <= cy + 2 && y >= cy - 2 && Math.hypot((x - cx) / 3.4, (y - cy - 2) / 4.2) <= 1;
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (!inShell(x, y)) continue;
+        g[y][x] = (x - cx) % 2 === 0 ? dark : y < cy ? light : mid;
+    }
+    put(g, cx, cy + 3, mid); put(g, cx - 1, cy + 3, dark); put(g, cx + 1, cy + 3, dark);
+    outlineWhere(g, (x, y) => inShell(x, y) || (y === cy + 3 && Math.abs(x - cx) <= 1), outline);
+    for (let x = cx - 2; x <= cx + 2; x++) put(g, x, cy + 4, 'rgba(0,0,0,0.18)');
+    const sx = (cx + 7) % 13 + 1, sy = (cy + 6) % 12 + 2;
+    if (Math.abs(sx - cx) > 4 || Math.abs(sy - cy) > 4) {
+        put(g, sx, sy, light); put(g, sx + 1, sy, mid); put(g, sx, sy + 1, dark);
+    }
+}
+
+function paintCoral(g, seed) {
+    const pal = hash2(0, 0, seed) < 0.5 ? NP.coral : NP.coralB;
+    const [outline, dark, mid, light] = pal;
+    const mark = makeGrid();
+    // Ramas que suben desde la base y se bifurcan
+    const branch = (x, y, len, dir) => {
+        for (let i = 0; i < len; i++) {
+            if (!inGrid(x, y)) return;
+            mark[y][x] = true;
+            if (inGrid(x + 1, y)) mark[y][x + 1] = true;
+            y--; if (hash2(x, y, seed) < 0.45) x += dir;
+            if (i === Math.floor(len / 2) && len > 4) branch(x - dir, y, len - i - 1, -dir);
+        }
+    };
+    branch(5, 13, 9, -1); branch(9, 13, 10, 1);
+    if (hash2(1, 1, seed) < 0.6) branch(12, 13, 6, 1);
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (!mark[y][x]) continue;
+        const tip = !(mark[y - 1] && mark[y - 1][x]);
+        g[y][x] = tip ? light : (mark[y][x - 1] ? mid : dark);
+    }
+    outlineWhere(g, (x, y) => mark[y][x], outline);
+}
+
+function paintPalm(g, v) {
+    const [tOut, tDark, tLight] = NP.palmTrunk;
+    const [lOut, lDark, lMid, lLight] = NP.palmLeaf;
+    // Sombra en la arena
+    for (let x = 4; x <= 11; x++) put(g, x + (v ? 1 : 0), 15, 'rgba(0,0,0,0.2)');
+    // Tronco curvo y anillado
+    const lean = v ? 1 : -1;
+    let tx = 8, top = 4;
+    for (let y = 14; y >= top; y--) {
+        if (y < 11 && y % 3 === 0) tx += lean;
+        put(g, tx - 1, y, tOut); put(g, tx, y, y % 2 ? tDark : tLight); put(g, tx + 1, y, y % 2 ? tLight : tDark); put(g, tx + 2, y, tOut);
+    }
+    // Frondas: cinco hojas que caen desde la copa
+    const cx = tx + 0.5, cy = top;
+    const leaves = [[-1, -0.35], [1, -0.35], [-1, 0.2], [1, 0.2], [-0.35, -1], [0.4, -1]];
+    const leaf = makeGrid();
+    for (const [dx, dy] of leaves) {
+        for (let i = 0; i <= 5; i++) {
+            const x = Math.round(cx + dx * i), y = Math.round(cy + dy * i + (i * i) / 12);
+            for (const [ox, oy] of [[0, 0], [0, 1], [1, 0]]) if (inGrid(x + ox, y + oy)) leaf[y + oy][x + ox] = i < 3 ? 2 : i < 5 ? 1 : 3;
+        }
+    }
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (leaf[y][x]) g[y][x] = leaf[y][x] === 2 ? lLight : leaf[y][x] === 1 ? lMid : lDark;
+    }
+    outlineWhere(g, (x, y) => !!leaf[y][x], lOut);
+    // Cocos
+    put(g, Math.round(cx) - 1, cy + 1, tOut); put(g, Math.round(cx) + 1, cy + 1, tDark);
+}
+
+function paintCactus(g, v) {
+    const [outline, dark, mid, light] = NP.cactus;
+    const mark = makeGrid();
+    const rect = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inGrid(x, y)) mark[y][x] = true; };
+    rect(6, 3, 9, 14);                       // tallo
+    if (v === 0) { rect(2, 6, 3, 10); rect(3, 10, 6, 11); rect(12, 4, 13, 8); rect(9, 8, 12, 9); }
+    else { rect(11, 5, 12, 9); rect(9, 9, 11, 10); }
+    for (let x = 4; x <= 11; x++) put(g, x + 1, 15, 'rgba(0,0,0,0.2)');
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (!mark[y][x]) continue;
+        const leftEdge = !(mark[y][x - 1]), rightEdge = !(mark[y][x + 1]);
+        g[y][x] = leftEdge ? light : rightEdge ? dark : (x + y) % 3 === 0 ? dark : mid;
+    }
+    outlineWhere(g, (x, y) => mark[y][x], outline);
+    // Espinas y una flor
+    for (let y = 5; y < 14; y += 3) { put(g, 5, y, '#f4e6b8'); put(g, 10, y + 1, '#f4e6b8'); }
+    put(g, 7, 2, '#f07aa0'); put(g, 8, 2, '#ffb0c8');
+}
+
+function paintObsidian(g, seed) {
+    // Esquirlas afiladas: triángulos negros con reflejos violetas
+    const [outline, dark, mid, light, shine] = NP.obsidian;
+    const mark = makeGrid();
+    const shard = (bx, w, h) => {
+        for (let y = 0; y < h; y++) {
+            const half = Math.max(0, Math.round((w / 2) * (y / h)));
+            for (let x = bx - half; x <= bx + half; x++) if (inGrid(x, 14 - h + y)) mark[14 - h + y][x] = x < bx ? 1 : 2;
+        }
+    };
+    shard(5 + Math.floor(hash2(0, 1, seed) * 2), 6, 9 + Math.floor(hash2(1, 0, seed) * 3));
+    shard(10, 6, 7 + Math.floor(hash2(2, 0, seed) * 3));
+    if (hash2(3, 3, seed) < 0.6) shard(13, 3, 4);
+    for (let x = 2; x <= 14; x++) put(g, x, 15, 'rgba(0,0,0,0.25)');
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (!mark[y][x]) continue;
+        g[y][x] = mark[y][x] === 1 ? (hash2(x, y, seed) < 0.15 ? light : mid) : dark;
+    }
+    outlineWhere(g, (x, y) => !!mark[y][x], outline);
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (mark[y][x] === 1 && mark[y - 1] && !mark[y - 1][x]) g[y][x] = shine;
+    }
+}
+
+function paintGeyser(g) {
+    const [outline, dark, mid, light] = NP.stone;
+    // Brocal de piedra con agua caliente y una columna de vapor
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        const d = Math.hypot((x + 0.5 - 8) / 6, (y + 0.5 - 11) / 3.6);
+        if (d <= 1) g[y][x] = d > 0.98 ? outline : d > 0.7 ? (y < 11 ? light : mid) : d > 0.55 ? dark : (hash2(x, y, 5) < 0.2 ? NP.poolLight : NP.pool);
+    }
+    for (let x = 3; x <= 13; x++) put(g, x, 15, 'rgba(0,0,0,0.2)');
+    const puff = (cx, cy, r, c) => {
+        for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r) g[y][x] = c;
+    };
+    puff(8, 8, 2.2, NP.steam); puff(7, 5, 2.6, NP.steam); puff(9, 2, 2.4, NP.steam);
+    puff(7.4, 4.4, 1.2, NP.steamLight); puff(8.6, 1.6, 1, NP.steamLight);
+}
+
+function paintVolcano(g) {
+    // Cono de basalto con cráter de lava y humo
+    const [outline, dark, mid, light] = NP.basalt;
+    const [, red, orange, yellow] = NP.lava;
+    for (let y = 3; y < ART; y++) {
+        const half = 2 + (y - 3) * 0.55;
+        for (let x = 0; x < ART; x++) {
+            const dx = x + 0.5 - 8;
+            if (Math.abs(dx) > half) continue;
+            let c = dx < -half * 0.3 ? light : dx > half * 0.4 ? dark : mid;
+            if (Math.abs(dx) > half - 1) c = outline;
+            // Coladas de lava por la ladera
+            if ((Math.abs(dx - 1.5 - (y - 4) * 0.2) < 0.6 && y < 12) || (Math.abs(dx + 2 + (y - 6) * 0.25) < 0.6 && y > 6 && y < 11)) c = y < 8 ? yellow : orange;
+            g[y][x] = c;
+        }
+    }
+    for (let x = 6; x <= 10; x++) { put(g, x, 3, x === 6 || x === 10 ? outline : red); put(g, x, 4, x === 6 || x === 10 ? mid : orange); }
+    put(g, 8, 3, yellow);
+    for (let x = 0; x < ART; x++) if (g[15][x]) g[15][x] = outline;
+    put(g, 7, 1, NP.steam); put(g, 8, 1, NP.steam); put(g, 9, 0, NP.steam); put(g, 8, 2, 'rgba(60,50,50,0.5)');
+}
+
+function paintRuins(g, seed) {
+    const [outline, dark, mid, light, shine] = NP.stone;
+    // Lienzo de muro derruido: sillares con perfil superior roto y musgo
+    const topAt = x => 4 + Math.floor(hash2(x >> 1, 0, seed) * 6);
+    for (let x = 0; x < ART; x++) {
+        const t = topAt(x);
+        for (let y = t; y < 14; y++) {
+            const row = Math.floor((y - 2) / 3), off = row % 2 ? 2 : 0;
+            const joint = (y - 2) % 3 === 2 || (x + off) % 5 === 4;
+            let c = joint ? dark : hash2(x, y, seed) < 0.12 ? light : mid;
+            if (y === t) c = shine; else if (y === t + 1) c = light;
+            if (y === 13) c = dark;
+            g[y][x] = c;
+        }
+        put(g, x, 14, 'rgba(0,0,0,0.22)');
+        // Musgo en lo alto
+        if (hash2(x, 3, seed) < 0.35) put(g, x, t, NP.moss);
+    }
+    outlineWhere(g, (x, y) => y < 14 && y >= topAt(x), outline);
+    // Cascotes caídos al pie
+    const rx = 2 + Math.floor(hash2(9, 9, seed) * 11);
+    put(g, rx, 14, light); put(g, rx + 1, 14, mid); put(g, rx, 15, outline); put(g, rx + 1, 15, outline);
 }
 
 // ── Elección del suelo bajo un elemento ─────────────────────────────────────
@@ -274,8 +521,99 @@ function southDepth(shape, x, y) {
     return y + d + 1 >= ART && shape.isIn(x, ART) ? Infinity : d;
 }
 
-export function getMountainSprite(mask, v, TILE_SIZE) {
-    return cached(`mtn:${mask}:${v}`, () => gridSprite(TILE_SIZE, g => {
+/**
+ * Altura relativa de una casilla de montaña dentro del macizo:
+ * 0 = borde, 1 = rodeada de montaña, 2 = interior profundo (cumbre nevada).
+ */
+const caveMaps = new WeakMap();
+/** Mapa subterráneo: la montaña es la roca que rodea las galerías (más del 40 % del mapa) */
+function isCaveMap(map) {
+    if (!map || typeof map !== 'object') return false;
+    let r = caveMaps.get(map);
+    if (r === undefined) {
+        let m = 0, n = 0;
+        for (const row of map) for (const t of row || []) { n++; if (t === TILES.MOUNTAIN) m++; }
+        r = n > 0 && m / n > 0.4;
+        caveMaps.set(map, r);
+    }
+    return r;
+}
+
+export function mountainElevation(map, x, y) {
+    if (isCaveMap(map)) return -1;
+    const isM = (a, b) => { const row = map[b]; return !row || row[a] === undefined || row[a] === TILES.MOUNTAIN; };
+    let elev = 0;
+    for (let r = 1; r <= 3; r++) {
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) === r && !isM(x + dx, y + dy)) return elev;
+        }
+        if (r === 1) elev = 1; else if (r === 3) elev = 2;
+    }
+    return elev;
+}
+
+/**
+ * Detalle de la parte alta de la montaña: estratos, crestas con luz y sombra,
+ * piedrecillas, matas alpinas y, en las zonas altas, neveros y nieve.
+ */
+function paintSummit(g, inTop, v, elev) {
+    const [outline, dark, mid, light, shine] = NP.rock;
+    const seed = 400 + v * 7 + elev * 31;
+    const set = (x, y, c) => { if (inTop(x, y)) g[y][x] = c; };
+    // Estratos: vetas horizontales ligeramente onduladas
+    for (let k = 0; k < 2; k++) {
+        const y0 = 3 + k * 6 + Math.floor(hash2(k, 1, seed) * 3);
+        for (let x = 0; x < ART; x++) {
+            const y = y0 + (hash2(x >> 2, k, seed + 1) < 0.5 ? 0 : 1);
+            if (hash2(x, y, seed + 2) < 0.8) set(x, y, dark);
+            if (hash2(x, y, seed + 3) < 0.6) set(x, y - 1, light);
+        }
+    }
+    // Cresta diagonal: lado iluminado al noroeste, sombra al sureste
+    if (hash2(2, 2, seed) < 0.75) {
+        const sx = 2 + Math.floor(hash2(3, 2, seed) * 6), sy = 10 + Math.floor(hash2(2, 3, seed) * 3);
+        for (let i = 0; i < 8; i++) {
+            const x = sx + i, y = sy - i;
+            set(x, y, shine); set(x - 1, y, light); set(x + 1, y + 1, dark); set(x + 1, y, dark);
+        }
+    }
+    // Piedrecillas con luz arriba-izquierda y sombra abajo-derecha
+    for (let k = 0; k < 3; k++) {
+        const x = 1 + Math.floor(hash2(k, 7, seed) * 13), y = 1 + Math.floor(hash2(7, k, seed) * 13);
+        if (!(inTop(x, y) && inTop(x + 1, y + 1))) continue;
+        set(x, y, shine); set(x + 1, y, light); set(x, y + 1, mid); set(x + 1, y + 1, outline);
+        set(x + 1, y + 2, 'rgba(0,0,0,0.2)'); set(x + 2, y + 1, 'rgba(0,0,0,0.2)');
+    }
+    if (elev < 0) return; // roca de cueva: sin vegetación ni nieve
+    if (elev === 0) {
+        // Matas alpinas en las laderas
+        for (let k = 0; k < 2; k++) {
+            const x = 2 + Math.floor(hash2(k, 9, seed) * 11), y = 2 + Math.floor(hash2(9, k, seed) * 10);
+            set(x, y, NP.alpine); set(x + 1, y, NP.alpine); set(x, y - 1, NP.alpineDark); set(x + 1, y + 1, NP.alpineDark);
+        }
+        return;
+    }
+    // Nieve: manchas en zona alta (elev 1), casi todo nevado en la cumbre (elev 2)
+    const amount = elev === 1 ? 0.22 : 0.78;
+    const snowAt = (x, y) => {
+        const n = (hash2(x >> 2, y >> 2, seed + 5) + hash2((x + 2) >> 2, (y + 1) >> 2, seed + 6)) / 2;
+        return n < amount;
+    };
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (!inTop(x, y) || !snowAt(x, y)) continue;
+        const southOpen = y + 1 < ART && !snowAt(x, y + 1);
+        const westOpen = x > 0 && !snowAt(x - 1, y);
+        g[y][x] = southOpen ? NP.snowEdge : westOpen || hash2(x, y, seed + 7) < 0.12 ? NP.snowShade : NP.snow;
+    }
+    // Brillo y alguna roca asomando entre la nieve
+    for (let k = 0; k < 3; k++) {
+        const x = Math.floor(hash2(k, 11, seed) * 15), y = Math.floor(hash2(11, k, seed) * 15);
+        if (inTop(x, y) && snowAt(x, y)) g[y][x] = hash2(k, k, seed) < 0.5 ? '#ffffff' : dark;
+    }
+}
+
+export function getMountainSprite(mask, v, TILE_SIZE, elev = 0) {
+    return cached(`mtn:${mask}:${v}:${elev}`, () => gridSprite(TILE_SIZE, g => {
         const [outline, dark, mid, light, shine] = NP.rock;
         const shape = blockShape(mask, 50 + v, true);
         const FACE = 5;
@@ -304,6 +642,7 @@ export function getMountainSprite(mask, v, TILE_SIZE) {
         // Grietas y matojos en la cima
         const top = (x, y) => shape.inside[y] && shape.inside[y][x] && southDepth(shape, x, y) >= FACE + 1 &&
             [[0, -1], [1, 0], [0, 1], [-1, 0]].every(([dx, dy]) => shape.isIn(x + dx, y + dy));
+        paintSummit(g, (x, y) => x >= 0 && y >= 0 && x < ART && y < ART && top(x, y), v, mask === (N | E | S | W) || elev < 0 ? elev : 0);
         const cx = 3 + Math.floor(hash2(1, 2, 63 + v) * 9), cy = 3 + Math.floor(hash2(2, 1, 63 + v) * 5);
         for (let k = 0; k < 3; k++) if (top(cx + k, cy + (k & 1))) g[cy + (k & 1)][cx + k] = dark;
         if (v === 1) {
@@ -435,8 +774,9 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
         }
         case TILES.MOUNTAIN: {
             const mask = solidMask(map, x, y, t => t === TILES.MOUNTAIN);
-            const v = hash2(x, y, 42) < 0.3 ? 1 : 0;
-            const top = mask === 0 ? sprites.cozyCrags[v3(44)] : getMountainSprite(mask, v, TILE_SIZE);
+            const v = v3(42);
+            const elev = mountainElevation(map, x, y);
+            const top = mask === 0 ? sprites.cozyCrags[v3(44)] : getMountainSprite(mask, v, TILE_SIZE, elev);
             if (mask === (N | E | S | W)) return top;
             const ground = groundSprite(sprites, groundKind(map, x, y, 'pumice'), x, y);
             return stack(`mtn:${mask}:${mask === 0 ? v3(44) : v}:${ground.key}`, [ground.sprite, top]);
@@ -449,6 +789,37 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
             const h = bridgeIsHorizontal(map, x, y);
             const open = ~solidMask(map, x, y, t => t === TILES.BRIDGE) & (N | E | S | W);
             return getBridgeSprite(h, open & (h ? (N | S) : (E | W)), TILE_SIZE);
+        }
+        case TILES.DUNE: return pickVariant(sprites.duneVariants, x, y);
+        case TILES.LAVA: return pickVariant(sprites.lavaVariants, x, y);
+        case TILES.SEASHELL:
+        case TILES.PALM_TREE:
+        case TILES.CACTUS:
+        case TILES.VOLCANIC_ROCK:
+        case TILES.OBSIDIAN:
+        case TILES.GEYSER:
+        case TILES.VOLCANO:
+        case TILES.RUINS_WALL:
+        case TILES.CORAL: {
+            if (!sprites.cozyShells) return null;
+            const FALLBACK = {
+                [TILES.SEASHELL]: 'sand', [TILES.PALM_TREE]: 'sand', [TILES.CACTUS]: 'sand', [TILES.CORAL]: 'water',
+                [TILES.VOLCANIC_ROCK]: 'ash', [TILES.OBSIDIAN]: 'ash', [TILES.GEYSER]: 'ash', [TILES.VOLCANO]: 'ash',
+                [TILES.RUINS_WALL]: 'grass',
+            };
+            // El coral y las conchas van siempre sobre su medio; el resto, sobre el suelo vecino
+            const gk = tile === TILES.CORAL ? 'water' : tile === TILES.SEASHELL ? 'sand' : groundKind(map, x, y, FALLBACK[tile]);
+            const ground = groundSprite(sprites, gk, x, y);
+            const i3 = v3(45), i2 = hash2(x, y, 46) < 0.5 ? 0 : 1;
+            const TOP = {
+                [TILES.SEASHELL]: [sprites.cozyShells[i3], i3], [TILES.CORAL]: [sprites.cozyCorals[i3], i3],
+                [TILES.PALM_TREE]: [sprites.cozyPalms[i2], i2], [TILES.CACTUS]: [sprites.cozyCacti[i2], i2],
+                [TILES.VOLCANIC_ROCK]: [sprites.cozyBasalt[i3], i3], [TILES.OBSIDIAN]: [sprites.cozyObsidian[i3], i3],
+                [TILES.GEYSER]: [sprites.cozyGeyser, 0], [TILES.VOLCANO]: [sprites.cozyVolcano, 0],
+                [TILES.RUINS_WALL]: [sprites.cozyRuins[i2], i2],
+            };
+            const [top, k] = TOP[tile];
+            return stack(`${tile}:${ground.key}:${k}`, [ground.sprite, top]);
         }
         case TILES.BUILDING: {
             const below = map[y + 1] ? map[y + 1][x] : undefined;

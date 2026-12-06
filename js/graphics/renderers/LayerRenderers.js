@@ -143,6 +143,20 @@ export function renderMap(camera, ctx) {
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  */
 export function renderTreeLayer(camera, ctx) {
+    drawTrees(camera, ctx, false);
+}
+
+/**
+ * Vuelve a dibujar, por encima de las entidades, la parte de las copas que
+ * sobresale por encima de la casilla del árbol. Así quien camina por detrás de
+ * un árbol (al norte del tronco) queda tapado por la copa, como en la realidad.
+ * Quien está delante o a la misma altura sigue viéndose sobre el árbol.
+ */
+export function renderTreeCanopyLayer(camera, ctx) {
+    drawTrees(camera, ctx, true);
+}
+
+function drawTrees(camera, ctx, canopyOnly) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.treeLayer) return;
 
@@ -168,6 +182,8 @@ export function renderTreeLayer(camera, ctx) {
             if (!treeTile) continue;
 
             const big = pickTreeSprite(sprites, treeTile, worldX, worldY);
+            // Los árboles de una sola casilla no tienen copa que sobresalga
+            if (canopyOnly && !big) continue;
             const treeSprite = big || getTileSprite(treeTile);
             if (!treeSprite) continue;
 
@@ -181,7 +197,14 @@ export function renderTreeLayer(camera, ctx) {
             // Si el jugador está dentro de un edificio, el exterior se ve atenuado
             const dim = gameState.playerInBuilding && !isInsideCurrentBuilding(worldX, worldY);
             if (dim) ctx.globalAlpha = 0.7;
-            ctx.drawImage(treeSprite, x, y);
+            if (canopyOnly) {
+                // Solo la franja del sprite que queda por encima de la casilla del árbol
+                const tileTop = screenPos.y;
+                const h = Math.min(treeSprite.height, tileTop - y);
+                if (h > 0) ctx.drawImage(treeSprite, 0, 0, treeSprite.width, h, x, y, treeSprite.width, h);
+            } else {
+                ctx.drawImage(treeSprite, x, y);
+            }
             if (dim) ctx.globalAlpha = 1.0;
         }
     }

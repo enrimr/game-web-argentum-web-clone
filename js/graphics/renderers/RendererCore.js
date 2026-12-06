@@ -7,7 +7,7 @@ import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
-import { renderMap, renderTreeLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
+import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderOverheadMessages } from '../../ui/Chat.js';
@@ -94,6 +94,9 @@ export function render() {
 
     // Draw player at correct position in viewport
     renderPlayer(camera, ctx);
+
+    // Copas de los árboles por encima de quien camina por detrás de ellos
+    renderTreeCanopyLayer(camera, ctx);
 
     // Draw window layer, so it appears on top of player but below roofs
     renderWindowLayer(camera, ctx);

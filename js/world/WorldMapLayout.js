@@ -87,6 +87,16 @@ export const WORLD_MAP_LAYOUT = {
    "h": 120,
    "portals": []
   },
+  "desert_ruins": {
+   "name": "🏜️ Ruinas del Desierto",
+   "description": "Dunas, cactus y los muros caídos de una ciudad antigua. Niveles 5-8.",
+   "type": "desert",
+   "x": 216,
+   "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
   "forest_cave": {
    "name": "🕳️ Cueva de las Arañas",
    "description": "Cueva húmeda llena de arañas gigantes. Niveles 11-14.",
@@ -304,12 +314,32 @@ export const WORLD_MAP_LAYOUT = {
     }
    ]
   },
+  "sunny_coast": {
+   "name": "🏖️ Playa de las Caracolas",
+   "description": "Arena, palmeras y arrecifes de coral al sur del bosque. Niveles 3-6.",
+   "type": "beach",
+   "x": 396,
+   "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
   "training_fields": {
    "name": "🏞️ Campos de Entrenamiento",
    "description": "Praderas al este de Ullathorpe. Niveles 1-4.",
    "type": "field",
    "x": 216,
    "y": 996,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "volcano_crater": {
+   "name": "🌋 Cráter Ardiente",
+   "description": "Ríos de lava, géiseres y obsidiana junto al paso de montaña. Niveles 19-22.",
+   "type": "volcanic",
+   "x": 36,
+   "y": 276,
    "w": 180,
    "h": 120,
    "portals": []
@@ -367,6 +397,11 @@ export const WORLD_MAP_LAYOUT = {
    "road"
   ],
   [
+   "desert_ruins",
+   "sunny_coast",
+   "road"
+  ],
+  [
    "forest_outskirts_1",
    "training_fields",
    "road"
@@ -379,6 +414,11 @@ export const WORLD_MAP_LAYOUT = {
   [
    "forest_outskirts_2",
    "forest_outskirts_3",
+   "road"
+  ],
+  [
+   "forest_outskirts_2",
+   "sunny_coast",
    "road"
   ],
   [
@@ -414,6 +454,11 @@ export const WORLD_MAP_LAYOUT = {
   [
    "mountain_pass_middle",
    "mountain_pass_upper",
+   "road"
+  ],
+  [
+   "mountain_pass_middle",
+   "volcano_crater",
    "road"
   ],
   [
