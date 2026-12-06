@@ -2342,6 +2342,20 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
        y la consola baja al alcance del pulgar */
     .game-area { flex: 0 1 auto; }
 
+    /* Vertical: el canvas es más alto que ancho (13x15 casillas, ver config.js).
+       Ocupa todo el ancho, borde fino, y deja sitio a chat, barras y consola. */
+    @media (orientation: portrait) {
+        .game-container { padding-left: 4px; padding-right: 4px; gap: 4px; }
+        #gameCanvas {
+            aspect-ratio: auto;
+            width: 100%;
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 330px);
+            border-width: 1px;
+            border-radius: 6px;
+        }
+        body .main-game > .minimap-container { width: 30%; max-width: 130px; top: 6px; right: 6px; opacity: 0.9; }
+    }
+
     /* Pantallas bajas / horizontal: cruceta y acciones en columnas
        laterales, el mapa y las barras en el centro, sin taparse */
     @media (max-height: 560px) {

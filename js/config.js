@@ -18,11 +18,25 @@ export const SERVER_CONFIG = {
         : 'http://localhost:3000',
 };
 
+// ==================== VISTA DEL MAPA EN MÓVIL ====================
+// En un móvil en vertical la vista de 20x13 casillas (apaisada) quedaba como una
+// franja pequeña. Ahí se muestran menos casillas y más altas para que el mapa
+// ocupe más pantalla y cada casilla se vea más grande.
+export const DESKTOP_VIEWPORT = { width: 20, height: 13 };
+export const MOBILE_PORTRAIT_VIEWPORT = { width: 13, height: 15 };
+
+export function getViewportTiles(win = (typeof window !== 'undefined' ? window : undefined)) {
+    const mobilePortrait = !!win?.matchMedia?.('(max-width: 768px) and (orientation: portrait)')?.matches;
+    return mobilePortrait ? MOBILE_PORTRAIT_VIEWPORT : DESKTOP_VIEWPORT;
+}
+
+const VIEWPORT_TILES = getViewportTiles();
+
 export const CONFIG = {
     // Dimensiones del juego
     TILE_SIZE: 32,
-    VIEWPORT_WIDTH: 20,  // Celdas visibles horizontalmente
-    VIEWPORT_HEIGHT: 13, // Celdas visibles verticalmente
+    VIEWPORT_WIDTH: VIEWPORT_TILES.width,   // Celdas visibles horizontalmente (20 en escritorio)
+    VIEWPORT_HEIGHT: VIEWPORT_TILES.height, // Celdas visibles verticalmente (13 en escritorio)
     MAP_WIDTH: 60,       // Mapa total ancho (3x más grande)
     MAP_HEIGHT: 40,      // Mapa total alto (3x más grande)
     MAX_INVENTORY_SLOTS: 45, // Máximo de items (9 slots x 5 páginas)
