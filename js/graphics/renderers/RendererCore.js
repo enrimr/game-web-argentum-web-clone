@@ -12,6 +12,7 @@ import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, ren
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
+import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 
 const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -257,7 +258,7 @@ function renderOnlinePlayers(camera, ctx) {
             // Usar sprite de fantasma existente
             const ghostSprite = sprites.playerGhost;
             if (ghostSprite) {
-                ctx.drawImage(ghostSprite, screenPos.x, screenPos.y);
+                drawOutlinedSprite(ctx, ghostSprite, screenPos.x, screenPos.y, TILE_SIZE);
             } else {
                 renderPlayerFallback(ctx, screenPos, isGhost);
             }
@@ -302,7 +303,7 @@ function renderOnlinePlayers(camera, ctx) {
                 const playerSprites = generateCustomCharacterSprites(appearanceData, TILE_SIZE);
                 
                 // Dibujar sprite del jugador
-                ctx.drawImage(playerSprites.player, screenPos.x, screenPos.y);
+                drawOutlinedSprite(ctx, playerSprites.player, screenPos.x, screenPos.y, TILE_SIZE);
                 
                 // TODO: Renderizar equipamiento sobre el jugador
                 // if (player.equipment) {
@@ -341,7 +342,7 @@ function renderOnlinePlayers(camera, ctx) {
         ctx.fillStyle = nameColor;
         ctx.font = 'bold 10px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(player.username, nameX, currentY);
+        drawOutlinedText(ctx, player.username, nameX, currentY);
         currentY += 10;
         
         // Mostrar facción debajo del nombre (solo si está vivo y tiene facción)
@@ -349,7 +350,7 @@ function renderOnlinePlayers(camera, ctx) {
             const factionColor = getFactionColor(player.faction);
             ctx.fillStyle = factionColor;
             ctx.font = '8px monospace';
-            ctx.fillText(`<${player.faction}>`, nameX, currentY);
+            drawOutlinedText(ctx, `<${player.faction}>`, nameX, currentY);
             currentY += 10;
         }
         
@@ -357,7 +358,7 @@ function renderOnlinePlayers(camera, ctx) {
         if (!isGhost && player.level) {
             ctx.fillStyle = '#22c55e'; // Verde para nivel (igual que bots)
             ctx.font = '8px monospace';
-            ctx.fillText(`Lv.${player.level}`, nameX, currentY);
+            drawOutlinedText(ctx, `Lv.${player.level}`, nameX, currentY);
         }
 
         // Barra de HP eliminada para jugadores online
