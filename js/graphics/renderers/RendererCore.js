@@ -17,6 +17,9 @@ const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CO
 
 // Canvas setup
 const canvas = document.getElementById('gameCanvas');
+// La resolución del canvas sigue a la vista (en móvil vertical es más alta que ancha)
+canvas.width = VIEWPORT_WIDTH * TILE_SIZE;
+canvas.height = VIEWPORT_HEIGHT * TILE_SIZE;
 const ctx = canvas.getContext('2d');
 
 // Load sprites

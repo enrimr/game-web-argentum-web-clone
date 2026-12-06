@@ -56,3 +56,20 @@ const mc = fs.readFileSync(new URL('../js/ui/MobileControls.js', import.meta.url
 assert.ok(mc.includes('container.appendChild(wrap)'), 'la consola no se superpone al canvas');
 
 console.log('✅ mobileUi.test.mjs OK');
+
+// --- Vista del mapa: en móvil vertical menos casillas y más altas (mapa más grande) ---
+{
+    const { getViewportTiles, DESKTOP_VIEWPORT, MOBILE_PORTRAIT_VIEWPORT } = await import('../js/config.js');
+    const fakeWin = matches => ({ matchMedia: () => ({ matches }) });
+    assert.deepStrictEqual(getViewportTiles(fakeWin(true)), MOBILE_PORTRAIT_VIEWPORT);
+    assert.deepStrictEqual(getViewportTiles(fakeWin(false)), DESKTOP_VIEWPORT);
+    assert.deepStrictEqual(getViewportTiles(undefined), DESKTOP_VIEWPORT);
+    assert.ok(MOBILE_PORTRAIT_VIEWPORT.height > MOBILE_PORTRAIT_VIEWPORT.width, 'en vertical el canvas es más alto que ancho');
+    assert.deepStrictEqual(DESKTOP_VIEWPORT, { width: 20, height: 13 }, 'escritorio no cambia');
+    // Toque sobre el canvas vertical (416x480) recortado en altura: franjas laterales
+    const q = canvasPointFromClient(195, 150, { left: 0, top: 0, width: 390, height: 300 }, 416, 480);
+    assert.ok(q.inside);
+    assert.strictEqual(Math.round(q.x), 208);
+    assert.strictEqual(Math.round(q.y), 240);
+}
+console.log('✓ vista de mapa móvil');
