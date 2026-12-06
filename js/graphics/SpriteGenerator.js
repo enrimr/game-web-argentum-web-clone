@@ -7,6 +7,7 @@ import { createSprite } from './sprites/SpriteCore.js';
 import { generateTerrainSprites } from './sprites/TerrainSprites.js';
 import { generateCozyTerrainSprites } from './sprites/CozyTerrain.js';
 import { generateBuildingSprites } from './sprites/BuildingSprites.js';
+import { generateCozyObjectSprites } from './sprites/CozyObjects.js';
 import { generateCharacterSprites } from './sprites/CharacterSprites.js';
 import { generateEnemySprites } from './sprites/EnemySprites.js';
 import { generateNPCSprites } from './sprites/NPCSprites.js';
@@ -21,6 +22,7 @@ export function generateAllSprites(TILE_SIZE) {
         ...generateTerrainSprites(TILE_SIZE),
         ...generateCozyTerrainSprites(TILE_SIZE),
         ...generateBuildingSprites(TILE_SIZE),
+        ...generateCozyObjectSprites(TILE_SIZE),
         ...generateCharacterSprites(TILE_SIZE),
         ...generateEnemySprites(TILE_SIZE),
         ...generateNPCSprites(TILE_SIZE),
