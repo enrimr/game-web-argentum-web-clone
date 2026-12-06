@@ -9,6 +9,8 @@ import { TILES, isRoof, isWindowAboveDoor } from '../../world/TileTypes.js';
 import { shouldRenderRoof, shouldRenderWindow, isInsideCurrentBuilding } from '../../systems/BuildingSystem.js';
 import { isInViewport, worldToScreen, getBuildingForTile } from './RendererCore.js';
 import { getTileSprite } from './SpriteHelpers.js';
+import { sprites } from './RendererCore.js';
+import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.js';
 import { layerVisibility } from './RendererCore.js';
 
 const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -98,10 +100,12 @@ export function renderMap(camera, ctx) {
                     if (buildingFound) continue;
                 }
 
-                const sprite = getTileSprite(tile);
+                const sprite = getCozyBaseSprite(sprites, tile, worldX, worldY) || getTileSprite(tile);
 
                 if (sprite) {
                     const screenPos = worldToScreen(worldX, worldY);
+                    // Transición suave con las casillas vecinas (orillas, bordes de caminos)
+                    const overlay = getTransitionOverlay(gameState.map, tile, worldX, worldY, TILE_SIZE);
                     
                     // Si el jugador está dentro de un edificio, mostrar el interior con claridad
                     // y el exterior ligeramente oscurecido para dar sensación de profundidad
@@ -113,6 +117,7 @@ export function renderMap(camera, ctx) {
                             // Mostrar el exterior con menor opacidad
                             ctx.globalAlpha = 0.7; // Valor entre 0 y 1 (0 = invisible, 1 = totalmente visible)
                             ctx.drawImage(sprite, screenPos.x, screenPos.y);
+                            if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
                             ctx.globalAlpha = 1.0; // Restaurar transparencia para el resto de elementos
                             continue;
                         }
@@ -120,6 +125,7 @@ export function renderMap(camera, ctx) {
 
                     // Dibujar normalmente si no hay restricciones
                     ctx.drawImage(sprite, screenPos.x, screenPos.y);
+                    if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
                 }
             }
         }
@@ -157,7 +163,7 @@ export function renderTreeLayer(camera, ctx) {
                 }
                 
                 // Get the sprite for this tree
-                const treeSprite = getTileSprite(treeTile);
+                const treeSprite = (treeTile === TILES.TREE && sprites.cozyTree) || getTileSprite(treeTile);
                 if (treeSprite) {
                     const screenPos = worldToScreen(worldX, worldY);
                     
