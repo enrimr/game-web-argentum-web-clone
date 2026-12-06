@@ -422,6 +422,10 @@ export function getTransitionOverlay(map, tile, x, y, TILE_SIZE) {
         const mask = neighborMask(map, x, y, t => t === TILES.WALL) & (N | E | S | W);
         return getFenceOverlay(mask, TILE_SIZE);
     }
+    if (tile === TILES.PUMICE) {
+        const dirt = neighborMask(map, x, y, isDirt);
+        return dirt ? getFringeOverlay('dirt', dirt, TILE_SIZE) : null;
+    }
     if (tile === TILES.GRASS) {
         const dirt = neighborMask(map, x, y, isDirt);
         if (dirt) return getFringeOverlay('dirt', dirt, TILE_SIZE);
