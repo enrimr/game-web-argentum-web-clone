@@ -11,6 +11,7 @@ import { isInViewport, worldToScreen, getBuildingForTile } from './RendererCore.
 import { getTileSprite } from './SpriteHelpers.js';
 import { sprites } from './RendererCore.js';
 import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.js';
+import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/CozyObjects.js';
 import { layerVisibility } from './RendererCore.js';
 
 const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -100,7 +101,9 @@ export function renderMap(camera, ctx) {
                     if (buildingFound) continue;
                 }
 
-                const sprite = getCozyBaseSprite(sprites, tile, worldX, worldY) || getTileSprite(tile);
+                const sprite = getCozyBaseSprite(sprites, tile, worldX, worldY) ||
+                    (tile === TILES.FACADE && getCozyHouseSprite(gameState, tile, worldX, worldY, TILE_SIZE)) ||
+                    getTileSprite(tile);
 
                 if (sprite) {
                     const screenPos = worldToScreen(worldX, worldY);
@@ -140,50 +143,44 @@ export function renderMap(camera, ctx) {
 export function renderTreeLayer(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.treeLayer) return;
-    
-    // Validate tree layer exists
-    if (!gameState.treeLayer || !Array.isArray(gameState.treeLayer) || gameState.treeLayer.length === 0) {
-        return; // No tree layer to render
-    }
 
-    for (let vy = 0; vy < VIEWPORT_HEIGHT; vy++) {
-        for (let vx = 0; vx < VIEWPORT_WIDTH; vx++) {
+    const treeLayer = Array.isArray(gameState.treeLayer) ? gameState.treeLayer : null;
+    const map = gameState.map;
+    if (!treeLayer && !map) return;
+
+    // Los árboles miden 1,5 × 2 casillas: se recorre una casilla de margen para
+    // que las copas de árboles justo fuera de la vista sigan asomando.
+    // Se dibuja fila a fila (de arriba abajo) para que los de delante tapen a los de detrás.
+    for (let vy = 0; vy <= VIEWPORT_HEIGHT + 1; vy++) {
+        for (let vx = -1; vx <= VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
+            if (worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT) continue;
 
-            // Check bounds and validate row exists
-            if (worldX >= 0 && worldX < MAP_WIDTH && worldY >= 0 && worldY < MAP_HEIGHT &&
-                gameState.treeLayer[worldY] && gameState.treeLayer[worldY][worldX] !== undefined) {
-                
-                const treeTile = gameState.treeLayer[worldY][worldX];
-                
-                // Skip empty tiles
-                if (treeTile === 0) {
-                    continue;
-                }
-                
-                // Get the sprite for this tree
-                const treeSprite = (treeTile === TILES.TREE && sprites.cozyTree) || getTileSprite(treeTile);
-                if (treeSprite) {
-                    const screenPos = worldToScreen(worldX, worldY);
-                    
-                    // Si el jugador está dentro de un edificio, aplicar el mismo filtro que se aplica al mapa base
-                    if (gameState.playerInBuilding) {
-                        const isInsideBuilding = isInsideCurrentBuilding(worldX, worldY);
-                        
-                        // Si es el exterior (no estamos dentro de este edificio), aplicar un filtro
-                        if (!isInsideBuilding) {
-                            ctx.globalAlpha = 0.7;
-                            ctx.drawImage(treeSprite, screenPos.x, screenPos.y);
-                            ctx.globalAlpha = 1.0;
-                            continue;
-                        }
-                    }
-                    
-                    // Dibujar el árbol con transparencia
-                    ctx.drawImage(treeSprite, screenPos.x, screenPos.y);
-                }
+            // Árbol en la capa de árboles o, si no se extrajo, en el mapa base
+            let treeTile = treeLayer && treeLayer[worldY] ? treeLayer[worldY][worldX] || 0 : 0;
+            if (!treeTile && map && map[worldY]) {
+                const t = map[worldY][worldX];
+                if (t === TILES.TREE || t === TILES.DEAD_TREE) treeTile = t;
             }
+            if (!treeTile) continue;
+
+            const big = pickTreeSprite(sprites, treeTile, worldX, worldY);
+            const treeSprite = big || getTileSprite(treeTile);
+            if (!treeSprite) continue;
+
+            const screenPos = worldToScreen(worldX, worldY);
+            let x = screenPos.x, y = screenPos.y;
+            if (big) {
+                const off = treeDrawOffset(worldX, worldY, TILE_SIZE);
+                x += off.dx; y += off.dy;
+            }
+
+            // Si el jugador está dentro de un edificio, el exterior se ve atenuado
+            const dim = gameState.playerInBuilding && !isInsideCurrentBuilding(worldX, worldY);
+            if (dim) ctx.globalAlpha = 0.7;
+            ctx.drawImage(treeSprite, x, y);
+            if (dim) ctx.globalAlpha = 1.0;
         }
     }
 }
@@ -219,7 +216,7 @@ export function renderDoorLayer(camera, ctx) {
                 }
 
                 // Get the sprite for this door
-                const doorSprite = getTileSprite(doorTile);
+                const doorSprite = getCozyHouseSprite(gameState, doorTile, worldX, worldY, TILE_SIZE) || getTileSprite(doorTile);
                 if (doorSprite) {
                     const screenPos = worldToScreen(worldX, worldY);
 
@@ -289,7 +286,7 @@ export function renderWindowLayer(camera, ctx) {
                 const shouldShow = shouldRenderWindow(worldX, worldY);
 
                 if (shouldShow) {
-                    const sprite = getTileSprite(windowTile);
+                    const sprite = getCozyHouseSprite(gameState, windowTile, worldX, worldY, TILE_SIZE) || getTileSprite(windowTile);
                     if (sprite) {
                         const screenPos = worldToScreen(worldX, worldY);
                         ctx.drawImage(sprite, screenPos.x, screenPos.y);
@@ -393,7 +390,7 @@ export function renderRoofLayer(camera, ctx) {
                 const shouldShow = shouldRenderRoof(worldX, worldY);
 
                 if (shouldShow) {
-                    const sprite = getTileSprite(roofTile);
+                    const sprite = getCozyHouseSprite(gameState, roofTile, worldX, worldY, TILE_SIZE) || getTileSprite(roofTile);
                     if (sprite) {
                         const screenPos = worldToScreen(worldX, worldY);
                         ctx.drawImage(sprite, screenPos.x, screenPos.y);

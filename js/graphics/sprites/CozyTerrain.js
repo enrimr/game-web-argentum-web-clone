@@ -384,12 +384,19 @@ export function getCozyBaseSprite(sprites, tile, x, y) {
         // Las murallas de ciudad se dibujan como valla de madera sobre hierba
         case TILES.WALL: return pickVariant(sprites.grassVariants, x, y);
         // Elementos con transparencia: se dibujan sobre su suelo, nunca sobre negro
+        // Los árboles se dibujan grandes en la capa de árboles: aquí solo su suelo
         case TILES.TREE:
         case TILES.DEAD_TREE:
+            if (sprites.bigTrees) return pickVariant(sprites.grassVariants, x, y);
+            // fallthrough
         case TILES.STONE: {
             const top = tile === TILES.TREE ? sprites.cozyTree : tile === TILES.STONE ? sprites.cozyBoulder : sprites.deadTree;
             const i = sprites.grassVariants ? sprites.grassVariants.indexOf(pickVariant(sprites.grassVariants, x, y)) : 0;
             return composite(`${tile}:g${i}`, pickVariant(sprites.grassVariants, x, y), top);
+        }
+        case TILES.DOOR_SHADOW: {
+            const base = pickVariant(sprites.grassVariants, x, y);
+            return composite(`step:g${sprites.grassVariants.indexOf(base)}`, base, sprites.cozyDoorStep);
         }
         case TILES.PALM_TREE:
         case TILES.CACTUS: {
