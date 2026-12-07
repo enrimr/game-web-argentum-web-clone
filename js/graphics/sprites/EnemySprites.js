@@ -4,9 +4,10 @@
  */
 
 import { createSprite } from './SpriteCore.js';
+import { generateGodotEnemySprites } from './GodotEnemySprites.js';
 
 export function generateEnemySprites(TILE_SIZE) {
-    return {
+    const legacy = {
         // Generic enemy sprite
         enemy: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             ctx.fillStyle = '#15803d';
@@ -372,4 +373,6 @@ export function generateEnemySprites(TILE_SIZE) {
             ctx.strokeRect(w/8, h/6, w*3/4, h*2/3);
         })
     };
+    // Mismo aspecto que los enemigos del cliente Godot (sustituye a los antiguos)
+    return { ...legacy, ...generateGodotEnemySprites(TILE_SIZE) };
 }
