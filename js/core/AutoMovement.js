@@ -259,8 +259,9 @@ function executeTargetAction() {
             if (target.target && gameState.objects.includes(target.target)) {
                 // Importar y usar la función de cambio de mapa
                 import('./Game.js').then(({ changeMap }) => {
+                    // El bucle ya teletransporta al pisar el portal: no repetir el viaje
+                    if (!gameState.objects.includes(target.target)) return;
                     changeMap(target.target.targetMap, target.target.targetX, target.target.targetY);
-                    addChatMessage('system', '🌀 ¡Te has teletransportado!');
                 });
             } else {
                 addChatMessage('system', '❌ El portal ya no existe');
