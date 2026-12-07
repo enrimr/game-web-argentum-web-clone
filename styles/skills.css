@@ -11,7 +11,7 @@
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.7);
-    z-index: 9998;
+    z-index: 10002;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -26,11 +26,12 @@
     width: 90%;
     max-width: 800px;
     max-height: 85vh;
+    max-height: 85dvh;
     background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     border: 3px solid #fbbf24;
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-    z-index: 9999;
+    z-index: 10003;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -125,7 +126,9 @@
 /* Skills Container */
 .skills-container {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 20px;
 }
 
@@ -297,9 +300,33 @@
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
+    /* Anclado arriba y medido con la altura VISIBLE (dvh): con 100vh la
+       cabecera (y la ✕) quedaba bajo la barra del navegador y no se podía cerrar */
     .skills-panel {
         width: 95%;
-        max-height: 90vh;
+        top: calc(env(safe-area-inset-top, 0px) + 8px);
+        transform: translateX(-50%);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+    }
+
+    .skills-panel-header {
+        flex-shrink: 0;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .skills-panel-header h2 {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .skills-panel-close {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
     }
 
     .skills-panel-header h2 {
@@ -346,9 +373,8 @@
 
 @media (max-width: 480px) {
     .skills-panel {
-        width: 100%;
-        max-height: 100vh;
-        border-radius: 0;
+        width: calc(100% - 12px);
+        border-radius: 8px;
     }
 
     .skills-filter-bar {

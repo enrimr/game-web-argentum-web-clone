@@ -2436,11 +2436,10 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .touch-panel { background: rgba(0, 0, 0, 0.72); }
         body .main-game > .minimap-container {
             pointer-events: auto;
-            width: 30%;
-            max-width: 130px;
+            width: 40%;
+            max-width: 180px;
             top: 0;
             right: 0;
-            opacity: 0.9;
         }
     }
 
@@ -2463,18 +2462,6 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .touch-dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
     }
 
-    /* Minimapa movido sobre el mapa (ver MobileControls) */
-    .main-game > .minimap-container {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        z-index: 21;
-        margin: 0;
-        width: 42%;
-        max-width: 200px;
-    }
-    .main-game > .minimap-container canvas { width: 100% !important; height: auto !important; }
-    .main-game > .minimap-container .minimap-legend { display: none; }
 
     /* Menú: hoja inferior con botones grandes en dos columnas */
     .menu-content { padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 16px); }
@@ -2517,3 +2504,23 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 }
 .ui-popout-body .panel { border: none; padding: 0; background: transparent; min-width: 0; max-width: none; }
 .ui-popout-body .panel > h3 { display: none; }
+
+/* Minimapa superpuesto sobre el mapa (barra lateral oculta: móvil; ver Minimap.placeMinimap) */
+.main-game > .minimap-container {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 21;
+    margin: 0;
+    width: 42%;
+    max-width: 200px;
+    min-width: 120px;
+    pointer-events: auto;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.6);
+    border-radius: 5px;
+}
+.main-game > .minimap-container canvas { width: 100% !important; height: auto !important; }
+.main-game > .minimap-container .minimap-legend { display: none; }
+@media (max-height: 560px) {
+    .main-game > .minimap-container { width: 30%; max-width: 150px; min-width: 100px; }
+}
