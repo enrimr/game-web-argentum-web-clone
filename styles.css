@@ -2413,41 +2413,6 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         }
         .mobile-bottom-bars > * { pointer-events: auto; }
         .game-container { --bar-slot: min(32px, calc((100vw - 114px) / 10)); }
-        .inventory-bottom { flex: 0 1 auto; min-width: 0; }
-        .inventory-bottom .inventory,
-        .mobile-spells-bar { gap: 3px !important; }
-        /* 10 casillas (6 objetos + 4 hechizos) repartidas en el ancho libre:
-           ~114px se van en bordes, huecos y botones de página */
-        .inventory-bottom .item-slot,
-        .spell-slot {
-            width: var(--bar-slot) !important;
-            height: var(--bar-slot) !important;
-            min-height: var(--bar-slot) !important;
-            font-size: 13px;
-        }
-        .inventory-bottom { display: flex; align-items: center; gap: 3px; }
-        .inventory-bottom .inventory-pagination,
-        .spells-pagination {
-            display: flex !important;
-            flex-direction: column;
-            gap: 2px !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: transparent !important;
-        }
-        .inventory-bottom .page-indicator { display: none !important; }
-        .inventory-bottom .inv-page-btn,
-        .spell-page-btn {
-            width: 22px;
-            height: calc((var(--bar-slot) - 2px) / 2) !important;
-            min-height: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            box-sizing: border-box;
-            font-size: 9px !important;
-            line-height: 1;
-        }
-        .mobile-spells-container { flex: 0 0 auto; gap: 3px; }
         /* Consola fija justo encima de la fila de barras (casilla + 3px·2 + bordes) */
         .touch-controls {
             position: fixed;
@@ -2515,6 +2480,105 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .mobile-bottom-bars > * { pointer-events: auto; }
         .touch-controls { z-index: 2; }
         .touch-panel { background: rgba(0, 0, 0, 0.72); }
+
+        /* HUD compacto: vida/maná/oro arriba a la izquierda y los botones
+           de chat y menú sueltos en la esquina superior derecha; el resto
+           de la franja superior queda libre para ver el mapa. */
+        .game-container { padding-top: calc(env(safe-area-inset-top, 0px) + 42px); }
+        .minimalist-hud {
+            right: calc(env(safe-area-inset-right, 0px) + 6px);
+            left: calc(env(safe-area-inset-left, 0px) + 6px);
+            top: calc(env(safe-area-inset-top, 0px) + 4px);
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            backdrop-filter: none;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+        .minimalist-hud .mini-stats-row {
+            flex: 0 1 auto;
+            width: min(340px, 46vw);
+            padding: 3px 4px;
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            border-radius: 6px;
+            background: rgba(8, 12, 24, 0.72);
+            gap: 2px 3px;
+            pointer-events: auto;
+        }
+        .minimalist-hud .mini-stat,
+        .minimalist-hud .mini-stat-simple { height: 16px; }
+        .minimalist-hud .mini-stats-row > .exp-stat { height: 4px; }
+        .minimalist-hud .mini-stat-text,
+        .minimalist-hud .mini-stat-value { font-size: 10px; }
+        .hud-quick-buttons { pointer-events: auto; }
+        .hud-quick-btn { width: 34px; height: 34px; font-size: 16px; background: rgba(8, 12, 24, 0.72); }
+
+        /* Chat: caja pequeña bajo vida/maná, en la columna izquierda */
+        .chat-section {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 40px);
+            left: calc(env(safe-area-inset-left, 0px) + 6px);
+            width: min(340px, 46vw);
+            box-sizing: border-box;
+        }
+        .chat-log, .chat-log[style] { height: 30px; }
+        body.mobile-chat-open .chat-log { height: 22vh; }
+
+        /* Inventario y hechizos: una sola fila pegada abajo, centrada
+           entre la cruceta (izquierda) y los botones de acción (derecha) */
+        .mobile-bottom-bars {
+            position: fixed;
+            left: calc(env(safe-area-inset-left, 0px) + 150px);
+            right: calc(env(safe-area-inset-right, 0px) + 150px);
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+            flex-wrap: nowrap;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        .game-container { --bar-slot: min(40px, calc((100vw - 300px - 114px) / 10)); }
+    }
+
+    /* Fila única de casillas (vertical y horizontal): tamaño según --bar-slot */
+    @media (orientation: portrait), (orientation: landscape) {
+        .inventory-bottom { flex: 0 1 auto; min-width: 0; }
+        .inventory-bottom .inventory,
+        .mobile-spells-bar { gap: 3px !important; }
+        /* 10 casillas (6 objetos + 4 hechizos) repartidas en el ancho libre:
+           ~114px se van en bordes, huecos y botones de página */
+        .inventory-bottom .item-slot,
+        .spell-slot {
+            width: var(--bar-slot) !important;
+            height: var(--bar-slot) !important;
+            min-height: var(--bar-slot) !important;
+            font-size: 13px;
+        }
+        .inventory-bottom { display: flex; align-items: center; gap: 3px; }
+        .inventory-bottom .inventory-pagination,
+        .spells-pagination {
+            display: flex !important;
+            flex-direction: column;
+            gap: 2px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+        }
+        .inventory-bottom .page-indicator { display: none !important; }
+        .inventory-bottom .inv-page-btn,
+        .spell-page-btn {
+            width: 22px;
+            height: calc((var(--bar-slot) - 2px) / 2) !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-sizing: border-box;
+            font-size: 9px !important;
+            line-height: 1;
+        }
+        .mobile-spells-container { flex: 0 0 auto; gap: 3px; }
     }
 
 

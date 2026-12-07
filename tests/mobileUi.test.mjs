@@ -125,6 +125,10 @@ console.log('✅ mobileUi.test.mjs OK');
     updateViewportTiles(fakeWin(false));
     const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
     assert.ok(/@media \(orientation: landscape\) \{\s*#gameCanvas \{[^}]*position: fixed;[^}]*object-fit: cover/.test(css), 'en horizontal el mapa ocupa toda la pantalla');
+    const land_css = css.slice(css.indexOf('@media (orientation: landscape) {'));
+    assert.ok(/\.minimalist-hud \{[^}]*justify-content: space-between;[^}]*pointer-events: none;/.test(land_css), 'horizontal: menú y chat en la esquina superior derecha');
+    assert.ok(/\.mobile-bottom-bars \{[^}]*position: fixed;[^}]*flex-wrap: nowrap;/.test(land_css), 'horizontal: inventario y hechizos en una fila abajo');
+    assert.ok(css.includes('@media (orientation: portrait), (orientation: landscape) {'), 'casillas con --bar-slot en ambas orientaciones');
     const core = fs.readFileSync(new URL('../js/graphics/renderers/RendererCore.js', import.meta.url), 'utf8');
     assert.ok(core.includes("addEventListener('resize', syncViewportToScreen)"), 'se recalcula al girar');
     // Toque sobre el canvas vertical (416x480) recortado en altura: franjas laterales
