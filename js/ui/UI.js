@@ -401,7 +401,8 @@ function initInventoryPagination() {
         
         // Previous button
         const prevBtn = document.createElement('button');
-        prevBtn.textContent = '◀️';
+        prevBtn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4 L6 12 L16 20 Z"/></svg>';
+        prevBtn.setAttribute('aria-label', 'Página anterior');
         prevBtn.className = 'inv-page-btn inv-prev-btn';
         prevBtn.style.background = '#4a5568';
         prevBtn.style.color = 'white';
@@ -413,7 +414,8 @@ function initInventoryPagination() {
         
         // Next button
         const nextBtn = document.createElement('button');
-        nextBtn.textContent = '▶️';
+        nextBtn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4 L18 12 L8 20 Z"/></svg>';
+        nextBtn.setAttribute('aria-label', 'Página siguiente');
         nextBtn.className = 'inv-page-btn inv-next-btn';
         nextBtn.style.background = '#4a5568';
         nextBtn.style.color = 'white';
