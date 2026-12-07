@@ -2128,11 +2128,15 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         width: 40px;
         height: 40px;
         border-radius: 5px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(255, 215, 0, 0.55);
+        background: rgba(6, 8, 14, 0.88);
         color: #ffd700;
         font-family: 'Courier New', monospace;
         font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
         line-height: 1;
         cursor: pointer;
     }
@@ -2337,22 +2341,29 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         width: 58px;
         height: 58px;
         border-radius: 50%;
-        background: rgba(0, 0, 0, 0.75);
+        background: rgba(6, 8, 14, 0.9);
         border: 2px solid rgba(255, 215, 0, 0.75);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(0, 0, 0, 0.6);
     }
-    .action-action { grid-area: 2 / 1; border-color: rgba(234, 179, 8, 0.9); background: rgba(161, 98, 7, 0.45); }
-    .action-shoot { grid-area: 1 / 2; border-color: rgba(59, 130, 246, 0.85); background: rgba(30, 64, 175, 0.4); }
+    .action-action { grid-area: 2 / 1; border-color: rgba(234, 179, 8, 0.95); background: radial-gradient(circle, rgba(66, 40, 4, 0.92) 0%, rgba(14, 10, 4, 0.94) 100%); color: #fcd34d; }
+    .action-shoot { grid-area: 1 / 2; border-color: rgba(96, 165, 250, 0.95); background: radial-gradient(circle, rgba(16, 32, 84, 0.92) 0%, rgba(6, 10, 26, 0.94) 100%); color: #93c5fd; }
     .action-attack {
         grid-area: 2 / 2;
         width: 74px;
         height: 74px;
-        border-color: rgba(239, 68, 68, 0.85);
-        background: rgba(153, 27, 27, 0.5);
+        border-color: rgba(248, 113, 113, 0.95);
+        background: radial-gradient(circle, rgba(80, 12, 12, 0.92) 0%, rgba(20, 4, 4, 0.94) 100%);
+        color: #fca5a5;
     }
     .action-attack.pressed { border-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
-    .action-icon { font-size: 20px; line-height: 1; }
-    .action-attack .action-icon { font-size: 28px; }
+    .action-icon { display: flex; width: 22px; height: 22px; line-height: 1; }
+    .action-attack .action-icon { width: 30px; height: 30px; }
+    .ui-icon { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+    .hud-quick-btn .ui-icon { width: 20px; height: 20px; margin: auto; }
+    .mini-stat-label .ui-icon { width: 13px; height: 13px; color: #ffd700; filter: none; }
+    .mini-stat-label { display: inline-flex; align-items: center; }
+    .spell-page-btn .ui-icon, .inv-page-btn .ui-icon { width: 10px; height: 10px; margin: auto; filter: none; }
+    .spell-page-btn, .inv-page-btn { display: flex; align-items: center; justify-content: center; color: #fff; }
     .action-label {
         margin-top: 2px;
         font-size: 8px;
@@ -2487,8 +2498,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .game-container { padding-top: calc(env(safe-area-inset-top, 0px) + 42px); }
         .minimalist-hud {
             right: calc(env(safe-area-inset-right, 0px) + 6px);
-            left: calc(env(safe-area-inset-left, 0px) + 6px);
-            top: calc(env(safe-area-inset-top, 0px) + 4px);
+            left: env(safe-area-inset-left, 0px);
+            top: env(safe-area-inset-top, 0px);
             padding: 0;
             background: transparent;
             border: none;
@@ -2503,7 +2514,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             width: min(340px, 46vw);
             padding: 3px 4px;
             border: 1px solid rgba(255, 215, 0, 0.6);
-            border-radius: 6px;
+            border-width: 0 1px 1px 0;
+            border-radius: 0 0 6px 0;
             background: rgba(8, 12, 24, 0.72);
             gap: 2px 3px;
             pointer-events: auto;
@@ -2514,13 +2526,16 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .minimalist-hud .mini-stat-text,
         .minimalist-hud .mini-stat-value { font-size: 10px; }
         .hud-quick-buttons { pointer-events: auto; }
-        .hud-quick-btn { width: 34px; height: 34px; font-size: 16px; background: rgba(8, 12, 24, 0.72); }
+        .hud-quick-btn { width: 34px; height: 34px; font-size: 16px; background: rgba(6, 8, 14, 0.88); }
+        .hud-quick-btn .ui-icon { width: 18px; height: 18px; }
 
         /* Chat: caja pequeña bajo vida/maná, en la columna izquierda */
         .chat-section {
             position: fixed;
-            top: calc(env(safe-area-inset-top, 0px) + 40px);
-            left: calc(env(safe-area-inset-left, 0px) + 6px);
+            top: calc(env(safe-area-inset-top, 0px) + 29px);
+            left: env(safe-area-inset-left, 0px);
+            margin: 0;
+            border-radius: 0 0 6px 0;
             width: min(340px, 46vw);
             box-sizing: border-box;
         }
@@ -2533,7 +2548,7 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             position: fixed;
             left: calc(env(safe-area-inset-left, 0px) + 150px);
             right: calc(env(safe-area-inset-right, 0px) + 150px);
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+            bottom: env(safe-area-inset-bottom, 0px);
             flex-wrap: nowrap;
             justify-content: center;
             align-items: flex-end;

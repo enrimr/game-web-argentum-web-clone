@@ -52,6 +52,21 @@ export function releaseAllDirections(keyMap = keys) {
     Object.values(DPAD_KEYS).forEach(k => { keyMap[k] = false; });
 }
 
+/* Iconos SVG propios (sin emojis): trazo en currentColor */
+const svg = (body, extra = '') => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${body}</svg>`;
+const ICONS = {
+    // Espada: hoja diagonal, guarda y pomo
+    attack: svg('<path d="M20 4 L9.5 14.5"/><path d="M20 4 L19.5 8 L11 16.5"/><path d="M20 4 L16 4.5 L7.5 13"/><path d="M6 12 L12 18"/><path d="M8.5 15.5 L4.5 19.5"/><circle cx="3.8" cy="20.2" r="1.2"/>'),
+    // Puerta entreabierta con pomo
+    action: svg('<path d="M4 21 H20"/><path d="M6 21 V3 H16 V21"/><path d="M6 3 L13 5.5 V21.5 L6 21"/><circle cx="11" cy="13" r="0.9" fill="currentColor"/>'),
+    // Arco tensado con flecha
+    shoot: svg('<path d="M5 3 Q21 3 21 19"/><path d="M5 3 L21 19" stroke-width="1"/><path d="M4 20 L17 7"/><path d="M17 7 L13 7.5 M17 7 L16.5 11"/><path d="M4 20 L4 16.5 M4 20 L7.5 20"/>'),
+    // Bocadillo de chat con tres puntos
+    chat: svg('<path d="M4 5 H20 V16 H10 L5 20 V16 H4 Z"/><circle cx="8.5" cy="10.5" r="0.6" fill="currentColor"/><circle cx="12" cy="10.5" r="0.6" fill="currentColor"/><circle cx="15.5" cy="10.5" r="0.6" fill="currentColor"/>'),
+    // Menú: tres líneas
+    menu: svg('<path d="M4 6 H20"/><path d="M4 12 H20"/><path d="M4 18 H20"/>'),
+};
+
 const DPAD_HTML = `
     <div class="touch-joystick" role="application" aria-label="Joystick de movimiento: desliza el dedo para andar">
         <div class="joy-base">
@@ -61,9 +76,9 @@ const DPAD_HTML = `
         </div>
     </div>
     <div class="touch-actions">
-        <button type="button" class="touch-btn round-btn action-attack" data-action="attack" aria-label="Atacar"><span class="action-icon">⚔️</span><span class="action-label">Atacar</span></button>
-        <button type="button" class="touch-btn round-btn action-action" data-action="action" aria-label="Acción: abrir puerta, hablar, recoger"><span class="action-icon">🚪</span><span class="action-label">Acción</span></button>
-        <button type="button" class="touch-btn round-btn action-shoot" data-action="shoot" aria-label="Disparar"><span class="action-icon">🏹</span><span class="action-label">Disparar</span></button>
+        <button type="button" class="touch-btn round-btn action-attack" data-action="attack" aria-label="Atacar"><span class="action-icon">${ICONS.attack}</span><span class="action-label">Atacar</span></button>
+        <button type="button" class="touch-btn round-btn action-action" data-action="action" aria-label="Acción: abrir puerta, hablar, recoger"><span class="action-icon">${ICONS.action}</span><span class="action-label">Acción</span></button>
+        <button type="button" class="touch-btn round-btn action-shoot" data-action="shoot" aria-label="Disparar"><span class="action-icon">${ICONS.shoot}</span><span class="action-label">Disparar</span></button>
     </div>`;
 
 /**
@@ -182,8 +197,8 @@ export function initMobileControls(doc = document) {
         const quick = doc.createElement('div');
         quick.className = 'hud-quick-buttons';
         quick.innerHTML = `
-            <button type="button" class="hud-quick-btn" id="hudChatBtn" aria-label="Mostrar u ocultar chat">💬<span class="hud-badge" id="hudChatBadge" hidden></span></button>
-            <button type="button" class="hud-quick-btn" id="hudMenuBtn" aria-label="Abrir menú">☰</button>`;
+            <button type="button" class="hud-quick-btn" id="hudChatBtn" aria-label="Mostrar u ocultar chat">${ICONS.chat}<span class="hud-badge" id="hudChatBadge" hidden></span></button>
+            <button type="button" class="hud-quick-btn" id="hudMenuBtn" aria-label="Abrir menú">${ICONS.menu}</button>`;
         hud.appendChild(quick);
 
         quick.querySelector('#hudMenuBtn').addEventListener('click', () => {

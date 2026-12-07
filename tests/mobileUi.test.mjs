@@ -145,3 +145,13 @@ console.log('✅ mobileUi.test.mjs OK');
     assert.strictEqual(Math.round(c0.x), 0, 'cover: sin franjas laterales');
 }
 console.log('✓ vista de mapa móvil');
+
+// --- Iconos de los controles: SVG propios, sin emojis ---
+{
+    const src = fs.readFileSync(new URL('../js/ui/MobileControls.js', import.meta.url), 'utf8');
+    const html = src.slice(src.indexOf('const ICONS'), src.indexOf('function setupJoystick'));
+    assert.ok(!/\p{Extended_Pictographic}/u.test(html), 'sin emojis en los botones de acción');
+    for (const k of ['attack', 'action', 'shoot']) assert.ok(src.includes('${ICONS.' + k + '}'), 'icono svg ' + k);
+    assert.ok(src.includes('${ICONS.chat}') && src.includes('${ICONS.menu}'), 'iconos svg en chat y menú');
+}
+console.log('✓ iconos svg');
