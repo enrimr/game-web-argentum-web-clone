@@ -7,6 +7,7 @@ import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { TILES } from '../world/TileTypes.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
+import { isInHiddenSidebar } from './Popout.js';
 
 // Ensure all DOM elements exist before accessing
 
@@ -43,6 +44,7 @@ export function toggleMinimap() {
     minimapVisible = !minimapVisible;
 
     if (minimapVisible) {
+        placeMinimap(container, button);
         container.style.display = 'block';
         button.textContent = 'Ocultar Minimap';
         renderMinimap();
@@ -50,6 +52,34 @@ export function toggleMinimap() {
         container.style.display = 'none';
         button.textContent = 'Mostrar Minimap';
     }
+}
+
+/** Pantallas donde la barra lateral está oculta o fuera de la vista (móvil vertical u horizontal) */
+export function shouldOverlayMinimap(win = globalThis.window) {
+    if (!win) return false;
+    return win.innerWidth <= 768 || win.innerHeight <= 560;
+}
+
+/**
+ * Coloca el minimapa donde se vea: en móvil (o con la barra lateral oculta)
+ * va superpuesto sobre el mapa; si no, vuelve a la barra lateral junto a su botón.
+ */
+export function placeMinimap(container, button, doc = document, win = globalThis.window) {
+    if (!container || !button) return;
+    const mainGame = doc.querySelector('.main-game');
+    if (isInHiddenSidebar(button, win) || shouldOverlayMinimap(win)) {
+        if (mainGame && container.parentElement !== mainGame) mainGame.appendChild(container);
+    } else if (container.parentElement !== button.parentElement) {
+        button.insertAdjacentElement('afterend', container);
+    }
+}
+
+if (typeof window !== 'undefined') {
+    // Al girar el móvil o redimensionar, recolocar si está visible
+    window.addEventListener('resize', () => {
+        if (!minimapVisible) return;
+        placeMinimap(document.getElementById('minimapContainer'), document.getElementById('toggleMinimap'));
+    });
 }
 
 /**

@@ -12,13 +12,17 @@ let isPanelVisible = false;
 /**
  * Toggle the skills panel visibility
  */
-export function toggleSkillsPanel() {
-    isPanelVisible = !isPanelVisible;
+export function toggleSkillsPanel(force) {
+    const current = document.getElementById('skillsPanel');
+    // El estado real es el del DOM (evita desincronizarse si algo lo ocultó)
+    if (current) isPanelVisible = current.style.display !== 'none';
+    isPanelVisible = typeof force === 'boolean' ? force : !isPanelVisible;
     
     const panel = document.getElementById('skillsPanel');
     const backdrop = document.getElementById('skillsPanelBackdrop');
     
     if (!panel) {
+        if (!isPanelVisible) return;
         createSkillsPanel();
     } else {
         panel.style.display = isPanelVisible ? 'flex' : 'none';
@@ -40,7 +44,7 @@ function createSkillsPanel() {
     const backdrop = document.createElement('div');
     backdrop.id = 'skillsPanelBackdrop';
     backdrop.className = 'skills-panel-backdrop';
-    backdrop.addEventListener('click', toggleSkillsPanel);
+    backdrop.addEventListener('click', () => closeSkillsPanel());
     
     // Create panel container
     const panel = document.createElement('div');
@@ -52,9 +56,15 @@ function createSkillsPanel() {
     header.className = 'skills-panel-header';
     header.innerHTML = `
         <h2>📊 Habilidades de ${gameState.player.name}</h2>
-        <button class="skills-panel-close" onclick="window.toggleSkillsPanel()">✕</button>
+        <button type="button" class="skills-panel-close" aria-label="Cerrar">✕</button>
     `;
     
+    header.querySelector('.skills-panel-close').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeSkillsPanel();
+    });
+
     // Create class info with skill points
     const classInfo = document.createElement('div');
     classInfo.className = 'skills-class-info';
@@ -108,6 +118,21 @@ function createSkillsPanel() {
     
     // Make toggleSkillsPanel globally available
     window.toggleSkillsPanel = toggleSkillsPanel;
+    window.closeSkillsPanel = closeSkillsPanel;
+
+    // Escape cierra el panel
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isPanelVisible) closeSkillsPanel();
+    });
+}
+
+/**
+ * Close the skills panel (✕, backdrop, Escape)
+ */
+export function closeSkillsPanel() {
+    if (isPanelVisible || document.getElementById('skillsPanel')?.style.display !== 'none') {
+        toggleSkillsPanel(false);
+    }
 }
 
 /**

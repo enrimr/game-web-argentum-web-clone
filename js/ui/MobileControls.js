@@ -61,6 +61,7 @@ export function initMobileControls(doc = document) {
     container.appendChild(wrap);
 
     // El minimapa vive en la barra lateral, oculta en móvil: llevarlo sobre el mapa
+    // (Minimap.placeMinimap lo recoloca al mostrarlo/girar la pantalla)
     const minimap = doc.getElementById('minimapContainer');
     if (minimap && isMobileViewport()) mainGame.appendChild(minimap);
 
