@@ -9,6 +9,7 @@ import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from './SpellTypes.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { setPlayerAnimationState } from '../core/Renderer.js';
 import { getSkillSuccessRate } from './Skills.js';
+import socketClient from '../api/SocketClient.js';
 
 // Tiempo mínimo entre lanzamiento de hechizos (ms)
 const MIN_CAST_INTERVAL = 1500;
@@ -136,7 +137,12 @@ export function castSpell(spellKey, target = null) {
     }
     
     // Aplicar efectos según el tipo de hechizo
-    applySpellEffects(spell, target);
+    const serverId = serverTargetId(target);
+    if (serverId !== null) {
+        castSpellOnServerNPC(spellKey, spell, target, serverId);
+    } else {
+        applySpellEffects(spell, target);
+    }
     
     // Actualizar la interfaz
     updateUI();
@@ -172,6 +178,14 @@ function isValidTarget(spell, target) {
             return false;
             
         case SPELL_TARGETS.ENEMY:
+            // Monstruo del servidor (partida online): debe ser hostil, atacable y estar al alcance
+            if (isSyncedNPC(target)) {
+                return isAttackableSyncedNPC(target) && isInSpellRange(spell, target);
+            }
+            // Guardia de ciudad en partida online (lo gestiona el servidor)
+            if (isServerGuard(target)) {
+                return isInSpellRange(spell, target);
+            }
             // Verificar si el objetivo es un enemigo
             return target.type && gameState.enemies.includes(target);
             
@@ -186,6 +200,62 @@ function isValidTarget(spell, target) {
             
         default:
             return false;
+    }
+}
+
+/** Clave del hechizo en SPELLS (los objetos de hechizo no la guardan) */
+function spellKeyOf(spell) {
+    return Object.keys(SPELLS).find(k => SPELLS[k] === spell);
+}
+
+/** ¿Es un NPC sincronizado con el servidor (partida online)? */
+export function isSyncedNPC(target) {
+    return !!(target && gameState.isOnline && gameState.syncedNPCs &&
+        target.instanceId !== undefined && gameState.syncedNPCs.get(target.instanceId) === target);
+}
+
+/** ¿Es un guardia de ciudad gestionado por el servidor (partida online)? */
+export function isServerGuard(target) {
+    return !!(target && gameState.isOnline && gameState.npcs && gameState.npcs.includes(target) &&
+        String(target.type).startsWith('guard') && target.mapIndex !== undefined);
+}
+
+/** ID del guardia en el servidor: "mapa#índice" (igual que en Godot) */
+export function serverGuardId(guard) {
+    return `${gameState.currentMap}#${guard.mapIndex}`;
+}
+
+/** ID con el que el servidor identifica al objetivo, o null si es local */
+function serverTargetId(target) {
+    if (isSyncedNPC(target)) return target.instanceId;
+    if (isServerGuard(target)) return serverGuardId(target);
+    return null;
+}
+
+function isAttackableSyncedNPC(npc) {
+    return npc.isAlive !== false && npc.map === gameState.currentMap &&
+        !!(npc.behavior && npc.behavior.hostile && npc.behavior.attackable);
+}
+
+function isInSpellRange(spell, target) {
+    const p = gameState.player;
+    const range = spell.range || 6;
+    return Math.abs(target.x - p.x) + Math.abs(target.y - p.y) <= range;
+}
+
+/**
+ * Online: el servidor calcula el daño y aplica los estados (igual que el cliente Godot).
+ *  - Hechizos de daño -> attack_npc {weaponType: 'magic', spellId}
+ *  - Parálisis / veneno -> cast_status_spell {instanceId, spellId}
+ * La respuesta llega por attack_npc_result / npc_hp_changed / npc_status_changed.
+ */
+function castSpellOnServerNPC(spellKey, spell, npc, instanceId) {
+    if (spell.type === SPELL_TYPES.DAMAGE) {
+        socketClient.attackNPC(instanceId, 'magic', { x: gameState.player.x, y: gameState.player.y }, spellKey);
+    } else if (spell.type === SPELL_TYPES.DEBUFF) {
+        socketClient.castStatusSpell(instanceId, spellKey);
+        const targetName = npc.name || 'objetivo';
+        addChatMessage('player', `${spell.casterMessage} ${targetName}.`);
     }
 }
 
@@ -303,12 +373,18 @@ function applyBuffSpell(spell, target) {
     if (!target) return;
     
     // Verificar el tipo específico de buff
-    if (spell.key === 'ANTIDOTE') {
+    const key = spellKeyOf(spell);
+    const isSelf = target === gameState.player || target.isPlayer === true;
+    if (key === 'ANTIDOTE') {
+        // Online el veneno del jugador lo lleva el servidor: pedirle que lo cure
+        if (isSelf && gameState.isOnline) {
+            socketClient.cureStatus('poisoned');
+        }
         // Curar veneno
         if (target.poisoned) {
             target.poisoned = false;
             
-            if (target.isPlayer) {
+            if (isSelf) {
                 addChatMessage('player', `${spell.selfMessage}.`);
             } else {
                 const targetName = target.name || target.type || "objetivo";
@@ -318,7 +394,7 @@ function applyBuffSpell(spell, target) {
             addChatMessage('system', `El objetivo no está envenenado.`);
         }
     }
-    else if (spell.key === 'STRENGTHEN') {
+    else if (key === 'STRENGTHEN') {
         // Aplicar mejora de daño
         if (!target.buffs) target.buffs = {};
         

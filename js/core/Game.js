@@ -959,6 +959,14 @@ function setupMultiplayerListeners() {
             if (npc) addChatMessage('combat', `✨ ${npc.name} queda paralizado.`);
         }
     });
+    // Vida de los guardias (atacados por cualquier jugador web o Godot)
+    socketClient.on('guard_hp_changed', (data) => {
+        if (!data || data.map !== gameState.currentMap) return;
+        const npc = gameState.npcs.find(n => n.mapIndex === data.index && String(n.type).startsWith('guard'));
+        if (!npc) return;
+        if (typeof data.maxHp === 'number') npc.maxHp = data.maxHp;
+        if (typeof data.hp === 'number') npc.hp = data.hp;
+    });
     socketClient.on('guard_respawned', (data) => {
         const npc = gameState.deadGuards && gameState.deadGuards.get(data.index);
         if (!npc) return;
@@ -1005,14 +1013,51 @@ function setupMultiplayerListeners() {
         }
     });
 
+    // Veneno aplicado por un monstruo del servidor (o curado)
+    socketClient.on('player_status_changed', (data) => {
+        if (!gameState.player || !data || data.effect !== 'poisoned') return;
+        const was = !!gameState.player.poisoned;
+        gameState.player.poisoned = !!data.active;
+        if (data.active && !was) {
+            addChatMessage('combat', `☠️ ${data.source || 'Algo'} te ha envenenado.`);
+        } else if (!data.active && was) {
+            addChatMessage('system', '💚 Ya no estás envenenado.');
+        }
+        updateUI();
+    });
+
+    // Daño periódico del veneno (lo calcula el servidor)
+    socketClient.on('player_poison_tick', (data) => {
+        const player = gameState.player;
+        if (!player || player.isGhost || player.hp <= 0 || !data) return;
+        const damage = Number(data.damage) || 0;
+        addChatMessage('combat', `☠️ El veneno te causa ${damage} de daño.`);
+        const hp = typeof data.hp === 'number' ? data.hp : player.hp - damage;
+        player.hp = Math.max(0, Math.min(hp, player.maxHp));
+        updateUI();
+        if (player.hp <= 0) {
+            player.poisoned = false;
+            import('../systems/Combat.js').then(({ enterGhostMode }) => {
+                enterGhostMode('el veneno');
+            });
+        }
+    });
+
+    // Guardia local a partir de su ID de servidor ("mapa#índice")
+    const findGuardById = (guardId) => {
+        const [map, idx] = String(guardId).split('#');
+        if (map !== gameState.currentMap) return null;
+        return gameState.npcs.find(n => n.mapIndex === Number(idx) && String(n.type).startsWith('guard')) || null;
+    };
+
     // Resultado de atacar a un NPC
     socketClient.on('attack_npc_result', (data) => {
         console.log('⚔️ EVENTO attack_npc_result recibido:', data);
         
         if (data.success) {
             // Obtener nombre del NPC desde gameState.syncedNPCs
-            const npc = gameState.syncedNPCs.get(data.instanceId);
-            const npcName = npc ? npc.name : 'NPC';
+            const npc = data.isGuard ? findGuardById(data.instanceId) : gameState.syncedNPCs.get(data.instanceId);
+            const npcName = npc ? npc.name : (data.isGuard ? 'el guardia' : 'NPC');
             
             addChatMessage('combat', `⚔️ Atacas a ${npcName} y causas ${data.damage} de daño!`);
             
@@ -1020,7 +1065,7 @@ function setupMultiplayerListeners() {
                 addChatMessage('combat', `💀 ¡Has matado a ${npcName}!`);
             }
         } else {
-            addChatMessage('combat', `❌ ${data.reason}`);
+            addChatMessage('combat', `❌ ${data.reason || data.message || 'No puedes atacar'}`);
         }
     });
 }
