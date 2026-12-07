@@ -48,6 +48,10 @@ export function toggleMinimap() {
         container.style.display = 'block';
         button.textContent = 'Ocultar Minimap';
         renderMinimap();
+        // En escritorio aparece al fondo de la barra lateral (con scroll): llevarlo a la vista
+        if (container.parentElement === button.parentElement && container.scrollIntoView) {
+            container.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
     } else {
         container.style.display = 'none';
         button.textContent = 'Mostrar Minimap';

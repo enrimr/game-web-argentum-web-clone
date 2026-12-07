@@ -20,8 +20,11 @@ import { updateSpellEffects, recoverMana, toggleMeditation } from '../systems/Ma
 import { getSpellsUIState } from '../ui/SpellsUI.js';
 import { updateOverheadMessages } from '../ui/Chat.js';
 import { checkMapEdgeTransition } from '../world/MapTransitions.js';
+import { createPortalStepDetector } from '../world/PortalStep.js';
 import { botManager } from '../systems/BotManager.js';
 import { cancelGathering, gatheringState } from '../systems/ResourceGathering.js';
+
+const detectPortalStep = createPortalStepDetector();
 
 let lastMoveTime = 0;
 const MOVE_DELAY = CONFIG.PLAYER.MOVE_DELAY; // milliseconds
@@ -50,6 +53,13 @@ export function gameLoop(timestamp) {
 
         // Update UI after movement (both manual and automatic)
         updateUI();
+
+        // Pisar un portal teletransporta directamente (como en Godot), sin pulsar ESPACIO
+        const portal = detectPortalStep(gameState);
+        if (portal) {
+            changeMap(portal.targetMap, portal.targetX, portal.targetY);
+            return;
+        }
 
         // Check for automatic map transitions at edges
         const transition = checkMapEdgeTransition();

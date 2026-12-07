@@ -2458,12 +2458,14 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             margin: 0;
         }
         .touch-panel { background: rgba(0, 0, 0, 0.72); }
+        /* fixed como el canvas: .game-area (overflow: hidden) lo recortaba y no se veía */
         body .main-game > .minimap-container {
+            position: fixed;
             pointer-events: auto;
             width: 40%;
             max-width: 180px;
-            top: 0;
-            right: 0;
+            top: calc(env(safe-area-inset-top, 0px) + 112px);
+            right: 8px;
         }
     }
 

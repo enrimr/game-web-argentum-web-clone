@@ -6,6 +6,7 @@
 import { gameState, resetGameState } from '../state.js';
 import { loginScreen } from '../ui/LoginScreen.js';
 import { CONFIG } from '../config.js';
+import { isTileWalkable } from '../world/TileTypes.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
 import multiplayerManager from './MultiplayerManager.js';
@@ -56,8 +57,8 @@ function isWalkableOnMap(map, x, y) {
     // Manejo de diferentes tipos de tiles que son caminables
     const tile = map[y][x];
     
-    // Tiles walkable: GRASS (0), FLOOR (6), PATH (8)
-    return tile === 0 || tile === 6 || tile === 8;
+    // Mismo criterio que el movimiento (arena, ceniza, suelo interior, puente...)
+    return isTileWalkable(tile);
 }
 
 function findNearestWalkableTile(map, startX, startY) {
