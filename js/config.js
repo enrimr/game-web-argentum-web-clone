@@ -19,29 +19,55 @@ export const SERVER_CONFIG = {
 };
 
 // ==================== VISTA DEL MAPA EN MÓVIL ====================
-// En un móvil en vertical el mapa ocupa toda la pantalla (los controles van encima).
-// Se muestran MOBILE_PORTRAIT_COLUMNS casillas de ancho y tantas filas como pide
+// En móvil (vertical u horizontal) el mapa ocupa toda la pantalla (los controles van encima).
+// El lado corto muestra MOBILE_SHORT_SIDE_TILES casillas y el largo tantas como pide
 // la proporción de la pantalla, así el canvas la llena sin franjas negras.
+// Se recalcula al girar el móvil (ver updateViewportTiles / RendererCore).
 export const DESKTOP_VIEWPORT = { width: 20, height: 13 };
 export const MOBILE_PORTRAIT_COLUMNS = 11;
+export const MOBILE_LANDSCAPE_ROWS = 11;
 const MOBILE_MIN_ROWS = 13;
 const MOBILE_MAX_ROWS = 40; // = MAP_HEIGHT
+const MOBILE_MIN_COLUMNS = 13;
+const MOBILE_MAX_COLUMNS = 60; // = MAP_WIDTH
 
 export function getViewportTiles(win = (typeof window !== 'undefined' ? window : undefined)) {
-    const mobilePortrait = !!win?.matchMedia?.('(max-width: 768px) and (orientation: portrait)')?.matches;
-    if (!mobilePortrait) return DESKTOP_VIEWPORT;
-    const w = win.innerWidth || 390;
-    const h = win.innerHeight || 844;
-    // ceil: el canvas queda un poco más alto que la pantalla y object-fit: cover recorta
-    // como mucho media casilla arriba/abajo en vez de dejar franjas a los lados.
-    const rows = Math.ceil(MOBILE_PORTRAIT_COLUMNS * h / w);
+    const mq = (q) => !!win?.matchMedia?.(q)?.matches;
+    const mobilePortrait = mq('(max-width: 768px) and (orientation: portrait)');
+    // Mismo criterio que el CSS de horizontal móvil (max-width: 768px y max-height: 560px)
+    const mobileLandscape = !mobilePortrait && mq('(max-width: 768px) and (max-height: 560px) and (orientation: landscape)');
+    if (!mobilePortrait && !mobileLandscape) return DESKTOP_VIEWPORT;
+    const w = win.innerWidth || (mobilePortrait ? 390 : 844);
+    const h = win.innerHeight || (mobilePortrait ? 844 : 390);
+    // ceil: el canvas queda un poco mayor que la pantalla y object-fit: cover recorta
+    // como mucho media casilla en vez de dejar franjas.
+    if (mobilePortrait) {
+        const rows = Math.ceil(MOBILE_PORTRAIT_COLUMNS * h / w);
+        return {
+            width: MOBILE_PORTRAIT_COLUMNS,
+            height: Math.max(MOBILE_MIN_ROWS, Math.min(MOBILE_MAX_ROWS, rows)),
+        };
+    }
+    const cols = Math.ceil(MOBILE_LANDSCAPE_ROWS * w / h);
     return {
-        width: MOBILE_PORTRAIT_COLUMNS,
-        height: Math.max(MOBILE_MIN_ROWS, Math.min(MOBILE_MAX_ROWS, rows)),
+        width: Math.max(MOBILE_MIN_COLUMNS, Math.min(MOBILE_MAX_COLUMNS, cols)),
+        height: MOBILE_LANDSCAPE_ROWS,
     };
 }
 
 const VIEWPORT_TILES = getViewportTiles();
+
+/**
+ * Recalcula la vista (p. ej. al girar el móvil) y la guarda en CONFIG.
+ * @returns {boolean} true si ha cambiado
+ */
+export function updateViewportTiles(win) {
+    const vp = getViewportTiles(win);
+    if (vp.width === CONFIG.VIEWPORT_WIDTH && vp.height === CONFIG.VIEWPORT_HEIGHT) return false;
+    CONFIG.VIEWPORT_WIDTH = vp.width;
+    CONFIG.VIEWPORT_HEIGHT = vp.height;
+    return true;
+}
 
 export const CONFIG = {
     // Dimensiones del juego
