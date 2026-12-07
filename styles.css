@@ -2488,6 +2488,35 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .joy-base { --joy-size: 118px; }
     }
 
+    /* Horizontal: igual que en vertical, el mapa ocupa TODA la pantalla detrás
+       de la interfaz (la vista tiene la proporción de la pantalla, ver
+       getViewportTiles en config.js). Chat y barras flotan en el centro y la
+       cruceta y los botones a los lados, encima del mapa. */
+    @media (orientation: landscape) {
+        #gameCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            width: 100vw;
+            height: 100dvh;
+            max-height: none;
+            aspect-ratio: auto;
+            object-fit: cover;
+            border: none;
+            border-radius: 0;
+            pointer-events: auto;
+        }
+        .game-area,
+        .main-game,
+        .touch-controls { pointer-events: none; }
+        .game-area { position: relative; z-index: 1; }
+        .chat-section { position: relative; z-index: 2; background: rgba(8, 12, 24, 0.72); }
+        .mobile-bottom-bars { position: relative; z-index: 2; pointer-events: none; }
+        .mobile-bottom-bars > * { pointer-events: auto; }
+        .touch-controls { z-index: 2; }
+        .touch-panel { background: rgba(0, 0, 0, 0.72); }
+    }
+
 
     /* Menú: hoja inferior con botones grandes en dos columnas */
     .menu-content { padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 16px); }

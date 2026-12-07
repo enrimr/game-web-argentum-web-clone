@@ -15,7 +15,7 @@ import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/C
 import { getCozyNatureSprite } from '../sprites/CozyNature.js';
 import { layerVisibility } from './RendererCore.js';
 
-const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
+const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
 /**
  * Render the map tiles (base layer only)
@@ -32,8 +32,8 @@ export function renderMap(camera, ctx) {
         return;
     }
 
-    for (let vy = 0; vy < VIEWPORT_HEIGHT; vy++) {
-        for (let vx = 0; vx < VIEWPORT_WIDTH; vx++) {
+    for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
+        for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 
@@ -167,8 +167,8 @@ function drawTrees(camera, ctx, canopyOnly) {
     // Los árboles miden 1,5 × 2 casillas: se recorre una casilla de margen para
     // que las copas de árboles justo fuera de la vista sigan asomando.
     // Se dibuja fila a fila (de arriba abajo) para que los de delante tapen a los de detrás.
-    for (let vy = 0; vy <= VIEWPORT_HEIGHT + 1; vy++) {
-        for (let vx = -1; vx <= VIEWPORT_WIDTH; vx++) {
+    for (let vy = 0; vy <= CONFIG.VIEWPORT_HEIGHT + 1; vy++) {
+        for (let vx = -1; vx <= CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
             if (worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT) continue;
@@ -224,8 +224,8 @@ export function renderDoorLayer(camera, ctx) {
         return; // No door layer to render
     }
 
-    for (let vy = 0; vy < VIEWPORT_HEIGHT; vy++) {
-        for (let vx = 0; vx < VIEWPORT_WIDTH; vx++) {
+    for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
+        for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 
@@ -291,8 +291,8 @@ export function renderWindowLayer(camera, ctx) {
     }
 
 
-    for (let vy = 0; vy < VIEWPORT_HEIGHT; vy++) {
-        for (let vx = 0; vx < VIEWPORT_WIDTH; vx++) {
+    for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
+        for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 
@@ -336,8 +336,8 @@ export function renderPropLayer(camera, ctx) {
         return; // No prop layer to render
     }
 
-    for (let vy = 0; vy < VIEWPORT_HEIGHT; vy++) {
-        for (let vx = 0; vx < VIEWPORT_WIDTH; vx++) {
+    for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
+        for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 
@@ -394,8 +394,8 @@ export function renderRoofLayer(camera, ctx) {
         return;
     }
 
-    for (let vy = 0; vy < VIEWPORT_HEIGHT; vy++) {
-        for (let vx = 0; vx < VIEWPORT_WIDTH; vx++) {
+    for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
+        for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 

@@ -4,7 +4,7 @@
  */
 
 import { gameState } from '../../state.js';
-import { CONFIG } from '../../config.js';
+import { CONFIG, updateViewportTiles } from '../../config.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
@@ -14,14 +14,25 @@ import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 
-const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
+const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
 // Canvas setup
 const canvas = document.getElementById('gameCanvas');
 // La resolución del canvas sigue a la vista (en móvil vertical es más alta que ancha)
-canvas.width = VIEWPORT_WIDTH * TILE_SIZE;
-canvas.height = VIEWPORT_HEIGHT * TILE_SIZE;
+canvas.width = CONFIG.VIEWPORT_WIDTH * TILE_SIZE;
+canvas.height = CONFIG.VIEWPORT_HEIGHT * TILE_SIZE;
 const ctx = canvas.getContext('2d');
+
+// Al girar el móvil (o redimensionar) la vista cambia de forma: se recalculan las
+// casillas visibles y la resolución del canvas para que siga llenando la pantalla.
+function syncViewportToScreen() {
+    if (!updateViewportTiles()) return;
+    canvas.width = CONFIG.VIEWPORT_WIDTH * TILE_SIZE;
+    canvas.height = CONFIG.VIEWPORT_HEIGHT * TILE_SIZE;
+    ctx.imageSmoothingEnabled = false;
+}
+window.addEventListener('resize', syncViewportToScreen);
+window.addEventListener('orientationchange', () => setTimeout(syncViewportToScreen, 150));
 
 // Load sprites
 export let sprites = generateAllSprites(TILE_SIZE);
@@ -125,12 +136,12 @@ export function getCameraPosition() {
     const playerY = gameState.player.y;
 
     // Calculate camera top-left corner (centered on player)
-    let cameraX = playerX - Math.floor(VIEWPORT_WIDTH / 2);
-    let cameraY = playerY - Math.floor(VIEWPORT_HEIGHT / 2);
+    let cameraX = playerX - Math.floor(CONFIG.VIEWPORT_WIDTH / 2);
+    let cameraY = playerY - Math.floor(CONFIG.VIEWPORT_HEIGHT / 2);
 
     // Clamp camera to map boundaries, but allow player to reach viewport edges
-    cameraX = Math.max(0, Math.min(cameraX, MAP_WIDTH - VIEWPORT_WIDTH));
-    cameraY = Math.max(0, Math.min(cameraY, MAP_HEIGHT - VIEWPORT_HEIGHT));
+    cameraX = Math.max(0, Math.min(cameraX, MAP_WIDTH - CONFIG.VIEWPORT_WIDTH));
+    cameraY = Math.max(0, Math.min(cameraY, MAP_HEIGHT - CONFIG.VIEWPORT_HEIGHT));
 
     return { x: cameraX, y: cameraY };
 }
@@ -144,9 +155,9 @@ export function getCameraPosition() {
  */
 export function isInViewport(worldX, worldY, camera = getCameraPosition()) {
     return worldX >= camera.x &&
-           worldX < camera.x + VIEWPORT_WIDTH &&
+           worldX < camera.x + CONFIG.VIEWPORT_WIDTH &&
            worldY >= camera.y &&
-           worldY < camera.y + VIEWPORT_HEIGHT;
+           worldY < camera.y + CONFIG.VIEWPORT_HEIGHT;
 }
 
 /**

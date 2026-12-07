@@ -11,7 +11,7 @@ import { toggleDoor } from '../systems/BuildingSystem.js';
 import { updatePlayerFacingTowardsTarget } from './CoordinateUtils.js';
 import { setPlayerAnimationState } from './Renderer.js';
 
-const { TILE_SIZE, VIEWPORT_WIDTH, VIEWPORT_HEIGHT } = CONFIG;
+const { TILE_SIZE } = CONFIG;
 
 // Estado del movimiento automático
 let autoMoveTarget = null; // {x, y, type, target}

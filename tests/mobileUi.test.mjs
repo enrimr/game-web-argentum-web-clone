@@ -111,6 +111,22 @@ console.log('✅ mobileUi.test.mjs OK');
     assert.deepStrictEqual(getViewportTiles(fakeWin(false)), DESKTOP_VIEWPORT);
     assert.deepStrictEqual(getViewportTiles(undefined), DESKTOP_VIEWPORT);
     assert.deepStrictEqual(DESKTOP_VIEWPORT, { width: 20, height: 13 }, 'escritorio no cambia');
+    // Horizontal (743x402 útiles): 11 filas y columnas según la proporción → cubre toda la pantalla
+    const landWin = (w, h) => ({ matchMedia: (q) => ({ matches: !q.includes('portrait') }), innerWidth: w, innerHeight: h });
+    const land = getViewportTiles(landWin(743, 402));
+    assert.deepStrictEqual(land, { width: 21, height: 11 });
+    assert.ok(land.width / land.height >= 743 / 402, 'horizontal sin franjas laterales');
+    assert.ok(getViewportTiles(landWin(5000, 300)).width <= 60, 'no más columnas que el mapa');
+    // Al girar se recalcula la vista sin recargar
+    const { CONFIG, updateViewportTiles } = await import('../js/config.js');
+    assert.strictEqual(updateViewportTiles(landWin(743, 402)), true);
+    assert.deepStrictEqual([CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT], [21, 11]);
+    assert.strictEqual(updateViewportTiles(landWin(743, 402)), false);
+    updateViewportTiles(fakeWin(false));
+    const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    assert.ok(/@media \(orientation: landscape\) \{\s*#gameCanvas \{[^}]*position: fixed;[^}]*object-fit: cover/.test(css), 'en horizontal el mapa ocupa toda la pantalla');
+    const core = fs.readFileSync(new URL('../js/graphics/renderers/RendererCore.js', import.meta.url), 'utf8');
+    assert.ok(core.includes("addEventListener('resize', syncViewportToScreen)"), 'se recalcula al girar');
     // Toque sobre el canvas vertical (416x480) recortado en altura: franjas laterales
     const q = canvasPointFromClient(195, 150, { left: 0, top: 0, width: 390, height: 300 }, 416, 480);
     assert.ok(q.inside);
