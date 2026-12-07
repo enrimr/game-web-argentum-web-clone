@@ -10,6 +10,7 @@ import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
 import multiplayerManager from './MultiplayerManager.js';
 import { initInput } from './Input.js';
+import { openPopout, closePopout, isPopoutOpen } from '../ui/Popout.js';
 import { generateMap, isWalkable } from '../world/MapGenerator.js';
 import { generateObjects, generateEnemies, generateNPCs } from '../world/ObjectGenerator.js';
 import { addItemToInventory } from '../systems/Inventory.js';
@@ -1435,14 +1436,20 @@ function addDroppedItemsToMap(mapName) {
  * Toggle quests display
  */
 export function toggleQuests() {
-    const questList = document.getElementById('questList');
-    const toggleButton = document.getElementById('toggleQuests');
-
-    if (questList.style.display === 'none') {
-        questList.style.display = 'block';
-        toggleButton.textContent = 'Ocultar';
+    if (isPopoutOpen()) { closePopout(); return; }
+    const body = document.createElement('div');
+    body.className = 'quest-popout';
+    const quests = Array.isArray(gameState.quests) ? gameState.quests : [];
+    if (!quests.length) {
+        body.innerHTML = '<p>No tienes misiones activas.</p><p style="opacity:.7;font-size:12px">Habla con los NPC de las ciudades para conseguir encargos.</p>';
     } else {
-        questList.style.display = 'none';
-        toggleButton.textContent = 'Mostrar';
+        const ul = document.createElement('ul');
+        for (const q of quests) {
+            const li = document.createElement('li');
+            li.textContent = q.name || q.title || String(q.id || q);
+            ul.appendChild(li);
+        }
+        body.appendChild(ul);
     }
+    openPopout(body, { title: '📜 Misiones' });
 }

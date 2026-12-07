@@ -353,6 +353,7 @@
         import { init, toggleQuests } from './js/core/Game.js';
         import { toggleMinimap } from './js/ui/Minimap.js';
         import { toggleWorldMap } from './js/ui/WorldMap.js';
+        import { openPopout } from './js/ui/Popout.js';
         import { toggleMapEditor } from './js/ui/MapEditor.js';
         import { toggleSpellsPanel } from './js/ui/SpellsUI.js';
         import { initMobileControls, notifyMobileChat, toggleMobileChat, toggleTouchControls } from './js/ui/MobileControls.js';
@@ -677,18 +678,27 @@
         };
 
         window.showCharacterStats = function() {
-            // For now, just show an alert - could be expanded to show a stats modal
-            const level = document.getElementById('level')?.textContent || '1';
-            const hp = document.getElementById('hp')?.textContent || '100';
-            const hpMax = document.getElementById('hpMax')?.textContent || '100';
-            const gold = document.getElementById('gold')?.textContent || '0';
-            const exp = document.getElementById('exp')?.textContent || '0/100';
-
-            alert('Estadísticas del personaje:\n\n' +
-                  `Nivel: ${level}\n` +
-                  `HP: ${hp}/${hpMax}\n` +
-                  `Oro: ${gold}\n` +
-                  `EXP: ${exp}`);
+            const txt = id => document.getElementById(id)?.textContent || '';
+            const rows = [
+                ['Nivel', txt('level') || '1'],
+                ['HP', `${txt('hp') || '100'}/${txt('hpMax') || '100'}`],
+                ['Mana', `${txt('mana') || '50'}/${txt('manaMax') || '50'}`],
+                ['Oro', txt('gold') || '0'],
+                ['EXP', txt('exp') || '0/100'],
+                ['Enemigos', txt('enemiesKilled') || '0'],
+                ['Cofres', txt('chestsOpened') || '0'],
+                ['Mapa', txt('currentMap')]
+            ];
+            const body = document.createElement('div');
+            body.className = 'character-info';
+            for (const [k, v] of rows) {
+                const p = document.createElement('p');
+                p.innerHTML = '<span class="stat-label"></span> <span class="stat-value"></span>';
+                p.children[0].textContent = k + ':';
+                p.children[1].textContent = v;
+                body.appendChild(p);
+            }
+            openPopout(body, { title: '⚔️ Estadísticas' });
         };
     </script>
 </body>
