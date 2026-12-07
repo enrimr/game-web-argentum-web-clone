@@ -320,7 +320,7 @@ class SocketClient {
      * @param {string} weaponType - Tipo de arma (melee, ranged)
      * @param {object} position - Posición del jugador {x, y}
      */
-    attackNPC(instanceId, weaponType = 'melee', position) {
+    attackNPC(instanceId, weaponType = 'melee', position, spellId = null) {
         if (!this.socket || !this.socket.connected) {
             console.error('Socket no conectado, no se puede atacar NPC');
             return;
@@ -331,9 +331,33 @@ class SocketClient {
             weaponType,
             position
         };
+        // Hechizo ofensivo: el servidor usa el daño del hechizo (SPELL_DAMAGE)
+        if (spellId) data.spellId = spellId;
 
         console.log('⚔️ Enviando ataque a NPC:', data);
         this.socket.emit('attack_npc', data);
+    }
+
+    /**
+     * Lanzar un hechizo de estado (PARALYZE / POISON) sobre un NPC del servidor
+     * @param {string} instanceId - ID de instancia del NPC
+     * @param {string} spellId - Clave del hechizo
+     */
+    castStatusSpell(instanceId, spellId) {
+        if (!this.socket || !this.socket.connected) {
+            console.error('Socket no conectado, no se puede lanzar el hechizo');
+            return;
+        }
+        this.socket.emit('cast_status_spell', { instanceId, spellId });
+    }
+
+    /**
+     * Pedir al servidor que cure un estado del jugador (Antídoto / Poción Verde)
+     * @param {string} effect - Estado a curar ('poisoned')
+     */
+    cureStatus(effect = 'poisoned') {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('cure_status', { effect });
     }
 
     /**

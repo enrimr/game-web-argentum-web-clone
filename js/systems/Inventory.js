@@ -123,7 +123,13 @@ export function useConsumable(slotIndex) {
 
         case 'cure_poison':
             addChatMessage('system', `💚 Has usado ${itemDef.name}! Veneno curado`);
-            // En el futuro: gameState.player.poisoned = false;
+            gameState.player.poisoned = false;
+            // Online el veneno lo aplica el servidor: pedirle que lo cure
+            if (gameState.isOnline) {
+                import('../api/SocketClient.js').then(({ default: socketClient }) => {
+                    socketClient.cureStatus('poisoned');
+                });
+            }
             break;
             
         case 'cast_spell': {
