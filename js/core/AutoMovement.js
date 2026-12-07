@@ -358,6 +358,14 @@ function executeTargetAction() {
             }
             break;
 
+        case 'guard':
+            // Llegamos junto a un guardia del servidor tras tocarlo - atacar
+            updatePlayerFacingTowardsTarget(target.target.x, target.target.y);
+            import('./GuardAttack.js').then(({ meleeGuardOnArrival }) => {
+                if (meleeGuardOnArrival(target.target)) setPlayerAnimationState('attacking');
+            });
+            break;
+
         case 'syncedNPC':
             // Llegamos a un NPC sincronizado - atacar
             if (target.target && target.target.npc && target.target.instanceId) {
