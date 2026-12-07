@@ -15,6 +15,7 @@ import { screenToWorld, updatePlayerFacingTowardsTarget, isPlayerFacingTarget } 
 import { setAutoMoveTarget } from './AutoMovement.js';
 import { getSpellsUIState, handleTargetSelection } from '../ui/SpellsUI.js';
 import { canvasPointFromClient } from './CanvasPoint.js';
+import { isServerGuard, attackGuardFromClick } from './GuardAttack.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -401,6 +402,19 @@ function handleEnemyClick(enemy) {
  * @param {Object} npc - El NPC clickeado
  */
 function handleNPCClick(npc) {
+    // Online, clic/toque en un guardia = atacarlo (para hablar: botón de acción)
+    if (isServerGuard(npc)) {
+        import('../systems/Inventory.js').then(({ hasRangedWeaponEquipped, hasAmmunitionEquipped }) => {
+            const action = attackGuardFromClick(npc, {
+                hasRanged: hasRangedWeaponEquipped() && hasAmmunitionEquipped(),
+                face: updatePlayerFacingTowardsTarget,
+                moveTo: (x, y, guard) => setAutoMoveTarget(x, y, 'guard', guard)
+            });
+            if (action === 'melee' || action === 'ranged') setPlayerAnimationState('attacking');
+        });
+        return;
+    }
+
     const dist = Math.abs(npc.x - gameState.player.x) + Math.abs(npc.y - gameState.player.y);
 
     // Si está adyacente (distancia = 1), hablar directamente
