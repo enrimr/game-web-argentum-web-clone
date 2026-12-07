@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { playerSpells, castSpell, toggleMeditation } from '../systems/MagicSystem.js';
 import { addChatMessage } from './UI.js';
+import { isInHiddenSidebar, openPopout, closePopout, isPopoutOpen } from './Popout.js';
 import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from '../systems/SpellTypes.js';
 
 // Estado de la UI de hechizos
@@ -330,13 +331,21 @@ export function toggleSpellsPanel(visible = null) {
     // Actualizar estado y visibilidad
     uiState.visible = visible;
     spellsList.style.display = visible ? 'block' : 'none';
-    spellsActions.style.display = visible ? 'flex' : 'none';
+    if (spellsActions) spellsActions.style.display = visible ? 'flex' : 'none';
     
     // Actualizar texto del botón
     if (toggleBtn) {
         toggleBtn.textContent = visible ? 'Ocultar' : 'Mostrar';
     }
     
+    // En móvil la barra lateral está oculta: mostrar el panel como ventana
+    const panel = spellsList.closest('.panel');
+    if (visible && panel && isInHiddenSidebar(panel)) {
+        openPopout(panel, { title: '✨ Hechizos', onClose: () => toggleSpellsPanel(false) });
+    } else if (!visible && panel && isPopoutOpen(panel)) {
+        closePopout();
+    }
+
     // Al mostrar, actualizar lista de hechizos
     if (visible) {
         updateSpellsList();

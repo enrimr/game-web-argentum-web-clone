@@ -2485,3 +2485,35 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
 
 /* Ajuste: controles táctiles ocultos (menú → Ocultar controles) */
 body.touch-controls-hidden .touch-controls { display: none !important; }
+
+/* Ventana modal genérica (Popout.js): paneles de la barra lateral en móvil, misiones, estadísticas */
+.ui-popout {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 12px;
+    box-sizing: border-box;
+}
+.ui-popout-box {
+    background: rgba(0, 0, 0, 0.92);
+    border: 3px solid #ffd700;
+    border-radius: 10px;
+    padding: 10px 12px;
+    width: min(420px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    color: #fff;
+    box-sizing: border-box;
+}
+.ui-popout-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ui-popout-title { margin: 0; color: #ffd700; font-size: 16px; }
+.ui-popout-close {
+    background: rgba(200, 0, 0, 0.8); color: #fff; border: none; border-radius: 50%;
+    width: 30px; height: 30px; font-size: 16px; cursor: pointer; flex-shrink: 0;
+}
+.ui-popout-body .panel { border: none; padding: 0; background: transparent; min-width: 0; max-width: none; }
+.ui-popout-body .panel > h3 { display: none; }

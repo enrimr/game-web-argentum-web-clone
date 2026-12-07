@@ -32,8 +32,12 @@ export function toggleWorldMap() {
     const button = document.getElementById('toggleWorldMap');
     const mapDetailsElement = document.getElementById('worldMapDetails');
     
-    if (!container || !button) return; // Safety check
-    
+    if (!container) return; // Safety check
+
+    // Vive en la barra lateral, que se oculta en móvil/ventanas estrechas:
+    // colgarlo de <body> para que se vea siempre (es una capa fija)
+    if (container.parentNode !== document.body) document.body.appendChild(container);
+
     worldMapVisible = !worldMapVisible;
 
     if (worldMapVisible) {
@@ -46,7 +50,7 @@ export function toggleWorldMap() {
         // Centrar el mapa en pantalla y mostrarlo
         centerWorldMapOnScreen();
         container.style.display = 'flex';
-        button.textContent = 'Ocultar Mapa del Mundo';
+        if (button) button.textContent = 'Ocultar Mapa del Mundo';
         
         // Crear el botón de cierre si no existe o actualizarlo si ya existe
         let closeButton = document.getElementById('closeWorldMapBtn');
@@ -91,11 +95,11 @@ function closeWorldMap() {
     const button = document.getElementById('toggleWorldMap');
     const mapDetailsElement = document.getElementById('worldMapDetails');
     
-    if (!container || !button) return; // Safety check
-    
+    if (!container) return; // Safety check
+
     worldMapVisible = false;
     container.style.display = 'none';
-    button.textContent = 'Mostrar Mapa del Mundo';
+    if (button) button.textContent = 'Mostrar Mapa del Mundo';
     
     // Restaurar visibilidad de elementos originales
     if (mapDetailsElement) {
@@ -134,16 +138,18 @@ function centerWorldMapOnScreen() {
     container.style.top = '50%';
     container.style.left = '50%';
     container.style.transform = 'translate(-50%, -50%)';
-    container.style.maxWidth = '80%';
-    container.style.maxHeight = '80%';
+    container.style.maxWidth = '96vw';
+    container.style.maxHeight = '92vh';
+    container.style.boxSizing = 'border-box';
+    container.style.overflow = 'auto';
     container.style.width = 'auto';
     container.style.height = 'auto';
     container.style.backgroundColor = 'rgba(0, 0, 0, 0.9)';
     container.style.border = '2px solid #ffd700';
     container.style.borderRadius = '8px';
-    container.style.padding = '20px';
+    container.style.padding = window.innerWidth <= 768 ? '28px 8px 8px' : '20px';
     container.style.boxShadow = '0 0 20px rgba(255, 215, 0, 0.5)';
-    container.style.zIndex = '1000';
+    container.style.zIndex = '10001';
     container.style.display = 'flex';
     container.style.flexDirection = 'column';
     container.style.alignItems = 'center';
