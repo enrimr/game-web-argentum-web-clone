@@ -155,3 +155,12 @@ console.log('✓ vista de mapa móvil');
     assert.ok(src.includes('${ICONS.chat}') && src.includes('${ICONS.menu}'), 'iconos svg en chat y menú');
 }
 console.log('✓ iconos svg');
+
+// Menú móvil centrado en el área visible (no cortado por la barra de Safari)
+{
+    const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    const tail = css.slice(css.indexOf('/* Menú: ventana centrada'));
+    assert.ok(/\.mobile-menu \{[^}]*height: 100dvh;[^}]*align-items: center;[^}]*justify-content: center;/.test(tail), 'menú centrado con dvh');
+    assert.ok(/\.menu-content \{[^}]*position: relative;[^}]*max-height: 100%;/.test(tail), 'contenido del menú cabe en pantalla');
+}
+console.log('✓ menú centrado');

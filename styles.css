@@ -2597,8 +2597,27 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     }
 
 
-    /* Menú: hoja inferior con botones grandes en dos columnas */
-    .menu-content { padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+    /* Menú: ventana centrada en el área visible (dvh evita que la barra de Safari la corte) */
+    .mobile-menu {
+        inset: 0;
+        width: auto;
+        height: 100dvh;
+        align-items: center;
+        justify-content: center;
+        padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
+    }
+    .menu-content {
+        position: relative;
+        bottom: auto; left: auto; right: auto;
+        width: 100%;
+        max-width: 520px;
+        max-height: 100%;
+        box-sizing: border-box;
+        border-radius: 15px;
+        padding: 16px 14px;
+        -webkit-overflow-scrolling: touch;
+    }
     .menu-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .menu-item { padding: 12px; font-size: 14px; font-family: inherit; min-height: 48px; text-align: left; }
     .menu-item-exit { grid-column: 1 / -1; border-color: rgba(239, 68, 68, 0.6); }
