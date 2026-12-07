@@ -1,0 +1,281 @@
+/**
+ * GodotEnemySprites.js
+ * Enemigos con el mismo aspecto que el cliente Godot
+ * (port de calima-online-godot/scripts/entities/NPCEntity.gd: _draw_person / _draw_creature).
+ * Los humanoides se ven de frente y las criaturas de perfil mirando al este.
+ * Todo se dibuja en un espacio de 32×32 y se escala a TILE_SIZE.
+ */
+
+import { createSprite } from './SpriteCore.js';
+
+// ── Utilidades de color (equivalentes a Color.darkened / lightened de Godot) ──
+function rgb(hex) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function css([r, g, b], a = 1) {
+    return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`;
+}
+export function darken(hex, f) { return css(rgb(hex).map(c => c * (1 - f))); }
+export function lighten(hex, f, a = 1) { return css(rgb(hex).map(c => c + (255 - c) * f), a); }
+
+/** Túnica y piel de cada enemigo humanoide (PERSON_COLORS de Godot) */
+export const PERSON_COLORS = {
+    goblin: ['#6b5030', '#4f8a3a'], orc: ['#4a3a2a', '#3f6b2a'], bandit: ['#3a3028', '#e0ac69'],
+    troll: ['#5a4630', '#5d7052'], cave_troll: ['#3a3a30', '#4c5a48'], mountain_troll: ['#e8eef2', '#52625a'],
+    mountain_giant: ['#6a5038', '#c9a27a'], demon: ['#2a1018', '#8a1c2b'], ancient_guardian: ['#c8a640', '#b8962e'],
+};
+/** Escala de la silueta (los grandes son más altos) */
+const PERSON_SCALE = {
+    goblin: 0.72, orc: 1.05, troll: 1.18, cave_troll: 1.12, mountain_troll: 1.2,
+    mountain_giant: 1.3, ancient_guardian: 1.12, demon: 1.05,
+};
+export const CREATURE_LOOKS = ['wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'elemental', 'cave_golem', 'skeleton'];
+
+// En Godot las armas, colas y alas desbordan la casilla; aquí se mide el dibujo
+// y se encaje (anclado a los pies) para que quepa entero en el sprite.
+const FIT = 0.9;
+
+/** Caja (en el espacio 32×32) de todo lo que pinta `draw` */
+function measure(draw) {
+    const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+    const add = (x, y) => {
+        b.minX = Math.min(b.minX, x); b.maxX = Math.max(b.maxX, x);
+        b.minY = Math.min(b.minY, y); b.maxY = Math.max(b.maxY, y);
+    };
+    draw({
+        fillRect(x, y, w, h) { add(x, y); add(x + w, y + h); },
+        moveTo: add, lineTo: add, arc(x, y, r) { add(x - r, y - r); add(x + r, y + r); },
+        beginPath() {}, closePath() {}, fill() {}, stroke() {},
+    });
+    return b;
+}
+
+function painter(ctx) {
+    const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    const poly = (pts, c) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        ctx.fill();
+    };
+    const circle = (x, y, rad, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); };
+    const line = (x1, y1, x2, y2, c, w) => {
+        ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    };
+    return { r, poly, circle, line };
+}
+
+/** Humanoide de frente con la ropa/accesorios del tipo de enemigo */
+export function drawPerson(ctx, lk) {
+    const { r, poly, circle } = painter(ctx);
+    const [tunic, skin] = PERSON_COLORS[lk] || ['#4f8a3a', '#ffdeba'];
+    const steel = '#9aa3ad', wood = '#6b4a2a';
+    const hx = 4.1, hy = 3.4, hw = 23.8, hh = 12.6;
+    if (lk === 'demon') { // alas
+        poly([[6, 10], [-6, 2], [-4, 18], [6, 20]], '#4a0f18');
+        poly([[26, 10], [38, 2], [36, 18], [26, 20]], '#4a0f18');
+    }
+    // Túnica con sombra lateral, inferior y brillo
+    r(2, 2, 28, 28, tunic);
+    r(26, 13.2, 4, 16.8, darken(tunic, 0.4));
+    r(2, 26, 28, 4, darken(tunic, 0.5));
+    r(4, 13.2, 6, 8.4, lighten(tunic, 0.3, 0.4));
+    // Cabeza
+    r(hx, hy, hw, hh, skin);
+    switch (lk) {
+        case 'goblin': // orejas puntiagudas y daga
+            poly([[hx, hy + 3], [hx - 9, hy - 3], [hx, hy + 8]], skin);
+            poly([[hx + hw, hy + 3], [hx + hw + 9, hy - 3], [hx + hw, hy + 8]], skin);
+            r(30, 16, 2, 7, steel); r(29, 23, 4, 3, wood);
+            break;
+        case 'orc': // cresta, hombrera y hacha
+            r(hx + hw / 2 - 3, hy - 4, 6, 5, '#181410');
+            r(0, 13, 8, 4, '#6a6058');
+            r(30, 6, 2, 22, wood); poly([[31, 6], [38, 4], [38, 14], [31, 12]], steel);
+            break;
+        case 'bandit': // capucha, cinturón y cuchillo
+            r(hx - 1, hy - 3, hw + 2, 4, '#201a16');
+            r(hx - 1, hy, 2, hh, '#201a16'); r(hx + hw - 1, hy, 2, hh, '#201a16');
+            r(2, 22, 28, 2, '#6b4a32');
+            r(30, 15, 2, 8, steel); r(29, 23, 4, 2, wood);
+            break;
+        case 'troll': case 'cave_troll': case 'mountain_troll': // taparrabos y garrote
+            r(6, 22, 20, 8, tunic);
+            if (lk === 'cave_troll') { r(hx + 2, hy, 6, 2, '#4a7a3a'); r(4, 14, 5, 3, '#4a7a3a'); }
+            if (lk === 'mountain_troll') r(0, 12, 32, 5, '#e8eef2');
+            r(28, 4, 4, 24, '#5a3a1a'); circle(30, 6, 5, '#5a3a1a');
+            break;
+        case 'mountain_giant': // barba gris y roca
+            r(hx + 2, hy + hh - 4, hw - 4, 9, '#b0b0b0');
+            r(2, 22, 28, 3, '#3a2a18');
+            circle(31, 18, 6, '#7a7a7a'); circle(29, 16, 2, '#9a9a9a');
+            break;
+        case 'demon': // cuernos y cola
+            poly([[hx + 2, hy], [hx - 2, hy - 9], [hx + 7, hy]], '#181010');
+            poly([[hx + hw - 2, hy], [hx + hw + 2, hy - 9], [hx + hw - 7, hy]], '#181010');
+            r(29, 24, 6, 2, skin); poly([[34, 21], [38, 25], [34, 29]], skin);
+            break;
+        case 'ancient_guardian': // yelmo con visera, runa y espadón
+            r(hx - 1, hy - 3, hw + 2, 4, '#e6c050');
+            r(hx + hw / 2 - 1, hy - 8, 2, 5, '#e6c050');
+            r(hx + 2, hy + 5, hw - 4, 3, '#101820');
+            r(12, 18, 8, 8, '#8a7020'); r(15, 19, 2, 6, '#60d0ff');
+            r(31, -2, 3, 26, '#c8d0d8'); r(28, 22, 9, 3, '#8a7020');
+            break;
+    }
+    // Ojos (mirando al sur)
+    let eye = '#d02020';
+    if (lk === 'demon' || lk === 'cave_troll') eye = '#ffd030';
+    if (lk === 'ancient_guardian') eye = '#60d0ff';
+    r(hx + 4, hy + 6, 2, 2, eye); r(hx + 10, hy + 6, 2, 2, eye);
+    // Detalles de la cara por encima de los ojos
+    if (lk === 'bandit') r(hx, hy + hh - 5, hw, 5, '#181818');
+    if (lk === 'orc') { r(hx + 5, hy + hh - 4, 2, 4, '#fff'); r(hx + hw - 7, hy + hh - 4, 2, 4, '#fff'); }
+    if (lk.endsWith('troll')) r(hx + hw / 2 - 2, hy + 6, 4, 5, 'rgba(0,0,0,0.25)');
+}
+
+/** Criaturas no humanoides, de perfil mirando al este */
+export function drawCreature(ctx, lk) {
+    const { r, poly, circle, line } = painter(ctx);
+    const red = '#ff3030';
+    let c;
+    switch (lk) {
+        case 'wolf':
+            c = '#7a7a80';
+            poly([[4, 14], [-2, 8], [0, 16]], darken(c, 0.2));
+            r(4, 12, 18, 10, c); r(4, 18, 18, 4, darken(c, 0.25));
+            for (const lx of [5, 9, 16, 20]) r(lx, 22, 3, 7, darken(c, 0.3));
+            r(19, 6, 10, 9, c); r(27, 10, 5, 4, lighten(c, 0.15));
+            poly([[20, 6], [21, 1], [24, 6]], darken(c, 0.3));
+            poly([[24, 6], [26, 1], [28, 6]], darken(c, 0.3));
+            r(31, 10, 2, 2, '#000'); r(25, 8, 2, 2, '#ffd030');
+            break;
+        case 'bear':
+            c = '#6a4326';
+            r(2, 9, 22, 15, c); r(2, 20, 22, 4, darken(c, 0.25));
+            for (const lx of [3, 9, 15, 19]) r(lx, 24, 5, 5, darken(c, 0.3));
+            r(18, 5, 12, 11, c); r(27, 10, 5, 5, '#b08a60');
+            circle(20, 5, 3, c); circle(27, 5, 3, c);
+            r(31, 11, 2, 2, '#000'); r(24, 8, 2, 2, '#000');
+            break;
+        case 'mountain_goat':
+            c = '#d9d0b8';
+            r(4, 12, 18, 9, c); r(4, 18, 18, 3, darken(c, 0.2));
+            for (const lx of [5, 9, 16, 20]) r(lx, 21, 2, 8, '#4a3a2a');
+            r(20, 6, 8, 8, c); r(26, 9, 4, 4, darken(c, 0.1));
+            r(24, 14, 3, 4, '#b0a890');
+            poly([[20, 7], [16, -1], [12, 4], [15, 3], [18, 8]], '#6a5a40');
+            r(24, 8, 2, 2, '#000');
+            break;
+        case 'spider': {
+            c = '#2b2233';
+            const leg = lighten(c, 0.15);
+            for (let i = 0; i < 4; i++) {
+                const y = 14 + i * 3;
+                line(14, y, 2 - i, y - 6 + i * 4, leg, 2);
+                line(2 - i, y - 6 + i * 4, -i, y + 4 + i * 2, leg, 2);
+                line(18, y, 30 + i, y - 6 + i * 4, leg, 2);
+                line(30 + i, y - 6 + i * 4, 32 + i, y + 4 + i * 2, leg, 2);
+            }
+            circle(12, 18, 8, c);
+            r(9, 15, 6, 2, '#c02020'); r(11, 13, 2, 6, '#c02020');
+            circle(22, 19, 5, lighten(c, 0.1));
+            for (const [ex, ey] of [[23, 17], [25, 18], [23, 20], [25, 21]]) r(ex, ey, 1.5, 1.5, red);
+            break;
+        }
+        case 'bat':
+            c = '#3a2f3f';
+            poly([[14, 14], [0, 6], [3, 12], [0, 18], [6, 16], [10, 20]], lighten(c, 0.1));
+            poly([[18, 14], [32, 6], [29, 12], [32, 18], [26, 16], [22, 20]], lighten(c, 0.1));
+            circle(16, 15, 5, c);
+            poly([[12, 11], [13, 6], [15, 11]], c); poly([[17, 11], [19, 6], [20, 11]], c);
+            r(13, 13, 2, 2, red); r(17, 13, 2, 2, red);
+            r(14, 17, 1, 2, '#fff'); r(17, 17, 1, 2, '#fff');
+            break;
+        case 'slime':
+            poly([[3, 28], [4, 18], [9, 11], [16, 9], [23, 11], [28, 18], [29, 28]], 'rgba(112,209,107,0.85)');
+            r(3, 26, 26, 2, 'rgba(78,146,75,0.85)');
+            r(9, 14, 4, 3, 'rgba(255,255,255,0.55)'); r(8, 17, 2, 3, 'rgba(255,255,255,0.55)');
+            r(18, 17, 3, 4, '#000'); r(23, 17, 3, 4, '#000');
+            r(18, 17, 1, 1, '#fff'); r(23, 17, 1, 1, '#fff');
+            break;
+        case 'dragon':
+            c = '#b0302a';
+            poly([[8, 14], [-6, 18], [-8, 12], [-4, 16]], darken(c, 0.2));
+            poly([[10, 12], [4, -8], [14, -2], [22, -10], [20, 12]], '#7a1a18');
+            r(4, 12, 22, 12, c); r(6, 20, 18, 4, '#e0a040');
+            for (const lx of [6, 11, 18, 22]) r(lx, 24, 4, 6, darken(c, 0.3));
+            r(22, 4, 8, 10, c); r(28, 8, 8, 6, c);
+            poly([[23, 4], [20, -3], [26, 4]], '#e8e0c8');
+            r(27, 6, 2, 2, '#ffd030'); r(35, 10, 1, 1, '#000');
+            poly([[36, 11], [42, 9], [41, 13]], '#ff9020');
+            break;
+        case 'elemental':
+            circle(16, 16, 14, 'rgba(128,217,255,0.35)');
+            poly([[6, 28], [4, 16], [9, 18], [10, 4], [15, 12], [18, 0], [22, 12], [26, 6], [28, 28]], '#3fa7d6');
+            poly([[10, 28], [11, 20], [16, 14], [21, 20], [22, 28]], '#bfe8ff');
+            r(12, 18, 3, 3, '#fff'); r(18, 18, 3, 3, '#fff');
+            break;
+        case 'cave_golem':
+            c = '#75716a';
+            r(4, 10, 24, 14, c); r(4, 22, 24, 2, darken(c, 0.3));
+            r(0, 12, 6, 12, darken(c, 0.15)); r(26, 12, 6, 12, darken(c, 0.15));
+            r(7, 24, 7, 6, darken(c, 0.25)); r(18, 24, 7, 6, darken(c, 0.25));
+            r(9, 1, 14, 10, lighten(c, 0.1));
+            line(10, 14, 16, 19, darken(c, 0.45), 1); line(16, 19, 14, 23, darken(c, 0.45), 1);
+            r(19, 14, 4, 3, '#6fb04a');
+            r(11, 5, 3, 2, '#ff9020'); r(18, 5, 3, 2, '#ff9020');
+            break;
+        case 'skeleton': {
+            const bone = '#e8e4d4';
+            r(13, 4, 8, 4, bone);
+            r(11, 2, 10, 9, bone); r(13, 9, 6, 3, bone);
+            r(13, 5, 2, 3, '#000'); r(17, 5, 2, 3, '#000');
+            r(15, 12, 2, 10, bone);
+            for (let i = 0; i < 3; i++) r(11, 13 + i * 3, 10, 1.5, bone);
+            r(8, 13, 2, 9, bone); r(22, 13, 2, 9, bone);
+            r(12, 21, 8, 2, bone);
+            r(12, 23, 2, 7, bone); r(18, 23, 2, 7, bone);
+            r(24, 8, 2, 14, '#8a8070'); r(22, 20, 6, 2, '#5a4a3a');
+            break;
+        }
+        default: // criatura genérica
+            c = '#8a3030';
+            r(4, 8, 24, 20, c); r(4, 24, 24, 4, darken(c, 0.4));
+            r(4, 5, 4, 3, darken(c, 0.3)); r(24, 5, 4, 3, darken(c, 0.3));
+            r(10, 13, 3, 3, red); r(19, 13, 3, 3, red);
+    }
+}
+
+/** Dibuja el enemigo `lk` en un sprite de w×h (espacio lógico 32×32, anclado a los pies) */
+export function paintEnemy(ctx, w, h, lk) {
+    const creature = CREATURE_LOOKS.includes(lk) || !PERSON_COLORS[lk];
+    const draw = c => (creature ? drawCreature(c, lk) : drawPerson(c, lk));
+    const b = measure(draw);
+    const pad = 1; // margen para el contorno
+    const want = FIT * (creature ? 1 : (PERSON_SCALE[lk] || 1));
+    const s = (w / 32) * Math.min(want, 30 / (b.maxX - b.minX), 30 / (b.maxY - b.minY));
+    ctx.save();
+    ctx.translate(w / 2 - ((b.minX + b.maxX) / 2) * s, h - pad - b.maxY * s);
+    ctx.scale(s, s);
+    draw(ctx);
+    ctx.restore();
+}
+
+export const GODOT_ENEMY_TYPES = [
+    'goblin', 'skeleton', 'bandit', 'orc', 'troll', 'dragon', 'elemental', 'slime', 'wolf', 'spider',
+    'bear', 'mountain_goat', 'cave_golem', 'ancient_guardian', 'mountain_troll', 'bat', 'cave_troll',
+    'mountain_giant', 'demon',
+];
+
+/** Sprites de todos los enemigos con aspecto Godot: { goblin: canvas, ... , enemy: genérico } */
+export function generateGodotEnemySprites(TILE_SIZE) {
+    const out = {};
+    for (const t of GODOT_ENEMY_TYPES) {
+        out[t] = createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => paintEnemy(ctx, w, h, t));
+    }
+    out.enemy = createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => paintEnemy(ctx, w, h, 'monster'));
+    return out;
+}
