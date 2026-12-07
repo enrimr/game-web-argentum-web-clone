@@ -5,7 +5,8 @@ import fs from 'fs';
 import { canvasPointFromClient } from '../js/core/CanvasPoint.js';
 import {
     isMobileViewport, setVirtualKey, releaseAllDirections, DPAD_KEYS, ACTION_KEYS,
-    toggleTouchControls, loadTouchControlsHidden, TOUCH_HIDDEN_KEY
+    toggleTouchControls, loadTouchControlsHidden, TOUCH_HIDDEN_KEY,
+    directionFromVector, clampKnob
 } from '../js/ui/MobileControls.js';
 
 // --- Toque sobre canvas con object-fit: contain (franjas negras arriba/abajo) ---
@@ -26,7 +27,22 @@ assert.strictEqual(canvasPointFromClient(1, 1, { left: 0, top: 0, width: 0, heig
 // --- Teclas virtuales: las mismas que lee GameLoop ---
 assert.deepStrictEqual(Object.values(DPAD_KEYS), ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 assert.strictEqual(ACTION_KEYS.attack, ' ');
-assert.strictEqual(ACTION_KEYS.door, 'e');
+assert.strictEqual(ACTION_KEYS.action, 'Action');
+assert.deepStrictEqual(Object.keys(ACTION_KEYS).sort(), ['action', 'attack', 'shoot'], 'tres botones redondos');
+const gl = fs.readFileSync(new URL('../js/core/GameLoop.js', import.meta.url), 'utf8');
+assert.ok(/isKeyPressed\('Action'\)[\s\S]{0,200}getDoorInFrontOfPlayer[\s\S]{0,200}handleDoorToggle\(\)[\s\S]{0,120}handleInteractions\(\)/.test(gl), 'ACCIÓN abre la puerta o interactúa');
+
+// --- Joystick: eje dominante y zona muerta ---
+assert.strictEqual(directionFromVector(0, 0, 60), null);
+assert.strictEqual(directionFromVector(10, 5, 60), null, 'dentro de la zona muerta');
+assert.strictEqual(directionFromVector(40, 10, 60), 'right');
+assert.strictEqual(directionFromVector(-40, 30, 60), 'left');
+assert.strictEqual(directionFromVector(10, -50, 60), 'up');
+assert.strictEqual(directionFromVector(-20, 45, 60), 'down');
+assert.strictEqual(directionFromVector(500, 0, 60), 'right', 'fuera de la base sigue andando');
+assert.deepStrictEqual(clampKnob(10, 0, 60), { x: 10, y: 0 });
+const ck = clampKnob(300, 400, 50);
+assert.ok(Math.abs(ck.x - 30) < 1e-9 && Math.abs(ck.y - 40) < 1e-9, 'el pomo no sale de la base');
 assert.strictEqual(ACTION_KEYS.shoot, 'x');
 const keys = {};
 setVirtualKey('ArrowUp', true, keys);
@@ -74,7 +90,8 @@ assert.ok(/font-size: 16px/.test(mobileBlock), 'inputs a 16px para evitar el zoo
 assert.ok(/\.mobile-bottom-bars \{[^}]*position: static/.test(mobileBlock), 'barras inferiores en el flujo, sin solaparse');
 
 // Controles integrados con el diseño: paneles dorados como la barra rápida, acoplados (no flotando sobre el mapa)
-assert.ok(/\.touch-panel \{[^}]*border: 2px solid #ffd700/.test(mobileBlock), 'controles con el panel dorado del HUD');
+assert.ok(/\.joy-base \{[^}]*border-radius: 50%/.test(mobileBlock), 'joystick redondo');
+assert.ok(/\.round-btn \{[^}]*border-radius: 50%/.test(mobileBlock), 'botones de acción redondos');
 assert.ok(/\.touch-controls \{[^}]*order: 4/.test(mobileBlock), 'en vertical la consola va acoplada bajo las barras');
 const mc = fs.readFileSync(new URL('../js/ui/MobileControls.js', import.meta.url), 'utf8');
 assert.ok(mc.includes('container.appendChild(wrap)'), 'la consola no se superpone al canvas');

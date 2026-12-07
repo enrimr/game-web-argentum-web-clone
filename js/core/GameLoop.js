@@ -234,6 +234,15 @@ function handleMovement(timestamp) {
         clearKey(' '); // Prevent repeated interactions
     }
 
+    // Botón táctil ACCIÓN: abre/cierra la puerta de delante; si no hay, interactúa (como ESPACIO)
+    if (isKeyPressed('Action')) {
+        const p = gameState.player;
+        if (getDoorInFrontOfPlayer(p.x, p.y, p.facing)) handleDoorToggle();
+        else if (p.isGhost) handleGhostInteractions();
+        else handleInteractions();
+        clearKey('Action');
+    }
+
     // Abrir/cerrar puertas con tecla E (allowed in ghost mode)
     if (isKeyPressed('e') || isKeyPressed('E')) {
         handleDoorToggle();
