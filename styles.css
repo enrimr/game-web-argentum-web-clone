@@ -2270,72 +2270,96 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         box-shadow: 0 0 8px rgba(255, 215, 0, 0.5), inset 0 2px 4px rgba(0, 0, 0, 0.5);
     }
 
-    /* Cruceta: cruz de ranuras 3x3 con flechas doradas dibujadas en CSS */
-    .touch-dpad {
-        display: grid;
-        grid-template-columns: repeat(3, 44px);
-        grid-template-rows: repeat(3, 44px);
-        gap: 3px;
+    /* Joystick (como en Godot): base redonda con pomo que sigue al dedo */
+    .touch-joystick {
+        pointer-events: auto;
+        padding: 4px;
     }
-    .dpad-up { grid-area: 1 / 2; }
-    .dpad-left { grid-area: 2 / 1; }
-    .dpad-center { grid-area: 2 / 2; }
-    .dpad-right { grid-area: 2 / 3; }
-    .dpad-down { grid-area: 3 / 2; }
-    .dpad-arrow {
+    .joy-base {
+        --joy-size: 128px;
+        position: relative;
+        width: var(--joy-size);
+        height: var(--joy-size);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.8) 70%);
+        border: 2px solid rgba(255, 215, 0, 0.75);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(255, 215, 0, 0.15);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: pointer;
+    }
+    .joy-base.active { border-color: #ffd700; box-shadow: 0 0 12px rgba(255, 215, 0, 0.45), inset 0 0 12px rgba(255, 215, 0, 0.25); }
+    .joy-knob {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 46%;
+        height: 46%;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd700 35%, #b8860b 100%);
+        border: 2px solid rgba(0, 0, 0, 0.6);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        pointer-events: none;
+        transition: transform 0.08s ease-out;
+    }
+    .joy-base.active .joy-knob { transition: none; }
+    .joy-mark {
+        position: absolute;
         width: 0;
         height: 0;
-        border-left: 7px solid transparent;
-        border-right: 7px solid transparent;
-        border-bottom: 10px solid currentColor;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-bottom: 9px solid rgba(255, 215, 0, 0.55);
+        pointer-events: none;
     }
-    .dpad-down .dpad-arrow { transform: rotate(180deg); }
-    .dpad-left .dpad-arrow { transform: rotate(-90deg); }
-    .dpad-right .dpad-arrow { transform: rotate(90deg); }
-    .dpad-center {
-        align-self: center;
-        justify-self: center;
-        width: 12px;
-        height: 12px;
-        transform: rotate(45deg);
-        border: 2px solid rgba(255, 215, 0, 0.5);
-        background: rgba(255, 215, 0, 0.12);
-    }
+    .joy-up { top: 6px; left: 50%; transform: translateX(-50%); }
+    .joy-down { bottom: 6px; left: 50%; transform: translateX(-50%) rotate(180deg); }
+    .joy-left { left: 4px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+    .joy-right { right: 4px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+    .joy-base[data-dir="up"] .joy-up,
+    .joy-base[data-dir="down"] .joy-down,
+    .joy-base[data-dir="left"] .joy-left,
+    .joy-base[data-dir="right"] .joy-right { border-bottom-color: #ffd700; }
 
-    /* Acciones: ranuras como las del inventario, con nombre y tecla */
+    /* Tres botones redondos en abanico (Atacar grande, Acción y Disparar) */
     .touch-actions {
+        pointer-events: auto;
         display: grid;
-        grid-template-columns: 52px 76px;
-        grid-template-rows: 1fr 1fr;
-        gap: 4px;
+        grid-template-columns: 58px 74px;
+        grid-template-rows: 58px 74px;
+        gap: 6px;
+        align-items: center;
+        justify-items: center;
     }
-    .touch-actions .touch-btn { min-height: 52px; }
-    .action-door { grid-area: 1 / 1; }
-    .action-shoot { grid-area: 2 / 1; }
+    .round-btn {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.75);
+        border: 2px solid rgba(255, 215, 0, 0.75);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .action-action { grid-area: 2 / 1; border-color: rgba(234, 179, 8, 0.9); background: rgba(161, 98, 7, 0.45); }
+    .action-shoot { grid-area: 1 / 2; border-color: rgba(59, 130, 246, 0.85); background: rgba(30, 64, 175, 0.4); }
     .action-attack {
-        grid-area: 1 / 2 / 3 / 3;
-        border-color: rgba(239, 68, 68, 0.7);
-        background: rgba(239, 68, 68, 0.15);
+        grid-area: 2 / 2;
+        width: 74px;
+        height: 74px;
+        border-color: rgba(239, 68, 68, 0.85);
+        background: rgba(153, 27, 27, 0.5);
     }
     .action-attack.pressed { border-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
     .action-icon { font-size: 20px; line-height: 1; }
-    .action-attack .action-icon { font-size: 30px; }
+    .action-attack .action-icon { font-size: 28px; }
     .action-label {
-        margin-top: 3px;
-        font-size: 9px;
+        margin-top: 2px;
+        font-size: 8px;
         font-weight: bold;
         letter-spacing: 0.3px;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.85);
-    }
-    .action-key {
-        position: absolute;
-        top: 1px;
-        right: 3px;
-        font-size: 8px;
-        font-weight: bold;
-        color: #ffd700;
-        opacity: 0.8;
+        color: rgba(255, 255, 255, 0.9);
     }
 
     /* En vertical el mapa no estira: el chat queda pegado debajo
@@ -2459,7 +2483,7 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
             margin: 0;
         }
-        .touch-dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
+        .joy-base { --joy-size: 118px; }
     }
 
 
