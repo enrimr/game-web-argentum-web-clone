@@ -27,6 +27,15 @@ for (const [type, key] of [['IRON_VEIN', 'ironVein'], ['GOLD_VEIN', 'goldVein'],
     assert(resolveResourceSprite(sprites, { resourceType: type, sprite: key, x: 0, y: 0 }, T), `${type} sin sprite`);
 }
 
+// Filones: con sprites cozy disponibles, nunca el gráfico antiguo
+const cozy = { ...sprites, cozyIronVein: 'cIron', cozySilverVein: 'cSilver', cozyGoldVein: 'cGold' };
+for (const [type, key, want] of [['IRON_VEIN', 'ironVein', 'cIron'], ['SILVER_VEIN', 'silverVein', 'cSilver'], ['GOLD_VEIN', 'goldVein', 'cGold']]) {
+    assert.strictEqual(resolveResourceSprite(cozy, { resourceType: type, sprite: key, x: 0, y: 0 }, T).sprite, want);
+    // Por nombre de sprite aunque falte el tipo, o por tipo aunque el sprite no coincida
+    assert.strictEqual(resolveResourceSprite(cozy, { sprite: key, x: 0, y: 0 }, T).sprite, want);
+    assert.strictEqual(resolveResourceSprite(cozy, { resourceType: type, sprite: 'rock', x: 0, y: 0 }, T).sprite, want);
+}
+
 // Props: árboles en estilo cozy, tiles desconocidos no pintan césped
 const state = { map: [[TILES.GRASS]], buildings: [] };
 const legacy = (t) => sprites.grass;
@@ -43,7 +52,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { generateAllSprites } = await import('../js/graphics/SpriteGenerator.js');
 const { ITEM_TYPES } = await import('../js/systems/ItemTypes.js');
 const all = generateAllSprites(T);
-for (const key of ['tree', 'ironVein', 'goldVein', 'silverVein', 'sheep', 'treeStump', 'chest', 'gold', 'portal', 'dungeonDoor']) {
+for (const key of ['cozyIronVein', 'cozySilverVein', 'cozyGoldVein', 'tree', 'ironVein', 'goldVein', 'silverVein', 'sheep', 'treeStump', 'chest', 'gold', 'portal', 'dungeonDoor']) {
     assert(all[key], `falta el sprite ${key}`);
 }
 for (const [id, def] of Object.entries(ITEM_TYPES)) assert(all[def.sprite], `el objeto ${id} no tiene sprite (${def.sprite})`);

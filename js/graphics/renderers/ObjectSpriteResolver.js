@@ -12,6 +12,13 @@ import { getCozyNatureSprite } from '../sprites/CozyNature.js';
 
 const KNOWN_TILES = new Set(Object.values(TILES));
 
+// Filones: sprite cozy por tipo de recurso o por nombre de sprite antiguo
+const COZY_VEINS = {
+    IRON_VEIN: 'cozyIronVein', ironVein: 'cozyIronVein',
+    SILVER_VEIN: 'cozySilverVein', silverVein: 'cozySilverVein',
+    GOLD_VEIN: 'cozyGoldVein', goldVein: 'cozyGoldVein',
+};
+
 /**
  * Sprite de un recurso recolectable (árbol, veta, oveja).
  * @returns {{sprite: any, dx: number, dy: number, alpha: number}|null}
@@ -33,7 +40,8 @@ export function resolveResourceSprite(sprites, obj, TILE_SIZE) {
     }
 
     // Vetas y demás: su propio sprite (atenuado si está agotado, nunca un tocón)
-    const sprite = sprites[obj.sprite];
+    const cozyKey = COZY_VEINS[obj.resourceType] || COZY_VEINS[obj.sprite];
+    const sprite = (cozyKey && sprites[cozyKey]) || sprites[obj.sprite];
     if (!sprite) return null;
     return { sprite, dx: 0, dy: 0, alpha: depleted ? 0.4 : 1 };
 }

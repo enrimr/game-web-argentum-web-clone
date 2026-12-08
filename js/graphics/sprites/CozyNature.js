@@ -42,6 +42,10 @@ export const NATURE_PALETTE = {
     crust: '#3a2420', crustLight: '#55352c',
     steam: 'rgba(240,244,248,0.55)', steamLight: 'rgba(255,255,255,0.75)',
     pool: '#5fb8c9', poolLight: '#a9e4ec',
+    // Minerales de los filones: [sombra, base, brillo, destello]
+    oreIron: ['#5a3a2c', '#b0643e', '#d98a5a', '#f4c39a'],
+    oreSilver: ['#5d6878', '#aab6c4', '#dbe4ee', '#ffffff'],
+    oreGold: ['#8a5a12', '#e0a526', '#f8d34a', '#fff6b0'],
 };
 const NP = NATURE_PALETTE;
 
@@ -139,6 +143,26 @@ function paintBoulder(g, pal, blobs, seed, moss) {
     }
 }
 
+/**
+ * Filón: roca gris como las piedras del mapa con incrustaciones de mineral
+ * (pepitas con sombra, brillo y algún destello).
+ */
+function paintOreVein(g, ore, seed) {
+    const shape = [[8, 9, 6.2, 5.2], [12.5, 12, 2.6, 2.2]];
+    paintBoulder(g, NP.stone, shape, seed, false);
+    const [shadow, base, light, sparkle] = ore;
+    const outline = NP.stone[0];
+    const nuggets = [[5, 7], [9, 6], [7, 10], [11, 9], [4, 11], [12, 12]];
+    nuggets.forEach(([nx, ny], k) => {
+        const x = nx + Math.round((hash2(k, 0, seed) - 0.5) * 2);
+        const y = ny + Math.round((hash2(k, 1, seed) - 0.5) * 2);
+        const cells = [[x, y, light], [x + 1, y, base], [x, y + 1, base], [x + 1, y + 1, shadow]];
+        if (cells.some(([cx, cy]) => !inGrid(cx, cy) || !g[cy][cx] || g[cy][cx] === outline || g[cy][cx].startsWith('rgba'))) return;
+        for (const [cx, cy, c] of cells) g[cy][cx] = c;
+        if (k % 2 === 0) g[y][x] = sparkle;
+    });
+}
+
 const BOULDER_SHAPES = [
     [[8, 9, 5.6, 4.4]],                         // piedra grande
     [[7, 9.5, 5, 4], [12, 11.5, 2.6, 2.2]],     // piedra con guijarro
@@ -176,6 +200,10 @@ export function generateCozyNatureSprites(TILE_SIZE) {
         cozyGeyser: gridSprite(TILE_SIZE, paintGeyser),
         cozyVolcano: gridSprite(TILE_SIZE, paintVolcano),
         cozyRuins: [0, 1].map(i => gridSprite(TILE_SIZE, g => paintRuins(g, 820 + i))),
+        // Filones de mineral (recursos recolectables)
+        cozyIronVein: gridSprite(TILE_SIZE, g => paintOreVein(g, NP.oreIron, 830)),
+        cozySilverVein: gridSprite(TILE_SIZE, g => paintOreVein(g, NP.oreSilver, 840)),
+        cozyGoldVein: gridSprite(TILE_SIZE, g => paintOreVein(g, NP.oreGold, 850)),
     };
 }
 
