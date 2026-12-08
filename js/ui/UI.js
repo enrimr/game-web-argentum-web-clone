@@ -23,7 +23,7 @@ let currentSlotsPerPage = INVENTORY_SLOTS_PER_PAGE;
  */
 function getSlotsPerPage() {
     const width = window.innerWidth;
-    if (width <= 768) return 6;  // Móvil
+    if (width <= 768) return 4;  // Móvil: menos casillas pero más grandes
     if (width <= 1024) return 8; // Tablet/intermedio
     return 9; // Desktop
 }

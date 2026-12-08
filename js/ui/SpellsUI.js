@@ -19,7 +19,7 @@ const uiState = {
     currentSpellPage: 0            // Página actual de hechizos en barra móvil
 };
 
-const SPELLS_PER_PAGE = 4; // 4 hechizos por página en móvil
+const SPELLS_PER_PAGE = 3; // 3 hechizos por página en móvil (casillas grandes)
 
 /**
  * Inicializar la UI de hechizos
@@ -225,7 +225,7 @@ function updateMobileSpellsBar() {
     const spellSlots = spellsBar.querySelectorAll('.spell-slot');
     const startIndex = uiState.currentSpellPage * SPELLS_PER_PAGE;
 
-    // Actualizar cada slot (máximo 4 hechizos por página)
+    // Actualizar cada slot (máximo SPELLS_PER_PAGE hechizos por página)
     spellSlots.forEach((slot, index) => {
         // Limpiar contenido previo
         slot.textContent = '';
