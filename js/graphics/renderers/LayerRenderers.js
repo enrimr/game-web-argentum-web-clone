@@ -14,6 +14,7 @@ import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.
 import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/CozyObjects.js';
 import { getCozyNatureSprite } from '../sprites/CozyNature.js';
 import { layerVisibility } from './RendererCore.js';
+import { resolvePropSprite } from './ObjectSpriteResolver.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -352,26 +353,15 @@ export function renderPropLayer(camera, ctx) {
                     continue;
                 }
                 
-                // Get the sprite for this prop
-                const propSprite = getTileSprite(propTile);
-                if (propSprite) {
+                // Mismo estilo que el mapa base (cozy); nunca césped para tiles desconocidos
+                const prop = resolvePropSprite(sprites, gameState, propTile, worldX, worldY, TILE_SIZE, getTileSprite);
+                if (prop) {
                     const screenPos = worldToScreen(worldX, worldY);
-                    
-                    // Si el jugador está dentro de un edificio, aplicar el mismo filtro que al mapa base
-                    if (gameState.playerInBuilding) {
-                        const isInsideBuilding = isInsideCurrentBuilding(worldX, worldY);
-                        
-                        // Si es el exterior, aplicar un filtro
-                        if (!isInsideBuilding) {
-                            ctx.globalAlpha = 0.7;
-                            ctx.drawImage(propSprite, screenPos.x, screenPos.y);
-                            ctx.globalAlpha = 1.0;
-                            continue;
-                        }
-                    }
-                    
-                    // Dibujar el objeto decorativo
-                    ctx.drawImage(propSprite, screenPos.x, screenPos.y);
+                    // Si el jugador está dentro de un edificio, el exterior se ve atenuado
+                    const dim = gameState.playerInBuilding && !isInsideCurrentBuilding(worldX, worldY);
+                    if (dim) ctx.globalAlpha = 0.7;
+                    ctx.drawImage(prop.sprite, screenPos.x + prop.dx, screenPos.y + prop.dy);
+                    if (dim) ctx.globalAlpha = 1.0;
                 }
             }
         }

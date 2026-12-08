@@ -11,6 +11,7 @@ import { ITEM_TYPES } from '../../systems/ItemTypes.js';
 import { isInsideCurrentBuilding } from '../../systems/BuildingSystem.js';
 import { isInViewport, worldToScreen, renderHealthBar } from './RendererCore.js';
 import { getEnemySprite } from './SpriteHelpers.js';
+import { resolveResourceSprite } from './ObjectSpriteResolver.js';
 import { getAnimatedPlayerSprite } from './AnimationHelpers.js';
 import { layerVisibility, sprites, TILE_SIZE } from './RendererCore.js';
 import { drawDBZMeditationEffects } from './EffectRenderers.js';
@@ -253,7 +254,7 @@ export function renderObjects(camera, ctx) {
                 ctx.drawImage(sprites.gold, screenPos.x, screenPos.y);
             } else if (obj.type === 'item') {
                 // Draw item on ground (AO style)
-                const itemSprite = sprites[ITEM_TYPES[obj.itemType].sprite];
+                const itemSprite = sprites[ITEM_TYPES[obj.itemType]?.sprite];
                 if (itemSprite) {
                     ctx.drawImage(itemSprite, screenPos.x, screenPos.y);
                 }
@@ -285,16 +286,13 @@ export function renderObjects(camera, ctx) {
                 // Draw resource gathering objects (trees, veins, etc.)
                 // Solo mostrar como agotado si realmente está depleted
                 const isFullyDepleted = obj.depleted && (obj.remainingResources === undefined || obj.remainingResources <= 0);
-                const resourceSprite = isFullyDepleted ? sprites.treeStump : sprites[obj.sprite];
-                
-                if (resourceSprite) {
-                    // Mostrar sprite agotado (tocón) solo si está completamente agotado
-                    if (isFullyDepleted) {
-                        ctx.globalAlpha = 0.6; // Semi-transparente si está agotado
-                    }
-                    ctx.drawImage(resourceSprite, screenPos.x, screenPos.y);
+                const resolved = resolveResourceSprite(sprites, obj, TILE_SIZE);
+
+                if (resolved) {
+                    ctx.globalAlpha = resolved.alpha;
+                    ctx.drawImage(resolved.sprite, screenPos.x + resolved.dx, screenPos.y + resolved.dy);
                     ctx.globalAlpha = 1.0; // Restaurar opacidad
-                    
+
                     // Mostrar barra de recursos restantes SOLO si está siendo recolectado activamente
                     if (!isFullyDepleted && obj.beingGathered && obj.remainingResources !== undefined && obj.totalResources) {
                         const maxResources = obj.totalResources;
