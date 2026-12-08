@@ -1063,7 +1063,11 @@ function setupMultiplayerListeners() {
     socketClient.on('faction_changed', (data) => {
         if (!gameState.player || !data) return;
         gameState.player.faction = fromServerFaction(data.faction);
-        if (!data.success) {
+        // El servidor cobra la cuota de ingreso: su oro manda
+        if (typeof data.gold === 'number') gameState.player.gold = data.gold;
+        if (data.success) {
+            addChatMessage('system', `✨ ${data.message || 'Facción actualizada'}`);
+        } else {
             addChatMessage('system', `❌ ${data.message || 'No se pudo cambiar de facción'}`);
         }
         updateUI();
