@@ -2423,7 +2423,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             gap: 4px;
         }
         .mobile-bottom-bars > * { pointer-events: auto; }
-        .game-container { --bar-slot: min(32px, calc((100vw - 114px) / 10)); }
+        /* Menos casillas pero más grandes: 4 objetos + 3 hechizos */
+        .game-container { --bar-slot: min(52px, calc((100vw - 108px) / 7)); }
         /* Consola fija justo encima de la fila de barras (casilla + 3px·2 + bordes) */
         .touch-controls {
             position: fixed;
@@ -2554,7 +2555,7 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             align-items: flex-end;
             gap: 4px;
         }
-        .game-container { --bar-slot: min(40px, calc((100vw - 300px - 114px) / 10)); }
+        .game-container { --bar-slot: min(52px, calc((100vw - 300px - 108px) / 7)); }
     }
 
     /* Fila única de casillas (vertical y horizontal): tamaño según --bar-slot */
@@ -2562,8 +2563,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         .inventory-bottom { flex: 0 1 auto; min-width: 0; }
         .inventory-bottom .inventory,
         .mobile-spells-bar { gap: 3px !important; }
-        /* 10 casillas (6 objetos + 4 hechizos) repartidas en el ancho libre:
-           ~114px se van en bordes, huecos y botones de página */
+        /* 7 casillas (4 objetos + 3 hechizos) repartidas en el ancho libre:
+           ~108px se van en bordes, huecos y botones de página */
         .inventory-bottom .item-slot,
         .spell-slot {
             width: var(--bar-slot) !important;
@@ -2571,6 +2572,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             min-height: var(--bar-slot) !important;
             font-size: 13px;
         }
+        .inventory-bottom .item-sprite { max-width: none; max-height: none; }
+        .inventory-bottom .item-quantity { font-size: 10px; }
         .inventory-bottom { display: flex; align-items: center; gap: 3px; }
         .inventory-bottom .inventory-pagination,
         .spells-pagination {
