@@ -158,3 +158,22 @@ body.targeting #gameCanvas {
 .spells-list::-webkit-scrollbar-thumb:hover {
     background: #8a4baf;
 }
+
+/* Iconos pixel-art de hechizos */
+.spell-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spell-sprite {
+    width: 28px;
+    height: 28px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.spell-slot .spell-sprite {
+    width: 24px;
+    height: 24px;
+}

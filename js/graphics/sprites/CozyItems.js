@@ -445,7 +445,11 @@ export function resolveItemIcon(itemType) {
  * alrededor de todos los píxeles opacos.
  */
 export function buildItemGrid(shapeName, palette) {
-    const shape = ITEM_SHAPES[shapeName];
+    return buildPixelGrid(ITEM_SHAPES[shapeName], palette);
+}
+
+/** Rejilla de colores a partir de una forma ASCII 16×16 y su paleta, con contorno */
+export function buildPixelGrid(shape, palette) {
     const g = shape.map(row => [...row].map(ch => (ch === '.' ? null : palette[ch] || null)));
     const out = g.map(row => row.slice());
     for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
@@ -456,7 +460,7 @@ export function buildItemGrid(shapeName, palette) {
     return out;
 }
 
-function paintGrid(ctx, grid, x0, y0, size) {
+export function paintGrid(ctx, grid, x0, y0, size) {
     const px = size / ART;
     for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
         if (!grid[y][x]) continue;

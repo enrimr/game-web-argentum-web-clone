@@ -8,6 +8,7 @@ import { playerSpells, castSpell, toggleMeditation } from '../systems/MagicSyste
 import { addChatMessage } from './UI.js';
 import { isInHiddenSidebar, openPopout, closePopout, isPopoutOpen } from './Popout.js';
 import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from '../systems/SpellTypes.js';
+import { createSpellIconImg } from '../graphics/sprites/SpellIcons.js';
 
 // Estado de la UI de hechizos
 const uiState = {
@@ -166,7 +167,8 @@ export function updateSpellsList() {
         // Información del hechizo
         const spellIcon = document.createElement('span');
         spellIcon.className = 'spell-icon';
-        spellIcon.textContent = spell.icon;
+        const spellImg = createSpellIconImg(spellKey);
+        if (spellImg) spellIcon.appendChild(spellImg);
         
         const spellName = document.createElement('span');
         spellName.className = 'spell-name';
@@ -186,7 +188,7 @@ export function updateSpellsList() {
             default: typeText = 'Magia';
         }
         
-        spellDetails.textContent = `${typeText} | 🔵 ${spell.manaRequired}`;
+        spellDetails.textContent = `${typeText} | ${spell.manaRequired} maná`;
         
         // Estructura del item
         spellItem.appendChild(spellIcon);
@@ -237,8 +239,9 @@ function updateMobileSpellsBar() {
 
             if (spell) {
                 // Mostrar icono del hechizo
-                slot.textContent = spell.icon;
-                slot.title = `${spell.name} - 🔵 ${spell.manaRequired}`;
+                const spellImg = createSpellIconImg(playerSpell.key);
+                if (spellImg) slot.appendChild(spellImg);
+                slot.title = `${spell.name} - ${spell.manaRequired} maná`;
 
                 // Añadir costo de mana
                 const manaCost = document.createElement('span');
