@@ -11,7 +11,7 @@ import { ITEM_TYPES } from '../../systems/ItemTypes.js';
 import { isInsideCurrentBuilding } from '../../systems/BuildingSystem.js';
 import { isInViewport, worldToScreen, renderHealthBar } from './RendererCore.js';
 import { getEnemySprite } from './SpriteHelpers.js';
-import { resolveResourceSprite } from './ObjectSpriteResolver.js';
+import { resolveResourceSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { getItemGroundSprite } from '../sprites/CozyItems.js';
 import { getAnimatedPlayerSprite } from './AnimationHelpers.js';
 import { layerVisibility, sprites, TILE_SIZE } from './RendererCore.js';
@@ -323,6 +323,33 @@ export function renderObjects(camera, ctx) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Copas de los árboles talables: se vuelve a pintar, por encima de las
+ * entidades, la franja del sprite que sobresale por encima de la casilla del
+ * árbol. Así quien camina por detrás (al norte del tronco) queda oculto bajo la
+ * copa, igual que con los árboles del mapa.
+ * @param {Object} camera - Camera position {x, y}
+ * @param {CanvasRenderingContext2D} ctx - Canvas context
+ */
+export function renderResourceCanopies(camera, ctx) {
+    if (!layerVisibility.objects) return;
+
+    for (const obj of gameState.objects) {
+        if (obj.type !== 'resource') continue;
+        if (gameState.playerInBuilding && !isInsideCurrentBuilding(obj.x, obj.y)) continue;
+        // Margen de una casilla: la copa asoma aunque el tronco quede fuera de la vista
+        if (!isInViewport(obj.x, obj.y, camera) && !isInViewport(obj.x, obj.y - 1, camera)) continue;
+
+        const canopy = resolveResourceCanopy(sprites, obj, TILE_SIZE);
+        if (!canopy) continue; // sin copa que sobresalga
+        const { sprite, h, dx, dy, alpha } = canopy;
+        const screenPos = worldToScreen(obj.x, obj.y);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, 0, 0, sprite.width, h, screenPos.x + dx, screenPos.y + dy, sprite.width, h);
+        ctx.globalAlpha = 1.0;
     }
 }
 

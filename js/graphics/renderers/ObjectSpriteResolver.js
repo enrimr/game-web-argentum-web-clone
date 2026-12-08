@@ -67,3 +67,17 @@ export function resolvePropSprite(sprites, state, tile, x, y, TILE_SIZE, legacyS
         (legacySprite ? legacySprite(tile) : null);
     return sprite ? { sprite, dx: 0, dy: 0 } : null;
 }
+
+/**
+ * Copa de un recurso (árbol talable): la franja del sprite que sobresale por
+ * encima de su casilla. Se repinta sobre las entidades para que quien pasa por
+ * detrás del árbol quede oculto. null si el recurso no tiene copa (vetas,
+ * tocones, árboles de una casilla).
+ * @returns {{sprite: any, h: number, dx: number, dy: number, alpha: number}|null}
+ */
+export function resolveResourceCanopy(sprites, obj, TILE_SIZE) {
+    const resolved = resolveResourceSprite(sprites, obj, TILE_SIZE);
+    if (!resolved || resolved.dy >= 0) return null;
+    const h = Math.min(resolved.sprite.height ?? -resolved.dy, -resolved.dy);
+    return h > 0 ? { ...resolved, h } : null;
+}

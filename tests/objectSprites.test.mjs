@@ -1,7 +1,7 @@
 // Objetos de las capas de objetos: todos con su sprite y en el estilo del mapa
 // Ejecutar: node tests/objectSprites.test.mjs
 import assert from 'assert';
-import { resolveResourceSprite, resolvePropSprite } from '../js/graphics/renderers/ObjectSpriteResolver.js';
+import { resolveResourceSprite, resolvePropSprite, resolveResourceCanopy } from '../js/graphics/renderers/ObjectSpriteResolver.js';
 import { TILES } from '../js/world/TileTypes.js';
 
 const T = 32;
@@ -58,3 +58,16 @@ for (const key of ['cozyIronVein', 'cozySilverVein', 'cozyGoldVein', 'tree', 'ir
 for (const [id, def] of Object.entries(ITEM_TYPES)) assert(all[def.sprite], `el objeto ${id} no tiene sprite (${def.sprite})`);
 
 console.log('objectSprites: OK');
+
+// Copa del árbol talable: franja por encima de la casilla, para tapar a quien pasa por detrás
+{
+    const big = { width: 48, height: 64 };
+    const sp = { ...sprites, bigTrees: [big, big, big, big, big] };
+    const canopy = resolveResourceCanopy(sp, { resourceType: 'TREE', sprite: 'tree', x: 4, y: 7 }, T);
+    assert(canopy && canopy.sprite === big, 'el árbol talable debe tener copa');
+    assert.strictEqual(canopy.h, T, 'la copa es la casilla que sobresale por encima');
+    assert.strictEqual(canopy.dy, -T);
+    assert.strictEqual(resolveResourceCanopy(sp, { resourceType: 'TREE', sprite: 'tree', x: 4, y: 7, depleted: true }, T), null, 'el tocón no tiene copa');
+    assert.strictEqual(resolveResourceCanopy(sp, { resourceType: 'IRON_VEIN', sprite: 'ironVein', x: 1, y: 1 }, T), null, 'las vetas no tienen copa');
+    console.log('✓ copa de árboles talables');
+}
