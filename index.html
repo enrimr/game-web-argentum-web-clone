@@ -23,6 +23,19 @@
     
     <!-- Variables de entorno (env.js no está en git, cópialo desde env.example.js) -->
     <script src="./env.js" onerror="console.warn('env.js no encontrado, usando valores por defecto de config.js')"></script>
+    <script>
+        // Cache-busting: en Docker, env.js trae BUILD_VERSION y todos los módulos de
+        // ./js/ se piden bajo /v/<versión>/js/ para que cada despliegue use URLs nuevas
+        // y el navegador nunca mezcle módulos de versiones distintas.
+        (function () {
+            var v = window.ENV && window.ENV.BUILD_VERSION;
+            if (!v) return;
+            var map = document.createElement('script');
+            map.type = 'importmap';
+            map.textContent = JSON.stringify({ imports: { '/js/': '/v/' + encodeURIComponent(v) + '/js/' } });
+            document.currentScript.after(map);
+        })();
+    </script>
 
     <!-- Socket.io para multiplayer -->
     <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
