@@ -174,7 +174,7 @@ export function canAttackTarget(attacker, target) {
     // Miembros de la misma facción (si no son facciones malvadas)
     if (attacker.faction && attacker.faction === target.faction) {
         // Caos y Legión pueden atacarse entre sí
-        if (attacker.faction !== 'Caos' && attacker.faction !== 'Legión') {
+        if (attacker.faction !== 'Caos' && attacker.faction !== 'Criminal') {
             return { allowed: false, reason: `No puedes atacar a tu compañero de ${attacker.faction}!` };
         }
     }

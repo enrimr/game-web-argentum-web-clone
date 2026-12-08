@@ -231,7 +231,7 @@ export class BotPlayer extends Character {
      * @returns {string} Nombre de la facción
      */
     getRandomFaction() {
-        const factions = ['Neutral', 'Reino', 'Legión', 'Caos', 'Armada'];
+        const factions = ['Neutral', 'Ciudadano', 'Criminal', 'Caos', 'Armada'];
         return factions[Math.floor(Math.random() * factions.length)];
     }
     

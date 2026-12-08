@@ -12,23 +12,26 @@ export const ALIGNMENT = {
 
 // Configuración de facciones
 export const FACTIONS = {
-    REINO: {
-        name: 'Reino',
+    CIUDADANO: {
+        id: 'ciudadano',
+        name: 'Ciudadano',
         alignment: ALIGNMENT.GOOD,
         color: '#3b82f6', // Blue
         description: 'Ciudadanos leales al reino',
         allies: ['ARMADA'],
-        enemies: ['CAOS', 'LEGIÓN']
+        enemies: ['CAOS', 'CRIMINAL']
     },
     ARMADA: {
+        id: 'armada',
         name: 'Armada',
         alignment: ALIGNMENT.GOOD,
         color: '#06b6d4', // Cyan
         description: 'Fuerzas navales del reino',
-        allies: ['REINO'],
-        enemies: ['CAOS', 'LEGIÓN']
+        allies: ['CIUDADANO'],
+        enemies: ['CAOS', 'CRIMINAL']
     },
     NEUTRAL: {
+        id: 'neutral',
         name: 'Neutral',
         alignment: ALIGNMENT.NEUTRAL,
         color: '#a3a3a3', // Gray
@@ -36,21 +39,23 @@ export const FACTIONS = {
         allies: [],
         enemies: []
     },
-    LEGIÓN: {
-        name: 'Legión',
+    CRIMINAL: {
+        id: 'criminal',
+        name: 'Criminal',
         alignment: ALIGNMENT.EVIL,
         color: '#9ca3af', // Gray
-        description: 'Legión oscura que sirve al mal',
+        description: 'Forajidos que viven fuera de la ley',
         allies: ['CAOS'],
-        enemies: ['REINO', 'ARMADA']
+        enemies: ['CIUDADANO', 'ARMADA']
     },
     CAOS: {
+        id: 'caos',
         name: 'Caos',
         alignment: ALIGNMENT.EVIL,
         color: '#ef4444', // Red
         description: 'Seguidores del caos y la destrucción',
-        allies: ['LEGIÓN'],
-        enemies: ['REINO', 'ARMADA']
+        allies: ['CRIMINAL'],
+        enemies: ['CIUDADANO', 'ARMADA']
     }
 };
 
@@ -61,7 +66,27 @@ export const FACTIONS = {
  */
 export function getFaction(factionName) {
     const normalizedName = factionName?.toUpperCase();
-    return FACTIONS[normalizedName] || FACTIONS.NEUTRAL;
+    return FACTIONS[LEGACY_FACTIONS[normalizedName] || normalizedName] || FACTIONS.NEUTRAL;
+}
+
+/** Nombres antiguos de la web -> clave común (Reino = Ciudadano, Legión = Criminal) */
+const LEGACY_FACTIONS = { REINO: 'CIUDADANO', 'LEGIÓN': 'CRIMINAL', LEGION: 'CRIMINAL' };
+
+/**
+ * Lista común con el servidor y Godot: ciudadano, criminal, armada, caos, neutral.
+ * @param {string} factionName - Nombre mostrado ('Ciudadano') o id ('ciudadano')
+ * @returns {string} id que entiende el servidor
+ */
+export function toServerFaction(factionName) {
+    return getFaction(factionName).id;
+}
+
+/**
+ * @param {string} serverId - id del servidor ('armada')
+ * @returns {string} nombre que usa la web ('Armada')
+ */
+export function fromServerFaction(serverId) {
+    return getFaction(serverId).name;
 }
 
 /**
@@ -218,7 +243,7 @@ export function joinFaction(player, factionName, cost = 500) {
     
     // Validar que no sea criminal (para facciones buenas)
     if (isGoodFaction(factionName) && player.criminalStatus >= 20) {
-        return { success: false, message: 'No puedes unirte al Reino o Armada siendo criminal.' };
+        return { success: false, message: 'No puedes unirte a Ciudadano o Armada siendo criminal.' };
     }
     
     // Validar oro
@@ -300,14 +325,14 @@ export function getDamageBonus(attackerFaction, targetFaction) {
             // Caos: +15% daño contra TODOS
             return 1.15;
             
-        case 'LEGIÓN':
-            // Legión: +10% daño contra Reino y Armada
-            if (normalizedTarget === 'REINO' || normalizedTarget === 'ARMADA') {
+        case 'CRIMINAL':
+            // Criminal: +10% daño contra Ciudadano y Armada
+            if (normalizedTarget === 'CIUDADANO' || normalizedTarget === 'ARMADA') {
                 return 1.10;
             }
             return 1.0;
             
-        case 'REINO':
+        case 'CIUDADANO':
         case 'ARMADA':
         case 'NEUTRAL':
         default:

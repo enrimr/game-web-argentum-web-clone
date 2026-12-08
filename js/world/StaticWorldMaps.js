@@ -457,7 +457,7 @@ export const STATIC_WORLD_MAPS = {
         bots: {
             enabled: true,
             count: 4,
-            factions: ['Caos', 'Legión', 'Reino', 'Neutral']
+            factions: ['Caos', 'Criminal', 'Ciudadano', 'Neutral']
         }
     },
 

@@ -3,6 +3,7 @@
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
  */
 
+import { getMonsterLook } from '../../entities/MonsterLook.js';
 import { isGuardParalyzed } from '../../systems/GuardStatus.js';
 import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
@@ -109,7 +110,7 @@ export function renderBots(camera, ctx) {
                 }
                 
                 // Draw bot nickname below sprite with color based on faction
-                // Evil factions (Caos, Legión) = rojo, otros = azul
+                // Evil factions (Caos, Criminal) = rojo, otros = azul
                 const factionColor = getFactionColor(bot.faction);
                 if (isEvilFaction(bot.faction)) {
                     ctx.fillStyle = factionColor; // Red for evil factions
@@ -373,28 +374,10 @@ export function renderSyncedNPCs(camera, ctx) {
         if (isInViewport(npc.x, npc.y, camera)) {
             const screenPos = worldToScreen(npc.x, npc.y);
             
-            // Usar sprite de enemigo basado en el npcTypeId
-            // 1 = Goblin, 2 = Araña, 3 = Lobo, 100 = Sacerdote
-            let enemyType = 'goblin'; // Por defecto
-            
-            switch(npc.npcTypeId) {
-                case 1:
-                    enemyType = 'goblin';
-                    break;
-                case 2:
-                    enemyType = 'spider';
-                    break;
-                case 3:
-                    enemyType = 'wolf';
-                    break;
-                case 100:
-                    // Sacerdote - usar sprite de NPC
-                    enemyType = null; // No renderizar como enemigo
-                    break;
-                default:
-                    enemyType = 'goblin';
-            }
-            
+            // Dibujo elegido por el servidor (campo look), igual que en Godot
+            const look = getMonsterLook(npc);
+            const enemyType = look === 'priest' ? null : look;
+
             // Si es un NPC no hostil (como sacerdote), usar sprite de NPC
             if (npc.behavior && !npc.behavior.hostile) {
                 // Usar sprite de NPC estándar

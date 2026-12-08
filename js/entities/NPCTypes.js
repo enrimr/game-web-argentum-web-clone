@@ -275,7 +275,7 @@ export const NPC_DEFINITIONS = {
             requirements: 'Requisitos: Nivel 5+, No ser criminal, 500 de oro',
             farewell: '¡Que la luz del Reino te guíe!'
         },
-        faction: 'Reino'
+        faction: 'Ciudadano'
     },
     
     recruiter_legion: {
@@ -289,7 +289,7 @@ export const NPC_DEFINITIONS = {
             requirements: 'Requisitos: Nivel 5+, 500 de oro. Los guardias te atacarán.',
             farewell: 'La oscuridad te espera...'
         },
-        faction: 'Legión'
+        faction: 'Criminal'
     },
     
     recruiter_chaos: {
