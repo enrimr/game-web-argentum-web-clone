@@ -26,10 +26,14 @@ ls -la /usr/share/nginx/html/manual/ 2>/dev/null || echo "Warning: /manual direc
 
 # Generar env.js con las variables de entorno
 echo "Generating env.js..."
+# Versión única por despliegue: cambia las URLs de los módulos JS (/v/<versión>/js/...)
+BUILD_VERSION="${RAILWAY_DEPLOYMENT_ID:-${RAILWAY_GIT_COMMIT_SHA:-$(date +%s)}}"
+BUILD_VERSION="$(printf '%s' "${BUILD_VERSION}" | tr -cd 'A-Za-z0-9._-' | cut -c1-40)"
 cat > /usr/share/nginx/html/env.js <<EOF
 window.ENV = {
     API_URL: "${API_URL}",
-    WS_URL: "${WS_URL}"
+    WS_URL: "${WS_URL}",
+    BUILD_VERSION: "${BUILD_VERSION}"
 };
 EOF
 
@@ -66,10 +70,23 @@ server {
         expires -1;
     }
 
-    # Archivos estáticos con cache larga
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|json|map)$ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
+    # Módulos JS versionados por despliegue (/v/<versión>/js/...): la URL cambia en
+    # cada despliegue, así que pueden cachearse para siempre.
+    location ~ ^/v/[^/]+/(js/.+)$ {
+        alias /usr/share/nginx/html/$1;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Código y datos sin versión en el nombre: el navegador debe revalidar siempre
+    # (ETag/Last-Modified) para no quedarse con versiones antiguas tras un despliegue.
+    location ~* \.(js|mjs|css|json|map|html)$ {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # Imágenes, audio y fuentes: cache moderada sin "immutable"
+    location ~* \.(png|jpg|jpeg|gif|ico|svg|webp|ogg|mp3|wav|woff|woff2|ttf|eot)$ {
+        add_header Cache-Control "public, max-age=86400";
         try_files $uri =404;
     }
 
@@ -113,6 +130,7 @@ server {
 
     # Para la raíz y todas las demás rutas, servir index.html (SPA routing)
     location / {
+        add_header Cache-Control "no-cache";
         try_files $uri $uri/ /index.html;
     }
 
