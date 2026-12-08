@@ -11,11 +11,25 @@ import { openTrade } from './Trading.js';
 import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.js';
 import socketClient from '../api/SocketClient.js';
 
-/** En partida online el cambio de facción lo guarda el servidor (respuesta: faction_changed) */
-function syncFactionOnline(result) {
-    if (result && result.success && gameState.isOnline) {
-        socketClient.setFaction(toServerFaction(gameState.player.faction));
+/**
+ * En partida online decide el servidor (comprueba nivel, oro y criminalidad y cobra el oro):
+ * se le pide el cambio y el resultado llega en 'faction_changed'. Sin conexión se aplica en local.
+ */
+function requestJoinFaction(factionName) {
+    if (gameState.isOnline) {
+        socketClient.setFaction(toServerFaction(factionName));
+        return { success: true, pending: true, message: 'Solicitud enviada.' };
     }
+    return joinFaction(gameState.player, factionName, 500);
+}
+
+function requestLeaveFaction() {
+    if (gameState.isOnline) {
+        const oldFaction = gameState.player.faction;
+        socketClient.setFaction('neutral');
+        return { success: true, pending: true, oldFaction, message: 'Solicitud enviada.' };
+    }
+    return leaveFaction(gameState.player);
 }
 
 // Estado del diálogo actual
@@ -582,11 +596,12 @@ function getRecruiterDialogue(npc) {
                     }
                     
                     // Si pasa todas las validaciones, unirse
-                    const result = joinFaction(gameState.player, factionName, 500);
-                    syncFactionOnline(result);
+                    const result = requestJoinFaction(factionName);
                     
                     if (result.success) {
-                        const successText = `¡Bienvenido a ${factionName}! ${result.message}\n\n${npc.dialogue.farewell}`;
+                        const successText = result.pending
+                        ? `Veamos si cumples los requisitos para ${factionName}...\n\n${npc.dialogue.farewell}`
+                        : `¡Bienvenido a ${factionName}! ${result.message}\n\n${npc.dialogue.farewell}`;
                         dialogueContainer.querySelector('.dialogue-text').textContent = successText;
                         addChatMessage('system', `✨ ${result.message}`);
                         updateUI();
@@ -645,11 +660,12 @@ function getRecruiterDialogue(npc) {
                             }
                             
                             // Si pasa todas las validaciones, unirse
-                            const result = joinFaction(gameState.player, factionName, 500);
-                            syncFactionOnline(result);
+                            const result = requestJoinFaction(factionName);
                             
                             if (result.success) {
-                                const successText = `¡Bienvenido a ${factionName}! ${result.message}\n\n${npc.dialogue.farewell}`;
+                                const successText = result.pending
+                                    ? `Veamos si cumples los requisitos para ${factionName}...\n\n${npc.dialogue.farewell}`
+                                    : `¡Bienvenido a ${factionName}! ${result.message}\n\n${npc.dialogue.farewell}`;
                                 dialogueContainer.querySelector('.dialogue-text').textContent = successText;
                                 addChatMessage('system', `✨ ${result.message}`);
                                 updateUI();
@@ -699,8 +715,7 @@ function getRecruiterDialogue(npc) {
                                 console.log('gameState.player.faction:', gameState.player.faction);
                                 console.log('Llamando a leaveFaction...');
                                 
-                                const result = leaveFaction(gameState.player);
-                                syncFactionOnline(result);
+                                const result = requestLeaveFaction();
                                 console.log('Resultado de leaveFaction:', result);
                                 console.log('Player.faction después:', gameState.player.faction);
                                 
