@@ -46,13 +46,13 @@ export const gameState = {
         isGhost: false, // Si el jugador está en modo fantasma (muerto)
         meditating: false, // Si el jugador está meditando
         // Sistema de facciones y criminalidad
-        faction: 'Neutral', // Facción del jugador ('Neutral', 'Reino', 'Armada', 'Legión', 'Caos')
+        faction: 'Neutral', // Facción del jugador ('Neutral', 'Ciudadano', 'Armada', 'Criminal', 'Caos')
         criminalStatus: 0, // Puntos criminales (0-100): 0-19 ciudadano, 50-79 criminal, 80+ asesino
         factionReputation: { // Reputación con cada facción (-100 a +100)
-            'Reino': 0,
+            'Ciudadano': 0,
             'Armada': 0,
             'Neutral': 0,
-            'Legión': 0,
+            'Criminal': 0,
             'Caos': 0
         },
         animation: {
@@ -187,10 +187,10 @@ export function resetGameState() {
         faction: 'Neutral',
         criminalStatus: 0,
         factionReputation: {
-            'REINO': 0,
+            'CIUDADANO': 0,
             'ARMADA': 0,
             'NEUTRAL': 0,
-            'LEGIÓN': 0,
+            'CRIMINAL': 0,
             'CAOS': 0
         },
         animation: {

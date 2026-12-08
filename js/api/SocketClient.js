@@ -233,7 +233,8 @@ class SocketClient {
         });
 
         // Guardias gestionados por el servidor
-        for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed']) {
+        for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed',
+                           'player_status_changed', 'player_poison_tick', 'faction_changed', 'player_faction_changed']) {
             this.socket.on(ev, (data) => this.emit(ev, data));
         }
 
@@ -358,6 +359,17 @@ class SocketClient {
     cureStatus(effect = 'poisoned') {
         if (!this.socket || !this.socket.connected) return;
         this.socket.emit('cure_status', { effect });
+    }
+
+    /**
+     * Pedir al servidor el cambio de facción (respuesta: faction_changed)
+     * @param {string} faction - ciudadano | criminal | armada | caos | neutral
+     * @returns {boolean} false si no hay conexión
+     */
+    setFaction(faction) {
+        if (!this.socket || !this.socket.connected) return false;
+        this.socket.emit('set_faction', { faction });
+        return true;
     }
 
     /**

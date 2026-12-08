@@ -4,6 +4,7 @@
  */
 
 import { gameState, resetGameState } from '../state.js';
+import { fromServerFaction } from '../systems/Factions.js';
 import { loginScreen } from '../ui/LoginScreen.js';
 import { CONFIG } from '../config.js';
 import { isTileWalkable } from '../world/TileTypes.js';
@@ -128,6 +129,8 @@ function setupLoginEvents() {
                 gameState.player.characterClass = event.detail.character.class;
                 gameState.player.race = event.detail.character.race;
                 gameState.player.appearance = event.detail.character.appearance;
+                // Facción guardada en el servidor (ids comunes: ciudadano, criminal, armada, caos, neutral)
+                gameState.player.faction = fromServerFaction(event.detail.character.faction || 'ciudadano');
                 console.log('Personaje seleccionado:', event.detail.character.name);
                 console.log('Apariencia del personaje:', event.detail.character.appearance);
             }
@@ -264,6 +267,7 @@ function setupLoginEvents() {
                 const syncedNPC = {
                     instanceId: npcData.instanceId,
                     npcTypeId: npcData.npcTypeId,
+                    look: npcData.look,
                     name: npcData.name,
                     x: npcData.position.x,
                     y: npcData.position.y,
@@ -389,6 +393,7 @@ async function processMultiplayerInitData(data) {
             const syncedNPC = {
                 instanceId: npcData.instanceId,
                 npcTypeId: npcData.npcTypeId,
+                look: npcData.look,
                 name: npcData.name,
                 x: npcData.position.x,
                 y: npcData.position.y,
@@ -557,6 +562,7 @@ function setupMultiplayerListeners() {
                 const syncedNPC = {
                     instanceId: npcData.instanceId,
                     npcTypeId: npcData.npcTypeId,
+                    look: npcData.look,
                     name: npcData.name,
                     x: npcData.position.x,
                     y: npcData.position.y,
@@ -772,6 +778,7 @@ function setupMultiplayerListeners() {
         const syncedNPC = {
             instanceId: data.instanceId,
             npcTypeId: data.npcTypeId,
+            look: data.look,
             name: data.name,
             x: data.position.x,
             y: data.position.y,
@@ -833,6 +840,7 @@ function setupMultiplayerListeners() {
         const syncedNPC = {
             instanceId: data.instanceId,
             npcTypeId: data.npcTypeId,
+            look: data.look,
             name: data.name,
             x: data.position.x,
             y: data.position.y,
@@ -1051,6 +1059,22 @@ function setupMultiplayerListeners() {
     };
 
     // Resultado de atacar a un NPC
+    // Cambio de facción confirmado (o rechazado) por el servidor
+    socketClient.on('faction_changed', (data) => {
+        if (!gameState.player || !data) return;
+        gameState.player.faction = fromServerFaction(data.faction);
+        if (!data.success) {
+            addChatMessage('system', `❌ ${data.message || 'No se pudo cambiar de facción'}`);
+        }
+        updateUI();
+    });
+
+    // Otro jugador del mapa ha cambiado de facción
+    socketClient.on('player_faction_changed', (data) => {
+        const other = data && gameState.onlinePlayers && gameState.onlinePlayers.get(data.socketId);
+        if (other) other.faction = data.faction;
+    });
+
     socketClient.on('attack_npc_result', (data) => {
         console.log('⚔️ EVENTO attack_npc_result recibido:', data);
         

@@ -8,7 +8,15 @@ import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { setPlayerAnimationState } from '../core/Renderer.js';
 import { openTrade } from './Trading.js';
-import { joinFaction, leaveFaction } from '../systems/Factions.js';
+import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.js';
+import socketClient from '../api/SocketClient.js';
+
+/** En partida online el cambio de facción lo guarda el servidor (respuesta: faction_changed) */
+function syncFactionOnline(result) {
+    if (result && result.success && gameState.isOnline) {
+        socketClient.setFaction(toServerFaction(gameState.player.faction));
+    }
+}
 
 // Estado del diálogo actual
 let currentDialogue = null;
@@ -502,9 +510,9 @@ function getNPCDialogue(npc) {
 function getRecruiterDialogue(npc) {
     // Mapeo de nombres de reclutadores a nombres de facciones
     const factionMap = {
-        'recruiter_kingdom': 'Reino',
+        'recruiter_kingdom': 'Ciudadano',
         'recruiter_armada': 'Armada',
-        'recruiter_legion': 'Legión',
+        'recruiter_legion': 'Criminal',
         'recruiter_chaos': 'Caos'
     };
     
@@ -553,7 +561,7 @@ function getRecruiterDialogue(npc) {
                         responseText = `Me temo que aún no estás listo. Necesitas ser al menos nivel 5 para unirte a ${factionName}.\n\nActualmente eres nivel ${gameState.player.level}. Sigue entrenando y vuelve cuando seas más fuerte.`;
                         canJoin = false;
                     } else {
-                        const isGoodFaction = factionName === 'Reino' || factionName === 'Armada';
+                        const isGoodFaction = factionName === 'Ciudadano' || factionName === 'Armada';
                         if (isGoodFaction && gameState.player.criminalStatus >= 20) {
                             responseText = `Lo siento, pero tienes antecedentes criminales. ${factionName} solo acepta ciudadanos honorables.\n\nDebes redimirte primero. Tu criminalidad actual es de ${gameState.player.criminalStatus}/100. Necesitas estar por debajo de 20.`;
                             canJoin = false;
@@ -575,6 +583,7 @@ function getRecruiterDialogue(npc) {
                     
                     // Si pasa todas las validaciones, unirse
                     const result = joinFaction(gameState.player, factionName, 500);
+                    syncFactionOnline(result);
                     
                     if (result.success) {
                         const successText = `¡Bienvenido a ${factionName}! ${result.message}\n\n${npc.dialogue.farewell}`;
@@ -615,7 +624,7 @@ function getRecruiterDialogue(npc) {
                                 responseText = `Me temo que aún no estás listo. Necesitas ser al menos nivel 5 para unirte a ${factionName}.\n\nActualmente eres nivel ${gameState.player.level}. Sigue entrenando y vuelve cuando seas más fuerte.`;
                                 canJoin = false;
                             } else {
-                                const isGoodFaction = factionName === 'Reino' || factionName === 'Armada';
+                                const isGoodFaction = factionName === 'Ciudadano' || factionName === 'Armada';
                                 if (isGoodFaction && gameState.player.criminalStatus >= 20) {
                                     responseText = `Lo siento, pero tienes antecedentes criminales. ${factionName} solo acepta ciudadanos honorables.\n\nDebes redimirte primero. Tu criminalidad actual es de ${gameState.player.criminalStatus}/100. Necesitas estar por debajo de 20.`;
                                     canJoin = false;
@@ -637,6 +646,7 @@ function getRecruiterDialogue(npc) {
                             
                             // Si pasa todas las validaciones, unirse
                             const result = joinFaction(gameState.player, factionName, 500);
+                            syncFactionOnline(result);
                             
                             if (result.success) {
                                 const successText = `¡Bienvenido a ${factionName}! ${result.message}\n\n${npc.dialogue.farewell}`;
@@ -690,6 +700,7 @@ function getRecruiterDialogue(npc) {
                                 console.log('Llamando a leaveFaction...');
                                 
                                 const result = leaveFaction(gameState.player);
+                                syncFactionOnline(result);
                                 console.log('Resultado de leaveFaction:', result);
                                 console.log('Player.faction después:', gameState.player.faction);
                                 
