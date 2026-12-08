@@ -12,6 +12,7 @@ import { isInsideCurrentBuilding } from '../../systems/BuildingSystem.js';
 import { isInViewport, worldToScreen, renderHealthBar } from './RendererCore.js';
 import { getEnemySprite } from './SpriteHelpers.js';
 import { resolveResourceSprite } from './ObjectSpriteResolver.js';
+import { getItemGroundSprite } from '../sprites/CozyItems.js';
 import { getAnimatedPlayerSprite } from './AnimationHelpers.js';
 import { layerVisibility, sprites, TILE_SIZE } from './RendererCore.js';
 import { drawDBZMeditationEffects } from './EffectRenderers.js';
@@ -254,7 +255,7 @@ export function renderObjects(camera, ctx) {
                 ctx.drawImage(sprites.gold, screenPos.x, screenPos.y);
             } else if (obj.type === 'item') {
                 // Draw item on ground (AO style)
-                const itemSprite = sprites[ITEM_TYPES[obj.itemType]?.sprite];
+                const itemSprite = getItemGroundSprite(obj.itemType, TILE_SIZE) || sprites[ITEM_TYPES[obj.itemType]?.sprite];
                 if (itemSprite) {
                     ctx.drawImage(itemSprite, screenPos.x, screenPos.y);
                 }
@@ -271,7 +272,7 @@ export function renderObjects(camera, ctx) {
                 }
             } else if (obj.type === 'dropped_item') {
                 // Draw dropped item (only visible to ghosts or all players?)
-                const itemSprite = sprites[ITEM_TYPES[obj.droppedItem.type]?.sprite];
+                const itemSprite = getItemGroundSprite(obj.droppedItem.type, TILE_SIZE) || sprites[ITEM_TYPES[obj.droppedItem.type]?.sprite];
                 if (itemSprite) {
                     // Add a ghostly effect for dropped items
                     ctx.globalAlpha = 0.8;

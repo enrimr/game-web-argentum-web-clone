@@ -2677,3 +2677,22 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 @media (max-height: 560px) {
     .main-game > .minimap-container { width: 30%; max-width: 150px; min-width: 100px; }
 }
+
+/* Iconos pixel-art de objetos (inventario y tienda) */
+.item-sprite {
+    width: 80%;
+    height: 80%;
+    max-width: 40px;
+    max-height: 40px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+.trade-item .item-icon .item-sprite {
+    width: 40px;
+    height: 40px;
+    max-width: none;
+    max-height: none;
+    display: block;
+    margin: 0 auto;
+}

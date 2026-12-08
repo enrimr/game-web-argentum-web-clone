@@ -1,0 +1,534 @@
+/**
+ * CozyItems.js
+ * Iconos de objetos (inventario, tienda y objetos en el suelo) en el mismo
+ * estilo "cozy pixel art" que el mapa: rejilla de 16×16 píxeles artísticos,
+ * contorno oscuro, luz arriba-izquierda y sombra abajo-derecha.
+ *
+ * Cada icono se describe con una forma ASCII (un carácter por píxel) y una
+ * paleta que traduce cada letra a un color. Las variantes (hacha de hierro,
+ * libros de cada color...) reutilizan la forma con otra paleta.
+ * Se generan bajo demanda y se cachean por tipo de objeto.
+ */
+
+import { createSprite } from './SpriteCore.js';
+import { ITEM_TYPES } from '../../systems/ItemTypes.js';
+
+const ART = 16;
+const OUTLINE = '#2b211d';
+
+// ── Formas (16×16, '.' = transparente) ─────────────────────────────────────
+
+export const ITEM_SHAPES = {
+    potion: [
+        '................',
+        '................',
+        '......kkkk......',
+        '......kKKk......',
+        '.......gg.......',
+        '.......gg.......',
+        '.....gmmmmg.....',
+        '....mwwmmmmm....',
+        '...mwllmmmmmd...',
+        '...mwlmmmmmmd...',
+        '...mmmmmmmmmd...',
+        '...mmmmmmmmdd...',
+        '....mmmmmmdd....',
+        '.....dddddd.....',
+        '................',
+        '................',
+    ],
+    sword: [
+        '................',
+        '.............ss.',
+        '............sbs.',
+        '...........sbs..',
+        '..........sbs...',
+        '.........sbs....',
+        '........sbs.....',
+        '.......sbs......',
+        '..g...sbs.......',
+        '..gg.sbs........',
+        '...ggbs.........',
+        '....hgg.........',
+        '...hh.gg........',
+        '..pp............',
+        '..pp............',
+        '................',
+    ],
+    bow: [
+        '................',
+        '....wW..........',
+        '....SwW.........',
+        '....S.wW........',
+        '....S..wW.......',
+        '....S...wW......',
+        '....S...wW......',
+        '....S....gg.....',
+        '....S....gg.....',
+        '....S...wW......',
+        '....S...wW......',
+        '....S..wW.......',
+        '....S.wW........',
+        '....SwW.........',
+        '....wW..........',
+        '................',
+    ],
+    arrow: [
+        '................',
+        '................',
+        '..........ttt...',
+        '..........Ttt...',
+        '.........s.Tt...',
+        '........s.......',
+        '.......s........',
+        '......s.........',
+        '.....s..........',
+        '....s...........',
+        '.ffs............',
+        '.fFF............',
+        '..ff............',
+        '................',
+        '................',
+        '................',
+    ],
+    shield: [
+        '................',
+        '..rrrrrrrrrrrr..',
+        '..rllmmmmmmmmr..',
+        '..rlmmmeemmmdr..',
+        '..rlmmmeemmmdr..',
+        '..rmmeeeeeemdr..',
+        '..rmmeeeeeemdr..',
+        '..rmmmmeemmmdr..',
+        '...rmmmeemmdr...',
+        '...rmmmeemmdr...',
+        '....rmmmmmdr....',
+        '.....rmmmdr.....',
+        '......rmdr......',
+        '.......rr.......',
+        '................',
+        '................',
+    ],
+    axe: [
+        '................',
+        '.........h......',
+        '......bbbhh.....',
+        '.....blllhh.....',
+        '....blllmhh.....',
+        '....bllmmhh.....',
+        '....blmmmhh.....',
+        '.....bmmbhh.....',
+        '......bb.hh.....',
+        '.........hh.....',
+        '.........hh.....',
+        '.........hh.....',
+        '.........hh.....',
+        '.........hh.....',
+        '.........HH.....',
+        '................',
+    ],
+    pickaxe: [
+        '................',
+        '................',
+        '...bbbbbbbbbb...',
+        '..blllllllllmb..',
+        '.bll...hh...mmb.',
+        '.bb....hh....bb.',
+        '.......hh.......',
+        '.......hh.......',
+        '.......hh.......',
+        '.......hh.......',
+        '.......hh.......',
+        '.......hh.......',
+        '.......hh.......',
+        '.......HH.......',
+        '................',
+        '................',
+    ],
+    fishingRod: [
+        '................',
+        '.............r..',
+        '............r.l.',
+        '...........r..l.',
+        '..........r...l.',
+        '.........r....l.',
+        '........r.....l.',
+        '.......r......l.',
+        '......r.......l.',
+        '.....r.......kl.',
+        '....g........kk.',
+        '...gg...........',
+        '..gg............',
+        '..g.............',
+        '................',
+        '................',
+    ],
+    log: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '..bbbbbbbbbrrr..',
+        '.bllllllllrcccr.',
+        '.bmmmmmmmmrcRcr.',
+        '.bmmmmmmmmrcccr.',
+        '.bddddddddrcccr.',
+        '..bbbbbbbbbrrr..',
+        '....bbbbbbbbbrrr',
+        '...bllllllllrcc.',
+        '...bmmmmmmmmrcc.',
+        '...bddddddddrcc.',
+        '....bbbbbbbbbrr.',
+        '................',
+    ],
+    ore: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '......mmmm......',
+        '....mmllnmmm....',
+        '...mlnNlmmmdd...',
+        '...mllmmmnndd...',
+        '..mmmnnmmmNmdd..',
+        '..mlmNnmmnnmdd..',
+        '..dmmmmmmnnddd..',
+        '...ddddddddddd..',
+        '................',
+        '................',
+        '................',
+        '................',
+    ],
+    wool: [
+        '................',
+        '................',
+        '................',
+        '......wwww......',
+        '....wwWWwwww....',
+        '...wWWwwwwwwg...',
+        '..wWwwwwwwwwgg..',
+        '..wwwwwwwwwwgg..',
+        '..gwwwwwwwwggg..',
+        '...ggwwwwwggg...',
+        '....gggggggg....',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+    ],
+    fish: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '.....mmmmm...tt.',
+        '...mmllllmm.tt..',
+        '..mlelllllmmtt..',
+        '..mllllllllmt...',
+        '..mddmmmmmmmtt..',
+        '...mmddddmm.tt..',
+        '.....mmmmm...tt.',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+    ],
+    spellBook: [
+        '................',
+        '................',
+        '...pcccccccc....',
+        '...pclllllllc...',
+        '...pclleeeelcd..',
+        '...pclelllelcd..',
+        '...pclleeeelcd..',
+        '...pcllllllccd..',
+        '...pcccccccccd..',
+        '...pwwwwwwwwwd..',
+        '...pdddddddddd..',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+    ],
+    scroll: [
+        '................',
+        '................',
+        '..rrrrrrrrrrrr..',
+        '...pppppppppp...',
+        '...pLLLLLLLLp...',
+        '...pppppppppp...',
+        '...pLLLLLLppp...',
+        '...pppppppppp...',
+        '...pLLLLLLLLp...',
+        '...pppppppssp...',
+        '...pLLLLppssp...',
+        '...pppppppppp...',
+        '..rrrrrrrrrrrr..',
+        '................',
+        '................',
+        '................',
+    ],
+    armor: [
+        '................',
+        '................',
+        '...mm......mm...',
+        '..mllm....mlmd..',
+        '..mllmmmmmmmmd..',
+        '..mmllllllmmmd..',
+        '...mlllllmmmd...',
+        '...mllleemmmd...',
+        '...mllleemmmd...',
+        '...mlllllmmmd...',
+        '...mmmmmmmmmd...',
+        '...bbbbbbbbbb...',
+        '...mmmmmmmmmd...',
+        '...dddddddddd...',
+        '................',
+        '................',
+    ],
+    robe: [
+        '................',
+        '................',
+        '....mm....mm....',
+        '...mllm..mlmd...',
+        '...mllmmmmmmd...',
+        '...mlllemmmmd...',
+        '...mllleemmmd...',
+        '...bbbbbbbbbb...',
+        '...mlllmmmmmd...',
+        '..mllllmmmmmmd..',
+        '..mlllmmmmmmmd..',
+        '.mllllmmmmmmmmd.',
+        '.mlllmmmmmmmmmd.',
+        '.dddddddddddddd.',
+        '................',
+        '................',
+    ],
+    helmet: [
+        '................',
+        '................',
+        '................',
+        '.......e........',
+        '.....mmmmmm.....',
+        '....mllllmmd....',
+        '...mllllmmmmd...',
+        '...mlllmmmmmd...',
+        '...mmmmmmmmmd...',
+        '...mvvvvvvvvd...',
+        '...mmmmmmmmmd...',
+        '...mmm....mmd...',
+        '...mmm....mmd...',
+        '...ddd....ddd...',
+        '................',
+        '................',
+    ],
+    cap: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '.....mmmmmm.....',
+        '....mllllmmd....',
+        '...mllllmmmmd...',
+        '...mlllmmmmmd...',
+        '...mmmmmmmmmd...',
+        '..bbbbbbbbbbbb..',
+        '..mm........dd..',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+    ],
+    hood: [
+        '................',
+        '................',
+        '.......mm.......',
+        '......mllm......',
+        '.....mllmmd.....',
+        '....mllmmmmd....',
+        '...mllmmmmmmd...',
+        '...mlmssssmmd...',
+        '...mlsssssmmd...',
+        '...mmssssssmd...',
+        '..mmmssssssmmd..',
+        '..mmmmmmmmmmmd..',
+        '..dddddddddddd..',
+        '................',
+        '................',
+        '................',
+    ],
+};
+
+// ── Paletas ────────────────────────────────────────────────────────────────
+
+const potion = (d, m, l) => ({ k: '#a0703c', K: '#6e4526', g: '#cfe3ea', d, m, l, w: '#ffffff' });
+const book = (c, l, d) => ({ p: '#4a3428', c, l, d, e: '#f2d36b', w: '#f4ecd2' });
+const metal = { l: '#e2e3dc', m: '#a3a6a0', d: '#6e716c', b: '#4a4d52' };
+const iron = { l: '#c9d2dc', m: '#8794a3', d: '#58626e', b: '#3c444e' };
+const gold = { l: '#fff1a0', m: '#e0a526', d: '#a8741a', b: '#7a5212' };
+const leather = { l: '#c99a5e', m: '#a9763f', d: '#7a5129', b: '#5a3a1e' };
+const stone = { l: '#c9cbc4', m: '#a3a6a0', d: '#7c7f7a' };
+const handle = { h: '#a9763f', H: '#6e4526' };
+
+/** Por tipo de objeto: [forma, paleta] */
+export const ITEM_ICONS = {
+    SPELLBOOK_MAGIC_ARROW: ['spellBook', book('#8a5a3a', '#b07a4e', '#3a2a20')],
+    SPELLBOOK_FIREBALL: ['spellBook', book('#b8343a', '#e05a52', '#5a1a1e')],
+    SPELLBOOK_HEAL_WOUNDS: ['spellBook', book('#3f8f4a', '#6fbf62', '#1e4a24')],
+    SPELLBOOK_PARALYZE: ['spellBook', book('#3a6bb8', '#6a9be0', '#1c345a')],
+    SPELLBOOK_STRENGTHEN: ['spellBook', book('#d0782a', '#f0a050', '#6a3a12')],
+    SCROLL_LIGHTNING: ['scroll', { r: '#8a5a32', p: '#f4e6b8', L: '#a08f7c', s: '#f2d36b' }],
+    SCROLL_POISON: ['scroll', { r: '#8a5a32', p: '#f4e6b8', L: '#a08f7c', s: '#6fb04f' }],
+    POTION_RED: ['potion', potion('#8a1c22', '#d8343a', '#f08a8f')],
+    POTION_BLUE: ['potion', potion('#1c3f8a', '#3a78d8', '#8db8ec')],
+    POTION_GREEN: ['potion', potion('#245a24', '#4f9a3e', '#a6d67e')],
+    ARROW: ['arrow', { s: '#a9763f', t: '#c9cbc4', T: '#7c7f7a', f: '#e05a52', F: '#f4f1de' }],
+    AXE: ['axe', { ...stone, b: '#4a4d52', ...handle }],
+    AXE_IRON: ['axe', { ...iron, ...handle }],
+    PICKAXE: ['pickaxe', { ...stone, b: '#4a4d52', ...handle }],
+    PICKAXE_IRON: ['pickaxe', { ...iron, ...handle }],
+    FISHING_ROD: ['fishingRod', { r: '#a9763f', g: '#6e4526', l: '#e2e3dc', k: '#a3a6a0' }],
+    FISHING_ROD_GOOD: ['fishingRod', { r: '#c99a5e', g: '#b8343a', l: '#f4f1de', k: '#f2d36b' }],
+    WOOD: ['log', { b: '#5a3c22', l: '#a9763f', m: '#8a6038', d: '#6e4526', r: '#c99a5e', c: '#e8c98f', R: '#a9763f' }],
+    OAK_WOOD: ['log', { b: '#3e2a18', l: '#8a6038', m: '#6e4a2a', d: '#553820', r: '#a9763f', c: '#c99a5e', R: '#8a6038' }],
+    ELVEN_WOOD: ['log', { b: '#4a6a5a', l: '#d8ecd0', m: '#b0d0b0', d: '#86a88a', r: '#e8f4e0', c: '#f8fff0', R: '#9fd8c9' }],
+    IRON_ORE: ['ore', { ...stone, n: '#b0643e', N: '#f4c39a' }],
+    COAL: ['ore', { l: '#5e5662', m: '#2c2830', d: '#17141a', n: '#433d47', N: '#7a7280' }],
+    SILVER_ORE: ['ore', { ...stone, n: '#dbe4ee', N: '#ffffff' }],
+    GOLD_ORE: ['ore', { ...stone, n: '#e0a526', N: '#fff6b0' }],
+    WOOL: ['wool', { w: '#f4f1de', W: '#ffffff', g: '#c8c2ae' }],
+    FISH: ['fish', { m: '#5f8fb0', l: '#a9cfe0', d: '#3f6a8a', e: '#1b1828', t: '#4a7896' }],
+    FISH_BIG: ['fish', { m: '#4f7f5a', l: '#9fc8a0', d: '#2f5a3a', e: '#1b1828', t: '#3f6a48' }],
+    FISH_RARE: ['fish', { m: '#8a5ab8', l: '#c3a6d8', d: '#5a3a8a', e: '#1b1828', t: '#d9566b' }],
+    FISH_GOLDEN: ['fish', { m: '#e0a526', l: '#fff1a0', d: '#a8741a', e: '#5a3a12', t: '#f8d34a' }],
+    SWORD: ['sword', { s: '#e2e3dc', b: '#a3a6a0', g: '#a9763f', h: '#6e4526', p: '#a9763f' }],
+    SWORD_IRON: ['sword', { s: '#dbe4ee', b: '#8794a3', g: '#e0a526', h: '#5a3a8a', p: '#e0a526' }],
+    BOW: ['bow', { w: '#a9763f', W: '#6e4526', S: '#f4f1de', g: '#5a3c22' }],
+    BOW_ELVEN: ['bow', { w: '#d8ecd0', W: '#6fb04f', S: '#fff6b0', g: '#e0a526' }],
+    SHIELD: ['shield', { r: '#6e4526', l: '#c99a5e', m: '#a9763f', d: '#7a5129', e: '#e0a526' }],
+    SHIELD_IRON: ['shield', { r: '#3c444e', l: '#c9d2dc', m: '#8794a3', d: '#58626e', e: '#3a6bb8' }],
+    ARMOR_LEATHER: ['armor', { ...leather, e: '#c99a5e' }],
+    ARMOR_PLATE: ['armor', { ...metal, e: '#c9cbc4' }],
+    ARMOR_PLATE_GOLD: ['armor', { ...gold, e: '#b8343a' }],
+    ROBE_MAGE: ['robe', { l: '#a9cff0', m: '#6a9be0', d: '#3a6bb8', b: '#e0a526', e: '#f2d36b' }],
+    HELMET_LEATHER: ['cap', { ...leather }],
+    HELMET_FULL: ['helmet', { ...metal, v: '#2e2d33', e: '#b8343a' }],
+    HELMET_GOLD: ['helmet', { ...gold, v: '#2e2d33', e: '#3a6bb8' }],
+    HOOD_MAGE: ['hood', { l: '#8a7ac8', m: '#5a4a9a', d: '#3a2e6a', s: '#1b1828' }],
+};
+
+// Forma y paleta por nombre de sprite antiguo (objetos sin entrada propia)
+const BY_SPRITE = {
+    potion: 'POTION_RED', potionBlue: 'POTION_BLUE', potionGreen: 'POTION_GREEN',
+    arrow: 'ARROW', sword: 'SWORD', shield: 'SHIELD', bow: 'BOW', spellBook: 'SPELLBOOK_MAGIC_ARROW',
+    scroll: 'SCROLL_LIGHTNING', axe: 'AXE', pickaxe: 'PICKAXE', wood: 'WOOD', oakWood: 'OAK_WOOD',
+    elvenWood: 'ELVEN_WOOD', ironOre: 'IRON_ORE', coal: 'COAL', silverOre: 'SILVER_ORE', goldOre: 'GOLD_ORE',
+    wool: 'WOOL', fishingRod: 'FISHING_ROD', fish: 'FISH', fishBig: 'FISH_BIG', fishRare: 'FISH_RARE',
+    fishGolden: 'FISH_GOLDEN', armorLeather: 'ARMOR_LEATHER', armorPlate: 'ARMOR_PLATE',
+    armorPlateGold: 'ARMOR_PLATE_GOLD', armorRobeLightBlue: 'ROBE_MAGE', helmetLight: 'HELMET_LEATHER',
+    helmetFull: 'HELMET_FULL', helmetFullGold: 'HELMET_GOLD', helmetHood: 'HOOD_MAGE',
+};
+
+/** [forma, paleta] de un tipo de objeto, o null si no tiene icono cozy */
+export function resolveItemIcon(itemType) {
+    if (ITEM_ICONS[itemType]) return ITEM_ICONS[itemType];
+    const alias = BY_SPRITE[ITEM_TYPES[itemType]?.sprite];
+    return alias ? ITEM_ICONS[alias] : null;
+}
+
+/**
+ * Rejilla de colores (16×16) de un icono: forma + paleta + contorno oscuro
+ * alrededor de todos los píxeles opacos.
+ */
+export function buildItemGrid(shapeName, palette) {
+    const shape = ITEM_SHAPES[shapeName];
+    const g = shape.map(row => [...row].map(ch => (ch === '.' ? null : palette[ch] || null)));
+    const out = g.map(row => row.slice());
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (g[y][x]) continue;
+        const near = [[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => g[y + dy]?.[x + dx]);
+        if (near) out[y][x] = OUTLINE;
+    }
+    return out;
+}
+
+function paintGrid(ctx, grid, x0, y0, size) {
+    const px = size / ART;
+    for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+        if (!grid[y][x]) continue;
+        ctx.fillStyle = grid[y][x];
+        ctx.fillRect(x0 + x * px, y0 + y * px, px, px);
+    }
+}
+
+const iconCache = new Map();
+const groundCache = new Map();
+const urlCache = new Map();
+
+/** Icono (canvas) de un tipo de objeto, o null si no tiene icono cozy */
+export function getItemIcon(itemType, size = 32) {
+    const key = `${itemType}@${size}`;
+    if (iconCache.has(key)) return iconCache.get(key);
+    const def = resolveItemIcon(itemType);
+    const sprite = def
+        ? createSprite(size, size, ctx => paintGrid(ctx, buildItemGrid(def[0], def[1]), 0, 0, size))
+        : null;
+    iconCache.set(key, sprite);
+    return sprite;
+}
+
+/**
+ * Sprite para el suelo: el icono algo más pequeño, apoyado sobre una sombra
+ * suave como la de las piedras y árboles del mapa.
+ */
+export function getItemGroundSprite(itemType, TILE_SIZE = 32) {
+    const key = `${itemType}@${TILE_SIZE}`;
+    if (groundCache.has(key)) return groundCache.get(key);
+    const def = resolveItemIcon(itemType);
+    let sprite = null;
+    if (def) {
+        const grid = buildItemGrid(def[0], def[1]);
+        const px = Math.max(1, Math.round(TILE_SIZE * 0.75 / ART));
+        const size = px * ART;
+        const x0 = Math.round((TILE_SIZE - size) / 2);
+        const y0 = TILE_SIZE - size - px;
+        sprite = createSprite(TILE_SIZE, TILE_SIZE, ctx => {
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            if (ctx.ellipse) ctx.ellipse(TILE_SIZE / 2, TILE_SIZE - px * 3, size * 0.38, px * 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            paintGrid(ctx, grid, x0, y0, size);
+        });
+    }
+    groundCache.set(key, sprite);
+    return sprite;
+}
+
+/** data URL del icono (para <img> en la interfaz HTML), o null */
+export function getItemIconURL(itemType) {
+    if (urlCache.has(itemType)) return urlCache.get(itemType);
+    let url = null;
+    try {
+        url = getItemIcon(itemType)?.toDataURL?.() || null;
+    } catch {
+        url = null;
+    }
+    urlCache.set(itemType, url);
+    return url;
+}
+
+/** Elemento <img> pixel-art del icono, o null si no hay icono */
+export function createItemIconImg(itemType, className = 'item-sprite') {
+    const url = getItemIconURL(itemType);
+    if (!url) return null;
+    const img = document.createElement('img');
+    img.className = className;
+    img.src = url;
+    img.alt = ITEM_TYPES[itemType]?.name || itemType;
+    img.draggable = false;
+    return img;
+}
