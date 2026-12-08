@@ -97,6 +97,25 @@ export function generateObjectSprites(TILE_SIZE) {
             ctx.fillRect(w/2-5, h/2+9, 10, 1);
         }),
 
+        sheep: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            // Oveja (recurso de lana); antes no tenía sprite y no se veía
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(w/2-9, h/2+9, 18, 2);
+            ctx.fillStyle = '#3f3f46';
+            ctx.fillRect(w/2-6, h/2+5, 2, 5);
+            ctx.fillRect(w/2+4, h/2+5, 2, 5);
+            ctx.fillStyle = '#f5f5f4';
+            ctx.beginPath();
+            ctx.arc(w/2-3, h/2+1, 6, 0, Math.PI * 2);
+            ctx.arc(w/2+3, h/2+1, 6, 0, Math.PI * 2);
+            ctx.arc(w/2, h/2-3, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#44403c';
+            ctx.fillRect(w/2+7, h/2-4, 5, 6);
+            ctx.fillStyle = '#fafaf9';
+            ctx.fillRect(w/2+10, h/2-3, 1, 1);
+        }),
+
         ironVein: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             // Roca grande con vetas de hierro
             ctx.fillStyle = '#78716c';
