@@ -7,6 +7,7 @@ import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { toggleEquipItem } from '../systems/Inventory.js';
+import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { applyHpFeedback, barPercent, hpState } from './HudFeedback.js';
 // Note: We import the Inventory module dynamically when needed to avoid circular dependencies
 
@@ -282,7 +283,9 @@ function updateInventorySection(selector) {
                 continue;
             }
 
-            slotEl.textContent = itemDef.icon;
+            const iconImg = createItemIconImg(item.type);
+            if (iconImg) slotEl.appendChild(iconImg);
+            else slotEl.textContent = itemDef.icon;
 
             // Calculate total quantity of this item type in inventory
             let totalQuantity = 0;

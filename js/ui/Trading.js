@@ -7,6 +7,12 @@ import { gameState } from '../state.js';
 import { addItemToInventory, dropItem } from '../systems/Inventory.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
+import { getItemIconURL } from '../graphics/sprites/CozyItems.js';
+
+function itemIconHTML(type, def) {
+    const url = getItemIconURL(type);
+    return url ? `<img class="item-sprite" src="${url}" alt="">` : (def.icon || '📦');
+}
 
 let tradeContainer = null;
 let currentMerchant = null;
@@ -187,7 +193,7 @@ function updateTradeItems() {
             itemEl.dataset.maxQuantity = item.quantity;
             
             itemEl.innerHTML = `
-                <div class="item-icon">${itemDef.icon || '📦'}</div>
+                <div class="item-icon">${itemIconHTML(item.itemType, itemDef)}</div>
                 <div class="item-details">
                     <div class="item-name">${itemDef.name}</div>
                     <div class="item-price">${item.price} oro</div>
@@ -219,7 +225,7 @@ function updateTradeItems() {
             itemEl.dataset.maxQuantity = item.quantity;
             
             itemEl.innerHTML = `
-                <div class="item-icon">${itemDef.icon || '📦'}</div>
+                <div class="item-icon">${itemIconHTML(item.type, itemDef)}</div>
                 <div class="item-details">
                     <div class="item-name">${itemDef.name}</div>
                     <div class="item-price">${sellPrice} oro</div>
