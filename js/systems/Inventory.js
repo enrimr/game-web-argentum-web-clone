@@ -298,23 +298,25 @@ export function hasRangedWeaponEquipped() {
  * @returns {number} Damage bonus from equipped weapon
  */
 export function getEquippedWeaponDamage() {
+    // Bonus que SE SUMA al daño base (antes lo sustituía y comprar un arma empeoraba al jugador).
+    // Misma escala que el servidor (calima-online-server/src/config/balance.js): Espada +6, Espada de hierro +10.
     const weapon = gameState.player.equipped.weapon;
-    if (!weapon) return CONFIG.PLAYER.BASE_DAMAGE_MIN; // Base damage
-
-    const weaponDef = ITEM_TYPES[weapon];
-    return weaponDef ? weaponDef.damage : CONFIG.PLAYER.BASE_DAMAGE_MIN;
+    const weaponDef = weapon ? ITEM_TYPES[weapon] : null;
+    return weaponDef && weaponDef.damage ? Math.floor(weaponDef.damage / 2.5) : 0;
 }
 
 /**
- * Get equipped armor defense bonus
- * @returns {number} Defense bonus from equipped armor
+ * % de reducción del daño recibido por escudo, armadura y casco (defensa / 2, máximo 45%)
+ * @returns {number} Porcentaje de reducción
  */
 export function getEquippedArmorDefense() {
-    const shield = gameState.player.equipped.shield;
-    if (!shield) return 0;
-
-    const shieldDef = ITEM_TYPES[shield];
-    return shieldDef ? shieldDef.defense : 0;
+    const { shield, body, head } = gameState.player.equipped;
+    let total = 0;
+    for (const id of [shield, body, head]) {
+        const def = id ? ITEM_TYPES[id] : null;
+        if (def && def.defense) total += Math.round(def.defense / 2);
+    }
+    return Math.min(45, total);
 }
 
 /**

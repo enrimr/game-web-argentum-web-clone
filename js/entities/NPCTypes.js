@@ -20,6 +20,8 @@ export const NPC_TYPE = {
 };
 
 // Definiciones de NPCs específicos
+// Precios ajustados con el simulador de equilibrio del servidor
+// (calima-online-server: npm run sim:balance; SHOP_REFERENCE en src/config/balance.js).
 export const NPC_DEFINITIONS = {
     // Comerciantes
     merchant_general: {
@@ -32,10 +34,10 @@ export const NPC_DEFINITIONS = {
             farewell: '¡Vuelve pronto!'
         },
         inventory: [
-            { itemType: 'POTION_RED', quantity: 50, price: 100 },
-            { itemType: 'POTION_BLUE', quantity: 50, price: 80 },
-            { itemType: 'POTION_GREEN', quantity: 30, price: 50 },
-            { itemType: 'ARROW', quantity: 500, price: 5 }
+            { itemType: 'POTION_RED', quantity: 50, price: 20 },
+            { itemType: 'POTION_BLUE', quantity: 50, price: 20 },
+            { itemType: 'POTION_GREEN', quantity: 30, price: 15 },
+            { itemType: 'ARROW', quantity: 500, price: 2 }
         ]
     },
     
@@ -52,19 +54,19 @@ export const NPC_DEFINITIONS = {
         },
         inventory: [
             // Armas
-            { itemType: 'SWORD', quantity: 5, price: 500 },
-            { itemType: 'SWORD_IRON', quantity: 3, price: 1000 },
+            { itemType: 'SWORD', quantity: 5, price: 250 },
+            { itemType: 'SWORD_IRON', quantity: 3, price: 900 },
             // Escudos
-            { itemType: 'SHIELD', quantity: 5, price: 400 },
-            { itemType: 'SHIELD_IRON', quantity: 3, price: 800 },
+            { itemType: 'SHIELD', quantity: 5, price: 200 },
+            { itemType: 'SHIELD_IRON', quantity: 3, price: 1200 },
             // Armaduras corporales
-            { itemType: 'ARMOR_LEATHER', quantity: 5, price: 800 },
-            { itemType: 'ARMOR_PLATE', quantity: 3, price: 1500 },
-            { itemType: 'ARMOR_PLATE_GOLD', quantity: 1, price: 3000 },
+            { itemType: 'ARMOR_LEATHER', quantity: 5, price: 400 },
+            { itemType: 'ARMOR_PLATE', quantity: 3, price: 2500 },
+            { itemType: 'ARMOR_PLATE_GOLD', quantity: 1, price: 8000 },
             // Cascos
-            { itemType: 'HELMET_LEATHER', quantity: 5, price: 400 },
-            { itemType: 'HELMET_FULL', quantity: 3, price: 750 },
-            { itemType: 'HELMET_GOLD', quantity: 1, price: 1500 }
+            { itemType: 'HELMET_LEATHER', quantity: 5, price: 150 },
+            { itemType: 'HELMET_FULL', quantity: 3, price: 1000 },
+            { itemType: 'HELMET_GOLD', quantity: 1, price: 4000 }
         ],
         crafting: {
             canCraft: true,
@@ -94,9 +96,9 @@ export const NPC_DEFINITIONS = {
             farewell: '¡Que tus flechas vuelen certeras!'
         },
         inventory: [
-            { itemType: 'BOW', quantity: 5, price: 600 },
-            { itemType: 'BOW_ELVEN', quantity: 2, price: 1500 },
-            { itemType: 'ARROW', quantity: 1000, price: 3 }
+            { itemType: 'BOW', quantity: 5, price: 250 },
+            { itemType: 'BOW_ELVEN', quantity: 2, price: 1100 },
+            { itemType: 'ARROW', quantity: 1000, price: 1 }
         ],
         crafting: {
             canCraft: true,
@@ -184,9 +186,9 @@ export const NPC_DEFINITIONS = {
             farewell: '¡Usa mis pociones sabiamente!'
         },
         inventory: [
-            { itemType: 'POTION_RED', quantity: 100, price: 120 },
-            { itemType: 'POTION_BLUE', quantity: 100, price: 100 },
-            { itemType: 'POTION_GREEN', quantity: 50, price: 60 }
+            { itemType: 'POTION_RED', quantity: 100, price: 25 },
+            { itemType: 'POTION_BLUE', quantity: 100, price: 25 },
+            { itemType: 'POTION_GREEN', quantity: 50, price: 18 }
         ],
         crafting: {
             canCraft: true,
@@ -236,14 +238,14 @@ export const NPC_DEFINITIONS = {
             farewell: 'Que la magia te acompañe en tu camino.'
         },
         inventory: [
-            { itemType: 'SPELLBOOK_MAGIC_ARROW', quantity: 5, price: 500 },
-            { itemType: 'SPELLBOOK_FIREBALL', quantity: 3, price: 1000 },
-            { itemType: 'SPELLBOOK_HEAL_WOUNDS', quantity: 5, price: 800 },
+            { itemType: 'SPELLBOOK_MAGIC_ARROW', quantity: 5, price: 300 },
+            { itemType: 'SPELLBOOK_FIREBALL', quantity: 3, price: 900 },
+            { itemType: 'SPELLBOOK_HEAL_WOUNDS', quantity: 5, price: 500 },
             { itemType: 'SPELLBOOK_PARALYZE', quantity: 2, price: 1200 },
-            { itemType: 'SPELLBOOK_STRENGTHEN', quantity: 3, price: 900 },
-            { itemType: 'SCROLL_LIGHTNING', quantity: 10, price: 300 },
-            { itemType: 'SCROLL_POISON', quantity: 10, price: 250 },
-            { itemType: 'POTION_BLUE', quantity: 100, price: 75 }  // Poción de maná más barata
+            { itemType: 'SPELLBOOK_STRENGTHEN', quantity: 3, price: 700 },
+            { itemType: 'SCROLL_LIGHTNING', quantity: 10, price: 150 },
+            { itemType: 'SCROLL_POISON', quantity: 10, price: 100 },
+            { itemType: 'POTION_BLUE', quantity: 100, price: 18 }  // Poción de maná más barata
         ]
     },
     
@@ -259,7 +261,7 @@ export const NPC_DEFINITIONS = {
             farewell: 'Continúa tu camino... y recuerda que puedes meditar presionando la tecla "M".'
         },
         inventory: [
-            { itemType: 'POTION_BLUE', quantity: 100, price: 50 }  // Vende pociones de maná a buen precio
+            { itemType: 'POTION_BLUE', quantity: 100, price: 15 }  // Vende pociones de maná a buen precio
         ]
     },
     
