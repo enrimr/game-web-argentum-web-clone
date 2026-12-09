@@ -87,7 +87,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 2.0,
             NAVIGATION: 2.5
         },
-        startingItems: ['STAFF', 'POTION_BLUE', 'POTION_RED'],
+        startingItems: ['ROBE_MAGE', 'HOOD_MAGE', 'POTION_BLUE', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: true,
         requiredStaffForMagic: true
@@ -130,7 +130,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.5,
             NAVIGATION: 2.0
         },
-        startingItems: ['MACE', 'POTION_BLUE', 'POTION_RED'],
+        startingItems: ['SWORD', 'POTION_RED', 'POTION_BLUE'],
         canUseHeavyArmor: false,
         canUseMagic: true,
         healingBonus: 1.3
@@ -216,7 +216,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.3,
             NAVIGATION: 2.0
         },
-        startingItems: ['DAGGER', 'BOW', 'ARROW'],
+        startingItems: ['BOW', 'ARROW', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: false,
         stealthBonus: 1.5,
@@ -260,7 +260,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.5,
             NAVIGATION: 2.0
         },
-        startingItems: ['DAGGER', 'LOCKPICK', 'POTION_RED'],
+        startingItems: ['SWORD', 'HELMET_LEATHER', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: false,
         stealBonus: 1.5
@@ -303,7 +303,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.2,
             NAVIGATION: 1.5
         },
-        startingItems: ['SWORD', 'BOW', 'ARROW'],
+        startingItems: ['SWORD', 'HELMET_LEATHER', 'POTION_RED'],
         canUseHeavyArmor: true,
         canUseMagic: false,
         criticalBonus: 1.2,
@@ -347,7 +347,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.0,          // Experto en supervivencia
             NAVIGATION: 1.5
         },
-        startingItems: ['BOW', 'ARROW', 'DAGGER'],
+        startingItems: ['BOW', 'ARROW', 'AXE', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: false,
         rangedBonus: 1.3,
@@ -391,7 +391,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.0,          // Experto en supervivencia
             NAVIGATION: 2.0
         },
-        startingItems: ['STAFF', 'POTION_BLUE', 'POTION_RED'],
+        startingItems: ['ROBE_MAGE', 'POTION_BLUE', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: true,
         natureBonus: 1.5,
@@ -435,7 +435,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.5,
             NAVIGATION: 1.5
         },
-        startingItems: ['LUTE', 'DAGGER', 'POTION_BLUE'],
+        startingItems: ['ROBE_MAGE', 'POTION_BLUE', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: true,
         charismaBonus: 1.5
@@ -478,7 +478,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.3,
             NAVIGATION: 1.2
         },
-        startingItems: ['AXE', 'PICKAXE', 'HAMMER'],
+        startingItems: ['AXE', 'PICKAXE', 'FISHING_ROD', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: false,
         workBonus: 2.0,             // Extrae el doble de recursos
@@ -522,7 +522,7 @@ export const CHARACTER_CLASSES = {
             SURVIVAL: 1.2,
             NAVIGATION: 1.0         // Experto en navegación
         },
-        startingItems: ['CUTLASS', 'PISTOL', 'POTION_RED'],
+        startingItems: ['SWORD', 'HELMET_LEATHER', 'FISHING_ROD', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: false,
         navalBonus: 1.5,
