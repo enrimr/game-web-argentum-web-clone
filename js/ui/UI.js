@@ -509,8 +509,15 @@ function initInventoryListeners(selector) {
     for (let i = 0; i < slotElements.length; i++) {
         const slotEl = slotElements[i];
         if (slotEl) {
-            // Left click to equip/use
-            slotEl.addEventListener('click', () => {
+            // Left click to equip/use (se ignora el click que sigue a una pulsación larga)
+            let suppressNextClick = false;
+            slotEl.addEventListener('click', (e) => {
+                if (suppressNextClick) {
+                    suppressNextClick = false;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
                 const actualIndex = currentInventoryPage * currentSlotsPerPage + i;
                 toggleEquipItem(actualIndex);
             });
@@ -525,22 +532,25 @@ function initInventoryListeners(selector) {
                 showContextMenu(e, actualIndex, item);
             });
 
-            // Touch events for mobile (long press for context menu)
+            // Móvil: mantener pulsado muestra la descripción del objeto (el toque normal lo usa/equipa)
             let touchTimer;
-            slotEl.addEventListener('touchstart', (e) => {
+            slotEl.addEventListener('touchstart', () => {
+                suppressNextClick = false;
+                clearTimeout(touchTimer);
                 touchTimer = setTimeout(() => {
                     const actualIndex = currentInventoryPage * currentSlotsPerPage + i;
                     const item = gameState.player.inventory[actualIndex];
                     if (item) {
-                        // Show mobile context menu or just use item
-                        toggleEquipItem(actualIndex);
+                        suppressNextClick = true;
+                        showItemInfo(item);
                     }
-                }, 500); // Long press for 500ms
-            });
+                }, LONG_PRESS_MS);
+            }, { passive: true });
 
-            slotEl.addEventListener('touchend', () => {
-                clearTimeout(touchTimer);
-            });
+            const cancelLongPress = () => clearTimeout(touchTimer);
+            slotEl.addEventListener('touchend', cancelLongPress);
+            slotEl.addEventListener('touchmove', cancelLongPress, { passive: true });
+            slotEl.addEventListener('touchcancel', cancelLongPress);
         }
     }
 }
@@ -584,6 +594,16 @@ function showContextMenu(e, slotIndex, item) {
     });
     
     contextMenu.appendChild(useOption);
+
+    // Info option: ver descripción y estadísticas
+    const infoOption = document.createElement('div');
+    infoOption.className = 'context-menu-item';
+    infoOption.innerHTML = '<span class="icon">ℹ️</span> Ver descripción';
+    infoOption.addEventListener('click', () => {
+        hideContextMenu();
+        showItemInfo(item);
+    });
+    contextMenu.appendChild(infoOption);
     
     // Drop option
     const dropOption = document.createElement('div');
@@ -612,6 +632,79 @@ function showContextMenu(e, slotIndex, item) {
 /**
  * Hide context menu
  */
+const LONG_PRESS_MS = 450;
+
+/**
+ * Líneas de estadísticas de un objeto para la ficha de información
+ * @param {Object} itemDef - Definición en ITEM_TYPES
+ * @returns {string[]}
+ */
+export function getItemInfoLines(itemDef) {
+    const lines = [];
+    if (itemDef.damage) lines.push(`Daño: +${itemDef.damage}`);
+    if (itemDef.defense) lines.push(`Defensa: +${itemDef.defense}`);
+    if (itemDef.range) lines.push(`Alcance: ${itemDef.range}`);
+    if (itemDef.value) lines.push(`Valor: ${itemDef.value} oro`);
+    return lines;
+}
+
+/**
+ * Mostrar una ficha con nombre, descripción y estadísticas del objeto
+ * @param {Object} item - Objeto del inventario ({ type, quantity })
+ */
+export function showItemInfo(item) {
+    const itemDef = item && ITEM_TYPES[item.type];
+    if (!itemDef) return;
+
+    let overlay = document.getElementById('itemInfoOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'itemInfoOverlay';
+        overlay.className = 'item-info-overlay';
+        overlay.innerHTML = `
+            <div class="item-info-card" role="dialog" aria-modal="true" aria-labelledby="itemInfoName">
+                <div class="item-info-header">
+                    <span class="item-info-icon"></span>
+                    <h4 id="itemInfoName" class="item-info-name"></h4>
+                </div>
+                <p class="item-info-desc"></p>
+                <ul class="item-info-stats"></ul>
+                <button type="button" class="item-info-close">Cerrar</button>
+            </div>`;
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay || e.target.closest('.item-info-close')) hideItemInfo();
+        });
+        document.body.appendChild(overlay);
+    }
+
+    const iconEl = overlay.querySelector('.item-info-icon');
+    iconEl.textContent = '';
+    const iconImg = createItemIconImg(item.type);
+    if (iconImg) iconEl.appendChild(iconImg);
+    else iconEl.textContent = itemDef.icon || '';
+
+    const equipped = Object.values(gameState.player.equipped || {}).includes(item.type);
+    overlay.querySelector('.item-info-name').textContent =
+        itemDef.name + (item.quantity > 1 ? ` ×${item.quantity}` : '') + (equipped ? ' [equipado]' : '');
+    overlay.querySelector('.item-info-desc').textContent = itemDef.description || 'Sin descripción.';
+
+    const statsEl = overlay.querySelector('.item-info-stats');
+    statsEl.textContent = '';
+    for (const line of getItemInfoLines(itemDef)) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        statsEl.appendChild(li);
+    }
+    statsEl.style.display = statsEl.children.length ? '' : 'none';
+
+    overlay.style.display = 'flex';
+}
+
+export function hideItemInfo() {
+    const overlay = document.getElementById('itemInfoOverlay');
+    if (overlay) overlay.style.display = 'none';
+}
+
 function hideContextMenu() {
     const contextMenu = document.getElementById('context-menu');
     if (contextMenu) {

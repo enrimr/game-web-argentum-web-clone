@@ -164,3 +164,21 @@ console.log('✓ iconos svg');
     assert.ok(/\.menu-content \{[^}]*position: relative;[^}]*max-height: 100%;/.test(tail), 'contenido del menú cabe en pantalla');
 }
 console.log('✓ menú centrado');
+
+// --- Botón Meditar en la barra móvil y ficha de descripción de objetos ---
+{
+    const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const spells = html.slice(html.indexOf('class="mobile-spells-container"'), html.indexOf('<!-- Mobile menu modal -->'));
+    assert.ok(spells.includes('id="mobileMeditateBtn"'), 'botón Meditar dentro de la barra de hechizos móvil');
+    const spellsUi = fs.readFileSync(new URL('../js/ui/SpellsUI.js', import.meta.url), 'utf8');
+    assert.ok(/getElementById\('mobileMeditateBtn'\)[\s\S]*toggleMeditation\(\)/.test(spellsUi), 'el botón móvil alterna la meditación');
+    assert.ok(spellsUi.includes('setInterval(syncMeditateButtons'), 'el botón refleja cuando la meditación se corta al moverse');
+    const ui = fs.readFileSync(new URL('../js/ui/UI.js', import.meta.url), 'utf8');
+    const touch = ui.slice(ui.indexOf("addEventListener('touchstart'"), ui.indexOf("addEventListener('touchcancel'"));
+    assert.ok(touch.includes('showItemInfo(item)'), 'pulsación larga muestra la descripción');
+    assert.ok(!touch.includes('toggleEquipItem'), 'pulsación larga ya no equipa (lo hacía también el click → doble cambio)');
+    assert.ok(ui.includes('Ver descripción'), 'menú contextual de escritorio con "Ver descripción"');
+    const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    assert.ok(css.includes('calc((100vw - 112px) / 8)'), 'las casillas dejan sitio al botón Meditar');
+}
+console.log('✓ botón Meditar móvil y descripción de objetos');
