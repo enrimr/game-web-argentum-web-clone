@@ -44,4 +44,8 @@ assert.deepStrictEqual([smith.SWORD, smith.SWORD_IRON, smith.SHIELD, smith.ARMOR
 const red = NPC_DEFINITIONS.merchant_general.inventory.find(e => e.itemType === 'POTION_RED');
 assert.strictEqual(red.price, 20);
 
+// Curar Heridas escala con el nivel (igual que HEAL_WOUNDS.healPerLevel del servidor)
+const { SPELLS } = await import('../js/systems/SpellTypes.js');
+assert.strictEqual(SPELLS.HEAL_WOUNDS.healing.perLevel, 3);
+
 console.log('✅ balance.test.mjs OK');
