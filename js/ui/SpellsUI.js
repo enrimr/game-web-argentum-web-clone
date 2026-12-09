@@ -42,16 +42,44 @@ export function initSpellsUI() {
     const meditateBtn = document.getElementById('meditateBtn');
     if (meditateBtn) {
         meditateBtn.addEventListener('click', () => {
-            const isMeditating = toggleMeditation();
-            meditateBtn.textContent = isMeditating ? 'Dejar de Meditar' : 'Meditar';
+            toggleMeditation();
+            syncMeditateButtons();
         });
     }
+
+    const mobileMeditateBtn = document.getElementById('mobileMeditateBtn');
+    if (mobileMeditateBtn) {
+        mobileMeditateBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleMeditation();
+            syncMeditateButtons();
+        });
+    }
+    // La meditación también se corta al moverse, atacar o lanzar hechizos:
+    // mantener los botones al día sin acoplar esos sistemas a la UI
+    setInterval(syncMeditateButtons, 250);
     
     // Inicializar event listeners de la barra móvil
     initMobileSpellsBarEvents();
     
     // Actualizar lista de hechizos (vacía inicialmente)
     updateSpellsList();
+}
+
+/**
+ * Reflejar el estado de meditación en los botones Meditar (escritorio y móvil)
+ */
+export function syncMeditateButtons() {
+    const meditating = !!gameState.player.meditating;
+    const desktopBtn = document.getElementById('meditateBtn');
+    if (desktopBtn) desktopBtn.textContent = meditating ? 'Dejar de Meditar' : 'Meditar';
+    const mobileBtn = document.getElementById('mobileMeditateBtn');
+    if (mobileBtn) {
+        mobileBtn.classList.toggle('active', meditating);
+        mobileBtn.setAttribute('aria-pressed', String(meditating));
+        mobileBtn.setAttribute('aria-label', meditating ? 'Dejar de meditar' : 'Meditar');
+    }
 }
 
 /**

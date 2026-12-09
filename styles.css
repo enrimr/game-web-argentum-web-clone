@@ -2423,8 +2423,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             gap: 4px;
         }
         .mobile-bottom-bars > * { pointer-events: auto; }
-        /* Menos casillas pero más grandes: 4 objetos + 3 hechizos */
-        .game-container { --bar-slot: min(52px, calc((100vw - 108px) / 7)); }
+        /* Menos casillas pero más grandes: 4 objetos + 3 hechizos + botón Meditar */
+        .game-container { --bar-slot: min(52px, calc((100vw - 112px) / 8)); }
         /* Consola fija justo encima de la fila de barras (casilla + 3px·2 + bordes) */
         .touch-controls {
             position: fixed;
@@ -2555,7 +2555,7 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
             align-items: flex-end;
             gap: 4px;
         }
-        .game-container { --bar-slot: min(52px, calc((100vw - 300px - 108px) / 7)); }
+        .game-container { --bar-slot: min(52px, calc((100vw - 300px - 112px) / 8)); }
     }
 
     /* Fila única de casillas (vertical y horizontal): tamaño según --bar-slot */
@@ -2726,4 +2726,62 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     max-height: none;
     display: block;
     margin: 0 auto;
+}
+
+/* Botón Meditar de la barra de hechizos móvil */
+.mobile-meditate-btn {
+    flex: 0 0 auto;
+    width: var(--bar-slot, 32px);
+    height: var(--bar-slot, 32px);
+    padding: 0;
+    border: 1px solid #8b5cf6;
+    border-radius: 4px;
+    background: rgba(139, 92, 246, 0.15);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.mobile-meditate-btn.active {
+    background: #8b5cf6;
+    box-shadow: 0 0 8px #a78bfa;
+}
+
+/* Ficha de información de un objeto (pulsación larga / "Ver descripción") */
+.item-info-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.55);
+}
+.item-info-card {
+    width: min(320px, 100%);
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: rgba(15, 15, 25, 0.97);
+    border: 2px solid #ffd700;
+    border-radius: 8px;
+    color: #f5f5f5;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+}
+.item-info-header { display: flex; align-items: center; gap: 8px; }
+.item-info-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.item-info-icon img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+.item-info-name { margin: 0; color: #ffd700; font-size: 15px; }
+.item-info-desc { margin: 8px 0; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+.item-info-stats { margin: 0 0 10px; padding-left: 18px; color: #9ae6b4; }
+.item-info-close {
+    width: 100%;
+    padding: 6px;
+    background: rgba(255, 215, 0, 0.15);
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+    color: #ffd700;
+    font-family: inherit;
+    cursor: pointer;
 }
