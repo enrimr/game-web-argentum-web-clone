@@ -115,7 +115,8 @@ export const SPELLS = {
         minSkillRequired: 10,
         healing: {
             min: 15,
-            max: 25
+            max: 25,
+            perLevel: 3 // + 3 por nivel del lanzador (equilibrio del servidor: config/balance.js)
         },
         cooldown: 3000, // ms
         words: 'SANCTIS',

@@ -346,7 +346,8 @@ function applyHealingSpell(spell, target) {
     if (!target || !spell.healing) return;
     
     // Calcular curación aleatoria entre min y max
-    const healing = Math.floor(Math.random() * (spell.healing.max - spell.healing.min + 1)) + spell.healing.min;
+    const healing = Math.floor(Math.random() * (spell.healing.max - spell.healing.min + 1)) + spell.healing.min
+        + (spell.healing.perLevel || 0) * (gameState.player?.level || 1);
     
     // Aplicar curación al objetivo
     if (target.hp !== undefined && target.maxHp !== undefined) {
