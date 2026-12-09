@@ -37,6 +37,7 @@ import { syncMapsFromServer } from '../world/MapSync.js';
 import { botManager } from '../systems/BotManager.js';
 import { updatePlayerAppearance } from '../graphics/renderers/RendererCore.js';
 import { audioManager } from '../systems/AudioManager.js';
+import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -1060,6 +1061,13 @@ function setupMultiplayerListeners() {
 
     // Resultado de atacar a un NPC
     // Cambio de facción confirmado (o rechazado) por el servidor
+    // Misión de bienvenida «Primeros pasos» (progreso y recompensas en el servidor)
+    socketClient.on('quest_update', (data) => handleQuestUpdate(data, addChatMessage));
+    if (socketClient.lastQuestUpdate) {
+        const { completed, finished, ...last } = socketClient.lastQuestUpdate;
+        handleQuestUpdate(last, addChatMessage);
+    }
+
     socketClient.on('faction_changed', (data) => {
         if (!gameState.player || !data) return;
         gameState.player.faction = fromServerFaction(data.faction);
@@ -1514,7 +1522,17 @@ export function toggleQuests() {
     const body = document.createElement('div');
     body.className = 'quest-popout';
     const quests = Array.isArray(gameState.quests) ? gameState.quests : [];
-    if (!quests.length) {
+    const tutorial = gameState.tutorialQuest;
+    if (tutorial) {
+        const section = document.createElement('div');
+        section.className = 'quest-entry';
+        section.innerHTML = `<h4>📜 ${tutorial.name} <small>(${tutorial.done ? tutorial.totalSteps : tutorial.stepIndex}/${tutorial.totalSteps})</small></h4>`
+            + questStepHtml(tutorial);
+        body.appendChild(section);
+    }
+    if (!quests.length && tutorial) {
+        // La misión de bienvenida ya se muestra arriba
+    } else if (!quests.length) {
         body.innerHTML = '<p>No tienes misiones activas.</p><p style="opacity:.7;font-size:12px">Habla con los NPC de las ciudades para conseguir encargos.</p>';
     } else {
         const ul = document.createElement('ul');

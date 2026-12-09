@@ -2799,3 +2799,54 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     font-family: inherit;
     cursor: pointer;
 }
+
+/* Misión de bienvenida «Primeros pasos» (js/ui/QuestTracker.js): recuadro sobre el mapa */
+.main-game { position: relative; }
+.quest-tracker {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 21;
+    max-width: 260px;
+    padding: 6px 8px;
+    background: rgba(8, 12, 24, 0.82);
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    border-radius: 6px;
+    color: #f5f5f5;
+    font-size: 12px;
+    line-height: 1.35;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.quest-tracker[hidden] { display: none; }
+.quest-tracker-header { font-weight: bold; color: #ffd700; display: flex; justify-content: space-between; gap: 8px; }
+.quest-tracker-steps { opacity: 0.75; font-weight: normal; }
+.quest-tracker.collapsed .quest-tracker-body { display: none; }
+.quest-tracker-body { margin-top: 4px; }
+.quest-step-title { font-weight: bold; }
+.quest-step-count { color: #ffd700; }
+.quest-step-desc { margin-top: 2px; }
+.quest-step-hint { margin-top: 3px; opacity: 0.85; font-style: italic; }
+.quest-step-reward { margin-top: 3px; color: #9be29b; }
+.quest-entry h4 { margin: 0 0 6px; color: #ffd700; }
+@media (max-width: 768px) {
+    /* El mapa es fixed a pantalla completa en móvil: como el minimapa, a la izquierda */
+    body .main-game > .quest-tracker {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 112px);
+        left: 8px;
+        max-width: 44%;
+        font-size: 11px;
+    }
+    body .main-game > .quest-tracker .quest-step-hint { display: none; }
+}
+@media (max-width: 768px) and (orientation: landscape) {
+    /* En horizontal el chat ocupa la esquina superior izquierda: debajo del minimapa */
+    body .main-game > .quest-tracker {
+        top: calc(env(safe-area-inset-top, 0px) + 130px);
+        left: auto;
+        right: 8px;
+        max-width: 34%;
+    }
+}
