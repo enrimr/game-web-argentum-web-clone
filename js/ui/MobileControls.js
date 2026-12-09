@@ -205,7 +205,14 @@ export function initMobileControls(doc = document) {
             const menu = doc.getElementById('mobileMenu');
             if (menu) menu.style.display = 'flex';
         });
-        quick.querySelector('#hudChatBtn').addEventListener('click', () => toggleMobileChat(doc));
+        quick.querySelector('#hudChatBtn').addEventListener('click', () => {
+            const open = toggleMobileChat(doc);
+            // En móvil no hay Enter: al abrir, el cursor va directo al campo de texto
+            // (debe ser síncrono dentro del toque para que iOS muestre el teclado)
+            const input = doc.getElementById('chatInput');
+            if (open) input?.focus();
+            else input?.blur();
+        });
     }
 }
 
