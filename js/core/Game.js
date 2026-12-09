@@ -1102,6 +1102,10 @@ function setupMultiplayerListeners() {
             }
         } else {
             addChatMessage('combat', `❌ ${data.reason || data.message || 'No puedes atacar'}`);
+            // El servidor dice que ese NPC ya no existe o está muerto: quitar el "cadáver" que se quedó visible
+            if (data.npcGone && data.instanceId !== undefined) {
+                gameState.syncedNPCs.delete(data.instanceId);
+            }
         }
     });
 }

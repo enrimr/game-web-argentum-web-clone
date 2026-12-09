@@ -233,7 +233,7 @@ function serverTargetId(target) {
 }
 
 function isAttackableSyncedNPC(npc) {
-    return npc.isAlive !== false && npc.map === gameState.currentMap &&
+    return npc.isAlive !== false && !(npc.hp <= 0) && npc.map === gameState.currentMap &&
         !!(npc.behavior && npc.behavior.hostile && npc.behavior.attackable);
 }
 
