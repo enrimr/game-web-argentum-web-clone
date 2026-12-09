@@ -17,7 +17,7 @@ export const classData = {
         role: 'Tanque frontal',
         description: 'Maestro del combate cuerpo a cuerpo, resiste toneladas de daño.',
         equipment: 'Armaduras pesadas, armas grandes',
-        startItems: ['Espada', 'Escudo', 'Armadura de Cuero']
+        startItems: ['Espada', 'Escudo', '5 Pociones Rojas']
     },
     paladin: {
         name: 'Paladín',
@@ -32,7 +32,7 @@ export const classData = {
         role: 'Tanque con curación',
         description: 'Guerrero sagrado que combina fuerza y magia divina.',
         equipment: 'Armaduras pesadas, armas y magia',
-        startItems: ['Martillo', 'Escudo de Hierro', 'Armadura de Placas']
+        startItems: ['Espada', 'Escudo', '3 Pociones Rojas', '3 Pociones Azules']
     },
     mage: {
         name: 'Mago',
@@ -47,7 +47,7 @@ export const classData = {
         role: 'DPS mágico',
         description: 'Devastador con hechizos pero frágil en combate físico.',
         equipment: 'Túnicas, bastones mágicos',
-        startItems: ['Bastón', 'Túnica de Mago', 'Capucha Mágica']
+        startItems: ['Túnica de Mago', 'Capucha Mágica', '5 Pociones Azules', '3 Pociones Rojas']
     },
     cleric: {
         name: 'Clérigo',
@@ -63,7 +63,7 @@ export const classData = {
         description: 'Protector sagrado, imposible que robe (mod 4.0).',
         bonus: '+30% curación',
         equipment: 'Túnicas, mazas, escudos',
-        startItems: ['Maza', 'Escudo', 'Túnica Blanca']
+        startItems: ['Espada', '3 Pociones Rojas', '3 Pociones Azules']
     },
     druid: {
         name: 'Druida',
@@ -79,7 +79,7 @@ export const classData = {
         description: 'Guardián de la naturaleza con habilidades de transformación.',
         bonus: '+30% domar, +50% naturaleza',
         equipment: 'Túnicas naturales, bastones',
-        startItems: ['Bastón Natural', 'Túnica Verde']
+        startItems: ['Túnica de Mago', '5 Pociones Azules', '3 Pociones Rojas']
     },
     bard: {
         name: 'Bardo',
@@ -95,7 +95,7 @@ export const classData = {
         description: 'Artista versátil que usa música y carisma.',
         bonus: '+50% carisma',
         equipment: 'Instrumentos, dagas',
-        startItems: ['Daga', 'Laúd', 'Ropa Elegante']
+        startItems: ['Túnica de Mago', '5 Pociones Azules', '3 Pociones Rojas']
     },
     assassin: {
         name: 'Asesino',
@@ -112,7 +112,7 @@ export const classData = {
         description: 'Letal desde las sombras con golpes críticos devastadores.',
         bonus: '+50% tiempo oculto',
         equipment: 'Armadura ligera, dagas, arcos',
-        startItems: ['Daga', 'Armadura Negra', 'Capucha']
+        startItems: ['Arco', '150 Flechas', '5 Pociones Rojas']
     },
     thief: {
         name: 'Ladrón',
@@ -128,7 +128,7 @@ export const classData = {
         role: 'Robo y evasión',
         description: 'Maestro del sigilo y el robo, escurridizo en combate.',
         equipment: 'Armadura ligera, dagas',
-        startItems: ['Daga', 'Armadura de Cuero', 'Ganzúas']
+        startItems: ['Espada', 'Casco de Cuero', '5 Pociones Rojas']
     },
     bandit: {
         name: 'Bandido',
@@ -145,7 +145,7 @@ export const classData = {
         description: 'Guerrero pícaro que combina fuerza y astucia.',
         bonus: 'Ocultar -50% tiempo',
         equipment: 'Armaduras medias, armas variadas',
-        startItems: ['Espada', 'Armadura de Cuero']
+        startItems: ['Espada', 'Casco de Cuero', '5 Pociones Rojas']
     },
     hunter: {
         name: 'Cazador',
@@ -162,7 +162,7 @@ export const classData = {
         description: 'Maestro del arco y la naturaleza.',
         bonus: '+20% domar',
         equipment: 'Armadura de cuero, arcos',
-        startItems: ['Arco', 'Flechas', 'Armadura de Cuero']
+        startItems: ['Arco', '150 Flechas', 'Hacha', '5 Pociones Rojas']
     },
     worker: {
         name: 'Trabajador',
@@ -179,7 +179,7 @@ export const classData = {
         description: 'Maestro artesano, extrae el DOBLE de recursos.',
         bonus: 'Aprende oficios 2x más rápido',
         equipment: 'Herramientas de trabajo',
-        startItems: ['Pico', 'Hacha', 'Martillo']
+        startItems: ['Hacha', 'Pico', 'Caña de Pescar', '5 Pociones Rojas']
     },
     pirate: {
         name: 'Pirata',
@@ -196,7 +196,7 @@ export const classData = {
         description: 'Corsario maestro de la navegación.',
         bonus: 'Puede ocultarse en agua',
         equipment: 'Sables, pistolas',
-        startItems: ['Sable', 'Pistola', 'Sombrero de Pirata']
+        startItems: ['Espada', 'Casco de Cuero', 'Caña de Pescar', '5 Pociones Rojas']
     }
 };
 
