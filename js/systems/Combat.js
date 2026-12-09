@@ -348,11 +348,8 @@ export function calculatePlayerDamage(target = null) {
     let baseDamage = Math.floor(Math.random() * (CONFIG.PLAYER.BASE_DAMAGE_MAX - CONFIG.PLAYER.BASE_DAMAGE_MIN + 1)) + CONFIG.PLAYER.BASE_DAMAGE_MIN;
     baseDamage += CONFIG.PLAYER.DAMAGE_PER_LEVEL * (gameState.player.level - 1);
 
-    // Add weapon damage bonus
-    const weaponDamage = getEquippedWeaponDamage();
-    if (weaponDamage > CONFIG.PLAYER.BASE_DAMAGE_MIN) {
-        baseDamage = weaponDamage; // Replace base damage with weapon damage
-    }
+    // Bonus del arma equipada (se suma al daño base)
+    baseDamage += getEquippedWeaponDamage();
     
     // Apply faction damage bonus
     if (target && target.faction) {
@@ -376,9 +373,9 @@ export function calculatePlayerDamage(target = null) {
 export function calculateEnemyDamage(enemy) {
     const baseDamage = Math.floor(Math.random() * (enemy.damage.max - enemy.damage.min + 1)) + enemy.damage.min;
 
-    // Apply shield defense bonus
-    const shieldDefense = getEquippedArmorDefense();
-    const totalDamage = Math.max(0, baseDamage - shieldDefense);
+    // Escudo, armadura y casco reducen un porcentaje del daño (mínimo 1)
+    const reductionPct = getEquippedArmorDefense();
+    const totalDamage = Math.max(1, Math.round(baseDamage * (100 - reductionPct) / 100));
 
     return totalDamage;
 }
