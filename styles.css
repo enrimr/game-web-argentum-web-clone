@@ -2556,6 +2556,12 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
         }
         .chat-log, .chat-log[style] { height: 30px; }
         body.mobile-chat-open .chat-log { height: 22vh; }
+        /* Caja estrecha: el texto ocupa su propia fila (ancho completo) y
+           canal + Enviar van debajo, para que el campo no quede aplastado */
+        .chat-input-row { flex-wrap: wrap; }
+        .chat-input { order: -1; flex: 1 1 100%; }
+        .chat-target-selector { flex: 1 1 auto; width: auto; }
+        .chat-send-btn { flex: 1 1 auto; }
 
         /* Inventario y hechizos: una sola fila pegada abajo, centrada
            entre la cruceta (izquierda) y los botones de acción (derecha) */
