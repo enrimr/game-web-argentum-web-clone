@@ -11,6 +11,7 @@ import { isTileWalkable } from '../world/TileTypes.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
 import multiplayerManager from './MultiplayerManager.js';
+import { markSyncedNPCDead, isGoneNPCReason } from './SyncedNPCs.js';
 import { initInput } from './Input.js';
 import { openPopout, closePopout, isPopoutOpen } from '../ui/Popout.js';
 import { generateMap, isWalkable } from '../world/MapGenerator.js';
@@ -814,24 +815,14 @@ function setupMultiplayerListeners() {
             npc.maxHp = data.maxHp;
             console.log(`💔 NPC recibió ${data.damage} de daño (HP: ${data.hp}/${data.maxHp})`);
         }
+        // HP 0 = muerto, aunque el aviso npc_died se retrase o se pierda
+        if (data.hp <= 0) markSyncedNPCDead(data.instanceId);
     });
 
     // Cuando un NPC muere
     socketClient.on('npc_died', (data) => {
         console.log('💀 EVENTO npc_died recibido:', data);
-        
-        const npc = gameState.syncedNPCs.get(data.instanceId);
-        if (npc) {
-            npc.isAlive = false;
-            npc.hp = 0;
-            console.log(`💀 NPC ${data.npcName} ha muerto`);
-            
-            // Eliminar NPC después de un breve delay para mostrar animación de muerte
-            setTimeout(() => {
-                gameState.syncedNPCs.delete(data.instanceId);
-                console.log(`🗑️ NPC ${data.npcName} eliminado del mapa`);
-            }, 1000);
-        }
+        markSyncedNPCDead(data.instanceId);
     });
 
     // Cuando un NPC respawnea
@@ -1099,8 +1090,13 @@ function setupMultiplayerListeners() {
             
             if (data.npcDied) {
                 addChatMessage('combat', `💀 ¡Has matado a ${npcName}!`);
+                if (!data.isGuard) markSyncedNPCDead(data.instanceId);
             }
         } else {
+            // El servidor dice que ese NPC ya no existe o está muerto: quitar el que se ve
+            if (!data.isGuard && data.instanceId && isGoneNPCReason(data.reason)) {
+                markSyncedNPCDead(data.instanceId);
+            }
             addChatMessage('combat', `❌ ${data.reason || data.message || 'No puedes atacar'}`);
         }
     });
