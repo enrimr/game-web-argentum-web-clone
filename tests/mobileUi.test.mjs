@@ -182,3 +182,12 @@ console.log('✓ menú centrado');
     assert.ok(css.includes('calc((100vw - 112px) / 8)'), 'las casillas dejan sitio al botón Meditar');
 }
 console.log('✓ botón Meditar móvil y descripción de objetos');
+
+// --- En partida no se puede seleccionar texto (interfiere con los controles) ---
+{
+    const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    const block = css.match(/\n\.game-container \{[^}]*\}/)[0];
+    assert.ok(/user-select:\s*none/.test(block), '.game-container bloquea la selección');
+    assert.ok(/-webkit-touch-callout:\s*none/.test(block), 'sin menú de pulsación larga en iOS');
+    assert.ok(/\.game-container input,[^{]*\{[^}]*user-select:\s*text/.test(css), 'los inputs siguen siendo seleccionables');
+}

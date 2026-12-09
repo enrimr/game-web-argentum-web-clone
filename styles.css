@@ -127,6 +127,20 @@ body {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    /* En partida no se selecciona texto: interfiere con los controles */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Los campos de texto (chat, etc.) siguen siendo editables/seleccionables */
+.game-container input,
+.game-container textarea,
+.game-container [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
 }
 
 .header {
