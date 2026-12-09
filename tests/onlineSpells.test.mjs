@@ -54,6 +54,18 @@ tick();
 assert.ok(!castSpell('MAGIC_ARROW', friendly), 'no hostil');
 assert.strictEqual(sent.length, n);
 
+// Con poca vida sí se le puede atacar; con 0 (ya muerto) no
+const weak = { ...wolf, instanceId: 'npc_4', hp: 3, maxHp: 100 };
+gameState.syncedNPCs.set('npc_4', weak);
+tick();
+assert.ok(castSpell('MAGIC_ARROW', weak), 'flecha mágica sobre un monstruo con poca vida');
+const dead = { ...wolf, instanceId: 'npc_5', hp: 0, maxHp: 100 };
+gameState.syncedNPCs.set('npc_5', dead);
+tick();
+const n2 = sent.length;
+assert.ok(!castSpell('MAGIC_ARROW', dead), 'no se lanza sobre un monstruo con 0 de vida');
+assert.strictEqual(sent.length, n2);
+
 // Guardia de ciudad online -> instanceId "mapa#índice"
 const guard = { type: 'guard_city', name: 'Guardia', x: 11, y: 11, mapIndex: 3 };
 gameState.npcs.push(guard);
