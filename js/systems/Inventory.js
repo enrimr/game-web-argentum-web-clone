@@ -103,6 +103,11 @@ export function useConsumable(slotIndex) {
     // Play potion/bottle sound
     audioManager.play('inventory/useBottleOrPotion', 'inventory');
 
+    // Misión de bienvenida: paso «usa una poción» (lo valida y recompensa el servidor)
+    if (gameState.isOnline && (itemDef.effect === 'heal_hp' || itemDef.effect === 'heal_mana')) {
+        import('../api/SocketClient.js').then(({ default: socketClient }) => socketClient.tutorialAction('use_potion'));
+    }
+
     // Apply consumable effect
     switch (itemDef.effect) {
         case 'heal_hp': {

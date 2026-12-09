@@ -234,9 +234,13 @@ class SocketClient {
 
         // Guardias gestionados por el servidor
         for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed',
-                           'player_status_changed', 'player_poison_tick', 'faction_changed', 'player_faction_changed']) {
+                           'player_status_changed', 'player_poison_tick', 'faction_changed', 'player_faction_changed', 'quest_update']) {
             this.socket.on(ev, (data) => this.emit(ev, data));
         }
+
+        // Misión de bienvenida: se guarda la última porque llega justo tras game_joined,
+        // antes de que Game.js registre sus listeners (ver setupMultiplayerListeners)
+        this.socket.on('quest_update', (data) => { this.lastQuestUpdate = data; });
 
         // Evento: Resultado de ataque a NPC
         this.socket.on('attack_npc_result', (data) => {
@@ -350,6 +354,12 @@ class SocketClient {
             return;
         }
         this.socket.emit('cast_status_spell', { instanceId, spellId });
+    }
+
+    /** Misión de bienvenida: avisar de una acción que solo ve el cliente (p. ej. 'use_potion') */
+    tutorialAction(action) {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('tutorial_action', { action });
     }
 
     /**
