@@ -171,6 +171,19 @@ export function generateItemSprites(TILE_SIZE) {
             ctx.stroke();
         }),
 
+        // Serrucho de carpintero: hoja metálica dentada y mango de madera
+        saw: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            ctx.fillStyle = '#9ca3af';
+            ctx.fillRect(w/2-9, h/2-4, 13, 6);
+            ctx.fillStyle = '#4b5563';
+            for (let i = 0; i < 6; i++) ctx.fillRect(w/2-9 + i*2, h/2+2, 1, 2);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(w/2+4, h/2-6, 5, 9);
+            ctx.strokeStyle = '#4b5563';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(w/2-9, h/2-4, 13, 6);
+        }),
+
         // Recursos recolectables
         wood: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             // Tronco de madera

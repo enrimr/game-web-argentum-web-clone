@@ -142,6 +142,18 @@ export const ITEM_TYPES = {
         damage: 12,
         description: 'Hacha mejorada para talar (+12 daño)'
     },
+    // Herramienta de construcción: hace falta para construir la barca (js/systems/Boat.js).
+    // Al usarla convierte madera en flechas y entrena Carpintería.
+    CARPENTER_SAW: {
+        name: 'Serrucho de Carpintero',
+        icon: '🪚',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'saw',
+        type: 'tool',
+        use: 'carpentry',
+        description: 'Herramienta para construir. Úsala con madera para entrenar Carpintería (la barca pide nivel 10)'
+    },
     PICKAXE: {
         name: 'Pico',
         icon: '⛏️',

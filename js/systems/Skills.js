@@ -109,7 +109,7 @@ export const SKILLS = {
     CARPENTRY: {
         id: 12,
         name: 'Carpintería',
-        description: 'Crea arcos y flechas',
+        description: 'Crea flechas y construye barcas (usa el serrucho con madera)',
         type: 'craft',
         maxLevel: 100,
         icon: '🪚',
@@ -339,13 +339,15 @@ export function calculateSuccessChance(skillLevel) {
  * @param {boolean} success - Si la acción fue exitosa
  * @returns {boolean} True si subió de nivel
  */
-export function gainSkillExperience(player, skillName, success) {
+export function gainSkillExperience(player, skillName, success, baseExpOverride = null) {
     // Obtener el modificador de clase
     const classModifier = getSkillModifier(player.class, skillName);
     
     // Exp ganada: 10 si éxito, 5 si fallo
     // El modificador de clase afecta la exp ganada (más difícil = menos exp efectiva)
-    const baseExp = success ? 10 : 5;
+    const baseExp = baseExpOverride ?? (success ? 10 : 5);
+    if (!player.skills) player.skills = {};
+    if (!player.skillExp) player.skillExp = {};
     const expGained = Math.max(1, Math.floor(baseExp / classModifier));
     
     // Añadir experiencia

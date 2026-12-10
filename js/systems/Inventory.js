@@ -73,6 +73,19 @@ export function toggleEquipItem(slotIndex) {
         return;
     }
 
+    // Herramientas de construcción (serrucho): se usan, no se equipan
+    if (itemDef.use === 'carpentry') {
+        Promise.all([import('./Boat.js'), import('./Skills.js')]).then(([boat, skills]) => {
+            boat.carveWood({
+                gainSkill: skills.gainSkillExperience,
+                addItem: addItemToInventory,
+                notify: msg => addChatMessage('system', msg)
+            });
+            updateUI();
+        });
+        return;
+    }
+
     // Handle equipment (weapons, armor, tools)
     if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool') {
         equipItem(slotIndex);

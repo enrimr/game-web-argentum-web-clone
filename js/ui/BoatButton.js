@@ -1,9 +1,9 @@
 /**
  * Botón contextual "⛵ Construir barca": aparece junto al agua mientras el jugador no
- * tenga barca. Cuando navega muestra "⛵ Navegando".
+ * tenga barca, con los requisitos (serrucho, Carpintería mínima y madera). Cuando navega muestra "⛵ Navegando".
  */
 import { gameState } from '../state.js';
-import { hasBoat, isNearWater, isWaterAt, tryBuildBoat, countWood, BOAT_WOOD_COST } from '../systems/Boat.js';
+import { hasBoat, isNearWater, isWaterAt, tryBuildBoat, boatRequirements, BOAT_WOOD_COST, BOAT_MIN_CARPENTRY } from '../systems/Boat.js';
 import { addChatMessage, updateUI } from './UI.js';
 import socketClient from '../api/SocketClient.js';
 
@@ -43,12 +43,14 @@ export function updateBoatButton() {
     if (!btn) return;
     const showBuild = !hasBoat() && isNearWater();
     const sailing = hasBoat() && isWaterAt(p.x, p.y);
-    const wood = showBuild ? countWood() : 0;
-    const key = `${showBuild}|${sailing}|${wood}`;
+    const req = showBuild ? boatRequirements() : { ok: false, tool: false, level: 0, wood: 0 };
+    const key = `${showBuild}|${sailing}|${req.wood}|${req.tool}|${req.level}`;
     if (key === lastKey) return;
     lastKey = key;
     btn.hidden = !showBuild;
-    btn.classList.toggle('boat-btn--ready', wood >= BOAT_WOOD_COST);
-    btn.innerHTML = `⛵ Construir barca <small>🪵 ${Math.min(wood, BOAT_WOOD_COST)}/${BOAT_WOOD_COST}</small>`;
+    btn.classList.toggle('boat-btn--ready', req.ok);
+    const lvl = Math.min(req.level, BOAT_MIN_CARPENTRY);
+    btn.innerHTML = `⛵ Construir barca <small>${req.tool ? '✅' : '❌'} Serrucho · ${lvl >= BOAT_MIN_CARPENTRY ? '✅' : '❌'} Carpintería ${lvl}/${BOAT_MIN_CARPENTRY}</small>`
+        + `<small>${req.wood >= BOAT_WOOD_COST ? '✅' : '❌'} 🪵 ${Math.min(req.wood, BOAT_WOOD_COST)}/${BOAT_WOOD_COST}</small>`;
     badge.hidden = !sailing;
 }

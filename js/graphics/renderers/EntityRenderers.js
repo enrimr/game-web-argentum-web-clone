@@ -32,7 +32,7 @@ const botSpritesCache = new Map();
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  */
 /** Barca de madera: back = vela y popa (detrás del jugador), front = casco */
-function drawBoat(ctx, x, y, t, front) {
+export function drawBoat(ctx, x, y, t, front) {
     ctx.save();
     if (!front) {
         ctx.fillStyle = '#5a3a1a';
@@ -56,6 +56,11 @@ function drawBoat(ctx, x, y, t, front) {
     ctx.restore();
 }
 
+/** Casilla de agua del mapa actual: quien esté ahí va navegando (solo se entra con barca) */
+export function isSailingAt(x, y) {
+    return gameState.map?.[y]?.[x] === TILES.WATER;
+}
+
 export function renderPlayer(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.player) return;
@@ -66,7 +71,7 @@ export function renderPlayer(camera, ctx) {
     const playerSprite = getAnimatedPlayerSprite();
 
     // ⛵ Navegando: el jugador va dentro de una barca (casco delante de las piernas)
-    const sailing = gameState.player.hasBoat && gameState.map?.[gameState.player.y]?.[gameState.player.x] === TILES.WATER;
+    const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
     // Draw the base sprite
