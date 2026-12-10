@@ -24,6 +24,7 @@ import { createRequire } from 'module';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { SCENARIOS } from './playerSim/scenarios.mjs';
 import { auditLayout, auditNpcLabels } from './playerSim/audits.mjs';
+import { installFakeServer } from './playerSim/fakeServer.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -87,6 +88,8 @@ async function runDevice(pw, args, baseUrl, device) {
     for (const sc of SCENARIOS) {
         if (args.only && !args.only.includes(sc.id)) continue;
         const context = await browser.newContext(ctxOpts);
+        // Escenarios online: servidor simulado (API REST + Socket.IO) para no depender del real
+        const fake = sc.fakeServer ? await installFakeServer(context, sc.fakeServer) : null;
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -97,6 +100,13 @@ async function runDevice(pw, args, baseUrl, device) {
         const shots = [], warnings = [], log = [];
         let n = 0;
         const sim = makeSim(page, { device, baseUrl, log });
+        sim.warn = (m) => warnings.push(m);
+        sim.server = fake && {
+            http: fake.http,
+            received: (ev) => page.evaluate(ev => (window.__FAKE_SERVER__?.received || []).filter(m => !ev || m.ev === ev), ev),
+            sent: (ev) => page.evaluate(ev => (window.__FAKE_SERVER__?.sent || []).filter(m => !ev || m.ev === ev), ev),
+            spawnNpc: (npc) => page.evaluate(n => window.__FAKE_SERVER__.spawnNpc(n), npc),
+        };
         sim.shot = async (name) => {
             const file = path.join(outDir, `${sc.id}-${String(++n).padStart(2, '0')}-${name}.png`);
             await page.screenshot({ path: file });

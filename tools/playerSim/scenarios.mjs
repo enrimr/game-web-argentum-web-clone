@@ -194,4 +194,170 @@ export const SCENARIOS = [
             sim.expect(end.exp !== start.exp || end.level > 1, 'Derrotar al enemigo no da experiencia');
         },
     },
+    {
+        id: 'online',
+        title: 'Partida online con servidor simulado (crear personaje, andar, atacar, inventario, hechizo)',
+        fakeServer: { position: { map: 'newbie_city', x: 18, y: 15 } },
+        run: onlineJourney,
+    },
 ];
+
+/** Monstruo del servidor simulado (gameState.syncedNPCs) */
+const syncedNpc = (sim, id) => sim.state(`s => { const n = s.syncedNPCs && s.syncedNPCs.get(${JSON.stringify(id)});
+    return n ? { x: n.x, y: n.y, hp: n.hp, maxHp: n.maxHp, isAlive: n.isAlive } : null; }`);
+
+/** Busca una casilla libre a `dist` pasos en línea recta del jugador (para poner al monstruo). */
+const freeTileNear = (sim, dist) => sim.page.evaluate(async (dist) => {
+    const { gameState: s } = await import('/js/state.js');
+    const { isWalkable } = await import('/js/world/generators/BaseGenerator.js');
+    const p = s.player;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        let ok = true;
+        for (let k = 1; k <= dist && ok; k++) ok = isWalkable(s.map, p.x + dx * k, p.y + dy * k);
+        if (ok) return { x: p.x + dx * dist, y: p.y + dy * dist, dir: [dx, dy] };
+    }
+    return null;
+}, dist);
+
+/**
+ * Recorrido completo de un jugador nuevo en modo online, con el servidor simulado:
+ * login -> crear personaje -> entrar -> andar hasta un monstruo -> atacar -> inventario -> hechizo -> rematar.
+ */
+async function onlineJourney(sim) {
+    const { page } = sim;
+    const tapEl = async (loc) => { await loc.waitFor({ state: 'visible', timeout: 5000 }); await (sim.mobile ? loc.tap() : loc.click()); };
+
+    // 1. Inicio y login
+    await sim.open();
+    await page.waitForFunction(() => /online/i.test(document.getElementById('serverStatusText')?.textContent || '') &&
+        !/offline/i.test(document.getElementById('serverStatusText')?.textContent || ''), null, { timeout: 8000 })
+        .catch(() => sim.note('El indicador no muestra "Servidor online" con el servidor simulado'));
+    await sim.shot('inicio');
+    await sim.tap('#playOnlineButton');
+    await page.locator('#loginUsername').fill('tester');
+    await page.locator('#loginPassword').fill('secreto123');
+    await sim.shot('login');
+    await sim.tap('#loginSubmit');
+
+    // 2. Crear personaje
+    await tapEl(page.locator('#createNewCharacter'));
+    await page.locator('#characterName').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#characterName').fill('Simulina');
+    for (const [type, value] of [['class', 'mage'], ['race', null], ['tunicColor', null], ['skinColor', null], ['hairColor', null], ['hairStyle', null]]) {
+        const sel = `[data-type="${type}"]${value ? `[data-value="${value}"]` : ''}`;
+        const opt = page.locator(sel).first();
+        await opt.scrollIntoViewIfNeeded();
+        await tapEl(opt);
+    }
+    await sim.shot('crear-personaje');
+    await sim.tap('#createCharacterSubmit');
+    const play = page.locator('.play-button').first();
+    await play.waitFor({ state: 'visible', timeout: 6000 }).catch(async () => {
+        const err = await page.locator('#createCharacterError').innerText().catch(() => '');
+        throw new Error(`No aparece el personaje creado en la lista${err ? `: ${err}` : ''}`);
+    });
+    const created = sim.server.http.find(r => r.method === 'POST' && r.path === '/characters');
+    sim.expect(created && created.body.name === 'Simulina' && created.body.class === 'mago', `El servidor no recibe el personaje esperado: ${JSON.stringify(created?.body)}`);
+    sim.note(`Personaje creado en el servidor: ${created.body.name} (${created.body.class})`);
+    await sim.shot('personajes');
+
+    // 3. Entrar al juego online
+    await tapEl(play);
+    await page.waitForFunction(async () => {
+        const { gameState } = await import('/js/state.js');
+        return gameState.isOnline && gameState.map && gameState.map.length > 0 && gameState.syncedNPCs &&
+            document.querySelector('#gameCanvas')?.offsetParent !== null;
+    }, null, { timeout: 20000 });
+    await sim.wait(1000);
+    const joined = await sim.server.received('join_game');
+    sim.expect(joined.length === 1 && joined[0].data.characterId, 'El cliente no envía join_game al entrar');
+    const me = await sim.state('s => ({ name: s.player.name, map: s.currentMap, x: s.player.x, y: s.player.y, mana: s.player.mana, inv: s.player.inventory.map(i => i.type + "x" + i.quantity) })');
+    sim.note(`En juego como ${me.name} en ${me.map} (${me.x},${me.y}); inventario: ${me.inv.join(', ')}`);
+    // El servidor simulado manda 5 pociones rojas y 3 azules; cualquier otra cosa la ha puesto el cliente
+    if (me.inv.join(',') !== 'POTION_REDx5,POTION_BLUEx3') sim.warn(`El inventario no coincide con el del servidor (POTION_REDx5, POTION_BLUEx3): ${me.inv.join(', ')}`);
+    const spells = await page.evaluate(async () => (await import('/js/systems/MagicSystem.js')).playerSpells.map(sp => sp.key));
+    if (spells.join(',') !== 'MAGIC_ARROW') sim.warn(`Los hechizos no coinciden con los del servidor (MAGIC_ARROW): ${spells.join(', ')}`);
+    await sim.shot('en-juego');
+
+    // 4. Moverse: el servidor pone un monstruo a 4 casillas y el jugador anda hasta él
+    const spot = await freeTileNear(sim, 4);
+    sim.expect(spot, 'No hay casillas libres alrededor del punto de inicio para el monstruo');
+    const npcId = await sim.server.spawnNpc({ map: me.map, x: spot.x, y: spot.y, hp: 30 });
+    await sim.wait(400);
+    sim.expect(await syncedNpc(sim, npcId), 'El monstruo enviado por el servidor (npc_spawned) no aparece en el juego');
+    const goal = { x: spot.x - spot.dir[0], y: spot.y - spot.dir[1] };
+    const moved = await sim.walkTo(goal.x, goal.y, { maxSteps: 20 });
+    const pos = await sim.pos();
+    sim.expect(moved, `No consigo llegar andando junto al monstruo (estoy en ${pos.x},${pos.y}; objetivo ${goal.x},${goal.y})`);
+    const moves = await sim.server.received('player_move');
+    sim.expect(moves.length > 0, 'Al andar no se envía player_move al servidor');
+    sim.note(`Andado de (${me.x},${me.y}) a (${pos.x},${pos.y}); ${moves.length} player_move enviados`);
+    await sim.shot('movimiento');
+
+    // 5. Atacar cuerpo a cuerpo con ATACAR / espacio
+    await sim.face(spot.x, spot.y);
+    await sim.action('attack');
+    await sim.wait(500);
+    const melee = (await sim.server.received('attack_npc')).filter(m => m.data.weaponType === 'melee');
+    sim.expect(melee.length > 0 && melee[0].data.instanceId === npcId, 'Al pulsar ATACAR junto al monstruo no se envía attack_npc');
+    const afterHit = await syncedNpc(sim, npcId);
+    sim.expect(afterHit && afterHit.hp < afterHit.maxHp, 'El monstruo no pierde vida tras el golpe (npc_hp_changed)');
+    const chat = () => page.locator('#chatLog').innerText().catch(() => '');
+    sim.expect(/Atacas a .* y causas \d+ de daño/.test(await chat()), 'El chat no muestra el resultado del ataque');
+    sim.note(`Golpe: monstruo ${afterHit.hp}/${afterHit.maxHp} PV`);
+    await sim.shot('ataque');
+
+    // 6. Inventario (en móvil es la barra inferior; en escritorio, el panel lateral)
+    if (sim.mobile) {
+        const bar = page.locator('.inventory-bottom .inventory');
+        sim.expect(await bar.isVisible(), 'No se ve la barra de inventario');
+        const full = await bar.locator('.item-slot:not(.empty)').count();
+        sim.expect(full >= 2, `La barra de inventario muestra ${full} objetos (el servidor envió 2)`);
+        await sim.tap('#hudMenuBtn');
+        await sim.wait(400);
+        await sim.shot('menu');
+        sim.note('En móvil no existe un panel de inventario completo: el inventario es la barra inferior de 4 huecos');
+        await sim.tap('#mobileMenu .menu-close');
+        await sim.wait(300);
+    } else {
+        sim.expect(await sim.visible('#inventory'), 'No se ve el inventario en escritorio');
+        const full = await page.locator('#inventory .item-slot:not(.empty)').count();
+        sim.expect(full >= 2, `El inventario muestra ${full} objetos (el servidor envió 2)`);
+    }
+    await sim.shot('inventario');
+
+    // 7. Lanzar un hechizo sobre el monstruo (seleccionar en la barra y tocarlo)
+    const mana0 = await sim.state('s => s.player.mana');
+    const magicSent = async () => (await sim.server.received('attack_npc')).filter(m => m.data.weaponType === 'magic');
+    let tries = 0;
+    // Lanzar puede fallar por la tirada de habilidad ("Has fallado al lanzar..."): se reintenta como haría el jugador
+    while ((await magicSent()).length === 0 && tries < 4) {
+        tries++;
+        if (sim.mobile) await sim.tap('#mobileSpellsBar .spell-slot:not(.empty)');
+        else { // escritorio: panel lateral "Hechizos" -> elegir -> Lanzar
+            if (!(await sim.visible('#sidebarSpellsList .spell-item'))) await sim.tap('#toggleSpellsList');
+            await sim.tap('#sidebarSpellsList .spell-item');
+            await sim.tap('#castSpellBtn');
+        }
+        await sim.wait(250);
+        sim.expect(await sim.tapTile(spot.x, spot.y), 'No encuentro al monstruo en pantalla para apuntar el hechizo');
+        await sim.wait(900);
+    }
+    const magic = await magicSent();
+    await sim.shot('hechizo');
+    sim.expect(magic.length > 0, `Tras ${tries} intento(s), lanzar el hechizo sobre el monstruo no envía attack_npc con spellId`);
+    if (tries > 1) sim.note(`El hechizo falló ${tries - 1} vez/veces antes de salir (tirada de habilidad)`);
+    sim.note(`Hechizo ${magic[0].data.spellId} enviado; maná ${mana0} → ${await sim.state('s => s.player.mana')}`);
+
+    // 8. Rematar con ATACAR hasta que el servidor lo da por muerto
+    for (let i = 0; i < 10 && (await syncedNpc(sim, npcId))?.isAlive; i++) { await sim.action('attack'); await sim.wait(300); }
+    await sim.wait(400);
+    const dead = await syncedNpc(sim, npcId);
+    const stats = await sim.state('s => ({ exp: s.player.experience, gold: s.player.gold })');
+    await sim.shot('enemigo-derrotado');
+    sim.expect(!dead || !dead.isAlive, 'El monstruo sigue vivo tras varios golpes');
+    sim.expect(/Has recibido .*EXP/.test(await chat()), 'El chat no muestra la recompensa (npc_reward)');
+    sim.expect(stats.gold > 0, 'El oro no se actualiza tras stats_update');
+    sim.note(`Monstruo derrotado: exp ${stats.exp}, oro ${stats.gold}`);
+}
+

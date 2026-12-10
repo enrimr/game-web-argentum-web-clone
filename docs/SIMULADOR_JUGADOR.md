@@ -10,6 +10,7 @@ node tools/playerSim.mjs            # iPhone emulation (touch)
 node tools/playerSim.mjs --desktop  # desktop (keyboard)
 node tools/playerSim.mjs --both --out /tmp/player-sim
 node tools/playerSim.mjs --only walk,combat
+node tools/playerSim.mjs --only online      # online journey with the simulated server
 node tools/playerSim.mjs --url http://localhost:8080/   # use an already served front
 ```
 
@@ -28,6 +29,25 @@ It serves this repo itself on a free port. Exit code is 1 if any scenario fails.
 | `npc` | Walks next to the nearest NPC and talks to it with ACCIÓN |
 | `potion` | Drinks a red potion from the quick bar |
 | `combat` | Fast-travels to `training_fields`, chases an enemy, casts a spell on it by tapping it and finishes it with ATACAR |
+| `online` | **Online mode with a simulated server**: logs in, creates a character (mage) in the form, enters the game, walks up to a monster sent by the server, hits it with ATACAR, checks the inventory, casts Magic Arrow on it (retrying if the skill roll fails) and finishes it; screenshot at every step |
+
+## Simulated server (`tools/playerSim/fakeServer.mjs`)
+
+Scenarios with a `fakeServer` option run against a fake server instead of the real one:
+
+- **REST API** (`http://localhost:3000/api`, the default `SERVER_CONFIG.API_URL`) is intercepted with
+  `context.route`: `/health`, `/auth/login`, `/characters` (list/create/check-name/select/disconnect)
+  and `/maps/manifest` (empty, so the front uses its own maps).
+- **Socket.IO**: the CDN script is replaced by a fake `io()` that lives in the page and answers like the
+  server: `join_game` → `game_joined`; `attack_npc` (melee/magic, with range check) → `npc_hp_changed`,
+  `attack_npc_result`, and on death `npc_died`, `npc_reward`, `stats_update`; `cast_status_spell`, `chat_message`.
+- In a scenario, `sim.server.spawnNpc({map,x,y,hp})` puts a monster in the map (`npc_spawned`),
+  `sim.server.received('attack_npc')` returns what the client sent and `sim.server.http` the REST calls.
+  `sim.warn(msg)` adds a warning to the report without failing the scenario.
+
+Known findings reported as warnings by `online` (not fixed, game code untouched):
+the client adds its demo items (bow, sword, 20 red potions...) and extra spells on top of the
+inventory and spells sent by the server (`initGame` in `js/core/Game.js`).
 
 ## Checks on every screenshot (`tools/playerSim/audits.mjs`)
 
