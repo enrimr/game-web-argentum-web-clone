@@ -30,7 +30,9 @@ const PERSON_SCALE = {
     goblin: 0.72, orc: 1.05, troll: 1.18, cave_troll: 1.12, mountain_troll: 1.2,
     mountain_giant: 1.3, ancient_guardian: 1.12, demon: 1.05,
 };
-export const CREATURE_LOOKS = ['wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'elemental', 'cave_golem', 'skeleton'];
+export const CREATURE_LOOKS = ['wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'elemental', 'cave_golem', 'skeleton'];
+/** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
+export const BIG_LOOKS = { great_dragon: 2.4, lion: 1.4 };
 
 // En Godot las armas, colas y alas desbordan la casilla; aquí se mide el dibujo
 // y se encaje (anclado a los pies) para que quepa entero en el sprite.
@@ -201,8 +203,19 @@ export function drawCreature(ctx, lk) {
             r(18, 17, 3, 4, '#000'); r(23, 17, 3, 4, '#000');
             r(18, 17, 1, 1, '#fff'); r(23, 17, 1, 1, '#fff');
             break;
+        case 'lion':
+            c = '#c8902e';
+            poly([[4, 16], [-4, 10], [-3, 13], [3, 18]], darken(c, 0.2));
+            r(4, 14, 20, 10, c);
+            for (const lx of [5, 10, 17, 21]) r(lx, 24, 3, 6, darken(c, 0.2));
+            r(18, 4, 14, 14, '#7a3f12');
+            r(22, 8, 8, 8, c);
+            r(24, 10, 2, 2, '#000'); r(28, 10, 2, 2, '#000');
+            r(25, 14, 4, 2, '#3a2010'); r(25, 16, 1, 2, '#fff'); r(28, 16, 1, 2, '#fff');
+            break;
         case 'dragon':
-            c = '#b0302a';
+        case 'great_dragon':
+            c = lk === 'great_dragon' ? '#6a1414' : '#b0302a';
             poly([[8, 14], [-6, 18], [-8, 12], [-4, 16]], darken(c, 0.2));
             poly([[10, 12], [4, -8], [14, -2], [22, -10], [20, 12]], '#7a1a18');
             r(4, 12, 22, 12, c); r(6, 20, 18, 4, '#e0a040');
@@ -267,14 +280,15 @@ export function paintEnemy(ctx, w, h, lk) {
 export const GODOT_ENEMY_TYPES = [
     'goblin', 'skeleton', 'bandit', 'orc', 'troll', 'dragon', 'elemental', 'slime', 'wolf', 'spider',
     'bear', 'mountain_goat', 'cave_golem', 'ancient_guardian', 'mountain_troll', 'bat', 'cave_troll',
-    'mountain_giant', 'demon',
+    'mountain_giant', 'demon', 'lion', 'great_dragon',
 ];
 
 /** Sprites de todos los enemigos con aspecto Godot: { goblin: canvas, ... , enemy: genérico } */
 export function generateGodotEnemySprites(TILE_SIZE) {
     const out = {};
     for (const t of GODOT_ENEMY_TYPES) {
-        out[t] = createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => paintEnemy(ctx, w, h, t));
+        const size = Math.round(TILE_SIZE * (BIG_LOOKS[t] || 1));
+        out[t] = createSprite(size, size, (ctx, w, h) => paintEnemy(ctx, w, h, t));
     }
     out.enemy = createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => paintEnemy(ctx, w, h, 'monster'));
     return out;

@@ -6,6 +6,7 @@
 const LOOK_BY_TYPE = {
     1: 'goblin', 2: 'spider', 3: 'wolf',
     4: 'bandit', 5: 'wolf', 6: 'spider', 7: 'orc', 8: 'wolf', 9: 'spider', 10: 'orc',
+    11: 'lion', 12: 'great_dragon',
     100: 'priest'
 };
 

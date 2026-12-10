@@ -304,6 +304,15 @@ export const MAP_CONFIG = {
         worldPosition: null,
         fileSource: 'sunny_coast.json'
     },
+    dragon_isle: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Isla salvaje al sur del mar (solo en barca): leones fieros y un dragón enorme.',
+        worldPosition: null,
+        fileSource: 'dragon_isle.json'
+    },
     desert_ruins: {
         type: 'static',
         generator: 'StaticMapLoader',

@@ -3,6 +3,8 @@
  * Bucle principal del juego
  */
 
+import { canPlayerEnter } from '../systems/Boat.js';
+import { updateBoatButton } from '../ui/BoatButton.js';
 import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
@@ -60,6 +62,8 @@ export function gameLoop(timestamp) {
             changeMap(portal.targetMap, portal.targetX, portal.targetY);
             return;
         }
+
+        updateBoatButton();
 
         // Check for automatic map transitions at edges
         const transition = checkMapEdgeTransition();
@@ -175,7 +179,7 @@ function handleMovement(timestamp) {
     // Only move if not on cooldown and position is valid
     // Aplicar super velocidad al delay de movimiento si está activada
     const moveDelay = superSpeedEnabled ? MOVE_DELAY / superSpeedMultiplier : MOVE_DELAY;
-    if (moved && timestamp - lastMoveTime >= moveDelay && isWalkable(gameState.map, newX, newY)) {
+    if (moved && timestamp - lastMoveTime >= moveDelay && canPlayerEnter(isWalkable(gameState.map, newX, newY), newX, newY)) {
         // Check if there's an enemy in the target position (fantasmas también tienen colisión con enemigos)
         const enemyInPosition = gameState.enemies.some(e => e.x === newX && e.y === newY);
 

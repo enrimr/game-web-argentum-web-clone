@@ -7,7 +7,8 @@ import { gameState, resetGameState } from '../state.js';
 import { fromServerFaction } from '../systems/Factions.js';
 import { loginScreen } from '../ui/LoginScreen.js';
 import { CONFIG } from '../config.js';
-import { isTileWalkable } from '../world/TileTypes.js';
+import { isTileWalkable, TILES } from '../world/TileTypes.js';
+import { applyBoatBuilt, BOAT_WOOD_COST } from '../systems/Boat.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
 import multiplayerManager from './MultiplayerManager.js';
@@ -60,8 +61,8 @@ function isWalkableOnMap(map, x, y) {
     // Manejo de diferentes tipos de tiles que son caminables
     const tile = map[y][x];
     
-    // Mismo criterio que el movimiento (arena, ceniza, suelo interior, puente...)
-    return isTileWalkable(tile);
+    // Mismo criterio que el movimiento (arena, ceniza, suelo interior, puente...); con barca, también el agua
+    return isTileWalkable(tile) || (tile === TILES.WATER && !!gameState.player?.hasBoat);
 }
 
 function findNearestWalkableTile(map, startX, startY) {
@@ -472,6 +473,14 @@ function setupMultiplayerListeners() {
     // El servidor rechazó un movimiento: volver a la posición que el servidor considera válida.
     // Sin esto el cliente se desincroniza y el servidor rechaza todos los movimientos siguientes
     // (valida que cada paso sea adyacente a la última posición aceptada).
+    socketClient.on('boat_built', (data) => {
+        applyBoatBuilt(data, msg => addChatMessage('system', msg));
+        updateUI();
+    });
+    socketClient.on('boat_build_failed', (data) => {
+        addChatMessage('system', `🪵 El servidor no ha aceptado la barca: necesitas ${data?.need || BOAT_WOOD_COST} de madera (tienes ${data?.have ?? 0}).`);
+    });
+
     socketClient.on('movement_rejected', (data) => {
         const pos = data?.correctPosition;
         if (!pos || !gameState.player) return;
