@@ -85,7 +85,7 @@ server {
     }
 
     # Imágenes, audio y fuentes: cache moderada sin "immutable"
-    location ~* \.(png|jpg|jpeg|gif|ico|svg|webp|ogg|mp3|wav|woff|woff2|ttf|eot)$ {
+    location ~* \.(png|jpg|jpeg|gif|ico|svg|webp|webm|mp4|ogg|mp3|wav|woff|woff2|ttf|eot)$ {
         add_header Cache-Control "public, max-age=86400";
         try_files $uri =404;
     }
@@ -98,6 +98,11 @@ server {
     # Servir el directorio /admin como archivos estáticos
     location /admin/ {
         try_files $uri $uri/ /admin/index.html =404;
+    }
+
+    # Landing promocional
+    location = /landing {
+        return 301 $scheme://$http_host/landing/;
     }
 
     # Redirect /manual sin barra a /manual/ con barra

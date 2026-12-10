@@ -4,6 +4,8 @@
     { "source": "/manual", "destination": "/manual/index.html" },
     { "source": "/manual/(.*)", "destination": "/manual/$1" },
 
+    { "source": "/landing", "destination": "/landing/index.html" },
+
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/(.*)", "destination": "/admin/$1" },
 
