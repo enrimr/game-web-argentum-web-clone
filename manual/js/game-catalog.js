@@ -6,7 +6,6 @@
  *  - Precios: tiendas de js/entities/NPCTypes.js
  *  - Monstruos: ./enemies-data.js (valores del servidor) dibujados con GodotEnemySprites y
  *    animados con el mismo EnemyAnimator que usa el mapa (respirar, caminar, atacar, recibir golpe).
- *  - Criaturas salvajes: ./wild-creatures.js (mapas js/world/maps/*.json + ENEMY_STATS).
  */
 
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
@@ -17,8 +16,6 @@ import { getSpellIconURL } from '../../js/graphics/sprites/SpellIcons.js';
 import { generateGodotEnemySprites } from '../../js/graphics/sprites/GodotEnemySprites.js';
 import { getEnemyPose, drawAnimatedEnemy, notifyEnemyAttack, getMotionStyle } from '../../js/graphics/renderers/EnemyAnimator.js';
 import { enemiesData } from './enemies-data.js';
-import { buildWildCreatures } from './wild-creatures.js';
-import { WORLD_MAP_LAYOUT } from '../../js/world/WorldMapLayout.js';
 
 // Cifras que aplica el servidor en el juego online (copia de calima-online-server/src/config/balance.js)
 import { ARMOR_REDUCTION, SPELL_BALANCE, weaponBonus } from './server-data.js';
@@ -191,23 +188,6 @@ function onlineCard(e, i) {
         </div>`;
 }
 
-function wildCard(e, i) {
-    const lvl = e.minLevel === e.maxLevel ? `Nivel ${e.minLevel}` : `Nivel ${e.minLevel}-${e.maxLevel}`;
-    return `
-        <div class="card enemy-card" data-enemy="${esc(e.look)}">
-            <canvas class="enemy-stage" width="${STAGE_W}" height="${STAGE_H}" data-index="${i}" aria-label="${esc(e.name)} animado"></canvas>
-            <div class="card-title"><span>${esc(e.name)}</span></div>
-            <span class="tag tag-damage">${lvl}</span>
-            ${stat('Vida', fmt(e.hp))}
-            ${stat('Golpe', `${e.minHit}-${e.maxHit}`)}
-            ${stat('Ataca cada', secs(e.attackDelay))}
-            ${stat('Experiencia', fmt(e.experience))}
-            ${stat('Oro', `${fmt(e.goldMin)}-${fmt(e.goldMax)}`)}
-            ${stat('Movimiento', MOTION_NAMES[getMotionStyle(e.look)] || 'Camina')}
-            <div class="description">${esc(e.description)}.<br><strong>Dónde:</strong> ${e.zones.map(esc).join(', ')}</div>
-        </div>`;
-}
-
 /** Rejilla de tarjetas con el monstruo animado en bucle */
 function renderEnemyGrid(container, list, card, keyPrefix) {
     const sprites = generateGodotEnemySprites(SPRITE);
@@ -254,21 +234,6 @@ function renderEnemies(container) {
     renderEnemyGrid(container, enemiesData, onlineCard, 'manual');
 }
 
-async function loadMaps() {
-    const ids = Object.keys(WORLD_MAP_LAYOUT.maps);
-    const results = await Promise.all(ids.map(id =>
-        fetch(new URL(`../../js/world/maps/${id}.json`, import.meta.url)).then(r => (r.ok ? r.json() : null)).catch(() => null)));
-    const maps = {};
-    ids.forEach((id, i) => { if (results[i]) maps[id] = results[i]; });
-    return maps;
-}
-
-async function renderWildCreatures(container) {
-    const list = buildWildCreatures(await loadMaps(), enemiesData.map(e => e.look));
-    if (!list.length) { container.innerHTML = '<p class="loading">No se pudieron cargar las criaturas.</p>'; return; }
-    renderEnemyGrid(container, list, wildCard, 'wild');
-}
-
 export function renderGameCatalog() {
     const items = document.getElementById('catalog-items');
     const spells = document.getElementById('catalog-spells');
@@ -276,6 +241,4 @@ export function renderGameCatalog() {
     if (items) renderItems(items);
     if (spells) renderSpells(spells);
     if (enemies) renderEnemies(enemies);
-    const wild = document.getElementById('catalog-wild');
-    if (wild) renderWildCreatures(wild);
 }

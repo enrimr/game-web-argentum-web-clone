@@ -7,6 +7,8 @@ const LOOK_BY_TYPE = {
     1: 'goblin', 2: 'spider', 3: 'wolf',
     4: 'bandit', 5: 'wolf', 6: 'spider', 7: 'orc', 8: 'wolf', 9: 'spider', 10: 'orc',
     11: 'lion', 12: 'great_dragon', 13: 'monoloco',
+    14: 'slime', 15: 'bat', 16: 'bear', 17: 'cave_troll', 18: 'mountain_goat', 19: 'troll',
+    20: 'mountain_troll', 21: 'mountain_giant', 22: 'cave_golem', 23: 'ancient_guardian', 24: 'dragon',
     100: 'priest'
 };
 
