@@ -33,4 +33,10 @@ assert.ok(/href="\/" class="btn btn-primary"/.test(html), 'falta el botón Jugar
 assert.ok(entrypoint.includes('location = /landing'), 'falta redirect /landing');
 assert.ok(/webm/.test(entrypoint), 'webm debe estar en la regla de medios');
 
+// Sin emojis en la landing (iconos en SVG)
+for (const [name, src] of [['index.html', html], ['landing.js', js], ['landing.css', fs.readFileSync('landing/landing.css', 'utf8')]]) {
+    const emoji = src.match(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u{25FF}\u{2300}-\u{23FF}\u{FE0F}]/u);
+    assert.ok(!emoji, `emoji en landing/${name}: ${emoji?.[0]}`);
+}
+
 console.log('✅ landing.test.mjs OK');

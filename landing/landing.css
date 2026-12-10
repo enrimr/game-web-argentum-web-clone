@@ -105,7 +105,8 @@ img { max-width: 100%; display: block; }
     padding: 22px; transition: transform .2s, border-color .2s;
 }
 .feature:hover { transform: translateY(-4px); border-color: var(--gold); }
-.feature-icon { font-size: 2rem; }
+.feature-icon { width: 36px; height: 36px; fill: none; stroke: var(--gold, #f5c451); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.scroll-hint svg, .lightbox-close svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 .feature h3 { margin: 8px 0 6px; font-size: 1.2rem; }
 .feature p { margin: 0; color: var(--muted); }
 
