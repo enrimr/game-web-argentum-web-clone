@@ -4,7 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manual de Juego - Calima Online</title>
-    <link rel="stylesheet" href="css/manual-styles.css">
+    <!-- Rutas absolutas: si se entra por /manual (sin barra final) las relativas apuntarían a /css/...
+         y la página saldría sin estilos. env.js trae BUILD_VERSION (Docker): CSS y módulos se piden con
+         una URL nueva en cada despliegue para no usar copias antiguas que el navegador tenga en caché. -->
+    <script src="/env.js"></script>
+    <script>
+        (function () {
+            if (location.pathname === '/manual') history.replaceState(null, '', '/manual/' + location.search + location.hash);
+            var v = (window.ENV && window.ENV.BUILD_VERSION) || '';
+            var q = v ? '?v=' + encodeURIComponent(v) : '';
+            document.write('<link rel="stylesheet" href="/manual/css/manual-styles.css' + q + '">');
+            var base = v ? '/v/' + encodeURIComponent(v) : '';
+            window.__MANUAL_ENTRY__ = base + '/manual/js/manual-init.js';
+            if (base) {
+                var map = document.createElement('script');
+                map.type = 'importmap';
+                map.textContent = JSON.stringify({ imports: { '/js/': base + '/js/', '/manual/js/': base + '/manual/js/' } });
+                document.currentScript.after(map);
+            }
+        })();
+    </script>
+    <noscript><link rel="stylesheet" href="/manual/css/manual-styles.css"></noscript>
 </head>
 <body>
     <div class="container">
@@ -63,214 +83,12 @@
             </div>
         </section>
 
-        <!-- CLASES - Solo estructura básica, los datos podrían extraerse también -->
         <section id="clases">
             <h2>🎭 Clases de Personajes</h2>
-            
             <div class="intro">
-                <p>El juego ofrece <strong>12 clases únicas</strong>, cada una con fortalezas, debilidades y estilos de juego diferenciados.</p>
+                <p>Hay <strong>13 clases</strong>. Las cifras son las que aplica el <strong>servidor</strong> al crear tu personaje y al subir de nivel; cada clase se dibuja como en el juego y empieza con su equipo puesto.</p>
             </div>
-
-            <h3>⚔️ Clases de Combate</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">⚔️</span><span>Guerrero</span></div>
-                    <span class="tag tag-weapon">Combate</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">+30%</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">-50%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Combate, Defensa</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Tanque frontal<br>
-                        <strong>Armadura:</strong> Pesada ✅<br>
-                        <strong>Magia:</strong> ❌<br>
-                        Maestro del combate cuerpo a cuerpo, resiste toneladas de daño.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🛡️</span><span>Paladín</span></div>
-                    <span class="tag tag-weapon">Híbrido</span>
-                    <span class="tag tag-heal">Sagrado</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">+20%</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">-20%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Combate, Defensa, Liderazgo</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Tanque con curación<br>
-                        <strong>Armadura:</strong> Pesada ✅<br>
-                        <strong>Magia:</strong> Divina ✅<br>
-                        Guerrero sagrado que combina fuerza y magia divina.
-                    </div>
-                </div>
-            </div>
-
-            <h3>🔮 Clases Mágicas</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🔮</span><span>Mago</span></div>
-                    <span class="tag tag-spell">Magia</span>
-                    <span class="tag tag-damage">DPS</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">-30%</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">+100%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Magia, Meditar</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> DPS mágico<br>
-                        <strong>Armadura:</strong> Ligera<br>
-                        <strong>Magia:</strong> Arcana ✅ (requiere bastón)<br>
-                        Devastador con hechizos pero frágil en combate físico.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">✝️</span><span>Clérigo</span></div>
-                    <span class="tag tag-heal">Curación</span>
-                    <span class="tag tag-buff">Soporte</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">Normal</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">+20%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Magia divina, Liderazgo</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Sanador<br>
-                        <strong>Bonus:</strong> +30% curación<br>
-                        <strong>Magia:</strong> Divina ✅<br>
-                        Protector sagrado, imposible que robe (mod 4.0).
-                    </div>
-                </div>
-            </div>
-
-            <h3>🌿 Clases Versátiles</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🌿</span><span>Druida</span></div>
-                    <span class="tag tag-spell">Naturaleza</span>
-                    <span class="tag tag-buff">Soporte</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">-10%</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">+50%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Domar, Supervivencia</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Soporte/DPS<br>
-                        <strong>Bonus:</strong> +30% domar, +50% naturaleza<br>
-                        Guardián de la naturaleza con habilidades de transformación.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🎵</span><span>Bardo</span></div>
-                    <span class="tag tag-buff">Soporte</span>
-                    <span class="tag tag-armor">Social</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">-15%</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">Normal</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Comercio, Liderazgo</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Apoyo con buffs<br>
-                        <strong>Bonus:</strong> +50% carisma<br>
-                        Artista versátil que usa música y carisma.
-                    </div>
-                </div>
-            </div>
-
-            <h3>🗡️ Clases Furtivas</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🗡️</span><span>Asesino</span></div>
-                    <span class="tag tag-damage">DPS</span>
-                    <span class="tag tag-debuff">Sigilo</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">-10%</span></div>
-                    <div class="stat-line"><span class="stat-label">Críticos:</span><span class="stat-value">+40%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Ocultarse, Apuñalar</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> DPS burst<br>
-                        <strong>Bonus:</strong> +50% tiempo oculto<br>
-                        Letal desde las sombras con golpes críticos devastadores.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🦹</span><span>Ladrón</span></div>
-                    <span class="tag tag-debuff">Robo</span>
-                    <span class="tag tag-armor">Evasión</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">-15%</span></div>
-                    <div class="stat-line"><span class="stat-label">Robo:</span><span class="stat-value">+50%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Robar, Ocultarse</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Robo y evasión<br>
-                        Maestro del sigilo y el robo, escurridizo en combate.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏴‍☠️</span><span>Bandido</span></div>
-                    <span class="tag tag-damage">DPS</span>
-                    <span class="tag tag-weapon">Híbrido</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">+10%</span></div>
-                    <div class="stat-line"><span class="stat-label">Críticos:</span><span class="stat-value">+20%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Combate, Wrestling</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> DPS físico<br>
-                        <strong>Bonus:</strong> Ocultar -50% tiempo<br>
-                        Guerrero pícaro que combina fuerza y astucia.
-                    </div>
-                </div>
-            </div>
-
-            <h3>🎯 Clases Especializadas</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏹</span><span>Cazador</span></div>
-                    <span class="tag tag-damage">DPS Distancia</span>
-                    <span class="tag tag-armor">Supervivencia</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">Normal</span></div>
-                    <div class="stat-line"><span class="stat-label">Daño Arco:</span><span class="stat-value">+30%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Arco, Domar, Supervivencia</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> DPS a distancia<br>
-                        <strong>Bonus:</strong> +20% domar<br>
-                        Maestro del arco y la naturaleza.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🔨</span><span>Trabajador</span></div>
-                    <span class="tag tag-buff">Oficios</span>
-                    <span class="tag tag-armor">Crafteo</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">Normal</span></div>
-                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">+100%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">TODOS los oficios</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> Recolección y crafteo<br>
-                        <strong>Bonus:</strong> Extrae el DOBLE de recursos<br>
-                        Maestro artesano, aprende oficios 2x más rápido.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏴‍☠️</span><span>Pirata</span></div>
-                    <span class="tag tag-weapon">Naval</span>
-                    <span class="tag tag-damage">Saqueo</span>
-                    <div class="stat-line"><span class="stat-label">HP:</span><span class="stat-value">+10%</span></div>
-                    <div class="stat-line"><span class="stat-label">Naval:</span><span class="stat-value">+50%</span></div>
-                    <div class="stat-line"><span class="stat-label">Experto en:</span><span class="stat-value">Navegación</span></div>
-                    <div class="description">
-                        <strong>Rol:</strong> DPS naval<br>
-                        <strong>Bonus:</strong> Puede ocultarse en agua<br>
-                        Corsario maestro de la navegación.
-                    </div>
-                </div>
-            </div>
-
-            <div class="intro" style="margin-top: 30px;">
-                <h4>💡 Eligiendo tu Clase</h4>
-                <p><strong>Para principiantes:</strong></p>
-                <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>🔨 <strong>Trabajador:</strong> Ideal para aprender el juego y conseguir recursos</li>
-                    <li>⚔️ <strong>Guerrero:</strong> Si prefieres combate directo sin complicaciones</li>
-                    <li>🏹 <strong>Cazador:</strong> Para atacar desde lejos con seguridad</li>
-                </ul>
-                <p style="margin-top: 15px;"><strong>Para jugadores experimentados:</strong></p>
-                <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>🔮 <strong>Mago:</strong> Alto daño mágico pero requiere gestión de mana</li>
-                    <li>🗡️ <strong>Asesino:</strong> Burst damage con sigilo, alto riesgo-recompensa</li>
-                    <li>🛡️ <strong>Paladín:</strong> Versátil, puede tanquear y curar</li>
-                </ul>
-            </div>
+            <div id="catalog-classes"><p class="loading">Cargando clases…</p></div>
         </section>
 
         <!-- HABILIDADES -->
@@ -546,7 +364,7 @@
         <!-- ITEMS -->
         <section id="items">
             <h2>🎒 Items y Equipamiento</h2>
-            <p class="section-note">Los iconos, nombres, estadísticas y precios se leen directamente del juego, así que siempre coinciden con lo que ves en el inventario y en las tiendas. En el modo online el servidor aplica el <strong>bonus de daño</strong> del arma y la <strong>reducción de daño</strong> de cada pieza de armadura (se suman hasta un máximo del 45%).</p>
+            <p class="section-note">Los iconos, nombres, estadísticas y precios se leen directamente del juego, así que siempre coinciden con lo que ves en el inventario y en las tiendas. Las cifras de combate son las que aplica el <strong>servidor</strong> en el juego online: cada golpe hace 10-20 + 2 por nivel + el <strong>daño extra</strong> del arma (un arma que no está en su tabla suma +3), y cada pieza de armadura <strong>reduce un %</strong> del daño recibido (se suman hasta un máximo del 45%).</p>
             <div id="catalog-items"><p class="loading">Cargando objetos…</p></div>
         </section>
 
@@ -567,261 +385,16 @@
         <!-- NPCs -->
         <section id="npcs">
             <h2>🏪 NPCs y Servicios</h2>
-            
-            <h3>🛒 Comerciantes</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏪</span><span>Mercader Andrés</span></div>
-                    <span class="tag tag-consumable">Comerciante General</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad de Ullathorpe<br>
-                        <strong>Productos:</strong><br>
-                        • Pociones Rojas (100 oro)<br>
-                        • Pociones Azules (80 oro)<br>
-                        • Pociones Verdes (50 oro)<br>
-                        • Flechas (5 oro c/u)
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🔨</span><span>Herrero Goliath</span></div>
-                    <span class="tag tag-weapon">Herrero</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad de Ullathorpe<br>
-                        <strong>Especialidad:</strong> Armas y armaduras<br>
-                        <strong>Productos destacados:</strong><br>
-                        • Espadas y escudos<br>
-                        • Armaduras de cuero, placas y doradas<br>
-                        • Cascos de todos los tipos<br>
-                        <strong>Servicios:</strong> También puede forjar items especiales
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🪓</span><span>Carpintero Eleuterio</span></div>
-                    <span class="tag tag-weapon">Carpintero</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad<br>
-                        <strong>Especialidad:</strong> Arcos y flechas<br>
-                        <strong>Productos:</strong><br>
-                        • Arco básico (600 oro)<br>
-                        • Arco Élfico (1500 oro)<br>
-                        • Flechas (3 oro c/u)<br>
-                        <strong>Servicios:</strong> Puede fabricar arcos personalizados
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧪</span><span>Alquimista Morgana</span></div>
-                    <span class="tag tag-consumable">Alquimista</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Mercado<br>
-                        <strong>Especialidad:</strong> Pociones y elixires<br>
-                        <strong>Productos:</strong><br>
-                        • Pociones de salud premium<br>
-                        • Pociones de mana<br>
-                        • Antídotos<br>
-                        <strong>Servicios:</strong> Puede crear pociones especiales
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧙</span><span>Mago Nemesius</span></div>
-                    <span class="tag tag-spell">Vendedor de Hechizos</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad de Ullathorpe<br>
-                        <strong>Especialidad:</strong> Libros de hechizos y pergaminos<br>
-                        <strong>Productos:</strong><br>
-                        • Libros de hechizos permanentes<br>
-                        • Pergaminos de un solo uso<br>
-                        • Pociones de mana (75 oro)<br>
-                        <strong>Diálogo:</strong> "¡Saludos, buscador de conocimientos arcanos!"
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧘</span><span>Maestro Zennin</span></div>
-                    <span class="tag tag-spell">Maestro de Meditación</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad / Campos<br>
-                        <strong>Especialidad:</strong> Enseñanza de meditación<br>
-                        <strong>Siempre está meditando</strong>, mostrando el ejemplo.<br>
-                        Te enseña a meditar presionando la tecla "M" para recuperar mana rápidamente.<br>
-                        Vende pociones de mana a buen precio (50 oro).
-                    </div>
-                </div>
+            <div class="intro">
+                <p>Habla con un NPC acercándote y pulsando <strong>Acción</strong>. Los precios son los de la tienda del juego; «Dónde» sale de los mapas del mundo online.</p>
             </div>
-
-            <h3>🏦 Servicios</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏦</span><span>Banquero Martín</span></div>
-                    <span class="tag tag-armor">Banquero</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad de Ullathorpe<br>
-                        <strong>Servicios:</strong><br>
-                        • Depositar oro<br>
-                        • Retirar oro<br>
-                        • Consultar balance<br>
-                        Tu oro estará seguro en el banco.
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">⚕️</span><span>Sacerdote Marcos</span></div>
-                    <span class="tag tag-heal">Sacerdote</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad / Campos<br>
-                        <strong>Servicios:</strong><br>
-                        • Curación completa (50 oro)<br>
-                        • Resurrección (100 oro)<br>
-                        • Bendiciones<br>
-                        "La paz sea contigo, viajero."
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🛡️</span><span>Guardia Real</span></div>
-                    <span class="tag tag-weapon">Guardia</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Ciudad de Ullathorpe<br>
-                        <strong>Función:</strong> Mantener el orden<br>
-                        <strong>Estadísticas:</strong><br>
-                        • HP: 150<br>
-                        • Daño: 15-25<br>
-                        • Defensa: 20<br>
-                        ⚠️ Atacará a criminales
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🎯</span><span>Maestro Karim</span></div>
-                    <span class="tag tag-buff">Entrenador</span>
-                    <div class="description">
-                        <strong>Ubicación:</strong> Campos de Entrenamiento<br>
-                        <strong>Servicios:</strong><br>
-                        • Entrenamiento de Magia<br>
-                        • Entrenamiento de Combate<br>
-                        • Entrenamiento de Defensa<br>
-                        <strong>Costo:</strong> 500 oro por nivel<br>
-                        "La práctica hace al maestro."
-                    </div>
-                </div>
-            </div>
+            <div id="catalog-npcs"><p class="loading">Cargando NPCs…</p></div>
         </section>
 
         <!-- MAPAS -->
         <section id="mapas">
             <h2>🗺️ Mundo y Mapas</h2>
-            
-            <h3>🗺️ Mapa del Mundo</h3>
-            <div class="world-map-container">
-                <!-- El mapa se genera dinámicamente con JavaScript -->
-            </div>
-
-            <h3>🏘️ Zona Inicial</h3>
-            <ul class="map-list">
-                <li class="map-item">
-                    <div class="map-name">🏘️ Ciudad de Ullathorpe</div>
-                    <div class="map-zone">Zona: Ciudad</div>
-                    <div class="description">
-                        Ciudad inicial para aventureros novatos. Aquí encontrarás todos los servicios básicos.
-                    </div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🏞️ Campos de Entrenamiento</div>
-                    <div class="map-zone">Zona: Campos</div>
-                    <div class="description">
-                        Campos abiertos perfectos para entrenar habilidades básicas.
-                    </div>
-                </li>
-            </ul>
-
-            <h3>🌲 Zona de Bosques</h3>
-            <ul class="map-list">
-                <li class="map-item">
-                    <div class="map-name">🌲 Bosque Exterior Norte</div>
-                    <div class="map-zone">Zona: Bosque</div>
-                    <div class="description">El límite norte de los campos. Los árboles comienzan a densificarse.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🌲 Bosque Exterior Este</div>
-                    <div class="map-zone">Zona: Bosque</div>
-                    <div class="description">Bosque más denso al este.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🌲 Bosque Exterior Extremo</div>
-                    <div class="map-zone">Zona: Bosque</div>
-                    <div class="description">La zona más densa del bosque exterior.</div>
-                </li>
-            </ul>
-
-            <h3>🌑 Zona del Bosque Oscuro</h3>
-            <ul class="map-list">
-                <li class="map-item">
-                    <div class="map-name">🌲🌑 Bosque Oscuro Norte</div>
-                    <div class="map-zone">Zona: Bosque Oscuro</div>
-                    <div class="description">El bosque se vuelve más oscuro y peligroso.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🌲🌑 Bosque Oscuro Centro</div>
-                    <div class="map-zone">Zona: Bosque Oscuro</div>
-                    <div class="description">El corazón del bosque oscuro con entrada a la Cueva.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🌲🌑 Bosque Oscuro Sur</div>
-                    <div class="map-zone">Zona: Bosque Oscuro</div>
-                    <div class="description">Zona sur más cerca de las montañas.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🌲🌑 Bosque Oscuro Este</div>
-                    <div class="map-zone">Zona: Bosque Oscuro</div>
-                    <div class="description">Límite oriental del bosque oscuro.</div>
-                </li>
-            </ul>
-
-            <h3>⛰️ Zona de Montañas</h3>
-            <ul class="map-list">
-                <li class="map-item">
-                    <div class="map-name">⛰️ Paso de Montaña Inferior</div>
-                    <div class="map-zone">Zona: Montaña</div>
-                    <div class="description">El inicio de las peligrosas montañas.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">⛰️ Paso de Montaña Medio</div>
-                    <div class="map-zone">Zona: Montaña</div>
-                    <div class="description">Zona intermedia del paso.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🏔️ Ciudad de Montaña</div>
-                    <div class="map-zone">Zona: Ciudad</div>
-                    <div class="description">Ciudad fortificada en las montañas.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">⛰️ Paso de Montaña Alto</div>
-                    <div class="map-zone">Zona: Montaña</div>
-                    <div class="description">Alturas extremas del paso.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">⛰️ Cima de la Montaña</div>
-                    <div class="map-zone">Zona: Montaña</div>
-                    <div class="description">La cumbre más alta de las montañas.</div>
-                </li>
-            </ul>
-
-            <h3>🏔️ Mazmorras</h3>
-            <ul class="map-list">
-                <li class="map-item">
-                    <div class="map-name">🏔️ Cueva del Bosque Oscuro</div>
-                    <div class="map-zone">Zona: Mazmorra</div>
-                    <div class="description">Mazmorra subterránea llena de peligros.</div>
-                </li>
-                <li class="map-item">
-                    <div class="map-name">🏔️ Mazmorra de la Montaña</div>
-                    <div class="map-zone">Zona: Mazmorra</div>
-                    <div class="description">Antigua mazmorra en las profundidades de las montañas.</div>
-                </li>
-            </ul>
+            <div id="catalog-maps"><p class="loading">Cargando mapas…</p></div>
         </section>
 
         <footer>
@@ -833,6 +406,6 @@
         </footer>
     </div>
 
-    <script type="module" src="js/manual-init.js"></script>
+    <script type="module">import(window.__MANUAL_ENTRY__ || '/manual/js/manual-init.js');</script>
 </body>
 </html>

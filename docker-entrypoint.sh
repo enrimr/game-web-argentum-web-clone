@@ -70,9 +70,9 @@ server {
         expires -1;
     }
 
-    # Módulos JS versionados por despliegue (/v/<versión>/js/...): la URL cambia en
-    # cada despliegue, así que pueden cachearse para siempre.
-    location ~ ^/v/[^/]+/(js/.+)$ {
+    # Módulos JS versionados por despliegue (/v/<versión>/js/... y /v/<versión>/manual/js/...):
+    # la URL cambia en cada despliegue, así que pueden cachearse para siempre.
+    location ~ ^/v/[^/]+/((?:manual/)?js/.+)$ {
         alias /usr/share/nginx/html/$1;
         add_header Cache-Control "public, max-age=31536000, immutable";
     }

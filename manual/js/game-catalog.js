@@ -17,13 +17,8 @@ import { generateGodotEnemySprites } from '../../js/graphics/sprites/GodotEnemyS
 import { getEnemyPose, drawAnimatedEnemy, notifyEnemyAttack, getMotionStyle } from '../../js/graphics/renderers/EnemyAnimator.js';
 import { enemiesData } from './enemies-data.js';
 
-// Valores del servidor (calima-online-server/src/config/balance.js)
-const WEAPON_BONUS = { SWORD: 5, SWORD_IRON: 10, BOW: 4, BOW_ELVEN: 8, AXE: 3, AXE_IRON: 5, PICKAXE: 2, PICKAXE_IRON: 4 };
-const ARMOR_REDUCTION = {
-    SHIELD: 5, SHIELD_IRON: 10, ARMOR_LEATHER: 8, ARMOR_PLATE: 15, ARMOR_PLATE_GOLD: 20, ROBE_MAGE: 3,
-    HELMET_LEATHER: 4, HELMET_FULL: 7, HELMET_GOLD: 10, HOOD_MAGE: 2
-};
-const SPELL_PER_LEVEL = { MAGIC_ARROW: 3, FIREBALL: 3, LIGHTNING: 3 };
+// Cifras que aplica el servidor en el juego online (copia de calima-online-server/src/config/balance.js)
+import { ARMOR_REDUCTION, SPELL_BALANCE, weaponBonus } from './server-data.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => Number(n).toLocaleString('es-ES');
@@ -62,24 +57,38 @@ const ITEM_GROUPS = [
     { title: '🪵 Recursos y pesca', tag: ['tag-consumable', 'Recurso'], test: i => i.type === 'resource' || i.id.startsWith('FISH') },
 ];
 
+const EQUIP_SLOTS = ['shield', 'body', 'head'];
+
 function itemCard(item, tag, shops) {
     const lines = [];
-    const online = WEAPON_BONUS[item.id] !== undefined || ARMOR_REDUCTION[item.id] !== undefined;
-    if (WEAPON_BONUS[item.id] !== undefined) lines.push(stat('Daño extra', `+${WEAPON_BONUS[item.id]}`));
-    else if (item.damage) lines.push(stat('Daño', `+${item.damage}`));
+    // Solo cifras del servidor: las de ItemTypes.js (damage/defense) son del modo local y no se aplican online
+    const isWeapon = item.type === 'weapon' || item.type === 'tool';
+    const isArmor = EQUIP_SLOTS.includes(item.slot);
+    if (isWeapon) {
+        const bonus = weaponBonus(item.id);
+        lines.push(stat('Daño extra online', bonus ? `+${bonus}` : 'Ninguno'));
+    }
+    if (isArmor) {
+        const red = ARMOR_REDUCTION[item.id] || 0;
+        lines.push(stat('Reduce daño online', red ? `${red}%` : 'Nada'));
+    }
     if (item.range) lines.push(stat('Alcance', `${item.range} casillas`));
-    if (item.defense && !ARMOR_REDUCTION[item.id]) lines.push(stat('Defensa', `+${item.defense}`));
-    if (ARMOR_REDUCTION[item.id]) lines.push(stat('Reduce daño', `${ARMOR_REDUCTION[item.id]}%`));
     if (item.spellKey && SPELLS[item.spellKey]) lines.push(stat('Enseña', SPELLS[item.spellKey].name));
     if (item.stackable) lines.push(stat('Se apila hasta', fmt(item.maxStack)));
     const shop = shops[item.id];
     lines.push(stat('Precio', shop ? `${fmt(shop[0].price)} oro` : 'No se vende'));
     if (shop) lines.push(stat('Lo vende', [...new Set(shop.map(s => s.npc))].join(', ')));
+    // Las descripciones del web llevan cifras locales ("+15 defensa"): se quitan en armas y armaduras
+    let desc = item.description;
+    if (isWeapon || isArmor) {
+        desc = desc.replace(/\s*\([^)]*\d[^)]*\)/g, '').trim();
+        if (/^[+-]?\d/.test(desc)) desc = '';
+    }
     return `<div class="card" data-item="${esc(item.id)}">
         <div class="card-title">${iconImg(getItemIconURL(item.id), item.name)}<span>${esc(item.name)}</span></div>
         <span class="tag ${tag[0]}">${esc(tag[1])}</span>
         ${lines.join('')}
-        ${online && /\+\d/.test(item.description) ? '' : `<div class="description">${esc(item.description)}</div>`}
+        ${desc ? `<div class="description">${esc(desc)}</div>` : ''}
     </div>`;
 }
 
@@ -104,19 +113,24 @@ const SPELL_GROUPS = [
 ];
 
 function spellCard(key, spell, tag, books, shops) {
-    const lines = [stat('Maná', spell.manaRequired)];
+    const sb = SPELL_BALANCE[key];
+    const lines = [stat('Maná', sb?.mana ?? spell.manaRequired)];
     if (spell.minSkillRequired) lines.push(stat('Magia mínima', spell.minSkillRequired));
     if (spell.damage) {
-        const per = SPELL_PER_LEVEL[key];
+        const d = sb?.min !== undefined ? sb : spell.damage;
+        const per = sb?.perLevel;
         const tick = spell.damage.ticks ? ` × ${spell.damage.ticks} golpes` : '';
-        lines.push(stat('Daño', `${spell.damage.min}-${spell.damage.max}${per ? ` +${per}/nivel` : ''}${tick}`));
+        lines.push(stat('Daño', `${d.min}-${d.max}${per ? ` +${per}/nivel` : ''}${tick}`));
     }
     if (spell.healing) {
-        lines.push(stat('Cura', `${spell.healing.min}-${spell.healing.max}${spell.healing.perLevel ? ` +${spell.healing.perLevel}/nivel` : ''}`));
+        const [hmin, hmax] = sb?.heal || [spell.healing.min, spell.healing.max];
+        const hper = sb?.healPerLevel ?? spell.healing.perLevel;
+        lines.push(stat('Cura', `${hmin}-${hmax}${hper ? ` +${hper}/nivel` : ''}`));
     }
     if (spell.range) lines.push(stat('Alcance', `${spell.range} casillas`));
     if (spell.duration) lines.push(stat('Duración', secs(spell.duration)));
-    if (spell.cooldown) lines.push(stat('Enfriamiento', secs(spell.cooldown)));
+    const cd = sb?.cooldown !== undefined ? sb.cooldown * 1000 : spell.cooldown;
+    if (cd) lines.push(stat('Enfriamiento', secs(cd)));
     if (spell.words) lines.push(stat('Palabras', spell.words));
     const book = books[key];
     if (book) {
