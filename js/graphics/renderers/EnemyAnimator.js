@@ -23,7 +23,7 @@ const MOTION_BY_LOOK = {
     bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover',
     slime: 'blob',
     spider: 'scuttle',
-    wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop'
+    wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', monoloco: 'gallop'
 };
 
 export function getMotionStyle(look) {

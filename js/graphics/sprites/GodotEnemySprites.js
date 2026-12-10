@@ -30,7 +30,7 @@ const PERSON_SCALE = {
     goblin: 0.72, orc: 1.05, troll: 1.18, cave_troll: 1.12, mountain_troll: 1.2,
     mountain_giant: 1.3, ancient_guardian: 1.12, demon: 1.05,
 };
-export const CREATURE_LOOKS = ['wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'elemental', 'cave_golem', 'skeleton'];
+export const CREATURE_LOOKS = ['wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton'];
 /** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
 export const BIG_LOOKS = { great_dragon: 2.4, lion: 1.4 };
 
@@ -203,6 +203,28 @@ export function drawCreature(ctx, lk) {
             r(18, 17, 3, 4, '#000'); r(23, 17, 3, 4, '#000');
             r(18, 17, 1, 1, '#fff'); r(23, 17, 1, 1, '#fff');
             break;
+        case 'monoloco': {
+            // Mono verde menta de brazos en aro (agarra sus propios pies) y cara blanca sonriente
+            c = '#7fb3a3';
+            const dk = darken(c, 0.2), face = '#efe9d6';
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            line(12, 13, 6, 15, c, 3.5); line(6, 15, 5, 23, c, 3.5); line(5, 23, 11, 27, c, 3.5);
+            line(20, 13, 26, 15, c, 3.5); line(26, 15, 27, 23, c, 3.5); line(27, 23, 21, 27, c, 3.5);
+            poly([[12, 12], [20, 12], [19, 24], [13, 24]], c);
+            r(13, 23, 2.5, 6, dk); r(16.5, 23, 2.5, 6, dk);
+            r(11.5, 28, 4, 2.5, dk); r(16.5, 28, 4, 2.5, dk);
+            r(9.5, 26, 4, 2, darken(c, 0.1)); r(18.5, 26, 4, 2, darken(c, 0.1));
+            circle(10.8, 7.5, 1.8, dk); circle(21.2, 7.5, 1.8, dk);
+            circle(16, 6.5, 5.2, c);
+            circle(16, 7.6, 4.3, face); r(12, 6.5, 8, 2, face);
+            r(13.2, 5, 2, 2.4, '#000'); r(17.2, 4.6, 2.4, 2.8, '#000');
+            r(13.5, 5.3, 0.8, 0.8, '#fff'); r(17.6, 4.9, 0.9, 0.9, '#fff');
+            line(15.2, 8.4, 16, 9, '#000', 0.7); line(16, 9, 16.8, 8.4, '#000', 0.7);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.arc(16, 9.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+            break;
+        }
         case 'lion':
             c = '#c8902e';
             poly([[4, 16], [-4, 10], [-3, 13], [3, 18]], darken(c, 0.2));
@@ -280,7 +302,7 @@ export function paintEnemy(ctx, w, h, lk) {
 export const GODOT_ENEMY_TYPES = [
     'goblin', 'skeleton', 'bandit', 'orc', 'troll', 'dragon', 'elemental', 'slime', 'wolf', 'spider',
     'bear', 'mountain_goat', 'cave_golem', 'ancient_guardian', 'mountain_troll', 'bat', 'cave_troll',
-    'mountain_giant', 'demon', 'lion', 'great_dragon',
+    'mountain_giant', 'demon', 'lion', 'great_dragon', 'monoloco',
 ];
 
 /** Sprites de todos los enemigos con aspecto Godot: { goblin: canvas, ... , enemy: genérico } */

@@ -48,3 +48,4 @@ assert(colorsOf('dragon').has('#b0302a'));
 assert(CREATURE_LOOKS.includes('spider') && PERSON_COLORS.orc);
 
 console.log('✅ godotEnemies: OK');
+assert(GODOT_ENEMY_TYPES.includes('monoloco') && CREATURE_LOOKS.includes('monoloco'), 'Monoloco tiene dibujo');

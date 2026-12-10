@@ -79,6 +79,7 @@ export function getEnemySprite(enemyType) {
         case 'dragon': return sprites.dragon || sprites.enemy;
         case 'great_dragon': return sprites.great_dragon || sprites.dragon || sprites.enemy;
         case 'lion': return sprites.lion || sprites.enemy;
+        case 'monoloco': return sprites.monoloco || sprites.enemy;
         case 'elemental': return sprites.elemental || sprites.enemy;
         case 'demon': return sprites.demon || sprites.enemy;
         

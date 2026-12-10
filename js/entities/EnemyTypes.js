@@ -146,6 +146,16 @@ export const ENEMY_STATS = {
         expReward: 400
     },
 
+    // Monoloco: mono chiflado del Bosque Oscuro (Este), rápido y escurridizo
+    monoloco: {
+        hp: 75,
+        moveDelay: 320,
+        attackDelay: 900,
+        damage: { min: 10, max: 17 },
+        goldDrop: { min: 35, max: 70 },
+        expReward: 140
+    },
+
     // ===== ISLA DEL DRAGÓN (solo en barca) =====
     lion: {
         hp: 260,
