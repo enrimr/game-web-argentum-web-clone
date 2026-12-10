@@ -7,6 +7,7 @@ import { itemSprites, npcSprites, enemySprites } from './sprite-generator.js';
 import { mapData, zoneCategories, zoneColors } from './map-data.js';
 import { classData, classCategories, beginnersClasses, advancedClasses } from './class-data.js';
 import { skillsData, skillCategories, probabilityTable, expRequirements } from './skills-data.js';
+import { renderGameCatalog } from './game-catalog.js';
 import { weaponsData, armorsData, helmetsData, consumablesData, spellBooksData, resourcesData, npcsData, itemCategories } from './items-data.js';
 
 // Mapeo de emojis a sprites
@@ -355,6 +356,11 @@ function createWorldMap() {
 
 // Inicialización cuando carga el DOM
 export function initializeManual() {
+    try {
+        renderGameCatalog();
+    } catch (err) {
+        console.error('No se pudo generar el catálogo del juego:', err);
+    }
     initializeSprites();
     insertMinimaps();
     createWorldMap();

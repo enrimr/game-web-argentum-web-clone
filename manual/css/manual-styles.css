@@ -286,10 +286,34 @@ footer {
     h1 { font-size: 2em; }
     h2 { font-size: 1.6em; }
     .grid { grid-template-columns: 1fr; }
-    nav ul { flex-direction: column; }
+    /* En móvil el índice ocupaba media pantalla al quedarse fijo: una fila deslizable */
+    nav { top: 0; padding: 8px; border-radius: 0 0 8px 8px; }
+    nav ul { flex-wrap: nowrap; overflow-x: auto; gap: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    nav li { flex: 0 0 auto; }
+    nav a { display: block; padding: 6px 12px; white-space: nowrap; }
+    .grid.enemy-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
     .minimap-preview { 
         float: none; 
         margin: 10px auto;
         display: block;
     }
 }
+
+/* Catálogo generado con los iconos y sprites del juego */
+.section-note { margin-bottom: 20px; line-height: 1.6; color: #e0e0e0; }
+.loading { color: #9aa; font-style: italic; }
+.game-icon {
+    width: 32px; height: 32px; flex: 0 0 32px;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    background: rgba(0, 0, 0, 0.35); border: 1px solid #c9a227; border-radius: 4px;
+    margin-right: 8px; padding: 2px; box-sizing: content-box;
+}
+.enemy-stage {
+    display: block; width: 100%; max-width: 264px; height: auto; aspect-ratio: 132 / 76;
+    margin: 0 auto 10px; image-rendering: pixelated;
+    background: radial-gradient(ellipse at 50% 80%, rgba(83, 168, 182, 0.18), rgba(0, 0, 0, 0.35));
+    border: 1px solid rgba(201, 162, 39, 0.6); border-radius: 6px;
+}
+.enemy-card.boss { border-color: #c62828; box-shadow: 0 0 12px rgba(198, 40, 40, 0.45); }
+section { scroll-margin-top: 130px; }
+@media (max-width: 768px) { section { scroll-margin-top: 60px; } }

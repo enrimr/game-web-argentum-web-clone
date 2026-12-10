@@ -16,6 +16,7 @@
         <nav>
             <ul>
                 <li><a href="#introduccion">📖 Introducción</a></li>
+                <li><a href="#novedades">🆕 Novedades</a></li>
                 <li><a href="#clases">🎭 Clases</a></li>
                 <li><a href="#habilidades">🎯 Habilidades</a></li>
                 <li><a href="#recursos">🌲 Recursos</a></li>
@@ -39,6 +40,25 @@
                     <li>✨ <strong>Magia:</strong> Aprende poderosos hechizos de ataque, curación y mejora</li>
                     <li>🏪 <strong>Comercio:</strong> Negocia con diversos NPCs para obtener equipo</li>
                     <li>⚙️ <strong>Progresión:</strong> Mejora tu personaje con armaduras, armas y habilidades</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- NOVEDADES -->
+        <section id="novedades">
+            <h2>🆕 Novedades y estado actual</h2>
+            <div class="intro">
+                <p>Calima Online se juega <strong>online</strong>: el servidor guarda tu personaje, reparte los monstruos por el mundo y decide combates, oro y experiencia. Puedes jugar desde el <strong>navegador</strong> (ordenador o móvil) o con el <strong>cliente Godot</strong>; ambos ven el mismo mundo, los mismos monstruos y el mismo estilo visual.</p>
+                <ul>
+                    <li>🧭 <strong>Primeros pasos:</strong> al empezar tienes una misión guiada (camina 10 casillas, saluda en el chat, derrota una criatura, usa una poción y caza 3 más). Cada paso da oro y experiencia.</li>
+                    <li>🎒 <strong>Equipo inicial por clase:</strong> cada clase empieza con su arma y equipo puestos (p. ej. el guerrero con espada, escudo y 5 pociones rojas; el trabajador con hacha, pico y caña).</li>
+                    <li>⚖️ <strong>Equilibrio nuevo:</strong> las armas suman daño, las armaduras reducen un % del daño recibido y los monstruos, la experiencia y los precios están ajustados por zona.</li>
+                    <li>🎨 <strong>Estilo pixel-art "cozy":</strong> mapas, árboles, casas, minas, objetos y hechizos con iconos pixel-art (los mismos que verás en este manual).</li>
+                    <li>👹 <strong>Monstruos animados:</strong> se deslizan entre casillas, miran hacia donde van, respiran, se lanzan al atacar y destellan al recibir daño.</li>
+                    <li>📱 <strong>Móvil:</strong> joystick deslizable, botones Atacar / Acción / Disparar, barra de 4 objetos y 3 hechizos con botón de Meditar, chat compacto, minimapa y menú con mapa del mundo, hechizos, misiones y estadísticas. Funciona en vertical y en horizontal.</li>
+                    <li>💬 <strong>Chat:</strong> abre el chat con Enter (o el botón de chat en móvil) para hablar con los jugadores cercanos.</li>
+                    <li>🗺️ <strong>Mundo reconstruido:</strong> mapas conectados por portales, cuevas, mazmorras y zonas nuevas: Playa de las Caracolas, Ruinas del Desierto y Cráter Ardiente.</li>
+                    <li>🛡️ <strong>Facciones y guardias:</strong> el servidor valida el cambio de facción (nivel 5, 500 oro y sin criminalidad para Ciudadano/Armada); tocar a un guardia lo ataca.</li>
                 </ul>
             </div>
         </section>
@@ -526,377 +546,22 @@
         <!-- ITEMS -->
         <section id="items">
             <h2>🎒 Items y Equipamiento</h2>
-            
-            <h3>⚔️ Armas</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">⚔️</span><span>Espada</span></div>
-                    <span class="tag tag-weapon">Arma</span>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">+15</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">500 oro</span></div>
-                    <div class="description">Espada básica para combate cuerpo a cuerpo.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🗡️</span><span>Espada de Hierro</span></div>
-                    <span class="tag tag-weapon">Arma</span>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">+25</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">1,000 oro</span></div>
-                    <div class="description">Espada mejorada de hierro forjado. Mayor daño en combate.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏹</span><span>Arco</span></div>
-                    <span class="tag tag-weapon">Arma a Distancia</span>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">+12</span></div>
-                    <div class="stat-line"><span class="stat-label">Rango:</span><span class="stat-value">8 casillas</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">600 oro</span></div>
-                    <div class="description">Arco básico para combate a distancia. Requiere flechas.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏹</span><span>Arco Élfico</span></div>
-                    <span class="tag tag-weapon">Arma a Distancia</span>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">+18</span></div>
-                    <div class="stat-line"><span class="stat-label">Rango:</span><span class="stat-value">10 casillas</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">1,500 oro</span></div>
-                    <div class="description">Arco élfico de alta calidad con mayor alcance y daño.</div>
-                </div>
-            </div>
-
-            <h3>🛡️ Armaduras</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🛡️</span><span>Escudo</span></div>
-                    <span class="tag tag-armor">Escudo</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+10</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">400 oro</span></div>
-                    <div class="description">Escudo básico de madera reforzada.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🔰</span><span>Escudo de Hierro</span></div>
-                    <span class="tag tag-armor">Escudo</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+20</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">800 oro</span></div>
-                    <div class="description">Escudo de hierro forjado con mayor protección.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🦺</span><span>Armadura de Cuero</span></div>
-                    <span class="tag tag-armor">Armadura Corporal</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+15</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">800 oro</span></div>
-                    <div class="description">Armadura ligera de cuero curtido.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🛡️</span><span>Armadura de Placas</span></div>
-                    <span class="tag tag-armor">Armadura Corporal</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+30</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">1,500 oro</span></div>
-                    <div class="description">Armadura pesada de placas metálicas.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">✨</span><span>Armadura Dorada</span></div>
-                    <span class="tag tag-armor">Armadura Corporal</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+40</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">3,000 oro</span></div>
-                    <div class="description">Armadura élite de placas doradas, máxima protección.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">👘</span><span>Túnica de Mago</span></div>
-                    <span class="tag tag-armor">Armadura Corporal</span>
-                    <span class="tag tag-spell">Mágico</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+5</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">+20</span></div>
-                    <div class="description">Túnica mágica que aumenta el mana máximo.</div>
-                </div>
-            </div>
-
-            <h3>🪖 Cascos</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🪖</span><span>Casco de Cuero</span></div>
-                    <span class="tag tag-armor">Casco</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+8</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">400 oro</span></div>
-                    <div class="description">Casco ligero de cuero para protección básica.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">⛑️</span><span>Casco Completo</span></div>
-                    <span class="tag tag-armor">Casco</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+15</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">750 oro</span></div>
-                    <div class="description">Casco pesado de metal con protección completa.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">👑</span><span>Casco Dorado</span></div>
-                    <span class="tag tag-armor">Casco</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+20</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">1,500 oro</span></div>
-                    <div class="description">Casco élite dorado de máxima protección.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧙</span><span>Capucha Mágica</span></div>
-                    <span class="tag tag-armor">Casco</span>
-                    <span class="tag tag-spell">Mágico</span>
-                    <div class="stat-line"><span class="stat-label">Defensa:</span><span class="stat-value">+3</span></div>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">+10</span></div>
-                    <div class="description">Capucha de mago que aumenta el mana máximo.</div>
-                </div>
-            </div>
-
-            <h3>🧪 Pociones y Consumibles</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧪</span><span>Poción Roja</span></div>
-                    <span class="tag tag-consumable">Consumible</span>
-                    <span class="tag tag-heal">Curación</span>
-                    <div class="stat-line"><span class="stat-label">Efecto:</span><span class="stat-value">Restaura 50 HP</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">100 oro</span></div>
-                    <div class="description">Poción de curación que restaura puntos de vida. Apilable hasta 100.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">💧</span><span>Poción Azul</span></div>
-                    <span class="tag tag-consumable">Consumible</span>
-                    <span class="tag tag-spell">Mana</span>
-                    <div class="stat-line"><span class="stat-label">Efecto:</span><span class="stat-value">Restaura 30 Mana</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">80 oro</span></div>
-                    <div class="description">Poción mágica que restaura puntos de mana. Apilable hasta 100.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🍀</span><span>Poción Verde</span></div>
-                    <span class="tag tag-consumable">Consumible</span>
-                    <span class="tag tag-heal">Antídoto</span>
-                    <div class="stat-line"><span class="stat-label">Efecto:</span><span class="stat-value">Cura veneno</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">50 oro</span></div>
-                    <div class="description">Antídoto que cura el envenenamiento. Apilable hasta 100.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🏹</span><span>Flechas</span></div>
-                    <span class="tag tag-consumable">Munición</span>
-                    <div class="stat-line"><span class="stat-label">Uso:</span><span class="stat-value">Arcos</span></div>
-                    <div class="stat-line"><span class="stat-label">Precio:</span><span class="stat-value">5 oro c/u</span></div>
-                    <div class="description">Munición necesaria para usar arcos. Apilable hasta 500.</div>
-                </div>
-            </div>
-
-            <h3>📖 Libros de Hechizos</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">📖</span><span>Libro: Flecha Mágica</span></div>
-                    <span class="tag tag-spell">Libro de Hechizo</span>
-                    <div class="description">Te enseña el hechizo "Flecha Mágica" permanentemente.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">📕</span><span>Libro: Bola de Fuego</span></div>
-                    <span class="tag tag-spell">Libro de Hechizo</span>
-                    <div class="description">Te enseña el hechizo "Bola de Fuego" permanentemente.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">📗</span><span>Libro: Curar Heridas</span></div>
-                    <span class="tag tag-spell">Libro de Hechizo</span>
-                    <div class="description">Te enseña el hechizo "Curar Heridas" permanentemente.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">📘</span><span>Libro: Paralizar</span></div>
-                    <span class="tag tag-spell">Libro de Hechizo</span>
-                    <div class="description">Te enseña el hechizo "Paralizar" permanentemente.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">📙</span><span>Libro: Fuerza</span></div>
-                    <span class="tag tag-spell">Libro de Hechizo</span>
-                    <div class="description">Te enseña el hechizo "Fuerza" permanentemente.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">📜</span><span>Pergamino: Relámpago</span></div>
-                    <span class="tag tag-spell">Pergamino</span>
-                    <span class="tag tag-consumable">Un uso</span>
-                    <div class="description">Lanza el hechizo "Relámpago" una vez y se consume.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧾</span><span>Pergamino: Envenenar</span></div>
-                    <span class="tag tag-spell">Pergamino</span>
-                    <span class="tag tag-consumable">Un uso</span>
-                    <div class="description">Lanza el hechizo "Envenenar" una vez y se consume.</div>
-                </div>
-            </div>
+            <p class="section-note">Los iconos, nombres, estadísticas y precios se leen directamente del juego, así que siempre coinciden con lo que ves en el inventario y en las tiendas. En el modo online el servidor aplica el <strong>bonus de daño</strong> del arma y la <strong>reducción de daño</strong> de cada pieza de armadura (se suman hasta un máximo del 45%).</p>
+            <div id="catalog-items"><p class="loading">Cargando objetos…</p></div>
         </section>
 
         <!-- ENEMIGOS -->
         <section id="enemigos">
             <h2>👹 Criaturas y Enemigos</h2>
-            
-            <h3>Enemigos Básicos (Nivel 1-10)</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Criatura</th>
-                        <th>HP</th>
-                        <th>Daño</th>
-                        <th>Oro</th>
-                        <th>EXP</th>
-                        <th>Velocidad</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>🦇 Murciélago</td><td>15</td><td>1-4</td><td>3-8</td><td>8</td><td>Rápido</td></tr>
-                    <tr><td>🟢 Slime</td><td>20</td><td>2-6</td><td>5-12</td><td>15</td><td>Lento</td></tr>
-                    <tr><td>🏴‍☠️ Bandido</td><td>20</td><td>3-8</td><td>15-25</td><td>25</td><td>Lento</td></tr>
-                    <tr><td>💀 Esqueleto</td><td>25</td><td>4-9</td><td>8-18</td><td>35</td><td>Normal</td></tr>
-                    <tr><td>🕷️ Araña</td><td>28</td><td>4-9</td><td>8-16</td><td>30</td><td>Rápido</td></tr>
-                    <tr><td>👺 Goblin</td><td>30</td><td>5-10</td><td>10-20</td><td>40</td><td>Normal</td></tr>
-                    <tr><td>🐺 Lobo</td><td>35</td><td>6-12</td><td>12-25</td><td>45</td><td>Rápido</td></tr>
-                </tbody>
-            </table>
-
-            <h3>Enemigos Intermedios (Nivel 11-25)</h3>
-            <table>
-                <thead>
-                    <tr><th>Criatura</th><th>HP</th><th>Daño</th><th>Oro</th><th>EXP</th><th>Velocidad</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>🐐 Cabra Montesa</td><td>45</td><td>9-16</td><td>18-32</td><td>65</td><td>Rápido</td></tr>
-                    <tr><td>🐷 Orco</td><td>50</td><td>8-15</td><td>20-40</td><td>80</td><td>Rápido</td></tr>
-                    <tr><td>🔮 Elemental</td><td>60</td><td>12-20</td><td>25-45</td><td>100</td><td>Normal</td></tr>
-                    <tr><td>😈 Demonio</td><td>80</td><td>18-28</td><td>30-60</td><td>150</td><td>Rápido</td></tr>
-                    <tr><td>🐻 Oso</td><td>90</td><td>14-22</td><td>35-70</td><td>120</td><td>Rápido</td></tr>
-                    <tr><td>🗿 Troll de Cueva</td><td>100</td><td>12-20</td><td>25-50</td><td>140</td><td>Normal</td></tr>
-                </tbody>
-            </table>
-
-            <h3>Enemigos Avanzados (Nivel 26+)</h3>
-            <table>
-                <thead>
-                    <tr><th>Criatura</th><th>HP</th><th>Daño</th><th>Oro</th><th>EXP</th><th>Velocidad</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>👹 Troll</td><td>120</td><td>15-25</td><td>50-100</td><td>200</td><td>Rápido</td></tr>
-                    <tr><td>⛰️ Troll de Montaña</td><td>140</td><td>16-26</td><td>45-90</td><td>220</td><td>Normal</td></tr>
-                    <tr><td>🗿 Gólem de Cueva</td><td>150</td><td>18-28</td><td>40-80</td><td>250</td><td>Normal</td></tr>
-                    <tr><td>🛡️ Guardián Ancestral</td><td>180</td><td>22-32</td><td>60-120</td><td>350</td><td>Normal</td></tr>
-                    <tr><td>🐉 Dragón</td><td>200</td><td>20-35</td><td>100-200</td><td>500</td><td>Muy Rápido</td></tr>
-                    <tr><td>⛰️ Gigante de Montaña</td><td>220</td><td>25-38</td><td>80-150</td><td>400</td><td>Muy Rápido</td></tr>
-                </tbody>
-            </table>
+            <p class="section-note">Estos son los monstruos del mundo online, con los valores del servidor y el mismo dibujo y animación que en el juego: respiran en reposo, caminan, galopan, saltan o vuelan según la criatura, se lanzan al atacar y destellan al recibir un golpe. Ordenados por nivel; cada zona está pensada para un nivel de personaje parecido al del monstruo.</p>
+            <div id="catalog-enemies"><p class="loading">Cargando criaturas…</p></div>
         </section>
 
         <!-- MAGIAS -->
         <section id="magias">
             <h2>✨ Sistema de Magia</h2>
-            
-            <h3>🔥 Hechizos Ofensivos</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🔮</span><span>Flecha Mágica</span></div>
-                    <span class="tag tag-damage">Daño</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">10</span></div>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">8-15</span></div>
-                    <div class="stat-line"><span class="stat-label">Rango:</span><span class="stat-value">5 casillas</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">2 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">FUEG FLAM</span></div>
-                    <div class="description">Lanza un proyectil mágico que causa daño a un enemigo. Hechizo básico de combate.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">🔥</span><span>Bola de Fuego</span></div>
-                    <span class="tag tag-damage">Daño</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">20</span></div>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">15-25</span></div>
-                    <div class="stat-line"><span class="stat-label">Rango:</span><span class="stat-value">4 casillas</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">3 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">EN FLAMUS</span></div>
-                    <div class="description">Lanza una bola de fuego que causa daño moderado. Requiere nivel 15 de magia.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">⚡</span><span>Relámpago</span></div>
-                    <span class="tag tag-damage">Daño</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">35</span></div>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">25-40</span></div>
-                    <div class="stat-line"><span class="stat-label">Rango:</span><span class="stat-value">6 casillas</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">4 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">RELAMP XEN</span></div>
-                    <div class="description">Invoca un relámpago devastador. Requiere nivel 25 de magia.</div>
-                </div>
-            </div>
-
-            <h3>💚 Hechizos de Curación</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">💚</span><span>Curar Heridas</span></div>
-                    <span class="tag tag-heal">Curación</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">15</span></div>
-                    <div class="stat-line"><span class="stat-label">Curación:</span><span class="stat-value">15-25 HP</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">3 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">SANCTIS</span></div>
-                    <div class="description">Restaura puntos de vida del objetivo. Puedes usarlo en ti mismo o en aliados.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">💉</span><span>Antídoto</span></div>
-                    <span class="tag tag-heal">Curación</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">12</span></div>
-                    <div class="stat-line"><span class="stat-label">Efecto:</span><span class="stat-value">Cura veneno</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">5 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">NIHIL VED</span></div>
-                    <div class="description">Elimina el efecto de envenenamiento del objetivo.</div>
-                </div>
-            </div>
-
-            <h3>🔮 Hechizos de Mejora</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">💪</span><span>Fuerza</span></div>
-                    <span class="tag tag-buff">Mejora</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">18</span></div>
-                    <div class="stat-line"><span class="stat-label">Efecto:</span><span class="stat-value">+5 Daño</span></div>
-                    <div class="stat-line"><span class="stat-label">Duración:</span><span class="stat-value">30 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">15 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">FORTIS</span></div>
-                    <div class="description">Aumenta temporalmente la fuerza del objetivo.</div>
-                </div>
-            </div>
-
-            <h3>😈 Hechizos de Debilitamiento</h3>
-            <div class="grid">
-                <div class="card">
-                    <div class="card-title"><span class="icon">🧊</span><span>Paralizar</span></div>
-                    <span class="tag tag-debuff">Debilitamiento</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">25</span></div>
-                    <div class="stat-line"><span class="stat-label">Efecto:</span><span class="stat-value">Inmoviliza</span></div>
-                    <div class="stat-line"><span class="stat-label">Duración:</span><span class="stat-value">5 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">10 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">PARALIX</span></div>
-                    <div class="description">Paraliza al objetivo temporalmente, impidiendo su movimiento.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title"><span class="icon">☠️</span><span>Envenenar</span></div>
-                    <span class="tag tag-debuff">Debilitamiento</span>
-                    <div class="stat-line"><span class="stat-label">Mana:</span><span class="stat-value">22</span></div>
-                    <div class="stat-line"><span class="stat-label">Daño:</span><span class="stat-value">3-5 por tick</span></div>
-                    <div class="stat-line"><span class="stat-label">Duración:</span><span class="stat-value">10 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Enfriamiento:</span><span class="stat-value">8 segundos</span></div>
-                    <div class="stat-line"><span class="stat-label">Palabras:</span><span class="stat-value">TOXIS VEN</span></div>
-                    <div class="description">Envenena al objetivo, causando daño gradual durante varios segundos.</div>
-                </div>
-            </div>
+            <p class="section-note">Aprende un hechizo usando su libro o pergamino desde el inventario; aparecerá en tu barra de hechizos. Los hechizos de daño suman <strong>+3 por nivel</strong> del lanzador y Curar Heridas cura también <strong>+3 por nivel</strong>. Recupera maná con pociones azules o meditando.</p>
+            <div id="catalog-spells"><p class="loading">Cargando hechizos…</p></div>
         </section>
 
         <!-- NPCs -->
@@ -1161,7 +826,7 @@
 
         <footer>
             <p>🎮 <strong>Calima Online</strong> - Manual del Aventurero 🎮</p>
-            <p style="margin-top: 10px;">Versión 1.0 - Enero 2026</p>
+            <p style="margin-top: 10px;">Versión 2.0 - Diciembre 2026</p>
             <p style="margin-top: 5px; font-size: 0.9em; font-style: italic;">
                 Inspirado en Argentum Online - Un juego de rol multijugador online
             </p>
