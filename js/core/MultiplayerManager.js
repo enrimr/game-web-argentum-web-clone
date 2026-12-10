@@ -207,6 +207,7 @@ class MultiplayerManager {
 
         // Cargar inventario
         // Inventario: formato del servidor/Godot ({slot,itemId,quantity}) o el antiguo del web ({type,quantity})
+        player.hasBoat = !!characterData.hasBoat;
         if (Array.isArray(characterData.inventory) && characterData.inventory.length > 0) {
             player.inventory = inventoryFromServer(characterData.inventory, id => !!ITEM_TYPES[id]);
             console.log(`✅ Inventario cargado: ${characterData.inventory.length} items`);

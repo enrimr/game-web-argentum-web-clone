@@ -146,6 +146,24 @@ export const ENEMY_STATS = {
         expReward: 400
     },
 
+    // ===== ISLA DEL DRAGÓN (solo en barca) =====
+    lion: {
+        hp: 260,
+        moveDelay: 350,
+        attackDelay: 900,
+        damage: { min: 28, max: 42 },
+        goldDrop: { min: 120, max: 220 },
+        expReward: 700
+    },
+    great_dragon: {
+        hp: 1500,
+        moveDelay: 450,
+        attackDelay: 1100,
+        damage: { min: 55, max: 85 },
+        goldDrop: { min: 1500, max: 2500 },
+        expReward: 6000
+    },
+
     demon: {
         hp: 80,
         moveDelay: 550,

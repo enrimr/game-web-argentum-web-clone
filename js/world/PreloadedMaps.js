@@ -72,6 +72,7 @@ export function preloadAllMaps() {
         // ===== ZONA 4: COSTA Y DESIERTO =====
         { id: 'sunny_coast', path: 'js/world/maps/sunny_coast.json' },
         { id: 'desert_ruins', path: 'js/world/maps/desert_ruins.json' },
+        { id: 'dragon_isle', path: 'js/world/maps/dragon_isle.json' }, // solo en barca, al sur de sunny_coast
 
         // ===== MAZMORRAS =====
         { id: 'forest_cave', path: 'js/world/maps/forest_cave.json' },

@@ -1,3 +1,4 @@
+import { TILES } from '../../world/TileTypes.js';
 /**
  * EntityRenderers.js
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
@@ -30,6 +31,31 @@ const botSpritesCache = new Map();
  * @param {Object} camera - Camera position {x, y}
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  */
+/** Barca de madera: back = vela y popa (detrás del jugador), front = casco */
+function drawBoat(ctx, x, y, t, front) {
+    ctx.save();
+    if (!front) {
+        ctx.fillStyle = '#5a3a1a';
+        ctx.fillRect(x + t * 0.78, y - t * 0.35, t * 0.06, t * 0.95); // mástil
+        ctx.fillStyle = '#f3ead2';
+        ctx.beginPath();
+        ctx.moveTo(x + t * 0.84, y - t * 0.3); ctx.lineTo(x + t * 1.12, y + t * 0.4); ctx.lineTo(x + t * 0.84, y + t * 0.4);
+        ctx.closePath(); ctx.fill();
+    } else {
+        const top = y + t * 0.6, bot = y + t * 0.95;
+        ctx.fillStyle = '#7a4a22';
+        ctx.beginPath();
+        ctx.moveTo(x - t * 0.15, top); ctx.lineTo(x + t * 1.15, top);
+        ctx.lineTo(x + t * 0.95, bot); ctx.lineTo(x + t * 0.05, bot);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#a06a34';
+        ctx.fillRect(x - t * 0.12, top, t * 1.24, t * 0.08); // borda
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x - t * 0.2, bot + 1); ctx.lineTo(x + t * 1.2, bot + 1); ctx.stroke(); // espuma
+    }
+    ctx.restore();
+}
+
 export function renderPlayer(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.player) return;
@@ -39,12 +65,17 @@ export function renderPlayer(camera, ctx) {
     // Get animated player sprite based on direction and animation state
     const playerSprite = getAnimatedPlayerSprite();
 
+    // ⛵ Navegando: el jugador va dentro de una barca (casco delante de las piernas)
+    const sailing = gameState.player.hasBoat && gameState.map?.[gameState.player.y]?.[gameState.player.x] === TILES.WATER;
+    if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
+
     // Draw the base sprite
     drawOutlinedSprite(ctx, playerSprite, playerScreenPos.x, playerScreenPos.y, TILE_SIZE);
     
     // Draw equipment layers (armor, helmet, weapon, shield)
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
     renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites);
+    if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     
     // Si el jugador está meditando, mostrar el efecto de DBZ
     if (gameState.player.meditating) {

@@ -20,7 +20,7 @@ const STALE_MS = 10000;
 
 /** Estilo de movimiento por aspecto del monstruo */
 const MOTION_BY_LOOK = {
-    bat: 'hover', elemental: 'hover', dragon: 'hover',
+    bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover',
     slime: 'blob',
     spider: 'scuttle',
     wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop'

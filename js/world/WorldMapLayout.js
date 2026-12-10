@@ -2,7 +2,7 @@
 export const WORLD_MAP_LAYOUT = {
  "image": "img/world_map.png",
  "width": 792,
- "height": 1272,
+ "height": 1392,
  "maps": {
   "bandit_cave": {
    "name": "🕳️ Cueva de los Bandidos",
@@ -93,6 +93,16 @@ export const WORLD_MAP_LAYOUT = {
    "type": "desert",
    "x": 216,
    "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "dragon_isle": {
+   "name": "🐉 Isla del Dragón",
+   "description": "Isla salvaje al sur del mar: solo se llega en barca. Leones fieros y un dragón enorme. Niveles 30-40.",
+   "type": "island",
+   "x": 396,
+   "y": 1236,
    "w": 180,
    "h": 120,
    "portals": []
@@ -398,6 +408,11 @@ export const WORLD_MAP_LAYOUT = {
   ],
   [
    "desert_ruins",
+   "sunny_coast",
+   "road"
+  ],
+  [
+   "dragon_isle",
    "sunny_coast",
    "road"
   ],

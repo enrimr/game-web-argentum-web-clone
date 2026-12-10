@@ -192,7 +192,7 @@ export const ITEM_TYPES = {
         name: 'Madera',
         icon: '🪵',
         stackable: true,
-        maxStack: 100,
+        maxStack: 10000, // la barca cuesta 10000 (js/systems/Boat.js)
         sprite: 'wood',
         type: 'resource',
         description: 'Madera común para construcción'
