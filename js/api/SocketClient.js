@@ -94,6 +94,12 @@ class SocketClient {
             this.emit('player_moved', data);
         });
 
+        // Evento: Otro jugador empieza/deja de trabajar (talar, pescar...)
+        this.socket.on('player_working', (data) => {
+            if (data.socketId === this.mySocketId) return;
+            this.emit('player_working', data);
+        });
+
         // Evento: Jugador salió
         this.socket.on('player_left', (data) => {
             console.log('👋 Jugador salió:', data.socketId);
@@ -357,6 +363,15 @@ class SocketClient {
     }
 
     /** Misión de bienvenida: avisar de una acción que solo ve el cliente (p. ej. 'use_potion') */
+    /**
+     * Avisar al servidor de que empezamos/dejamos de trabajar en una profesión
+     * @param {Object|null} work - { tool, resource, dirX, dirY } o null al parar
+     */
+    sendWorkState(work) {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('work_state', work ? { active: true, ...work } : { active: false });
+    }
+
     tutorialAction(action) {
         if (!this.socket || !this.socket.connected) return;
         this.socket.emit('tutorial_action', { action });

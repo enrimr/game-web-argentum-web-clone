@@ -14,6 +14,9 @@ export class OnlinePlayer {
         this.level = data.level;
         this.appearance = data.appearance || {};
         this.equipment = data.equipment || {};
+        // Trabajo en curso (talar, pescar...): { tool, resource, dirX, dirY, startTime }
+        this.work = null;
+        this.setWork(data.work);
         this.race = data.race || 'human';
         
         // Stats para mostrar barras de vida
@@ -39,8 +42,20 @@ export class OnlinePlayer {
      * @param {number} y - Nueva posición Y
      */
     updatePosition(x, y) {
+        // Al moverse deja de trabajar
+        if (x !== this.targetX || y !== this.targetY) this.work = null;
         this.targetX = x;
         this.targetY = y;
+    }
+
+    /**
+     * Empezar/dejar de trabajar (evento player_working del servidor)
+     * @param {Object|null} work
+     */
+    setWork(work) {
+        this.work = work && work.active !== false && work.tool
+            ? { tool: work.tool, resource: work.resource || null, dirX: work.dirX || 1, dirY: work.dirY || 0, startTime: Date.now() }
+            : null;
     }
 
     /**

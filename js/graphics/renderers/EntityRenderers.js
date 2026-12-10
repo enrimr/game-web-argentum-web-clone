@@ -22,6 +22,8 @@ import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
+import { drawWorkAnimation } from './WorkAnimation.js';
+import { getLocalWork } from '../../systems/WorkState.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -80,6 +82,9 @@ export function renderPlayer(camera, ctx) {
     // Draw equipment layers (armor, helmet, weapon, shield)
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
     renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites);
+    // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
+    const work = getLocalWork();
+    if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     
     // Si el jugador está meditando, mostrar el efecto de DBZ
