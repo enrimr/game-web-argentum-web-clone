@@ -1463,7 +1463,11 @@ async function saveCharacterChanges(characterId) {
         const data = await response.json();
 
         if (data.success) {
-            showNotification('Personaje actualizado exitosamente', 'success');
+            const slotNames = { weapon: 'arma', shield: 'escudo', helmet: 'casco', armor: 'armadura', ring: 'anillo', amulet: 'amuleto' };
+            const removed = Array.isArray(data.unequipped) ? data.unequipped : [];
+            showNotification(removed.length
+                ? `Personaje actualizado. Desequipado (ya no está en el inventario): ${removed.map(u => `${slotNames[u.slot] || u.slot} ${u.itemId}`).join(', ')}`
+                : 'Personaje actualizado exitosamente', 'success');
             closeModal();
             loadCharacters();
         } else {
