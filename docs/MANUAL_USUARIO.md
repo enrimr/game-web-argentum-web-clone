@@ -241,6 +241,23 @@ Monstruos del modo online (valores del servidor; el manual web los muestra anima
 | 32 | **León Fiero** | 950 | 18-30 | 1800 | 260 | Isla del Dragón (solo en barca) |
 | 40 | 👑 **Gran Dragón Ancestral** (jefe) | 4000 | 30-50 | 12000 | 2500 | Isla del Dragón (solo en barca) |
 
+#### **Criaturas salvajes**
+Fauna propia de cada mapa (valores de `js/entities/EnemyTypes.js`; el nivel es el de la zona):
+
+| Nivel | Criatura | Vida | Golpe | Exp | Oro | Dónde |
+|---|---|---|---|---|---|---|
+| 1-5 | Slime | 20 | 2-6 | 15 | 5-12 | Campos de Entrenamiento, Linde del Bosque, Sendero del Norte, Playa de las Caracolas |
+| 6-14 | Murciélago | 15 | 1-4 | 8 | 3-8 | Cueva de los Bandidos, Cueva de las Arañas, Cripta Olvidada |
+| 10-15 | Oso Pardo | 90 | 14-22 | 120 | 35-70 | Claro del Ermitaño, Bosque Oscuro (Norte) |
+| 13-16 | Troll de las Cavernas | 100 | 12-20 | 140 | 25-50 | Cueva de las Arañas, Cripta Olvidada |
+| 15-20 | Cabra Montesa | 45 | 9-16 | 65 | 18-32 | Paso de Montaña Inferior y Medio |
+| 17-22 | Troll | 120 | 15-25 | 200 | 50-100 | Paso de Montaña, Cráter Ardiente |
+| 21-27 | Troll de Montaña | 140 | 16-26 | 220 | 45-90 | Mazmorra y Profundidades de la Montaña |
+| 21-29 | Gigante de Montaña | 220 | 25-38 | 400 | 80-150 | Paso de Montaña Alto, Cima, Cráter Ardiente |
+| 22-27 | Gólem de Piedra | 150 | 18-28 | 250 | 40-80 | Mazmorra y Profundidades de la Montaña |
+| 27-29 | Guardián Ancestral | 180 | 22-32 | 350 | 60-120 | Profundidades de la Montaña, Cima |
+| 30 | Dragón | 200 | 20-35 | 500 | 100-200 | Cima de la Montaña |
+
 ---
 
 ## 🛒 Sistema de Comercio
