@@ -36,5 +36,14 @@ if (!serverDir) {
     for (const cls of Object.keys(manual.CLASS_START_STATS)) {
         for (const lv of [1, 10, 30]) assert.deepStrictEqual(manual.classMaxStats(cls, lv), classes.classMaxStats(cls, lv), `${cls} nv ${lv}`);
     }
+    // Cada monstruo del servidor sale en el manual con sus mismas cifras
+    const { enemiesData } = await import('../manual/js/enemies-data.js');
+    for (const [id, b] of Object.entries(balance.MONSTER_BALANCE)) {
+        const e = enemiesData.find(x => x.id === Number(id));
+        assert.ok(e, `monstruo ${id} está en el manual`);
+        const got = { level: e.level, hp: e.hp, minHit: e.minHit, maxHit: e.maxHit, defense: e.defense, evasion: e.evasion, experience: e.experience, gold: e.gold, respawn: e.respawn, boss: e.boss };
+        const want = { level: b.level, hp: b.hp, minHit: b.minHit, maxHit: b.maxHit, defense: b.defense, evasion: b.evasion, experience: b.experience, gold: b.gold, respawn: b.respawnTime / 1000, boss: !!b.boss };
+        assert.deepStrictEqual(got, want, `${e.name}: cifras iguales que el servidor`);
+    }
     console.log('manualServerData: OK (comparado con el servidor)');
 }

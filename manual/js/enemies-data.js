@@ -146,6 +146,26 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 13,
+  "name": "Monoloco",
+  "description": "Un mono verde chiflado de brazos larguísimos que salta entre los árboles del bosque oscuro",
+  "look": "monoloco",
+  "level": 13,
+  "hp": 230,
+  "minHit": 8,
+  "maxHit": 13,
+  "defense": 8,
+  "evasion": 22,
+  "experience": 210,
+  "gold": 60,
+  "respawn": 25,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🌲🌑 Bosque Oscuro (Este)"
+  ]
+ },
+ {
   "id": 7,
   "name": "Orco Guerrero",
   "description": "Un orco curtido de las montañas",
@@ -236,6 +256,46 @@ export const enemiesData = [
   "poison": 0,
   "zones": [
    "🏔️ Cima de la Montaña"
+  ]
+ },
+ {
+  "id": 11,
+  "name": "León Fiero",
+  "description": "Un león enorme y feroz que caza en la Isla del Dragón",
+  "look": "lion",
+  "level": 32,
+  "hp": 950,
+  "minHit": 18,
+  "maxHit": 30,
+  "defense": 24,
+  "evasion": 22,
+  "experience": 1800,
+  "gold": 260,
+  "respawn": 45,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🐉 Isla del Dragón"
+  ]
+ },
+ {
+  "id": 12,
+  "name": "Gran Dragón Ancestral",
+  "description": "Un dragón gigantesco que duerme en la guarida de ceniza de la isla",
+  "look": "great_dragon",
+  "level": 40,
+  "hp": 4000,
+  "minHit": 30,
+  "maxHit": 50,
+  "defense": 34,
+  "evasion": 10,
+  "experience": 12000,
+  "gold": 2500,
+  "respawn": 300,
+  "boss": true,
+  "poison": 0,
+  "zones": [
+   "🐉 Isla del Dragón"
   ]
  }
 ];
