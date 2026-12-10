@@ -2873,7 +2873,7 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     background: rgba(40, 26, 12, 0.88); color: #ffe9c2; font: 600 15px/1.1 system-ui, sans-serif;
     box-shadow: 0 4px 12px rgba(0,0,0,.4); cursor: pointer; touch-action: manipulation;
 }
-.boat-btn small { font-weight: 500; font-size: 12px; opacity: .85; }
+.boat-btn small { font-weight: 500; font-size: 12px; opacity: .85; white-space: nowrap; }
 .boat-btn--ready { border-color: #f5c04a; background: rgba(120, 72, 18, 0.92); }
 .boat-badge {
     position: fixed; left: 50%; transform: translateX(-50%);

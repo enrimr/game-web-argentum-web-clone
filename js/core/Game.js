@@ -478,7 +478,12 @@ function setupMultiplayerListeners() {
         updateUI();
     });
     socketClient.on('boat_build_failed', (data) => {
-        addChatMessage('system', `🪵 El servidor no ha aceptado la barca: necesitas ${data?.need || BOAT_WOOD_COST} de madera (tienes ${data?.have ?? 0}).`);
+        const msg = data?.reason === 'no_tool'
+            ? '🪚 El servidor no ha aceptado la barca: necesitas un Serrucho de Carpintero en el inventario.'
+            : data?.reason === 'low_skill'
+                ? `🪚 El servidor no ha aceptado la barca: necesitas Carpintería nivel ${data?.need} (tienes ${data?.have ?? 0}).`
+                : `🪵 El servidor no ha aceptado la barca: necesitas ${data?.need || BOAT_WOOD_COST} de madera (tienes ${data?.have ?? 0}).`;
+        addChatMessage('system', msg);
     });
 
     socketClient.on('movement_rejected', (data) => {

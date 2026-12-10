@@ -8,6 +8,7 @@ import { CONFIG, updateViewportTiles } from '../../config.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
+import { drawBoat, isSailingAt } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderOverheadMessages } from '../../ui/Chat.js';
@@ -268,6 +269,10 @@ function renderOnlinePlayers(camera, ctx) {
             ctx.globalAlpha = 0.5;
         }
         
+        // ⛵ Solo se puede estar en el agua con barca: se dibuja dentro de ella
+        const sailing = !isGhost && isSailingAt(player.x, player.y);
+        if (sailing) drawBoat(ctx, screenPos.x, screenPos.y, TILE_SIZE, false);
+
         // Renderizar sprite del jugador
         if (isGhost) {
             // Usar sprite de fantasma existente
@@ -335,6 +340,7 @@ function renderOnlinePlayers(camera, ctx) {
             console.warn(`Jugador ${player.username} sin datos de apariencia completos:`, { appearance: player.appearance, race: player.race });
             renderPlayerFallback(ctx, screenPos, isGhost);
         }
+        if (sailing) drawBoat(ctx, screenPos.x, screenPos.y, TILE_SIZE, true);
 
         // Restablecer alpha para el texto
         ctx.globalAlpha = 1.0;
