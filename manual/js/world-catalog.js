@@ -174,7 +174,7 @@ function fillNPCLocations(container, npcSprites, maps) {
 
 // ── Mapas ──────────────────────────────────────────────────────────────────
 
-const MAP_TYPES = { city: '🏘️ Ciudad', town: '🏘️ Ciudad', forest: '🌲 Bosque', field: '🌾 Campo', dungeon: '🕳️ Cueva / mazmorra', mountain: '⛰️ Montaña', desert: '🏜️ Desierto', beach: '🏖️ Costa', volcanic: '🌋 Volcán' };
+const MAP_TYPES = { city: '🏘️ Ciudad', town: '🏘️ Ciudad', forest: '🌲 Bosque', field: '🌾 Campo', dungeon: '🕳️ Cueva / mazmorra', mountain: '⛰️ Montaña', desert: '🏜️ Desierto', beach: '🏖️ Costa', volcanic: '🌋 Volcán', island: '🏝️ Isla' };
 
 function renderMaps(container) {
     const L = WORLD_MAP_LAYOUT;

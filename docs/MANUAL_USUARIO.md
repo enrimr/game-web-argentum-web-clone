@@ -223,14 +223,23 @@ Cada clase tiene modificadores que afectan qué tan rápido aprende cada habilid
 4. Disparo automático si tienes línea de visión
 
 ### **Enemigos**
-- **Goblin**: Débil, principiantes
-- **Skeleton**: Medio, no-muertos
-- **Bandit**: Medio, ladrones
-- **Elemental**: Medio, mágicos
-- **Orc**: Fuerte, guerreros
-- **Troll**: Muy fuerte, tanques
-- **Demon**: Élite, peligrosos
-- **Dragon**: Jefe, extremadamente peligroso
+Monstruos del modo online (valores del servidor; el manual web los muestra animados):
+
+| Nivel | Enemigo | Vida | Golpe | Exp | Oro | Dónde |
+|---|---|---|---|---|---|---|
+| 1 | Goblin | 60 | 4-7 | 20 | 18 | Campos de Entrenamiento, Linde del Bosque |
+| 2 | Lobo Salvaje | 60 | 5-9 | 28 | 22 | Campos, Linde del Bosque, Playa de las Caracolas |
+| 3 | Araña Gigante (venenosa) | 90 | 5-8 | 40 | 30 | Sendero del Norte, Cueva de los Bandidos |
+| 6 | Goblin Bandido | 140 | 5-9 | 75 | 40 | Bosque y Cueva de los Bandidos |
+| 9 | Lobo Sombrío | 170 | 7-11 | 120 | 50 | Bosque Oscuro |
+| 12 | Araña de Cueva (venenosa) | 240 | 7-12 | 180 | 65 | Bosque Oscuro, Cueva de las Arañas |
+| 13 | **Monoloco** (esquiva mucho) | 230 | 8-13 | 210 | 60 | Bosque Oscuro (Este) |
+| 16 | Orco Guerrero | 290 | 9-15 | 280 | 70 | Bosque Oscuro (Norte), Cripta, Paso de Montaña, Cráter |
+| 20 | Huargo de Montaña | 390 | 9-15 | 400 | 80 | Paso de Montaña, Mazmorra, Cima, Cráter |
+| 24 | Tejedora Abisal (venenosa) | 440 | 11-19 | 560 | 95 | Mazmorra y Profundidades de la Montaña, Cima |
+| 28 | 👑 Señor de la Guerra Orco (jefe) | 870 | 14-24 | 2500 | 300 | Cima de la Montaña |
+| 32 | **León Fiero** | 950 | 18-30 | 1800 | 260 | Isla del Dragón (solo en barca) |
+| 40 | 👑 **Gran Dragón Ancestral** (jefe) | 4000 | 30-50 | 12000 | 2500 | Isla del Dragón (solo en barca) |
 
 ---
 
