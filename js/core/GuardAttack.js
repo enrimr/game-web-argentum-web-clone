@@ -9,6 +9,7 @@
  */
 import { gameState } from '../state.js';
 import { addChatMessage } from '../ui/UI.js';
+import { inputHint } from '../ui/inputHints.js';
 import { isServerGuard, serverGuardId } from '../systems/MagicSystem.js';
 import socketClient from '../api/SocketClient.js';
 
@@ -37,7 +38,7 @@ export function attackGuardFromClick(guard, opts = {}) {
     if ((player.criminalStatus || 0) < CITIZEN_THRESHOLD && warnedGuard !== guard) {
         warnedGuard = guard;
         addChatMessage('system', `⚠️ ADVERTENCIA: Atacar a ${guard.name || 'un guardia'} te convertirá en criminal! Toca de nuevo para confirmar.`);
-        addChatMessage('system', '💬 Para hablar con el guardia, míralo y usa el botón de acción (ESPACIO).');
+        addChatMessage('system', `💬 Para hablar con el guardia, míralo y usa ${inputHint('el botón de acción (ESPACIO)', 'el botón ACCIÓN')}.`);
         return 'warned';
     }
 

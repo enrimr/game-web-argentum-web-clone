@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { addCriminalPoints, reduceCriminalPoints, isCriminal, getCriminalStatusText } from './Factions.js';
 import { addChatMessage } from '../ui/UI.js';
+import { inputHint } from '../ui/inputHints.js';
 
 // Configuración del sistema
 const CRIMINALITY_CONFIG = {
@@ -50,7 +51,7 @@ export function handlePlayerAttackOnBot(attacker, target) {
     // Si atacas a un ciudadano por primera vez, mostrar advertencia
     if (!targetIsCriminal && !attackWarningShown && attacker.criminalStatus < CRIMINALITY_CONFIG.CITIZEN_THRESHOLD) {
         addChatMessage('system', `⚠️ ADVERTENCIA: Atacar a ${target.name} te convertirá en criminal!`);
-        addChatMessage('system', `⚠️ Los guardias te atacarán. Presiona ESPACIO de nuevo para confirmar.`);
+        addChatMessage('system', `⚠️ Los guardias te atacarán. ${inputHint('Presiona ESPACIO de nuevo', 'Vuelve a atacar')} para confirmar.`);
         attackWarningShown = true;
         return false; // Bloquear primer ataque
     }
