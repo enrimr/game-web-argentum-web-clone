@@ -37,6 +37,7 @@ function initAdminDashboard() {
     // Event listeners
     document.getElementById('loginForm').addEventListener('submit', handleLogin);
     document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+    document.getElementById('logoutBtnMobile')?.addEventListener('click', handleLogout);
     document.getElementById('refreshBtn').addEventListener('click', refreshCurrentSection);
 
     // Navegación
@@ -187,6 +188,8 @@ function navigateToSection(section) {
     // Mostrar sección seleccionada
     document.getElementById(`${section}Section`).classList.add('active');
 
+    window.scrollTo(0, 0);
+
     // Actualizar título
     const titles = {
         stats: '📊 Estadísticas del Servidor',
@@ -334,10 +337,10 @@ function displayUsers(users) {
 
     tbody.innerHTML = users.map(user => `
         <tr>
-            <td><strong>${user.username}</strong></td>
-            <td>${user.email}</td>
-            <td><span class="badge badge-${user.role}">${user.role}</span></td>
-            <td>
+            <td class="cell-title" data-label="Usuario"><strong>${user.username}</strong></td>
+            <td data-label="Email" class="cell-wrap">${user.email}</td>
+            <td data-label="Rol"><span class="badge badge-${user.role}">${user.role}</span></td>
+            <td data-label="Estado">
                 ${user.isBanned 
                     ? '<span class="badge badge-banned">Baneado</span>' 
                     : user.isActive 
@@ -345,8 +348,8 @@ function displayUsers(users) {
                         : '<span class="badge badge-inactive">Inactivo</span>'
                 }
             </td>
-            <td>${user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('es-ES') : 'Nunca'}</td>
-            <td>
+            <td data-label="Último login">${user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('es-ES') : 'Nunca'}</td>
+            <td class="cell-actions">
                 <button class="btn btn-sm btn-primary" onclick="viewUserCharacters('${user._id}', '${user.username}')" title="Ver personajes">👁️</button>
                 <button class="btn btn-sm btn-warning" onclick="editUser('${user._id}')">✏️</button>
                 ${!user.isBanned 
@@ -422,7 +425,7 @@ function updateCharacterFilterBanner() {
         if (!existingBanner) {
             existingBanner = document.createElement('div');
             existingBanner.id = 'characterFilterBanner';
-            existingBanner.style.cssText = 'background: #667eea; color: white; padding: 12px 20px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;';
+            existingBanner.className = 'filter-banner';
             
             const toolbar = document.querySelector('#charactersSection .section-toolbar');
             toolbar.parentNode.insertBefore(existingBanner, toolbar.nextSibling);
@@ -462,12 +465,12 @@ function displayCharacters(characters) {
 
     tbody.innerHTML = characters.map(char => `
         <tr>
-            <td><strong>${char.name}</strong></td>
-            <td>${char.class}</td>
-            <td>${char.stats.level}</td>
-            <td>${char.stats.hp}/${char.stats.maxHp}</td>
-            <td>${char.stats.gold.toLocaleString()} 💰</td>
-            <td>
+            <td class="cell-title" data-label="Nombre"><strong>${char.name}</strong></td>
+            <td data-label="Clase">${char.class}</td>
+            <td data-label="Nivel">${char.stats.level}</td>
+            <td data-label="HP">${char.stats.hp}/${char.stats.maxHp}</td>
+            <td data-label="Oro">${char.stats.gold.toLocaleString()} 💰</td>
+            <td data-label="Estado">
                 ${char.state.isOnline 
                     ? '<span class="badge badge-online">Online</span>' 
                     : char.stats.hp === 0 
@@ -475,7 +478,7 @@ function displayCharacters(characters) {
                         : '<span class="badge badge-offline">Offline</span>'
                 }
             </td>
-            <td>
+            <td class="cell-actions">
                 <button class="btn btn-sm btn-primary" onclick="viewCharacter('${char._id}')">👁️</button>
                 <button class="btn btn-sm btn-warning" onclick="editCharacter('${char._id}')">✏️</button>
             </td>
