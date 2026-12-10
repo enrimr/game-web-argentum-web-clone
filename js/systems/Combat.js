@@ -14,6 +14,7 @@ import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { isWalkable } from '../world/MapGenerator.js';
 import { addExp } from './Experience.js';
 import { audioManager } from './AudioManager.js';
+import { notifyEnemyAttack } from '../graphics/renderers/EnemyAnimator.js';
 
 /**
  * Handle player attack interaction
@@ -45,6 +46,7 @@ export function playerAttack(enemy) {
  * @param {Object} enemy - Enemy attacking
  */
 export function enemyAttack(enemy) {
+    if (gameState.player) notifyEnemyAttack(enemy, gameState.player.x, gameState.player.y);
     // Play enemy attack sound
     const enemySoundKey = audioManager.getEnemySound(enemy.type);
     audioManager.play(enemySoundKey, 'enemies');

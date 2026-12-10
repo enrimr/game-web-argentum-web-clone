@@ -31,6 +31,7 @@ import { isPlayerAlive } from '../systems/Combat.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { initMouseControls } from './MouseControls.js';
+import { notifyEnemyAttack } from '../graphics/renderers/EnemyAnimator.js';
 import { initDebugPanel } from '../ui/DebugPanel.js';
 import { preloadAllMaps, getPreloadedMap } from '../world/PreloadedMaps.js';
 import { syncMapsFromServer } from '../world/MapSync.js';
@@ -920,7 +921,11 @@ function setupMultiplayerListeners() {
     // Cuando vemos acción de combate de un NPC
     socketClient.on('npc_combat_action', (data) => {
         console.log('⚔️ EVENTO npc_combat_action recibido:', data);
-        // Mostrar efecto visual de combate si está en la pantalla
+        // Embestida del monstruo hacia su objetivo
+        const target = data.targetSocketId === socketClient.socket?.id
+            ? gameState.player
+            : gameState.onlinePlayers?.get(data.targetSocketId);
+        if (target && data.instanceId !== undefined) notifyEnemyAttack(data.instanceId, target.x, target.y);
     });
 
     // Guardias (los mueve el servidor; NPC.update aplica las posiciones)
@@ -1007,6 +1012,9 @@ function setupMultiplayerListeners() {
         console.log('⚠️ EVENTO npc_attacked_player recibido:', data);
         
         addChatMessage('combat', `⚠️ ${data.npcName} te ataca y te causa ${data.damage} de daño!`);
+        if (gameState.player && data.instanceId !== undefined) {
+            notifyEnemyAttack(data.instanceId, gameState.player.x, gameState.player.y);
+        }
         
         // Actualizar HP del jugador local
         if (gameState.player) {

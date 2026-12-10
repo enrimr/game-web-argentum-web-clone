@@ -20,6 +20,7 @@ import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/E
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
+import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -210,6 +211,7 @@ function drawParalyzedEffect(screenPos, ctx) {
 export function renderEnemies(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.enemies) return;
+    const now = Date.now();
     
     for (const enemy of gameState.enemies) {
         // Si estamos dentro de un edificio, solo mostrar enemigos dentro del mismo
@@ -218,12 +220,14 @@ export function renderEnemies(camera, ctx) {
         }
         
         if (isInViewport(enemy.x, enemy.y, camera)) {
-            const screenPos = worldToScreen(enemy.x, enemy.y);
+            // Pose animada: desplazamiento suave, paso, respiración y golpes
+            const pose = getEnemyPose(enemy, enemy.x, enemy.y, enemy.hp, now, enemy.type);
+            const screenPos = worldToScreen(pose.x, pose.y);
 
             // Choose sprite based on enemy type
             const enemySprite = getEnemySprite(enemy.type);
 
-            drawOutlinedSprite(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE);
+            drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose);
 
             // Draw enemy health bar
             renderHealthBar(screenPos.x, screenPos.y, enemy.hp, enemy.maxHp, ctx);
@@ -385,6 +389,7 @@ export function renderSyncedNPCs(camera, ctx) {
     
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.enemies) return;
+    const now = Date.now();
     
     for (const [instanceId, npc] of gameState.syncedNPCs) {
         // Solo renderizar si está en el mismo mapa y vivo
@@ -398,11 +403,12 @@ export function renderSyncedNPCs(camera, ctx) {
         }
         
         if (isInViewport(npc.x, npc.y, camera)) {
-            const screenPos = worldToScreen(npc.x, npc.y);
-            
             // Dibujo elegido por el servidor (campo look), igual que en Godot
             const look = getMonsterLook(npc);
             const enemyType = look === 'priest' ? null : look;
+
+            const pose = getEnemyPose(instanceId, npc.x, npc.y, npc.hp, now, look);
+            const screenPos = worldToScreen(pose.x, pose.y);
 
             // Si es un NPC no hostil (como sacerdote), usar sprite de NPC
             if (npc.behavior && !npc.behavior.hostile) {
@@ -415,7 +421,7 @@ export function renderSyncedNPCs(camera, ctx) {
                 // Usar sprite de enemigo
                 const enemySprite = getEnemySprite(enemyType);
                 if (enemySprite) {
-                    drawOutlinedSprite(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE);
+                    drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose);
                 }
             }
             
