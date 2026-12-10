@@ -3,6 +3,9 @@
  * Panel de administración completo
  */
 
+import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
+import { SPELLS } from '../../js/systems/SpellTypes.js';
+
 // Configuración
 // Usar la URL de la API desde las variables de entorno
 const API_URL = window.ENV?.API_URL || 'http://localhost:3000/api';
@@ -1200,6 +1203,14 @@ function showEditCharacterModal(char) {
                 <small style="color: #718096;">0-49: Ciudadano 😇 | 50-99: Criminal 😈 | 100+: Asesino 💀</small>
             </div>
 
+            <!-- Inventario -->
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎒 Inventario</h3>
+            <div id="adminInventoryEditor"></div>
+
+            <!-- Hechizos -->
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">📜 Hechizos</h3>
+            <div id="adminSpellsEditor"></div>
+
             <div class="modal-actions" style="margin-top: 25px;">
                 <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
@@ -1237,12 +1248,162 @@ function showEditCharacterModal(char) {
         });
     });
 
+    initInventorySpellEditor(char);
+
     document.getElementById('editCharacterForm').addEventListener('submit', (e) => {
         e.preventDefault();
         saveCharacterChanges(char._id);
     });
 
     showModal();
+}
+
+/* ---------- Editor de inventario y hechizos ---------- */
+const MAX_INVENTORY_SLOTS = 20;
+const MAX_SPELL_SLOTS = 10;
+const ITEM_TYPE_LABELS = {
+    weapon: 'Armas', armor: 'Armaduras', ammunition: 'Munición', consumable: 'Consumibles',
+    resource: 'Recursos', tool: 'Herramientas', spell: 'Libros de hechizos'
+};
+const adminEdit = { inventory: [], spells: [] };
+
+function escapeHtml(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function itemLabel(itemId) {
+    const it = ITEM_TYPES[itemId];
+    return it ? `${it.icon || ''} ${it.name}` : `❓ ${itemId}`;
+}
+
+function spellLabel(spellId) {
+    const sp = SPELLS[spellId];
+    return sp ? `${sp.icon || ''} ${sp.name}` : `❓ ${spellId}`;
+}
+
+function initInventorySpellEditor(char) {
+    adminEdit.inventory = (Array.isArray(char.inventory) ? char.inventory : [])
+        .filter(i => i && i.itemId)
+        .map(i => ({ slot: Number(i.slot) || 0, itemId: String(i.itemId), quantity: Math.max(1, Number(i.quantity) || 1) }))
+        .sort((a, b) => a.slot - b.slot);
+    adminEdit.spells = (Array.isArray(char.spells) ? char.spells : [])
+        .slice().sort((a, b) => (a?.slot || 0) - (b?.slot || 0))
+        .map(s => String(typeof s === 'string' ? s : s?.spellId || ''))
+        .filter((id, i, arr) => id && arr.indexOf(id) === i);
+    renderInventoryEditor();
+    renderSpellsEditor();
+}
+
+const rowStyle = 'display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px; background:#f7fafc;';
+const inputStyle = 'padding:6px; border-radius:6px; border:2px solid #e2e8f0;';
+
+function renderInventoryEditor() {
+    const box = document.getElementById('adminInventoryEditor');
+    if (!box) return;
+    const inv = adminEdit.inventory;
+    const full = inv.length >= MAX_INVENTORY_SLOTS;
+    const groups = {};
+    for (const [id, it] of Object.entries(ITEM_TYPES)) (groups[it.type || 'otros'] ||= []).push([id, it]);
+    const options = Object.entries(groups).map(([type, items]) => `
+        <optgroup label="${escapeHtml(ITEM_TYPE_LABELS[type] || type)}">
+            ${items.map(([id, it]) => `<option value="${id}">${escapeHtml(`${it.icon || ''} ${it.name}`)}</option>`).join('')}
+        </optgroup>`).join('');
+
+    box.innerHTML = `
+        <small style="color:#718096; display:block; margin-bottom:6px;" data-testid="inv-count">${inv.length}/${MAX_INVENTORY_SLOTS} huecos ocupados</small>
+        ${inv.length === 0 ? '<p style="color:#a0aec0; margin:4px 0 8px;">Inventario vacío</p>' : ''}
+        ${inv.map((i, idx) => `
+            <div class="admin-inv-row" style="${rowStyle}">
+                <span style="color:#a0aec0; min-width:24px;">#${i.slot}</span>
+                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(i.itemId)}">${escapeHtml(itemLabel(i.itemId))}</span>
+                <input type="number" min="1" value="${i.quantity}" data-inv-qty="${idx}" aria-label="Cantidad" style="${inputStyle} width:80px;">
+                <button type="button" class="btn btn-sm btn-danger" data-inv-del="${idx}" title="Quitar">🗑️</button>
+            </div>`).join('')}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <select id="adminAddItem" style="${inputStyle} flex:1; min-width:160px;" ${full ? 'disabled' : ''}>${options}</select>
+            <input type="number" id="adminAddItemQty" min="1" value="1" aria-label="Cantidad a añadir" style="${inputStyle} width:80px;" ${full ? 'disabled' : ''}>
+            <button type="button" class="btn btn-sm btn-success" id="adminAddItemBtn" ${full ? 'disabled' : ''}>➕ Añadir objeto</button>
+        </div>
+        ${inv.length ? '<button type="button" class="btn btn-sm btn-secondary" id="adminClearInv" style="margin-top:8px;">Vaciar inventario</button>' : ''}
+    `;
+
+    box.querySelectorAll('[data-inv-qty]').forEach(input => input.addEventListener('change', e => {
+        const item = adminEdit.inventory[+e.target.dataset.invQty];
+        item.quantity = Math.max(1, parseInt(e.target.value) || 1);
+        e.target.value = item.quantity;
+    }));
+    box.querySelectorAll('[data-inv-del]').forEach(btn => btn.addEventListener('click', e => {
+        adminEdit.inventory.splice(+e.currentTarget.dataset.invDel, 1);
+        renderInventoryEditor();
+    }));
+    box.querySelector('#adminAddItemBtn')?.addEventListener('click', () => {
+        const itemId = box.querySelector('#adminAddItem').value;
+        const quantity = Math.max(1, parseInt(box.querySelector('#adminAddItemQty').value) || 1);
+        const def = ITEM_TYPES[itemId];
+        const existing = def?.stackable && adminEdit.inventory.find(i => i.itemId === itemId);
+        if (existing) {
+            existing.quantity += quantity;
+        } else {
+            if (adminEdit.inventory.length >= MAX_INVENTORY_SLOTS) return showNotification('Inventario lleno', 'error');
+            const used = new Set(adminEdit.inventory.map(i => i.slot));
+            let slot = 1;
+            while (used.has(slot)) slot++;
+            adminEdit.inventory.push({ slot, itemId, quantity: def?.stackable ? quantity : 1 });
+            adminEdit.inventory.sort((a, b) => a.slot - b.slot);
+        }
+        renderInventoryEditor();
+        const sel = document.getElementById('adminAddItem');
+        if (sel) sel.value = itemId;
+    });
+    box.querySelector('#adminClearInv')?.addEventListener('click', () => {
+        adminEdit.inventory = [];
+        renderInventoryEditor();
+    });
+}
+
+function renderSpellsEditor() {
+    const box = document.getElementById('adminSpellsEditor');
+    if (!box) return;
+    const spells = adminEdit.spells;
+    const available = Object.entries(SPELLS).filter(([id]) => !spells.includes(id));
+    const canAdd = available.length > 0 && spells.length < MAX_SPELL_SLOTS;
+
+    box.innerHTML = `
+        <small style="color:#718096; display:block; margin-bottom:6px;">${spells.length}/${MAX_SPELL_SLOTS} hechizos</small>
+        ${spells.length === 0 ? '<p style="color:#a0aec0; margin:4px 0 8px;">No conoce hechizos</p>' : ''}
+        ${spells.map((id, idx) => `
+            <div class="admin-spell-row" style="${rowStyle}">
+                <span style="color:#a0aec0; min-width:24px;">#${idx + 1}</span>
+                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(id)}">${escapeHtml(spellLabel(id))}</span>
+                <button type="button" class="btn btn-sm btn-danger" data-spell-del="${idx}" title="Quitar">🗑️</button>
+            </div>`).join('')}
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <select id="adminAddSpell" style="${inputStyle} flex:1; min-width:160px;" ${canAdd ? '' : 'disabled'}>
+                ${available.length
+                    ? available.map(([id, sp]) => `<option value="${id}">${escapeHtml(`${sp.icon || ''} ${sp.name}`)}</option>`).join('')
+                    : '<option>Ya conoce todos los hechizos</option>'}
+            </select>
+            <button type="button" class="btn btn-sm btn-success" id="adminAddSpellBtn" ${canAdd ? '' : 'disabled'}>➕ Añadir hechizo</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="adminAddAllSpells" ${canAdd ? '' : 'disabled'}>Añadir todos</button>
+        </div>
+    `;
+
+    box.querySelectorAll('[data-spell-del]').forEach(btn => btn.addEventListener('click', e => {
+        adminEdit.spells.splice(+e.currentTarget.dataset.spellDel, 1);
+        renderSpellsEditor();
+    }));
+    box.querySelector('#adminAddSpellBtn')?.addEventListener('click', () => {
+        const id = box.querySelector('#adminAddSpell').value;
+        if (SPELLS[id] && !adminEdit.spells.includes(id) && adminEdit.spells.length < MAX_SPELL_SLOTS) adminEdit.spells.push(id);
+        renderSpellsEditor();
+    });
+    box.querySelector('#adminAddAllSpells')?.addEventListener('click', () => {
+        for (const id of Object.keys(SPELLS)) {
+            if (adminEdit.spells.length >= MAX_SPELL_SLOTS) break;
+            if (!adminEdit.spells.includes(id)) adminEdit.spells.push(id);
+        }
+        renderSpellsEditor();
+    });
 }
 
 /**
@@ -1279,7 +1440,9 @@ async function saveCharacterChanges(characterId) {
         state: {
             isAlive: document.getElementById('editIsAlive').checked
         },
-        criminalStatus: parseInt(document.getElementById('editCriminalStatus').value)
+        criminalStatus: parseInt(document.getElementById('editCriminalStatus').value),
+        inventory: adminEdit.inventory.map(i => ({ slot: i.slot, itemId: i.itemId, quantity: i.quantity })),
+        spells: adminEdit.spells.map((spellId, i) => ({ spellId, slot: i + 1 }))
     };
 
     // Ajustar HP si isAlive es false
