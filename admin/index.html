@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a202c">
     <title>Admin Dashboard - Calima Online</title>
     <link rel="stylesheet" href="/admin/css/admin.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/resources/images/favicon/favicon-32x32-admin.png">
@@ -47,34 +48,40 @@
                 <a href="#" class="nav-item active" data-section="stats">
                     <span class="nav-icon">📊</span>
                     <span class="nav-text">Estadísticas</span>
+                    <span class="nav-short">Resumen</span>
                 </a>
                 <a href="#" class="nav-item" data-section="users">
                     <span class="nav-icon">👥</span>
                     <span class="nav-text">Usuarios</span>
+                    <span class="nav-short">Usuarios</span>
                 </a>
                 <a href="#" class="nav-item" data-section="characters">
                     <span class="nav-icon">⚔️</span>
                     <span class="nav-text">Personajes</span>
+                    <span class="nav-short">Personajes</span>
                 </a>
                 <a href="#" class="nav-item" data-section="online">
                     <span class="nav-icon">🟢</span>
                     <span class="nav-text">Jugadores Online</span>
+                    <span class="nav-short">Online</span>
                 </a>
                 <a href="#" class="nav-item" data-section="npcs">
                     <span class="nav-icon">🎭</span>
                     <span class="nav-text">NPCs Activos</span>
+                    <span class="nav-short">NPCs</span>
                 </a>
                 <a href="#" class="nav-item" data-section="maintenance">
                     <span class="nav-icon">🔧</span>
                     <span class="nav-text">Mantenimiento</span>
+                    <span class="nav-short">Ajustes</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
-                <button id="logoutBtn" class="btn btn-secondary btn-block">
-                    🚪 Cerrar Sesión
+                <button id="logoutBtn" class="btn btn-secondary btn-block" aria-label="Cerrar sesión">
+                    🚪 <span class="btn-label">Cerrar Sesión</span>
                 </button>
-                <a href="../" class="btn btn-link btn-block">
-                    🎮 Ir al Juego
+                <a href="/" class="btn btn-link btn-block" aria-label="Ir al juego">
+                    🎮 <span class="btn-label">Ir al Juego</span>
                 </a>
             </div>
         </div>
@@ -85,8 +92,8 @@
             <div class="content-header">
                 <h1 id="sectionTitle">📊 Estadísticas del Servidor</h1>
                 <div class="header-actions">
-                    <button id="refreshBtn" class="btn btn-sm btn-primary">
-                        🔄 Actualizar
+                    <button id="refreshBtn" class="btn btn-sm btn-primary" aria-label="Actualizar">
+                        🔄 <span class="btn-label">Actualizar</span>
                     </button>
                 </div>
             </div>
@@ -259,7 +266,7 @@
                     </div>
 
                     <!-- Log de acciones -->
-                    <div style="background: #1a202c; border-radius: 10px; padding: 15px; margin-bottom: 25px;">
+                    <div class="maint-log-card" style="background: #1a202c; border-radius: 10px; padding: 15px; margin-bottom: 25px;">
                         <h3 style="color: #68d391; margin-bottom: 10px; font-size: 14px;">📋 Log de Acciones</h3>
                         <div id="maintenanceLog" style="font-family: monospace; font-size: 12px; color: #a0aec0; max-height: 150px; overflow-y: auto; line-height: 1.8;">
                             <span style="color: #4a5568;">Esperando acciones...</span>
