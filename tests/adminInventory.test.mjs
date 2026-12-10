@@ -15,4 +15,5 @@ for (const id of [...Object.keys(ITEM_TYPES), ...Object.keys(SPELLS)]) assert.ma
 // El modal tiene los editores y el guardado envía inventario y hechizos
 assert.ok(src.includes('id="adminInventoryEditor"') && src.includes('id="adminSpellsEditor"'));
 assert.ok(/inventory: adminEdit\.inventory\.map/.test(src) && /spells: adminEdit\.spells\.map/.test(src));
+assert.ok(src.includes('data.unequipped'), 'avisa de lo desequipado al quitarlo del inventario');
 console.log('✅ adminInventory.test.mjs OK');
