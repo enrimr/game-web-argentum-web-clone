@@ -57,6 +57,11 @@ export function boatRequirements(player = gameState.player) {
     return { ok: tool && level >= BOAT_MIN_CARPENTRY && wood >= BOAT_WOOD_COST, tool, level, wood };
 }
 
+/** El botón "Construir barca" solo se ofrece junto al agua y si se cumplen TODOS los requisitos */
+export function shouldOfferBoatBuild(player = gameState.player) {
+    return !!player && !hasBoat() && isNearWater() && boatRequirements(player).ok;
+}
+
 export function countWood(inventory = gameState.player?.inventory) {
     return (inventory || []).reduce((n, it) => n + (it?.type === 'WOOD' ? Number(it.quantity) || 0 : 0), 0);
 }
