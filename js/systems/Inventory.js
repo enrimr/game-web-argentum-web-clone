@@ -75,12 +75,16 @@ export function toggleEquipItem(slotIndex) {
 
     // Herramientas de construcción (serrucho): se usan, no se equipan
     if (itemDef.use === 'carpentry') {
-        Promise.all([import('./Boat.js'), import('./Skills.js')]).then(([boat, skills]) => {
-            boat.carveWood({
+        Promise.all([import('./Boat.js'), import('./Skills.js'), import('./WorkState.js')]).then(([boat, skills, work]) => {
+            const result = boat.carveWood({
                 gainSkill: skills.gainSkillExperience,
                 addItem: addItemToInventory,
                 notify: msg => addChatMessage('system', msg)
             });
+            // Animación corta de serrar si ha trabajado la madera
+            if (result === 'carved' || result === 'level_up') {
+                work.startWork({ tool: 'CARPENTER_SAW', resource: 'wood' }, 1500);
+            }
             updateUI();
         });
         return;

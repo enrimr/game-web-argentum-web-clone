@@ -14,6 +14,9 @@ import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRendere
 import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
+import { drawWorkAnimation } from './WorkAnimation.js';
+import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
+import { equipmentFromServer } from '../../systems/CharacterFormat.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -325,10 +328,13 @@ function renderOnlinePlayers(camera, ctx) {
                 // Dibujar sprite del jugador
                 drawOutlinedSprite(ctx, playerSprites.player, screenPos.x, screenPos.y, TILE_SIZE);
                 
-                // TODO: Renderizar equipamiento sobre el jugador
-                // if (player.equipment) {
-                //     renderPlayerEquipment(ctx, screenPos, player.equipment);
-                // }
+                // Equipamiento visible (armadura, casco, arma, escudo)
+                if (player.equipment) {
+                    const equipped = equipmentFromServer(player.equipment);
+                    renderEquipmentLayers(ctx, screenPos, getPlayerVisualEquipment({ equipped }), sprites);
+                }
+                // 🪓 Trabajando: herramienta en la mano con animación
+                if (player.work) drawWorkAnimation(ctx, screenPos, TILE_SIZE, player.work);
             } catch (error) {
                 console.warn(`Error generando sprite personalizado para ${player.username}, usando fallback:`, error);
                 console.warn('Datos del jugador:', { appearance: player.appearance, race: player.race, class: player.class });

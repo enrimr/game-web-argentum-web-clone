@@ -11,6 +11,7 @@ import { addItemToInventory } from './Inventory.js';
 import { SKILLS, calculateSuccessChance, gainSkillExperience, calculateSkillExpRequired } from './Skills.js';
 import { getSkillModifier } from './Classes.js';
 import { audioManager } from './AudioManager.js';
+import { startWork, stopWork } from './WorkState.js';
 
 /**
  * Configuración de tipos de recursos recolectables
@@ -222,6 +223,9 @@ export function attemptGathering(resourceObject) {
     // Calcular tiempo de trabajo basado en nivel de skill
     const workTime = calculateWorkTime(resourceType.baseWorkTime, skillLevel);
 
+    // Herramienta visible en la mano y animación periódica (también para otros jugadores)
+    startWork({ tool: equippedWeapon, resource: resourceType.id, targetX: resourceObject.x, targetY: resourceObject.y });
+
     addChatMessage('system', `${resourceType.actionSound} Comenzaste a ${resourceType.actionVerb} el ${resourceType.name}...`);
 
     // Configurar intervalos para intentos continuos
@@ -363,6 +367,7 @@ export function cancelGathering(silent = false) {
         }
         
         gatheringState.isGathering = false;
+        stopWork();
         gatheringState.currentResource = null;
         gatheringState.startTime = 0;
         gatheringState.targetObject = null;
