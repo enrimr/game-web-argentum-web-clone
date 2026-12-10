@@ -53,6 +53,29 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 14,
+  "name": "Slime",
+  "description": "Una masa gelatinosa y saltarina, el primer rival de cualquier aventurero",
+  "look": "slime",
+  "level": 2,
+  "hp": 50,
+  "minHit": 4,
+  "maxHit": 7,
+  "defense": 1,
+  "evasion": 3,
+  "experience": 15,
+  "gold": 12,
+  "respawn": 15,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🏞️ Campos de Entrenamiento",
+   "🌲 Linde del Bosque",
+   "🌲 Sendero del Norte",
+   "🏖️ Playa de las Caracolas"
+  ]
+ },
+ {
   "id": 2,
   "name": "Araña Gigante",
   "description": "Una araña venenosa de gran tamaño",
@@ -98,6 +121,28 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 15,
+  "name": "Murciélago",
+  "description": "Revolotea en cuevas y criptas; muerde poco pero es muy rápido",
+  "look": "bat",
+  "level": 7,
+  "hp": 110,
+  "minHit": 5,
+  "maxHit": 8,
+  "defense": 4,
+  "evasion": 18,
+  "experience": 70,
+  "gold": 30,
+  "respawn": 20,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🕳️ Cueva de los Bandidos",
+   "🕳️ Cueva de las Arañas",
+   "⚰️ Cripta Olvidada"
+  ]
+ },
+ {
   "id": 5,
   "name": "Lobo Sombrío",
   "description": "Un lobo enorme del bosque oscuro",
@@ -118,6 +163,27 @@ export const enemiesData = [
    "🌲🌑 Claro del Ermitaño",
    "🌲🌑 Bosque Oscuro (Este)",
    "🕳️ Cueva de las Arañas",
+   "🌲🌑 Bosque Oscuro (Norte)"
+  ]
+ },
+ {
+  "id": 16,
+  "name": "Oso Pardo",
+  "description": "Un oso enorme que defiende su territorio en el bosque oscuro",
+  "look": "bear",
+  "level": 11,
+  "hp": 210,
+  "minHit": 8,
+  "maxHit": 13,
+  "defense": 10,
+  "evasion": 6,
+  "experience": 190,
+  "gold": 60,
+  "respawn": 25,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🌲🌑 Claro del Ermitaño",
    "🌲🌑 Bosque Oscuro (Norte)"
   ]
  },
@@ -166,6 +232,27 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 17,
+  "name": "Troll de las Cavernas",
+  "description": "Un troll corpulento que acecha en cuevas y criptas",
+  "look": "cave_troll",
+  "level": 14,
+  "hp": 280,
+  "minHit": 9,
+  "maxHit": 14,
+  "defense": 12,
+  "evasion": 6,
+  "experience": 250,
+  "gold": 70,
+  "respawn": 30,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🕳️ Cueva de las Arañas",
+   "⚰️ Cripta Olvidada"
+  ]
+ },
+ {
   "id": 7,
   "name": "Orco Guerrero",
   "description": "Un orco curtido de las montañas",
@@ -184,6 +271,50 @@ export const enemiesData = [
   "zones": [
    "🌲🌑 Bosque Oscuro (Norte)",
    "⚰️ Cripta Olvidada",
+   "⛰️ Paso de Montaña Inferior",
+   "⛰️ Paso de Montaña Medio",
+   "⛰️ Paso de Montaña Alto",
+   "🌋 Cráter Ardiente"
+  ]
+ },
+ {
+  "id": 18,
+  "name": "Cabra Montesa",
+  "description": "Una cabra de cuernos afilados que embiste en los pasos de montaña",
+  "look": "mountain_goat",
+  "level": 16,
+  "hp": 260,
+  "minHit": 8,
+  "maxHit": 14,
+  "defense": 10,
+  "evasion": 16,
+  "experience": 250,
+  "gold": 60,
+  "respawn": 30,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "⛰️ Paso de Montaña Inferior",
+   "⛰️ Paso de Montaña Medio"
+  ]
+ },
+ {
+  "id": 19,
+  "name": "Troll",
+  "description": "Un troll salvaje que merodea por los caminos de montaña y el volcán",
+  "look": "troll",
+  "level": 18,
+  "hp": 330,
+  "minHit": 10,
+  "maxHit": 16,
+  "defense": 15,
+  "evasion": 8,
+  "experience": 360,
+  "gold": 80,
+  "respawn": 30,
+  "boss": false,
+  "poison": 0,
+  "zones": [
    "⛰️ Paso de Montaña Inferior",
    "⛰️ Paso de Montaña Medio",
    "⛰️ Paso de Montaña Alto",
@@ -217,6 +348,49 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 20,
+  "name": "Troll de Montaña",
+  "description": "Un troll de piel pétrea que habita las mazmorras de la montaña",
+  "look": "mountain_troll",
+  "level": 22,
+  "hp": 380,
+  "minHit": 11,
+  "maxHit": 18,
+  "defense": 18,
+  "evasion": 10,
+  "experience": 480,
+  "gold": 90,
+  "respawn": 35,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🏰 Mazmorra de la Montaña",
+   "🔥 Profundidades de la Montaña"
+  ]
+ },
+ {
+  "id": 21,
+  "name": "Gigante de Montaña",
+  "description": "Un gigante que lanza golpes devastadores en las alturas",
+  "look": "mountain_giant",
+  "level": 23,
+  "hp": 370,
+  "minHit": 12,
+  "maxHit": 20,
+  "defense": 18,
+  "evasion": 8,
+  "experience": 540,
+  "gold": 100,
+  "respawn": 40,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "⛰️ Paso de Montaña Alto",
+   "🏔️ Cima de la Montaña",
+   "🌋 Cráter Ardiente"
+  ]
+ },
+ {
   "id": 9,
   "name": "Tejedora Abisal",
   "description": "Araña colosal de las mazmorras profundas",
@@ -239,6 +413,27 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 22,
+  "name": "Gólem de Piedra",
+  "description": "Un gólem de roca viva, lento pero durísimo",
+  "look": "cave_golem",
+  "level": 24,
+  "hp": 410,
+  "minHit": 11,
+  "maxHit": 18,
+  "defense": 24,
+  "evasion": 4,
+  "experience": 600,
+  "gold": 100,
+  "respawn": 35,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🏰 Mazmorra de la Montaña",
+   "🔥 Profundidades de la Montaña"
+  ]
+ },
+ {
   "id": 10,
   "name": "Señor de la Guerra Orco",
   "description": "El caudillo que custodia la cima",
@@ -252,6 +447,47 @@ export const enemiesData = [
   "experience": 2500,
   "gold": 300,
   "respawn": 60,
+  "boss": true,
+  "poison": 0,
+  "zones": [
+   "🏔️ Cima de la Montaña"
+  ]
+ },
+ {
+  "id": 23,
+  "name": "Guardián Ancestral",
+  "description": "Un antiguo guardián que protege lo más profundo de la montaña",
+  "look": "ancient_guardian",
+  "level": 28,
+  "hp": 440,
+  "minHit": 12,
+  "maxHit": 20,
+  "defense": 24,
+  "evasion": 10,
+  "experience": 800,
+  "gold": 140,
+  "respawn": 45,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🔥 Profundidades de la Montaña",
+   "🏔️ Cima de la Montaña"
+  ]
+ },
+ {
+  "id": 24,
+  "name": "Dragón",
+  "description": "Un dragón que anida en la cima de la montaña",
+  "look": "dragon",
+  "level": 30,
+  "hp": 1150,
+  "minHit": 16,
+  "maxHit": 26,
+  "defense": 28,
+  "evasion": 12,
+  "experience": 3500,
+  "gold": 450,
+  "respawn": 120,
   "boss": true,
   "poison": 0,
   "zones": [

@@ -221,6 +221,10 @@ export function generateObjects(mapType) {
 export function generateEnemies(mapType) {
     const enemies = [];
 
+    // Online, todas las criaturas (slime, murciélago, oso...) las pone el servidor como
+    // NPCs sincronizados: no se generan copias locales que cada jugador vería distintas.
+    if (gameState.isOnline) return enemies;
+
     // First check if it's a static map with defined enemies
     const staticMap = getStaticMap(mapType);
     if (staticMap && staticMap.enemies && staticMap.enemies.enabled) {

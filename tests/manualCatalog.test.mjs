@@ -18,31 +18,18 @@ for (const id of Object.keys(ITEM_TYPES)) assert.ok(resolveItemIcon(id), `${id} 
 for (const key of Object.keys(SPELLS)) assert.ok(SPELL_ICONS[key], `${key} tiene icono`);
 console.log('manualCatalog: OK');
 
-// Criaturas salvajes: todos los tipos de los mapas aparecen en el manual (servidor o fauna local)
+// Criaturas salvajes: todos los tipos de enemigo de los mapas son monstruos del servidor y salen en el manual
 {
     const fs = await import('fs');
-    const { buildWildCreatures, WILD_INFO } = await import('../manual/js/wild-creatures.js');
-    const { WORLD_MAP_LAYOUT } = await import('../js/world/WorldMapLayout.js');
     const dir = new URL('../js/world/maps/', import.meta.url);
-    const maps = {};
-    for (const id of Object.keys(WORLD_MAP_LAYOUT.maps)) {
-        const f = new URL(`${id}.json`, dir);
-        if (fs.existsSync(f)) maps[id] = JSON.parse(fs.readFileSync(f, 'utf8'));
-    }
     const allTypes = new Set();
     for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.json'))) {
         const m = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'));
         if (m.enemies?.enabled) m.enemies.types.forEach(t => allTypes.add(t.type));
     }
-    const online = enemiesData.map(e => e.look);
-    const wild = buildWildCreatures(maps, online);
-    const covered = new Set([...online, ...wild.map(w => w.look)]);
-    for (const t of allTypes) assert.ok(covered.has(t), `${t} sale en el manual`);
-    assert.ok(wild.some(w => w.look === 'slime'), 'el slime está en el manual');
-    for (const w of wild) {
-        assert.ok(WILD_INFO[w.look], `${w.look}: tiene nombre en español`);
-        assert.ok(GODOT_ENEMY_TYPES.includes(w.look), `${w.look}: dibujo existe`);
-        assert.ok(w.hp > 0 && w.maxHit >= w.minHit && w.zones.length > 0, `${w.look}: datos completos`);
-    }
-    console.log(`manualCatalog: ${wild.length} criaturas salvajes OK`);
+    const online = new Set(enemiesData.map(e => e.look));
+    for (const t of allTypes) assert.ok(online.has(t), `${t} es un monstruo del servidor y sale en el manual`);
+    assert.ok(online.has('slime'), 'el slime está en el manual');
+    console.log(`manualCatalog: ${allTypes.size} tipos de criatura de los mapas cubiertos por el servidor`);
 }
+
