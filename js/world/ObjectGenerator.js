@@ -562,24 +562,21 @@ export function generateNPCs(mapType) {
     if (staticMap && staticMap.npcs) {
         // Use static map NPC definitions
         for (const [mapIndex, npcSpawn] of staticMap.npcs.entries()) {
-            // Find walkable position near preferred location
+            // Casilla libre más cercana a la preferida (transitable y sin otro NPC),
+            // para que dos NPC nunca acaben en la misma casilla ni pegados por el ajuste.
+            const free = (tx, ty) => tx > 0 && tx < MAP_WIDTH - 1 && ty > 0 && ty < MAP_HEIGHT - 1 &&
+                isWalkable(gameState.map, tx, ty) && !npcs.some(n => n.x === tx && n.y === ty);
             let x = npcSpawn.x;
             let y = npcSpawn.y;
-
-            // Search for walkable position
-            for (let dy = -3; dy <= 3; dy++) {
-                for (let dx = -3; dx <= 3; dx++) {
-                    const testX = npcSpawn.x + dx;
-                    const testY = npcSpawn.y + dy;
-                    if (testX > 0 && testX < MAP_WIDTH - 1 &&
-                        testY > 0 && testY < MAP_HEIGHT - 1 &&
-                        isWalkable(gameState.map, testX, testY)) {
-                        x = testX;
-                        y = testY;
-                        break;
+            if (!free(x, y)) {
+                let best = null;
+                for (let dy = -4; dy <= 4; dy++) {
+                    for (let dx = -4; dx <= 4; dx++) {
+                        const d = Math.abs(dx) + Math.abs(dy);
+                        if (free(npcSpawn.x + dx, npcSpawn.y + dy) && (!best || d < best.d)) best = { x: npcSpawn.x + dx, y: npcSpawn.y + dy, d };
                     }
                 }
-                if (x !== npcSpawn.x || y !== npcSpawn.y) break;
+                if (best) { x = best.x; y = best.y; }
             }
 
             // Create NPC instance with currentMap

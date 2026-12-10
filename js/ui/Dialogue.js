@@ -53,7 +53,7 @@ export function initDialogue() {
             <div class="dialogue-speaker">NPC</div>
             <div class="dialogue-text">Texto del diálogo</div>
             <div class="dialogue-options"></div>
-            <button class="dialogue-close">Cerrar (ESC o Q)</button>
+            <button class="dialogue-close">Cerrar<span class="hint-desktop"> (ESC o Q)</span></button>
         </div>
     `;
 

@@ -90,7 +90,7 @@ export const SCENARIOS = [
             const value = await sim.page.locator('#chatInput').inputValue();
             sim.expect(value === '', 'La caja de texto no se vacía tras enviar');
             await sim.shot('enviado');
-            if (sim.mobile && /ESPACIO|tecla E|ratón/i.test(log)) sim.note('Aviso UX: los mensajes de ayuda del chat hablan de teclado/ratón también en móvil');
+            sim.expect(!sim.mobile || !/ESPACIO|Presiona E\b|ratón|WASD/i.test(log), 'En móvil, la ayuda del chat habla de teclado/ratón');
         },
     },
     {
@@ -127,6 +127,10 @@ export const SCENARIOS = [
             await sim.shot('dialogo');
             sim.expect(dlg, `Al pulsar ACCIÓN junto a ${npc.name} no se abre el diálogo`);
             sim.note(`Diálogo abierto con ${npc.name}`);
+            if (sim.mobile) {
+                const txt = await sim.page.locator('.dialogue-box').innerText();
+                sim.expect(!/\bESC\b|ESPACIO|\(.*\bQ\)/.test(txt), 'En móvil, el diálogo habla de teclas (ESC/Q/ESPACIO)');
+            }
         },
     },
     {
