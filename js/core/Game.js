@@ -8,7 +8,7 @@ import { fromServerFaction } from '../systems/Factions.js';
 import { loginScreen } from '../ui/LoginScreen.js';
 import { CONFIG } from '../config.js';
 import { isTileWalkable, TILES } from '../world/TileTypes.js';
-import { applyBoatBuilt, canSail, BOAT_WOOD_COST } from '../systems/Boat.js';
+import { applyBoatBuilt, applyBoatBuildFailed, canSail, BOAT_WOOD_COST } from '../systems/Boat.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
 import multiplayerManager from './MultiplayerManager.js';
@@ -484,6 +484,8 @@ function setupMultiplayerListeners() {
         updateUI();
     });
     socketClient.on('boat_build_failed', (data) => {
+        applyBoatBuildFailed();
+        updateUI();
         const msg = data?.reason === 'no_tool'
             ? '🪚 El servidor no ha aceptado la barca: necesitas un Serrucho de Carpintero en el inventario.'
             : data?.reason === 'low_skill'
