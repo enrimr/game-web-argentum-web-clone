@@ -1,5 +1,5 @@
 /**
- * Barca: se construye con BOAT_WOOD_COST de madera junto al agua y permite navegar
+ * Barca: se construye con BOAT_WOOD_COST de madera (en cualquier sitio) y permite navegar
  * (las casillas de agua pasan a ser transitables para el jugador). El mar al sur de la
  * Playa de las Caracolas lleva a la Isla del Dragón. Mismo coste que el servidor (src/systems/Boat.js).
  */
@@ -82,11 +82,11 @@ function consumeWood(amount) {
 /**
  * Intenta construir la barca.
  * @param {{ socket?: object, notify: (msg:string)=>void, onDone?: ()=>void }} opts
- * @returns {'already'|'not_near_water'|'no_tool'|'low_skill'|'not_enough_wood'|'pending'|'built'}
+ * Se puede construir en cualquier sitio: después basta con caminar hacia el agua para navegar.
+ * @returns {'already'|'no_tool'|'low_skill'|'not_enough_wood'|'pending'|'built'}
  */
 export function tryBuildBoat({ socket, notify, onDone } = {}) {
     if (hasBoat()) { notify('⛵ Ya tienes una barca. Camina hacia el agua para navegar.'); return 'already'; }
-    if (!isNearWater()) { notify('🌊 Tienes que estar junto al agua para construir la barca.'); return 'not_near_water'; }
     const req = boatRequirements();
     if (!req.tool) {
         notify('🪚 Necesitas un Serrucho de Carpintero en el inventario para construir la barca. Lo vende el Mercader Andrés.');

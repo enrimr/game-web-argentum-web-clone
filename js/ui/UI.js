@@ -525,6 +525,8 @@ function initInventoryListeners(selector) {
             // Right click to open context menu (desktop only)
             slotEl.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
+                // En táctil (Android lanza contextmenu al mantener) manda el long-press propio
+                if (e.pointerType === 'touch' || Date.now() - lastTouchAt < 1500) return;
                 const actualIndex = currentInventoryPage * currentSlotsPerPage + i;
                 const item = gameState.player.inventory[actualIndex];
                 if (!item) return; // No menu for empty slots
@@ -535,6 +537,7 @@ function initInventoryListeners(selector) {
             // Móvil: mantener pulsado muestra la descripción del objeto (el toque normal lo usa/equipa)
             let touchTimer;
             slotEl.addEventListener('touchstart', () => {
+                lastTouchAt = Date.now();
                 suppressNextClick = false;
                 clearTimeout(touchTimer);
                 touchTimer = setTimeout(() => {
@@ -551,6 +554,10 @@ function initInventoryListeners(selector) {
             slotEl.addEventListener('touchend', cancelLongPress);
             slotEl.addEventListener('touchmove', cancelLongPress, { passive: true });
             slotEl.addEventListener('touchcancel', cancelLongPress);
+            // Si el inventario se repinta durante el toque (p. ej. al usar el objeto), el touchend
+            // ya no llega a este slot: escuchar también en el documento para no abrir la ficha con un toque corto.
+            document.addEventListener('touchend', cancelLongPress, { passive: true, capture: true });
+            document.addEventListener('touchcancel', cancelLongPress, { passive: true, capture: true });
         }
     }
 }
@@ -628,7 +635,8 @@ function showContextMenu(e, slotIndex, item) {
 /**
  * Hide context menu
  */
-const LONG_PRESS_MS = 450;
+const LONG_PRESS_MS = 750;
+let lastTouchAt = 0;
 
 /**
  * Líneas de estadísticas de un objeto para la ficha de información

@@ -3,7 +3,7 @@ import assert from 'assert';
 import { gameState } from '../js/state.js';
 import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import {
-    CARPENTRY_RECIPES, getAvailableRecipes, getNextRecipe, maxCraftable, craftCarpentry, getRecipe
+    CARPENTRY_RECIPES, getAvailableRecipes, getMenuRecipes, getNextRecipe, maxCraftable, craftCarpentry, getRecipe
 } from '../js/systems/Carpentry.js';
 
 for (const r of CARPENTRY_RECIPES) {
@@ -19,6 +19,8 @@ p.skills = { carpentry: 1 };
 // Nivel 1: solo flechas; la siguiente es la caña
 assert.deepStrictEqual(getAvailableRecipes().map(r => r.id), ['ARROW']);
 assert.strictEqual(getNextRecipe().id, 'FISHING_ROD');
+// La ventana siempre enseña la barca (bloqueada) para que se sepa cómo conseguirla
+assert.deepStrictEqual(getMenuRecipes().map(r => r.id), ['ARROW', 'BOAT']);
 
 // Nivel 10 (personaje del servidor): incluye barca, no la caña buena
 p.skills = { carpentry: 10 };
@@ -27,6 +29,7 @@ assert.ok(ids.includes('BOW') && ids.includes('SHIELD') && ids.includes('BOAT'))
 assert.ok(!ids.includes('FISHING_ROD_GOOD'));
 p.hasBoat = true;
 assert.ok(!getAvailableRecipes().some(r => r.id === 'BOAT'), 'si ya tiene barca no se ofrece');
+assert.strictEqual(getMenuRecipes().filter(r => r.id === 'BOAT').length, 1, 'en la ventana sale una vez (como hecha)');
 
 const inv = () => p.inventory;
 const addItem = (type, qty) => {

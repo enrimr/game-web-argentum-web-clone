@@ -41,6 +41,16 @@ export function stopWork() {
     send(null);
 }
 
+/**
+ * Marca que el trabajo actual ha dado fruto (p. ej. se ha pescado algo),
+ * para mostrar el icono de captura. También se avisa a los demás jugadores.
+ */
+export function markWorkSuccess() {
+    if (!localWork) return;
+    localWork.successAt = Date.now();
+    send({ tool: localWork.tool, resource: localWork.resource, dirX: localWork.dirX, dirY: localWork.dirY, caught: true });
+}
+
 export function getLocalWork() {
     return localWork;
 }

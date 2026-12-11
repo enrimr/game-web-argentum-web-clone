@@ -53,8 +53,13 @@ export class OnlinePlayer {
      * @param {Object|null} work
      */
     setWork(work) {
+        // Aviso de captura: mantener la animación en curso y mostrar el icono
+        if (work?.caught && this.work && this.work.tool === work.tool) {
+            this.work.successAt = Date.now();
+            return;
+        }
         this.work = work && work.active !== false && work.tool
-            ? { tool: work.tool, resource: work.resource || null, dirX: work.dirX || 1, dirY: work.dirY || 0, startTime: Date.now() }
+            ? { tool: work.tool, resource: work.resource || null, dirX: work.dirX || 1, dirY: work.dirY || 0, startTime: Date.now(), successAt: work.caught ? Date.now() : null }
             : null;
     }
 

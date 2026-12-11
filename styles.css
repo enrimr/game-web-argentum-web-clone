@@ -2817,6 +2817,7 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 }
 .carpentry-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
 .carpentry-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 215, 0, 0.2); }
+.carpentry-item--locked .carpentry-info { opacity: 0.65; }
 .carpentry-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .carpentry-info small { color: #bbb; overflow-wrap: anywhere; }
 .carpentry-build {

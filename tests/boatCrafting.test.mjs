@@ -45,6 +45,9 @@ assert.strictEqual(boatRequirements().wood, BOAT_WOOD_COST - CARVE_WOOD_COST);
 p.skills.CARPENTRY = BOAT_MIN_CARPENTRY;
 p.inventory.push({ type: 'WOOD', quantity: CARVE_WOOD_COST });
 assert.ok(boatRequirements().ok);
+// Se puede construir lejos del agua
+gameState.map = [[TILES.GRASS, TILES.GRASS, TILES.GRASS, TILES.GRASS], [TILES.GRASS, TILES.GRASS, TILES.GRASS, TILES.GRASS], [TILES.GRASS, TILES.GRASS, TILES.GRASS, TILES.GRASS], [TILES.GRASS, TILES.GRASS, TILES.GRASS, TILES.WATER]];
+p.x = 0; p.y = 0;
 assert.strictEqual(tryBuildBoat({ notify }), 'built');
 assert.strictEqual(p.hasBoat, true);
 assert.ok(p.inventory.some(i => i.type === BOAT_TOOL), 'el serrucho no se gasta');
