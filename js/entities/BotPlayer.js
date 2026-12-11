@@ -7,6 +7,7 @@
 import { Character } from './Character.js';
 import { CONFIG } from '../config.js';
 import { createBotEquipment } from '../systems/EquipmentSystem.js';
+import { isGhostEntity } from '../core/Ghosts.js';
 
 // Lista de nombres aleatorios para los bots
 const BOT_NAMES = [
@@ -613,14 +614,14 @@ export class BotPlayer extends Character {
         }
         
         // Verificar colisión con jugador
-        if (x === gameState.player.x && y === gameState.player.y) {
+        if (x === gameState.player.x && y === gameState.player.y && !isGhostEntity(gameState.player)) {
             return false;
         }
         
         // Verificar colisión con otros bots
         if (gameState.bots) {
             for (const bot of gameState.bots) {
-                if (bot.id !== this.id && bot.x === x && bot.y === y && bot.currentMap === this.currentMap) {
+                if (bot.id !== this.id && bot.x === x && bot.y === y && bot.currentMap === this.currentMap && !isGhostEntity(bot)) {
                     return false;
                 }
             }

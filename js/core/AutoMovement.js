@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { isWalkable } from '../world/MapGenerator.js';
+import { isGhostEntity } from './Ghosts.js';
 import { addChatMessage } from '../ui/UI.js';
 import { toggleDoor } from '../systems/BuildingSystem.js';
 import { updatePlayerFacingTowardsTarget } from './CoordinateUtils.js';
@@ -110,7 +111,7 @@ export function updateAutoMovement(timestamp) {
 
             // Verificar que no haya un bot bloqueando el camino
             const botAtPosition = gameState.bots && gameState.bots.some(bot => 
-                bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY
+                bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY && !isGhostEntity(bot)
             );
 
             // Verificar que no haya un jugador online bloqueando el camino
@@ -118,7 +119,8 @@ export function updateAutoMovement(timestamp) {
                 Array.from(gameState.onlinePlayers.values()).some(player => 
                     player.map === gameState.currentMap && 
                     Math.round(player.x) === newX && 
-                    Math.round(player.y) === newY
+                    Math.round(player.y) === newY &&
+                    !isGhostEntity(player)
                 );
 
             // Verificar que no haya un NPC sincronizado bloqueando el camino

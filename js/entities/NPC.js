@@ -526,7 +526,8 @@ export class NPC extends Character {
      */
     canMoveTo(x, y, gameState) {
         // Check if position has player
-        if (gameState.player.x === x && gameState.player.y === y) {
+        // (un jugador fantasma no bloquea)
+        if (gameState.player.x === x && gameState.player.y === y && !gameState.player.isGhost) {
             return false;
         }
         
