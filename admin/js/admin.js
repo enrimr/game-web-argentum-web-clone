@@ -1211,6 +1211,10 @@ function showEditCharacterModal(char) {
             <h3 style="color: #667eea; margin: 15px 0 10px 0;">📜 Hechizos</h3>
             <div id="adminSpellsEditor"></div>
 
+            <!-- Skills -->
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎯 Skills</h3>
+            <div id="adminSkillsEditor"></div>
+
             <div class="modal-actions" style="margin-top: 25px;">
                 <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
@@ -1249,6 +1253,7 @@ function showEditCharacterModal(char) {
     });
 
     initInventorySpellEditor(char);
+    renderSkillsEditor(char);
 
     document.getElementById('editCharacterForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1406,6 +1411,59 @@ function renderSpellsEditor() {
     });
 }
 
+/* ---------- Editor de skills (0-100, modelo Character del servidor) ---------- */
+const SKILL_GROUPS = [
+    ['Combate', [['sword', 'Espada'], ['axe', 'Hacha'], ['mace', 'Maza'], ['dagger', 'Daga'], ['staff', 'Báculo'],
+        ['bow', 'Arco'], ['projectile', 'Arrojadizas'], ['shield', 'Escudo']]],
+    ['Magia', [['magic', 'Magia'], ['meditation', 'Meditación']]],
+    ['Oficios', [['mining', 'Minería'], ['woodcutting', 'Talar'], ['fishing', 'Pesca'], ['blacksmithing', 'Herrería'],
+        ['carpentry', 'Carpintería']]],
+    ['Supervivencia', [['survival', 'Supervivencia'], ['taming', 'Domar'], ['lockpicking', 'Abrir cerraduras'],
+        ['stealth', 'Sigilo']]]
+];
+const MAX_SKILL = 100;
+
+function clampSkill(v) {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.min(MAX_SKILL, Math.max(0, n)) : 0;
+}
+
+function renderSkillsEditor(char) {
+    const box = document.getElementById('adminSkillsEditor');
+    if (!box) return;
+    const skills = char.skills || {};
+    box.innerHTML = `
+        <small style="color:#718096; display:block; margin-bottom:8px;">Nivel de 0 a ${MAX_SKILL}</small>
+        ${SKILL_GROUPS.map(([group, list]) => `
+            <div style="font-weight:600; color:#4a5568; margin:10px 0 6px;">${group}</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px;">
+                ${list.map(([key, label]) => `
+                    <label style="display:flex; flex-direction:column; gap:4px; background:#f7fafc; padding:8px; border-radius:8px; margin:0;">
+                        <span style="font-size:13px; color:#2d3748;">${label}</span>
+                        <input type="number" inputmode="numeric" min="0" max="${MAX_SKILL}" step="1"
+                               data-skill="${key}" value="${clampSkill(skills[key])}" style="width:100%; box-sizing:border-box;">
+                    </label>`).join('')}
+            </div>`).join('')}
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary" data-skill-all="${MAX_SKILL}">Todas a ${MAX_SKILL}</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-skill-all="0">Todas a 0</button>
+        </div>`;
+    box.querySelectorAll('input[data-skill]').forEach(inp => inp.addEventListener('change', () => {
+        inp.value = clampSkill(inp.value);
+    }));
+    box.querySelectorAll('[data-skill-all]').forEach(btn => btn.addEventListener('click', () => {
+        box.querySelectorAll('input[data-skill]').forEach(inp => { inp.value = btn.dataset.skillAll; });
+    }));
+}
+
+function collectSkills() {
+    const out = {};
+    document.querySelectorAll('#adminSkillsEditor input[data-skill]').forEach(inp => {
+        out[inp.dataset.skill] = clampSkill(inp.value);
+    });
+    return out;
+}
+
 /**
  * Guardar cambios del personaje
  */
@@ -1442,7 +1500,8 @@ async function saveCharacterChanges(characterId) {
         },
         criminalStatus: parseInt(document.getElementById('editCriminalStatus').value),
         inventory: adminEdit.inventory.map(i => ({ slot: i.slot, itemId: i.itemId, quantity: i.quantity })),
-        spells: adminEdit.spells.map((spellId, i) => ({ spellId, slot: i + 1 }))
+        spells: adminEdit.spells.map((spellId, i) => ({ spellId, slot: i + 1 })),
+        skills: collectSkills()
     };
 
     // Ajustar HP si isAlive es false

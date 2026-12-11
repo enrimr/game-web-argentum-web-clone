@@ -16,4 +16,11 @@ for (const id of [...Object.keys(ITEM_TYPES), ...Object.keys(SPELLS)]) assert.ma
 assert.ok(src.includes('id="adminInventoryEditor"') && src.includes('id="adminSpellsEditor"'));
 assert.ok(/inventory: adminEdit\.inventory\.map/.test(src) && /spells: adminEdit\.spells\.map/.test(src));
 assert.ok(src.includes('data.unequipped'), 'avisa de lo desequipado al quitarlo del inventario');
+// Skills: editor con las 19 claves del modelo Character del servidor, enviadas al guardar
+assert.ok(src.includes('id="adminSkillsEditor"') && /skills: collectSkills\(\)/.test(src));
+const SERVER_SKILLS = ['sword', 'axe', 'mace', 'dagger', 'staff', 'bow', 'projectile', 'shield', 'meditation',
+    'survival', 'taming', 'mining', 'woodcutting', 'fishing', 'blacksmithing', 'carpentry', 'lockpicking', 'stealth', 'magic'];
+const groups = src.slice(src.indexOf('const SKILL_GROUPS'), src.indexOf('const MAX_SKILL ='));
+const keys = [...groups.matchAll(/\['([a-z]+)', '/g)].map(m => m[1]);
+assert.deepStrictEqual([...keys].sort(), [...SERVER_SKILLS].sort());
 console.log('✅ adminInventory.test.mjs OK');
