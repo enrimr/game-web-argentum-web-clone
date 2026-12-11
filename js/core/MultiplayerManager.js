@@ -243,11 +243,11 @@ class MultiplayerManager {
             console.log(`✅ Equipamiento cargado`);
         }
 
-        // ⛵ Barca construida: el objeto «Barca» va en el inventario y se carga equipada
-        // (la barca no viaja en equipment del servidor; así nadie queda varado en el agua)
+        // ⛵ Barca construida: el objeto «Barca» va en el inventario. No se carga equipada: para
+        // montarse se equipa al borde del agua (si aparece en el agua, canPlayerEnter la monta sola).
         if (player.hasBoat) {
             ensureBoatItem(player);
-            equipBoat(player);
+            if (player.equipped) player.equipped.boat = null;
         }
 
         // Cargar hechizos

@@ -7,7 +7,7 @@ import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { TILES } from '../world/TileTypes.js';
-import { isVessel, VESSELS, vesselUseCheck, vesselUseMessage, getVesselBonus } from './Boat.js';
+import { isVessel, getVesselBonus, boardVessel, leaveVessel } from './Boat.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { addSpellToPlayer, castSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
@@ -214,24 +214,15 @@ export function equipItem(slotIndex) {
     // Check if already equipped
     const currentlyEquipped = gameState.player.equipped[equipSlot];
 
-    if (currentlyEquipped === item.type) {
-        // ⛵ No se puede guardar la barca en mitad del agua
-        if (equipSlot === 'boat' && gameState.map?.[gameState.player.y]?.[gameState.player.x] === TILES.WATER) {
-            addChatMessage('system', '⛵ No puedes guardar la barca mientras navegas: vuelve a tierra primero.');
-            return;
-        }
+    if (equipSlot === 'boat') {
+        // ⛵ Equipar = montarse (al borde del agua); desequipar = bajarse (junto a la orilla)
+        const res = currentlyEquipped === item.type ? leaveVessel() : boardVessel(item.type);
+        addChatMessage('system', res.message);
+        if (res.ok) audioManager.play('inventory/equipTool', 'inventory');
+    } else if (currentlyEquipped === item.type) {
         // Unequip
         gameState.player.equipped[equipSlot] = null;
         addChatMessage('system', `📤 Has desequipado: ${itemDef.name}`);
-    } else if (equipSlot === 'boat' && !gameState.player.hasBoat) {
-        addChatMessage('system', '⛵ Esta barca no es tuya: constrúyela con el serrucho para poder navegar.');
-        return;
-    } else if (equipSlot === 'boat' && !vesselUseCheck(item.type).ok) {
-        addChatMessage('system', vesselUseMessage(item.type));
-        return;
-    } else if (equipSlot === 'boat' && currentlyEquipped && gameState.map?.[gameState.player.y]?.[gameState.player.x] === TILES.WATER) {
-        addChatMessage('system', '⛵ No puedes cambiar de embarcación en mitad del agua: vuelve a tierra primero.');
-        return;
     } else {
         // Play equipment sound based on slot type
         if (equipSlot === 'head' || equipSlot === 'body' || equipSlot === 'shield') {
@@ -245,10 +236,7 @@ export function equipItem(slotIndex) {
             const oldItemDef = ITEM_TYPES[currentlyEquipped];
             addChatMessage('system', `📤 ${oldItemDef.name} reemplazado por ${itemDef.name}`);
         } else {
-            const vb = VESSELS[item.type];
-            addChatMessage('system', equipSlot === 'boat'
-                ? `⛵ Has equipado: ${vb.name}${vb.attack ? ` (+${vb.attack} ataque, +${vb.defense}% defensa)` : ''}. Camina hacia el agua para navegar.`
-                : `⚔️ Has equipado: ${itemDef.name}`);
+            addChatMessage('system', `⚔️ Has equipado: ${itemDef.name}`);
         }
         gameState.player.equipped[equipSlot] = item.type;
     }

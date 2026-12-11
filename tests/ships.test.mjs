@@ -44,7 +44,8 @@ assert.strictEqual(tryBuildBoat({ notify, vessel: 'CARAVEL' }), 'already');
 
 // Con la barca se navega y se entrena Navegación hasta poder usar la Carabela
 assert.strictEqual(tryBuildBoat({ notify, vessel: 'BOAT' }), 'built');
-assert.strictEqual(p.equipped.boat, 'BOAT');
+assert.ok(!p.equipped.boat, 'construirla no te monta: se equipa al borde del agua');
+assert.ok(equipBoat(p, 'BOAT'));
 p.x = 1;
 const gainSkill = (pl, sk, ok, exp) => { assert.strictEqual(sk, 'NAVIGATION'); assert.ok(exp > 0); pl.skills[sk]++; return true; };
 while (p.skills.NAVIGATION < VESSELS.CARAVEL.navigation) assert.ok(trainNavigation({ gainSkill, notify }));
@@ -65,8 +66,9 @@ assert.deepStrictEqual(getVesselBonus(), { attack: 10, defense: 15 });
 p.characterClass = 'trabajador';
 assert.ok(!canSail(), 'si deja de ser Pirata no puede navegar con él');
 
-// Online: la respuesta del servidor trae el barco y se equipa el construido
+// Online: la respuesta del servidor trae el barco al inventario (sin montarte)
 p.characterClass = 'pirata';
+p.equipped.boat = null;
 applyBoatBuilt({ vessel: 'NAO', inventory: [{ slot: 1, itemId: 'NAO', quantity: 1 }] }, notify);
-assert.strictEqual(p.equipped.boat, 'NAO');
+assert.ok(p.inventory.some(i => i.type === 'NAO') && !p.equipped.boat);
 console.log('✅ ships: OK');

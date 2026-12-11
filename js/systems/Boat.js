@@ -7,6 +7,7 @@ import { gameState } from '../state.js';
 import { TILES } from '../world/TileTypes.js';
 import { inventoryToServer, inventoryFromServer } from './CharacterFormat.js';
 import { ITEM_TYPES } from './ItemTypes.js';
+import { isWalkable } from '../world/generators/BaseGenerator.js';
 
 export const BOAT_WOOD_COST = 10000;
 /** Herramienta necesaria para construir (en el inventario) y nivel mínimo de Carpintería */
@@ -129,9 +130,92 @@ export function isWaterAt(x, y) {
     return gameState.map?.[y]?.[x] === TILES.WATER;
 }
 
-/** El jugador puede pisar (x, y): caminable a pie, o agua si tiene la barca equipada */
+/** ¿Va montado en la embarcación? (la tiene equipada y puede usarla) */
+export function isAboard(player = gameState.player) {
+    return canSail(player);
+}
+
+/**
+ * El jugador puede pisar (x, y).
+ * - Sin embarcación equipada: solo tierra.
+ * - Montado y en el agua: solo agua (para bajar a tierra hay que desequipar la embarcación en la orilla).
+ * - Con la embarcación equipada en tierra (personajes antiguos): tierra o agua.
+ * - Varado en el agua sin nada equipado (p. ej. al cargar el personaje): se le monta en su mejor embarcación.
+ */
 export function canPlayerEnter(walkable, x, y) {
-    return walkable || (canSail() && isWaterAt(x, y));
+    const p = gameState.player;
+    if (p && isWaterAt(p.x, p.y) && !p.equipped?.boat && hasAnyVessel(p.inventory)) equipBoat(p);
+    if (!canSail(p)) return walkable;
+    if (isWaterAt(p.x, p.y)) return isWaterAt(x, y);
+    return walkable || isWaterAt(x, y);
+}
+
+const NEIGHBORS = [[0, -1], [1, 0], [0, 1], [-1, 0], [-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+function isFree(x, y) {
+    const busy = e => e && e.x === x && e.y === y && !e.isDead && e.hp !== 0;
+    return !(gameState.enemies || []).some(busy) && !(gameState.npcs || []).some(busy);
+}
+
+/** Casilla de agua libre junto al jugador donde montarse (null si no está al borde del agua) */
+export function findBoardingTile(player = gameState.player) {
+    if (!player) return null;
+    for (const [dx, dy] of NEIGHBORS) {
+        const x = player.x + dx, y = player.y + dy;
+        if (isWaterAt(x, y) && isFree(x, y)) return { x, y };
+    }
+    return null;
+}
+
+/** Casilla de tierra libre junto al jugador donde bajarse de la embarcación (null si no hay orilla) */
+export function findLandingTile(player = gameState.player) {
+    if (!player || !gameState.map) return null;
+    for (const [dx, dy] of NEIGHBORS) {
+        const x = player.x + dx, y = player.y + dy;
+        if (!isWaterAt(x, y) && isWalkable(gameState.map, x, y) && isFree(x, y)) return { x, y };
+    }
+    return null;
+}
+
+/**
+ * Equipar la embarcación = montarse. Hay que estar al borde del agua (en tierra con agua al lado):
+ * el jugador pasa a la casilla de agua. Si ya está en el agua, se monta sin moverse.
+ * @returns {{ ok: boolean, reason?: 'not_owner'|'cannot_use'|'not_at_shore'|'switch_on_water', message: string }}
+ */
+export function boardVessel(type, player = gameState.player) {
+    const name = VESSELS[type]?.name || 'barca';
+    if (!player?.hasBoat) return { ok: false, reason: 'not_owner', message: '⛵ Esta barca no es tuya: constrúyela con el serrucho para poder navegar.' };
+    const check = vesselUseCheck(type, player);
+    if (!check.ok) return { ok: false, reason: 'cannot_use', message: vesselUseMessage(type, check) };
+    const onWater = isWaterAt(player.x, player.y);
+    if (onWater && player.equipped?.boat) {
+        return { ok: false, reason: 'switch_on_water', message: '⛵ No puedes cambiar de embarcación en mitad del agua: vuelve a tierra primero.' };
+    }
+    const spot = onWater ? { x: player.x, y: player.y } : findBoardingTile(player);
+    if (!spot) return { ok: false, reason: 'not_at_shore', message: `⛵ Para montarte en la ${name} tienes que estar al borde del agua.` };
+    if (!player.equipped) player.equipped = {};
+    player.equipped.boat = type;
+    player.x = spot.x;
+    player.y = spot.y;
+    const v = VESSELS[type];
+    const bonus = v.attack ? ` (+${v.attack} ataque, +${v.defense}% defensa)` : '';
+    return { ok: true, message: `⛵ Te has montado en la ${name}${bonus}. Para volver a tierra, desequípala junto a la orilla.` };
+}
+
+/**
+ * Desequipar la embarcación = bajarse. En el agua hace falta tierra al lado: el jugador pasa a ella.
+ * @returns {{ ok: boolean, reason?: 'no_shore', message: string }}
+ */
+export function leaveVessel(player = gameState.player) {
+    const name = VESSELS[player?.equipped?.boat]?.name || 'barca';
+    if (player && isWaterAt(player.x, player.y)) {
+        const land = findLandingTile(player);
+        if (!land) return { ok: false, reason: 'no_shore', message: `⛵ No hay tierra al lado: acércate a la orilla para bajarte de la ${name}.` };
+        player.x = land.x;
+        player.y = land.y;
+    }
+    if (player?.equipped) player.equipped.boat = null;
+    return { ok: true, message: `🏖️ Te has bajado de la ${name}. Equípala al borde del agua para volver a navegar.` };
 }
 
 /** ¿Hay agua en alguna de las 8 casillas vecinas (o debajo)? */
@@ -198,7 +282,7 @@ export function tryBuildBoat({ socket, notify, onDone, vessel = BOAT_ITEM } = {}
     if (!v) return 'unknown';
     const isBoat = vessel === BOAT_ITEM;
     if (ownsVessel(vessel)) {
-        notify(isBoat ? '⛵ Ya tienes una barca: equípala desde el inventario y camina hacia el agua para navegar.'
+        notify(isBoat ? '⛵ Ya tienes una barca: equípala desde el inventario al borde del agua para montarte.'
             : `⛵ Ya tienes: ${v.name}. Está en tu inventario.`);
         return 'already';
     }
@@ -231,19 +315,17 @@ export function tryBuildBoat({ socket, notify, onDone, vessel = BOAT_ITEM } = {}
     consumeWood(v.wood);
     p.hasBoat = true;
     if (!hasVesselItem(vessel)) p.inventory.push({ type: vessel, quantity: 1 });
-    const equipped = equipBoat(p, vessel);
-    notify(builtMessage(vessel, equipped));
+    notify(builtMessage(vessel));
     onDone?.();
     return online ? 'pending' : 'built';
 }
 
-function builtMessage(vessel, equipped) {
+function builtMessage(vessel) {
     const v = VESSELS[vessel];
-    if (vessel === BOAT_ITEM) return `⛵ ¡Has construido una barca con ${v.wood} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar. Al sur de la Playa de las Caracolas está la Isla del Dragón.`;
-    const bonus = `+${v.attack} ataque y +${v.defense}% defensa`;
-    return equipped
-        ? `⛵ ¡Has construido: ${v.name} con ${v.wood} de madera! Está en tu inventario y equipada (${bonus}).`
-        : `⛵ ¡Has construido: ${v.name} con ${v.wood} de madera! Está en tu inventario. ${vesselUseMessage(vessel)}`;
+    const use = vesselUseCheck(vessel);
+    const how = use.ok ? 'Para navegar, equípala estando al borde del agua y te montarás; para bajarte, desequípala junto a la orilla.' : vesselUseMessage(vessel, use);
+    const extra = vessel === BOAT_ITEM ? ' Al sur de la Playa de las Caracolas está la Isla del Dragón.' : ` (+${v.attack} ataque y +${v.defense}% defensa)`;
+    return `⛵ ¡Has construido: ${v.name} con ${v.wood} de madera! Está en tu inventario. ${how}${extra}`;
 }
 
 /** Estado anterior a una construcción online pendiente de confirmar (para deshacerla si el servidor la rechaza) */
@@ -269,9 +351,8 @@ export function applyBoatBuilt(data, notify) {
         gameState.player.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
     }
     ensureBoatItem();
-    const equipped = equipBoat(gameState.player, vessel) || equipBoat();
     if (!data?.alreadyHad) {
-        if (!wasPending) notify(builtMessage(vessel, equipped));
+        if (!wasPending) notify(builtMessage(vessel));
     } else {
         notify(`⛵ Ya tenías: ${VESSELS[vessel].name}. No se ha gastado madera; está en tu inventario.`);
     }

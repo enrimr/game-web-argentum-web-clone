@@ -4,7 +4,7 @@
  */
 
 import { gameState } from '../state.js';
-import { SKILLS, calculateSkillExpRequired } from '../systems/Skills.js';
+import { SKILLS, calculateSkillExpRequired, getPlayerProfessions } from '../systems/Skills.js';
 import { getSkillModifier } from '../systems/Classes.js';
 
 let isPanelVisible = false;
@@ -143,7 +143,29 @@ export function updateSkillsPanel() {
     if (!container) return;
     
     container.innerHTML = '';
-    
+
+    // Profesiones: cada una con el nivel de su skill principal y su rango
+    const profSection = document.createElement('div');
+    profSection.className = 'skills-type-section professions-section';
+    profSection.dataset.type = 'professions';
+    const profHeader = document.createElement('h3');
+    profHeader.className = 'skills-type-header';
+    profHeader.textContent = '🧰 Profesiones';
+    profSection.appendChild(profHeader);
+    const profGrid = document.createElement('div');
+    profGrid.className = 'professions-grid';
+    getPlayerProfessions(gameState.player).forEach(prof => {
+        const card = document.createElement('div');
+        card.className = 'profession-item';
+        card.title = `${prof.description} (${SKILLS[prof.mainSkill]?.name || ''})`;
+        card.innerHTML = `<span class="profession-icon">${prof.icon}</span>`
+            + `<span class="profession-name">${prof.name}</span>`
+            + `<span class="profession-rank">${prof.rank} · Nv ${prof.level || 1}</span>`;
+        profGrid.appendChild(card);
+    });
+    profSection.appendChild(profGrid);
+    container.appendChild(profSection);
+
     // Group skills by type
     const skillsByType = {};
     Object.entries(SKILLS).forEach(([key, skill]) => {

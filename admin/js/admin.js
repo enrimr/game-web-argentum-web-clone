@@ -1430,7 +1430,8 @@ const SKILL_GROUPS = [
         ['bow', 'Arco'], ['projectile', 'Arrojadizas'], ['shield', 'Escudo']]],
     ['Magia', [['magic', 'Magia'], ['meditation', 'Meditación']]],
     ['Oficios', [['mining', 'Minería'], ['woodcutting', 'Talar'], ['fishing', 'Pesca'], ['blacksmithing', 'Herrería'],
-        ['carpentry', 'Carpintería']]],
+        ['carpentry', 'Carpintería'], ['tailoring', 'Sastrería'], ['cooking', 'Cocina'], ['alchemy', 'Alquimia'],
+        ['navigation', 'Navegación'], ['trading', 'Comercio']]],
     ['Supervivencia', [['survival', 'Supervivencia'], ['taming', 'Domar'], ['lockpicking', 'Abrir cerraduras'],
         ['stealth', 'Sigilo']]]
 ];

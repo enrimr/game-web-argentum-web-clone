@@ -6,7 +6,7 @@ import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
 import {
     tryBuildBoat, carveWood, boatRequirements, getCarpentryLevel,
-    canSail, canPlayerEnter, ensureBoatItem, applyBoatBuilt, applyBoatBuildFailed, BOAT_ITEM,
+    canSail, canPlayerEnter, boardVessel, leaveVessel, isWaterAt, ensureBoatItem, applyBoatBuilt, applyBoatBuildFailed, BOAT_ITEM,
     BOAT_TOOL, BOAT_MIN_CARPENTRY, BOAT_WOOD_COST, CARVE_WOOD_COST, CARVE_ARROWS
 } from '../js/systems/Boat.js';
 
@@ -53,13 +53,35 @@ assert.strictEqual(tryBuildBoat({ notify }), 'built');
 assert.strictEqual(p.hasBoat, true);
 assert.ok(p.inventory.some(i => i.type === BOAT_TOOL), 'el serrucho no se gasta');
 
-// La barca construida aparece en el inventario como objeto equipable y sale equipada
+// La barca construida aparece en el inventario como objeto equipable, sin equipar (se equipa al borde del agua)
 assert.ok(ITEM_TYPES[BOAT_ITEM] && ITEM_TYPES[BOAT_ITEM].slot === 'boat');
 assert.strictEqual(p.inventory.filter(i => i.type === BOAT_ITEM).length, 1, 'la barca está en el inventario');
-assert.strictEqual(p.equipped.boat, BOAT_ITEM);
-assert.ok(canSail() && canPlayerEnter(false, 3, 3), 'con la barca equipada se navega');
-p.equipped.boat = null;
+assert.ok(!p.equipped.boat, 'construirla no te monta');
 assert.ok(!canSail() && !canPlayerEnter(false, 3, 3), 'sin equiparla no se entra al agua');
+
+// Equipar = montarse: solo al borde del agua, y te pasa a la casilla de agua
+{
+    const r = boardVessel(BOAT_ITEM);
+    assert.strictEqual(r.reason, 'not_at_shore', 'lejos del agua no te puedes montar');
+    assert.ok(!p.equipped.boat && p.x === 0 && p.y === 0);
+    p.x = 2; p.y = 2;
+    assert.ok(boardVessel(BOAT_ITEM).ok, 'al borde del agua te montas');
+    assert.deepStrictEqual([p.x, p.y, p.equipped.boat], [3, 3, BOAT_ITEM], 'te subes a la casilla de agua');
+    assert.ok(canSail());
+    assert.ok(!canPlayerEnter(true, 2, 3), 'montado en el agua no se pisa tierra: hay que desequiparla');
+    // Desequipar = bajarse a la orilla
+    assert.ok(leaveVessel().ok);
+    assert.ok(!p.equipped.boat && !isWaterAt(p.x, p.y) && Math.abs(p.x - 3) <= 1 && Math.abs(p.y - 3) <= 1, 'te bajas a tierra al lado');
+    // Sin orilla al lado no te puedes bajar
+    gameState.map = [[TILES.WATER, TILES.WATER, TILES.WATER], [TILES.WATER, TILES.WATER, TILES.WATER], [TILES.WATER, TILES.WATER, TILES.WATER]];
+    p.x = 1; p.y = 1; p.equipped.boat = BOAT_ITEM;
+    assert.strictEqual(leaveVessel().reason, 'no_shore');
+    assert.strictEqual(p.equipped.boat, BOAT_ITEM, 'sigue montado');
+    // Varado en el agua sin nada equipado (al cargar): se le monta solo
+    p.equipped.boat = null;
+    assert.ok(canPlayerEnter(false, 0, 0) && p.equipped.boat === BOAT_ITEM);
+    p.equipped.boat = null; p.x = 0; p.y = 0;
+}
 
 // Personajes que ya tenían barca (antes de ser objeto) la reciben en el inventario
 p.inventory = [{ type: BOAT_TOOL, quantity: 1 }];
@@ -81,7 +103,7 @@ p.equipped.boat = null;
     assert.strictEqual(sent[0][0], 'build_boat');
     assert.strictEqual(sent[0][1].inventory[0].quantity, BOAT_WOOD_COST + 7, 'al servidor va el inventario previo');
     assert.deepStrictEqual(p.inventory.find(i => i.type === 'WOOD'), { type: 'WOOD', quantity: 7 }, 'la madera se gasta ya');
-    assert.ok(p.inventory.some(i => i.type === BOAT_ITEM) && p.equipped.boat === BOAT_ITEM);
+    assert.ok(p.inventory.some(i => i.type === BOAT_ITEM) && !p.equipped.boat);
     applyBoatBuilt({ hasBoat: true, inventory: [{ slot: 1, itemId: 'WOOD', quantity: 7 }, { slot: 2, itemId: BOAT_TOOL, quantity: 1 }, { slot: 3, itemId: BOAT_ITEM, quantity: 1 }] }, notify);
     assert.strictEqual(p.inventory.filter(i => i.type === BOAT_ITEM).length, 1);
     assert.strictEqual(p.inventory.find(i => i.type === 'WOOD').quantity, 7);
