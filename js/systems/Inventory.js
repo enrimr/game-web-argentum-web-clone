@@ -14,39 +14,45 @@ import { audioManager } from './AudioManager.js';
 
 const { MAX_INVENTORY_SLOTS } = CONFIG;
 
+/** Unidades máximas en un hueco para objetos no apilables por definición (espadas, escudos...) */
+export const DEFAULT_STACK = 9999;
+
+/** Unidades por hueco: los objetos iguales siempre se agrupan en el mismo hueco */
+export function maxStackOf(itemDef) {
+    return itemDef?.stackable ? Math.max(1, itemDef.maxStack || DEFAULT_STACK) : DEFAULT_STACK;
+}
+
 /**
- * Add item to inventory (AO style stacking)
+ * Añade objetos al inventario agrupando los iguales en un solo hueco
+ * (dos espadas = un hueco «Espada ×2»). Si no caben todas, no añade ninguna.
  * @param {string} itemType - Type of item to add
  * @param {number} quantity - Quantity to add
  * @returns {boolean} True if item was added successfully
  */
 export function addItemToInventory(itemType, quantity = 1) {
     const itemDef = ITEM_TYPES[itemType];
-    if (!itemDef) return false;
+    if (!itemDef || !(quantity > 0)) return false;
+    const inv = gameState.player.inventory;
+    const cap = maxStackOf(itemDef);
 
-    // Check if item already exists in inventory (for stackable items)
-    if (itemDef.stackable) {
-        const existingItem = gameState.player.inventory.find(item => item.type === itemType);
-        if (existingItem) {
-            existingItem.quantity = Math.min(existingItem.quantity + quantity, itemDef.maxStack);
-            return true;
-        }
+    // ¿Cabe? Hueco libre en los montones del mismo tipo + huecos vacíos
+    const room = inv.filter(it => it.type === itemType).reduce((n, it) => n + Math.max(0, cap - it.quantity), 0);
+    const free = Math.max(0, MAX_INVENTORY_SLOTS - inv.length);
+    if (room + free * cap < quantity) return false; // Inventario lleno
+
+    let left = quantity;
+    for (const it of inv) {
+        if (left <= 0) break;
+        if (it.type !== itemType || it.quantity >= cap) continue;
+        const add = Math.min(left, cap - it.quantity);
+        it.quantity += add;
+        left -= add;
     }
-
-    // Check inventory space
-    if (gameState.player.inventory.length >= MAX_INVENTORY_SLOTS) {
-        return false; // Inventory full
+    while (left > 0) {
+        const add = Math.min(left, cap);
+        inv.push({ type: itemType, name: itemDef.name, quantity: add, icon: itemDef.icon, stackable: itemDef.stackable });
+        left -= add;
     }
-
-    // Add new item
-    gameState.player.inventory.push({
-        type: itemType,
-        name: itemDef.name,
-        quantity: quantity,
-        icon: itemDef.icon,
-        stackable: itemDef.stackable
-    });
-
     return true;
 }
 
@@ -291,6 +297,11 @@ export function dropItem(slotIndex, quantity = null) {
     // Remove from inventory if quantity reaches 0
     if (item.quantity <= 0) {
         gameState.player.inventory.splice(slotIndex, 1);
+        // Si ya no te queda ninguna, se desequipa
+        if (!gameState.player.inventory.some(it => it.type === item.type)) {
+            const eq = gameState.player.equipped || {};
+            for (const k of Object.keys(eq)) if (eq[k] === item.type) eq[k] = null;
+        }
     }
 
     // Get item definition for the message

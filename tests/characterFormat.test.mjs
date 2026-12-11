@@ -13,7 +13,9 @@ assert.deepStrictEqual(web, [{ type: 'POTION_RED', quantity: 5 }, { type: 'SWORD
 // Formato antiguo del web
 assert.deepStrictEqual(inventoryFromServer([{ type: 'AXE', quantity: 1 }]), [{ type: 'AXE', quantity: 1 }], 'lee el formato antiguo');
 assert.deepStrictEqual(inventoryToServer(web), [{ slot: 1, itemId: 'POTION_RED', quantity: 5 }, { slot: 2, itemId: 'SWORD', quantity: 1 }], 'guarda en formato del servidor');
-assert.strictEqual(inventoryToServer(Array.from({ length: 25 }, () => ({ type: 'WOOD', quantity: 1 }))).length, 20, 'máximo 20 slots');
+assert.strictEqual(inventoryToServer(Array.from({ length: 35 }, () => ({ type: 'WOOD', quantity: 1 }))).length, 30, 'máximo 30 slots');
+assert.deepStrictEqual(inventoryFromServer([{ slot: 1, itemId: 'SWORD', quantity: 1 }, { slot: 2, itemId: 'SHIELD', quantity: 1 }, { slot: 3, itemId: 'SWORD', quantity: 1 }]),
+    [{ type: 'SWORD', quantity: 2 }, { type: 'SHIELD', quantity: 1 }], 'agrupa los objetos iguales en un hueco');
 
 // Equipo
 const eq = equipmentFromServer({ weapon: 'SWORD', helmet: 'HELMET_LEATHER', armor: null, shield: null });

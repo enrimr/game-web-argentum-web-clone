@@ -3,7 +3,7 @@
  * (el mismo que usa el cliente Godot), para que un personaje se pueda usar en los dos.
  *
  * Servidor / Godot:
- *   inventory: [{slot: 1..20, itemId, quantity}]
+ *   inventory: [{slot: 1..30, itemId, quantity}] (objetos iguales en un solo hueco)
  *   equipment: {weapon, shield, helmet, armor}
  *   spells:    [{spellId, slot: 1..10}]
  * Web (gameState.player):
@@ -14,7 +14,7 @@
  * Funciones puras (sin dependencias) para poder probarlas en Node.
  */
 
-export const MAX_INVENTORY_SLOTS = 20;
+export const MAX_INVENTORY_SLOTS = 30;
 export const MAX_SPELL_SLOTS = 10;
 
 // equipped del web -> equipment del servidor
@@ -32,7 +32,13 @@ export function inventoryFromServer(list, isKnownItem = () => true) {
         }))
         .filter(e => e.type && isKnownItem(e.type))
         .sort((a, b) => a.slot - b.slot)
-        .map(({ type, quantity }) => ({ type, quantity }));
+        .map(({ type, quantity }) => ({ type, quantity }))
+        // Partidas antiguas con dos huecos de la misma espada -> un solo hueco con 2 unidades
+        .reduce((out, it) => {
+            const same = out.find(o => o.type === it.type);
+            if (same) same.quantity += it.quantity; else out.push(it);
+            return out;
+        }, []);
 }
 
 /** Inventario del web -> formato del servidor */
