@@ -70,6 +70,11 @@
                     <span class="nav-text">NPCs Activos</span>
                     <span class="nav-short">NPCs</span>
                 </a>
+                <a href="#" class="nav-item" data-section="bots">
+                    <span class="nav-icon" data-icon="bots" data-icon-size="24"></span>
+                    <span class="nav-text">Bots</span>
+                    <span class="nav-short">Bots</span>
+                </a>
                 <a href="#" class="nav-item" data-section="maintenance">
                     <span class="nav-icon" data-icon="maintenance" data-icon-size="24"></span>
                     <span class="nav-text">Mantenimiento</span>
@@ -222,6 +227,17 @@
                 <!-- Jugadores Online -->
                 <div id="onlineSection" class="content-section">
                     <div class="online-players-grid" id="onlinePlayersGrid">
+                        <div class="loading-card">Cargando...</div>
+                    </div>
+                </div>
+
+                <!-- Bots del multijugador (servidor) -->
+                <div id="botsSection" class="content-section">
+                    <div class="section-toolbar">
+                        <button class="btn btn-primary" onclick="botNew()">Nuevo bot</button>
+                        <div class="stats-summary" id="botsSummary"></div>
+                    </div>
+                    <div class="online-players-grid" id="botsGrid">
                         <div class="loading-card">Cargando...</div>
                     </div>
                 </div>

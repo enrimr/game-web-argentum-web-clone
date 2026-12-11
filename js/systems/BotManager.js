@@ -21,8 +21,10 @@ export class BotManager {
      * @param {object} gameState - Estado del juego
      */
     init(gameState) {
-        console.log('🤖 Iniciando sistema de bots...');
         gameState.bots = this.bots;
+        // En multijugador los bots los genera el servidor (llegan como jugadores online)
+        if (gameState.isOnline) return;
+        console.log('🤖 Iniciando sistema de bots...');
         
         // Crear algunos bots iniciales
         this.spawnInitialBots(gameState);
@@ -119,6 +121,7 @@ export class BotManager {
      * @param {object} gameState - Estado del juego
      */
     update(deltaTime, gameState) {
+        if (gameState.isOnline) return;
         // Actualizar cada bot en el mapa actual
         const currentMapBots = this.bots.filter(bot => bot.currentMap === gameState.currentMap);
         
@@ -222,6 +225,7 @@ export class BotManager {
      * @param {object} gameState - Estado del juego
      */
     onPlayerMapChange(newMap, gameState) {
+        if (gameState.isOnline) return;
         console.log(`🗺️ Jugador cambió a ${newMap}, verificando bots...`);
         
         // Si hay pocos bots en el nuevo mapa, generar algunos
