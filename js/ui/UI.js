@@ -285,18 +285,10 @@ function updateInventorySection(selector) {
             if (iconImg) slotEl.appendChild(iconImg);
             else slotEl.textContent = itemDef.icon;
 
-            // Calculate total quantity of this item type in inventory
-            let totalQuantity = 0;
-            for (const invItem of gameState.player.inventory) {
-                if (invItem.type === item.type) {
-                    totalQuantity += invItem.quantity;
-                }
-            }
-
-            // Always show total quantity for this item type
+            // Unidades de este hueco (los objetos iguales ya están agrupados en uno)
             const quantityEl = document.createElement('span');
             quantityEl.className = 'item-quantity';
-            quantityEl.textContent = totalQuantity;
+            quantityEl.textContent = item.quantity;
             slotEl.appendChild(quantityEl);
 
             // Check if this item is equipped
@@ -312,7 +304,7 @@ function updateInventorySection(selector) {
 
             // Update title for tooltips
             const equipStatus = (isWeaponEquipped || isShieldEquipped || isBodyEquipped || isHeadEquipped) ? ' [EQUIPADO]' : '';
-            slotEl.title = `${itemDef.name} (${totalQuantity} total)${equipStatus}\nSlot: ${actualIndex + 1}`;
+            slotEl.title = `${itemDef.name} ×${item.quantity}${equipStatus}\nSlot: ${actualIndex + 1}`;
         } else {
             slotEl.textContent = '-';
             slotEl.classList.add('empty');
@@ -784,13 +776,14 @@ function showQuantityPrompt(slotIndex, item) {
         modal.id = 'quantity-modal';
         modal.className = 'quantity-modal';
         modal.innerHTML = `
-            <h3 class="quantity-modal-title">¿Cuántos items quieres tirar?</h3>
+            <h3 class="quantity-modal-title">¿Cuántas unidades quieres tirar?</h3>
             <div class="quantity-modal-input">
-                <input type="number" id="quantity-input" min="1" value="1">
+                <input type="number" id="quantity-input" min="1" value="1" inputmode="numeric">
+                <button type="button" class="quantity-modal-btn all">Todas</button>
             </div>
             <div class="quantity-modal-buttons">
                 <button class="quantity-modal-btn cancel">Cancelar</button>
-                <button class="quantity-modal-btn confirm">Confirmar</button>
+                <button class="quantity-modal-btn confirm">Tirar</button>
             </div>
         `;
         document.body.appendChild(modal);
@@ -802,28 +795,36 @@ function showQuantityPrompt(slotIndex, item) {
         backdrop.addEventListener('click', hideQuantityPrompt);
     }
     
+    const itemName = ITEM_TYPES[item.type]?.name || item.name || 'objeto';
+    modal.querySelector('.quantity-modal-title').textContent = `¿Cuántas unidades de ${itemName} quieres tirar? (tienes ${item.quantity})`;
+
     // Set up the quantity input
     const quantityInput = document.getElementById('quantity-input');
     quantityInput.max = item.quantity;
     quantityInput.value = 1;
+    modal.querySelector('.all').onclick = () => { quantityInput.value = item.quantity; };
     
-    // Set up confirm button
-    const confirmBtn = modal.querySelector('.confirm');
-    confirmBtn.onclick = null; // Remove previous listeners
-    confirmBtn.addEventListener('click', () => {
-        const quantity = parseInt(quantityInput.value);
-        if (quantity > 0 && quantity <= item.quantity) {
+    // Set up confirm button (onclick para no acumular listeners de tiradas anteriores)
+    const confirm = () => {
+        const quantity = Math.min(item.quantity, parseInt(quantityInput.value, 10));
+        if (quantity > 0) {
+            hideQuantityPrompt();
             // Import dropItem dynamically to avoid circular dependencies
-            import('../systems/Inventory.js').then(({ dropItem }) => {
-                dropItem(slotIndex, quantity);
-                hideQuantityPrompt();
-            });
+            import('../systems/Inventory.js').then(({ dropItem }) => dropItem(slotIndex, quantity));
         }
-    });
+    };
+    modal.querySelector('.confirm').onclick = confirm;
+    quantityInput.onkeydown = e => {
+        if (e.key === 'Enter') { e.preventDefault(); confirm(); }
+        else if (e.key === 'Escape') hideQuantityPrompt();
+        e.stopPropagation(); // que las teclas no muevan al personaje
+    };
     
     // Show the modal
     backdrop.style.display = 'block';
     modal.style.display = 'flex';
+    quantityInput.focus();
+    quantityInput.select();
 }
 
 /**

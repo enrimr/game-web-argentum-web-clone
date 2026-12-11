@@ -76,7 +76,7 @@ export const CONFIG = {
     VIEWPORT_HEIGHT: VIEWPORT_TILES.height, // Celdas visibles verticalmente (13 en escritorio)
     MAP_WIDTH: 60,       // Mapa total ancho (3x más grande)
     MAP_HEIGHT: 40,      // Mapa total alto (3x más grande)
-    MAX_INVENTORY_SLOTS: 45, // Máximo de items (9 slots x 5 páginas)
+    MAX_INVENTORY_SLOTS: 30, // Huecos del inventario (igual que el servidor y Godot); objetos iguales comparten hueco
     INVENTORY_SLOTS_PER_PAGE: 9, // Slots visibles por página
 
     // Configuración de edificios
