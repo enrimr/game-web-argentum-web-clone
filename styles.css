@@ -2806,6 +2806,26 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     font-family: inherit;
     cursor: pointer;
 }
+/* Carpintería (serrucho): lista de lo que se puede construir */
+.carpentry-card { width: min(380px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+.carpentry-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.carpentry-level { color: #9ae6b4; font-size: 12px; }
+.carpentry-qty { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.carpentry-qty input {
+    width: 72px; padding: 4px 6px; font: inherit; font-size: 16px;
+    background: #111; color: #f5f5f5; border: 1px solid #ffd700; border-radius: 4px;
+}
+.carpentry-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.carpentry-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 215, 0, 0.2); }
+.carpentry-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.carpentry-info small { color: #bbb; overflow-wrap: anywhere; }
+.carpentry-build {
+    padding: 8px 10px; background: rgba(34, 197, 94, 0.18); border: 1px solid #4ade80; border-radius: 4px;
+    color: #86efac; font-family: inherit; cursor: pointer;
+}
+.carpentry-build:disabled { opacity: 0.4; cursor: default; }
+.carpentry-next { margin: 8px 0; color: #aaa; font-size: 12px; }
+.carpentry-next:empty { display: none; }
 .item-info-close {
     flex: 1;
     width: 100%;

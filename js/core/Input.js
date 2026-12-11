@@ -11,8 +11,9 @@ export function initInput() {
         
         // Only prevent default for game controls if chat input is not focused
         const chatInput = document.getElementById('chatInput');
-        const isInputFocused = chatInput && document.activeElement === chatInput;
-        
+        const active = document.activeElement;
+        const isInputFocused = (chatInput && active === chatInput) || active?.tagName === 'INPUT' || active?.tagName === 'TEXTAREA';
+
         // Don't prevent default actions when typing in chat input
         if (!isInputFocused) {
             // Prevent default for movement keys, space, shift, Q and numbers
