@@ -26,6 +26,7 @@ import { updateOverheadMessages } from '../ui/Chat.js';
 import { checkMapEdgeTransition } from '../world/MapTransitions.js';
 import { createPortalStepDetector } from '../world/PortalStep.js';
 import { botManager } from '../systems/BotManager.js';
+import { isGhostEntity } from './Ghosts.js';
 import { cancelGathering, gatheringState } from '../systems/ResourceGathering.js';
 
 const detectPortalStep = createPortalStepDetector();
@@ -190,7 +191,7 @@ function handleMovement(timestamp) {
         
         // Check if there's a bot in the target position
         const botInPosition = gameState.bots && gameState.bots.some(bot => 
-            bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY
+            bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY && !isGhostEntity(bot)
         );
 
         // Check if there's an online player in the target position
@@ -198,7 +199,8 @@ function handleMovement(timestamp) {
             Array.from(gameState.onlinePlayers.values()).some(player => 
                 player.map === gameState.currentMap && 
                 Math.round(player.x) === newX && 
-                Math.round(player.y) === newY
+                Math.round(player.y) === newY &&
+                !isGhostEntity(player)
             );
 
         // Check if there's a synced NPC from server in the target position
@@ -564,10 +566,11 @@ function updateEnemies(timestamp) {
             );
             
             const occupiedByBot = gameState.bots && gameState.bots.some(bot =>
-                bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY
+                bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY && !isGhostEntity(bot)
             );
+            const occupiedByPlayer = newX === gameState.player.x && newY === gameState.player.y && !isGhostEntity(gameState.player);
 
-            if (!occupiedByEnemy && !occupiedByNPC && !occupiedByBot && (newX !== gameState.player.x || newY !== gameState.player.y)) {
+            if (!occupiedByEnemy && !occupiedByNPC && !occupiedByBot && !occupiedByPlayer) {
                 enemy.x = newX;
                 enemy.y = newY;
                 enemy.lastMoveTime = timestamp;
