@@ -3,6 +3,7 @@
  * Bucle principal del juego
  */
 
+import { canAttackSyncedNPC } from '../entities/MonsterLook.js';
 import { canPlayerEnter, trainNavigation } from '../systems/Boat.js';
 import { gainSkillExperience } from '../systems/Skills.js';
 import { updateBoatButton } from '../ui/BoatButton.js';
@@ -494,7 +495,7 @@ function handleInteractions() {
                 // Check if player is facing the NPC
                 if (isTargetInFacingDirection(npc.x, npc.y, playerFacing)) {
                     // Si es hostil y atacable, atacar
-                    if (npc.behavior && npc.behavior.hostile && npc.behavior.attackable) {
+                    if (canAttackSyncedNPC(npc)) {
                         console.log(`⚔️ Atacando NPC sincronizado: ${npc.name} (${instanceId})`);
                         
                         // Atacar usando SocketClient
