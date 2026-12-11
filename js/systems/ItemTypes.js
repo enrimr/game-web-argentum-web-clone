@@ -154,6 +154,17 @@ export const ITEM_TYPES = {
         use: 'carpentry',
         description: 'Herramienta para construir. Úsala para ver lo que puedes fabricar con madera según tu Carpintería'
     },
+    // Barca (se construye con el serrucho, js/systems/Boat.js). Equipada permite navegar por el agua.
+    BOAT: {
+        name: 'Barca',
+        icon: '⛵',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'boat',
+        type: 'tool',
+        slot: 'boat',
+        description: 'Barca de madera. Equípala y camina hacia el agua para navegar'
+    },
     PICKAXE: {
         name: 'Pico',
         icon: '⛏️',

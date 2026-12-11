@@ -5,7 +5,7 @@
 
 import socketClient from '../api/SocketClient.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
-import { getCarpentryLevel } from '../systems/Boat.js';
+import { getCarpentryLevel, ensureBoatItem, equipBoat } from '../systems/Boat.js';
 import { playerSpells, addSpellToPlayer } from '../systems/MagicSystem.js';
 import {
     inventoryFromServer, inventoryToServer, equipmentFromServer, equipmentToServer,
@@ -234,6 +234,13 @@ class MultiplayerManager {
                 }
             }
             console.log(`✅ Equipamiento cargado`);
+        }
+
+        // ⛵ Barca construida: el objeto «Barca» va en el inventario y se carga equipada
+        // (la barca no viaja en equipment del servidor; así nadie queda varado en el agua)
+        if (player.hasBoat) {
+            ensureBoatItem(player);
+            equipBoat(player);
         }
 
         // Cargar hechizos

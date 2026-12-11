@@ -305,7 +305,8 @@ function updateInventorySection(selector) {
             const isWeaponEquipped = gameState.player.equipped.weapon === item.type;
             const isShieldEquipped = gameState.player.equipped.shield === item.type;
             const isBodyEquipped = gameState.player.equipped.body === item.type;
-            const isHeadEquipped = gameState.player.equipped.head === item.type;
+            const isHeadEquipped = gameState.player.equipped.head === item.type ||
+                gameState.player.equipped.boat === item.type;
 
             if (isWeaponEquipped || isShieldEquipped || isBodyEquipped || isHeadEquipped) {
                 slotEl.classList.add('equipped');
@@ -589,7 +590,8 @@ function showContextMenu(e, slotIndex, item) {
         const isEquipped = gameState.player.equipped.weapon === item.type || 
                           gameState.player.equipped.shield === item.type ||
                           gameState.player.equipped.body === item.type ||
-                          gameState.player.equipped.head === item.type;
+                          gameState.player.equipped.head === item.type ||
+                          gameState.player.equipped.boat === item.type;
         
         useOption.innerHTML = isEquipped ? 
             '<span class="icon">📤</span> Desequipar' : 

@@ -84,7 +84,7 @@ function render() {
         const lvl = getCarpentryLevel(p);
         const boatOwned = isBoat && !!p?.hasBoat;
         const lowLevel = lvl < recipe.level;
-        if (boatOwned) detail = '✅ Ya tienes una barca: camina hacia el agua para navegar';
+        if (boatOwned) detail = '✅ Ya tienes una barca: está en tu inventario, equípala para navegar';
         else if (lowLevel) detail += ` · requiere Carpintería ${recipe.level}`;
         else if (isBoat) detail += ' · luego camina hacia el agua para navegar';
         info.appendChild(el('small', '', detail));

@@ -6,6 +6,7 @@
 import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
+import { TILES } from '../world/TileTypes.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { addSpellToPlayer, castSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
@@ -207,9 +208,17 @@ export function equipItem(slotIndex) {
     const currentlyEquipped = gameState.player.equipped[equipSlot];
 
     if (currentlyEquipped === item.type) {
+        // ⛵ No se puede guardar la barca en mitad del agua
+        if (equipSlot === 'boat' && gameState.map?.[gameState.player.y]?.[gameState.player.x] === TILES.WATER) {
+            addChatMessage('system', '⛵ No puedes guardar la barca mientras navegas: vuelve a tierra primero.');
+            return;
+        }
         // Unequip
         gameState.player.equipped[equipSlot] = null;
         addChatMessage('system', `📤 Has desequipado: ${itemDef.name}`);
+    } else if (equipSlot === 'boat' && !gameState.player.hasBoat) {
+        addChatMessage('system', '⛵ Esta barca no es tuya: constrúyela con el serrucho para poder navegar.');
+        return;
     } else {
         // Play equipment sound based on slot type
         if (equipSlot === 'head' || equipSlot === 'body' || equipSlot === 'shield') {
@@ -223,7 +232,9 @@ export function equipItem(slotIndex) {
             const oldItemDef = ITEM_TYPES[currentlyEquipped];
             addChatMessage('system', `📤 ${oldItemDef.name} reemplazado por ${itemDef.name}`);
         } else {
-            addChatMessage('system', `⚔️ Has equipado: ${itemDef.name}`);
+            addChatMessage('system', equipSlot === 'boat'
+                ? '⛵ Has equipado la barca: camina hacia el agua para navegar.'
+                : `⚔️ Has equipado: ${itemDef.name}`);
         }
         gameState.player.equipped[equipSlot] = item.type;
     }
@@ -241,6 +252,12 @@ export function equipItem(slotIndex) {
 export function dropItem(slotIndex, quantity = null) {
     const item = gameState.player.inventory[slotIndex];
     if (!item) return false;
+
+    // La barca va ligada al personaje (se construye una vez): no se tira
+    if (item.type === 'BOAT') {
+        addChatMessage('system', '⛵ No puedes tirar tu barca.');
+        return false;
+    }
 
     // If quantity is null, drop all
     if (quantity === null) {

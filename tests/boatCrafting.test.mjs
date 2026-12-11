@@ -6,6 +6,7 @@ import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
 import {
     tryBuildBoat, carveWood, boatRequirements, getCarpentryLevel,
+    canSail, canPlayerEnter, ensureBoatItem, applyBoatBuilt, BOAT_ITEM,
     BOAT_TOOL, BOAT_MIN_CARPENTRY, BOAT_WOOD_COST, CARVE_WOOD_COST, CARVE_ARROWS
 } from '../js/systems/Boat.js';
 
@@ -51,6 +52,23 @@ p.x = 0; p.y = 0;
 assert.strictEqual(tryBuildBoat({ notify }), 'built');
 assert.strictEqual(p.hasBoat, true);
 assert.ok(p.inventory.some(i => i.type === BOAT_TOOL), 'el serrucho no se gasta');
+
+// La barca construida aparece en el inventario como objeto equipable y sale equipada
+assert.ok(ITEM_TYPES[BOAT_ITEM] && ITEM_TYPES[BOAT_ITEM].slot === 'boat');
+assert.strictEqual(p.inventory.filter(i => i.type === BOAT_ITEM).length, 1, 'la barca está en el inventario');
+assert.strictEqual(p.equipped.boat, BOAT_ITEM);
+assert.ok(canSail() && canPlayerEnter(false, 3, 3), 'con la barca equipada se navega');
+p.equipped.boat = null;
+assert.ok(!canSail() && !canPlayerEnter(false, 3, 3), 'sin equiparla no se entra al agua');
+
+// Personajes que ya tenían barca (antes de ser objeto) la reciben en el inventario
+p.inventory = [{ type: BOAT_TOOL, quantity: 1 }];
+assert.strictEqual(ensureBoatItem(), true);
+assert.strictEqual(ensureBoatItem(), false, 'no se duplica');
+p.inventory = [];
+applyBoatBuilt({ hasBoat: true, alreadyHad: true }, notify);
+assert.ok(p.inventory.some(i => i.type === BOAT_ITEM), 'online: la respuesta del servidor también la añade');
+p.equipped.boat = null;
 
 // Sin madera no se puede trabajar
 p.inventory = [{ type: BOAT_TOOL, quantity: 1 }];
