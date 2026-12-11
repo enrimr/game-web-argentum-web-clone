@@ -575,7 +575,10 @@ function showContextMenu(e, slotIndex, item) {
     const useOption = document.createElement('div');
     useOption.className = 'context-menu-item';
     
-    if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool') {
+    if (itemDef.use === 'carpentry') {
+        // El serrucho no se equipa: se usa para trabajar la madera
+        useOption.innerHTML = '<span class="icon">🪚</span> Usar';
+    } else if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool') {
         const isEquipped = gameState.player.equipped.weapon === item.type || 
                           gameState.player.equipped.shield === item.type ||
                           gameState.player.equipped.body === item.type ||
