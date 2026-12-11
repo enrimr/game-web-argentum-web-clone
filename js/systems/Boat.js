@@ -19,13 +19,45 @@ export const CARVE_SKILL_EXP = 200;
 
 export const hasBoat = () => !!gameState.player?.hasBoat;
 
+/** Objeto de inventario de la barca: equipada (slot 'boat') permite navegar */
+export const BOAT_ITEM = 'BOAT';
+
+export function hasBoatItem(inventory = gameState.player?.inventory) {
+    return (inventory || []).some(it => it?.type === BOAT_ITEM);
+}
+
+/** Navega quien ha construido la barca, la lleva en el inventario y la tiene equipada */
+export function canSail(player = gameState.player) {
+    return !!player?.hasBoat && player.equipped?.boat === BOAT_ITEM && hasBoatItem(player.inventory);
+}
+
+/**
+ * Quien tiene barca construida (flag del servidor) recibe el objeto «Barca» en el inventario
+ * si aún no lo tiene (personajes que la construyeron antes de que fuera un objeto).
+ * @returns {boolean} true si lo ha añadido
+ */
+export function ensureBoatItem(player = gameState.player, maxSlots = 20) {
+    if (!player?.hasBoat || !Array.isArray(player.inventory) || hasBoatItem(player.inventory)) return false;
+    if (player.inventory.length >= maxSlots) return false;
+    player.inventory.push({ type: BOAT_ITEM, quantity: 1 });
+    return true;
+}
+
+/** Equipa la barca (tras construirla, o al cargar un personaje que está en el agua) */
+export function equipBoat(player = gameState.player) {
+    if (!player || !hasBoatItem(player.inventory)) return false;
+    if (!player.equipped) player.equipped = {};
+    player.equipped.boat = BOAT_ITEM;
+    return true;
+}
+
 export function isWaterAt(x, y) {
     return gameState.map?.[y]?.[x] === TILES.WATER;
 }
 
-/** El jugador puede pisar (x, y): caminable a pie, o agua si tiene barca */
+/** El jugador puede pisar (x, y): caminable a pie, o agua si tiene la barca equipada */
 export function canPlayerEnter(walkable, x, y) {
-    return walkable || (hasBoat() && isWaterAt(x, y));
+    return walkable || (canSail() && isWaterAt(x, y));
 }
 
 /** ¿Hay agua en alguna de las 8 casillas vecinas (o debajo)? */
@@ -86,7 +118,7 @@ function consumeWood(amount) {
  * @returns {'already'|'no_tool'|'low_skill'|'not_enough_wood'|'pending'|'built'}
  */
 export function tryBuildBoat({ socket, notify, onDone } = {}) {
-    if (hasBoat()) { notify('⛵ Ya tienes una barca. Camina hacia el agua para navegar.'); return 'already'; }
+    if (hasBoat()) { notify('⛵ Ya tienes una barca: equípala desde el inventario y camina hacia el agua para navegar.'); return 'already'; }
     const req = boatRequirements();
     if (!req.tool) {
         notify('🪚 Necesitas un Serrucho de Carpintero en el inventario para construir la barca. Lo vende el Mercader Andrés.');
@@ -108,7 +140,9 @@ export function tryBuildBoat({ socket, notify, onDone } = {}) {
     }
     consumeWood(BOAT_WOOD_COST);
     gameState.player.hasBoat = true;
-    notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Camina hacia el agua para navegar. Al sur de la Playa de las Caracolas está la Isla del Dragón.`);
+    ensureBoatItem();
+    equipBoat();
+    notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar. Al sur de la Playa de las Caracolas está la Isla del Dragón.`);
     onDone?.();
     return 'built';
 }
@@ -119,7 +153,13 @@ export function applyBoatBuilt(data, notify) {
     if (Array.isArray(data?.inventory)) {
         gameState.player.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
     }
-    if (!data?.alreadyHad) notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Camina hacia el agua para navegar.`);
+    ensureBoatItem();
+    if (!data?.alreadyHad) {
+        equipBoat();
+        notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar.`);
+    } else {
+        notify('⛵ Ya tienes una barca: la tienes en el inventario. Equípala para navegar.');
+    }
 }
 
 /**

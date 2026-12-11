@@ -8,7 +8,7 @@ import { fromServerFaction } from '../systems/Factions.js';
 import { loginScreen } from '../ui/LoginScreen.js';
 import { CONFIG } from '../config.js';
 import { isTileWalkable, TILES } from '../world/TileTypes.js';
-import { applyBoatBuilt, BOAT_WOOD_COST } from '../systems/Boat.js';
+import { applyBoatBuilt, canSail, BOAT_WOOD_COST } from '../systems/Boat.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
 import multiplayerManager from './MultiplayerManager.js';
@@ -62,7 +62,7 @@ function isWalkableOnMap(map, x, y) {
     const tile = map[y][x];
     
     // Mismo criterio que el movimiento (arena, ceniza, suelo interior, puente...); con barca, también el agua
-    return isTileWalkable(tile) || (tile === TILES.WATER && !!gameState.player?.hasBoat);
+    return isTileWalkable(tile) || (tile === TILES.WATER && canSail());
 }
 
 function findNearestWalkableTile(map, startX, startY) {

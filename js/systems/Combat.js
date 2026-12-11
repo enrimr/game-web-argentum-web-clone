@@ -211,7 +211,8 @@ function dropAllBotItems(bot) {
         shield: null,
         ammunition: null,
         body: null,
-        head: null
+        head: null,
+        boat: gameState.player.equipped?.boat || null
     };
 
     // Comentado para no hacer spam con mensajes de bots
@@ -232,8 +233,10 @@ function dropAllPlayerItems() {
     const allItems = [];
 
     // Recopilar todos los items del inventario
+    // La barca no se pierde al morir (va ligada al personaje)
+    const keptBoat = gameState.player.inventory.filter(item => item?.type === 'BOAT');
     gameState.player.inventory.forEach(item => {
-        if (item && item.type) {
+        if (item && item.type && item.type !== 'BOAT') {
             allItems.push({
                 type: item.type,
                 quantity: item.quantity,
@@ -245,7 +248,7 @@ function dropAllPlayerItems() {
     // Recopilar todos los items equipados
     Object.keys(gameState.player.equipped).forEach(slot => {
         const itemType = gameState.player.equipped[slot];
-        if (itemType) {
+        if (itemType && slot !== 'boat') {
             allItems.push({
                 type: itemType,
                 quantity: 1,
@@ -295,7 +298,7 @@ function dropAllPlayerItems() {
     });
 
     // Clear player's inventory and equipment
-    gameState.player.inventory = [];
+    gameState.player.inventory = keptBoat;
     gameState.player.equipped = {
         weapon: null,
         shield: null,

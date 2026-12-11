@@ -184,6 +184,27 @@ export function generateItemSprites(TILE_SIZE) {
             ctx.strokeRect(w/2-9, h/2-4, 13, 6);
         }),
 
+        // Barca: casco de madera con vela
+        boat: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            ctx.fillStyle = '#6b4423';
+            ctx.fillRect(w/2, h/2-9, 1, 12);
+            ctx.fillStyle = '#f4f1de';
+            ctx.beginPath();
+            ctx.moveTo(w/2+1, h/2-9);
+            ctx.lineTo(w/2+7, h/2+1);
+            ctx.lineTo(w/2+1, h/2+1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.moveTo(w/2-9, h/2+3);
+            ctx.lineTo(w/2+9, h/2+3);
+            ctx.lineTo(w/2+6, h/2+8);
+            ctx.lineTo(w/2-6, h/2+8);
+            ctx.closePath();
+            ctx.fill();
+        }),
+
         // Recursos recolectables
         wood: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             // Tronco de madera
