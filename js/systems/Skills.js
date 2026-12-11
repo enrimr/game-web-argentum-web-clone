@@ -109,7 +109,7 @@ export const SKILLS = {
     CARPENTRY: {
         id: 12,
         name: 'Carpintería',
-        description: 'Crea flechas y construye barcas (usa el serrucho con madera)',
+        description: 'Construye flechas, arcos, escudos y barcas (usa el serrucho: lista según tu nivel)',
         type: 'craft',
         maxLevel: 100,
         icon: '🪚',

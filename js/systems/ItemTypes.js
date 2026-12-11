@@ -152,7 +152,7 @@ export const ITEM_TYPES = {
         sprite: 'saw',
         type: 'tool',
         use: 'carpentry',
-        description: 'Herramienta para construir. Úsala con madera para entrenar Carpintería (la barca pide nivel 10)'
+        description: 'Herramienta para construir. Úsala para ver lo que puedes fabricar con madera según tu Carpintería'
     },
     PICKAXE: {
         name: 'Pico',

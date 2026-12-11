@@ -73,19 +73,20 @@ export function toggleEquipItem(slotIndex) {
         return;
     }
 
-    // Herramientas de construcción (serrucho): se usan, no se equipan
+    // Herramientas de construcción (serrucho): abren la lista de lo que se puede construir (estilo AO)
     if (itemDef.use === 'carpentry') {
-        Promise.all([import('./Boat.js'), import('./Skills.js'), import('./WorkState.js')]).then(([boat, skills, work]) => {
-            const result = boat.carveWood({
+        Promise.all([
+            import('../ui/CarpentryMenu.js'), import('./Skills.js'), import('./WorkState.js'), import('../api/SocketClient.js')
+        ]).then(([menu, skills, work, sc]) => {
+            menu.showCarpentryMenu({
                 gainSkill: skills.gainSkillExperience,
                 addItem: addItemToInventory,
-                notify: msg => addChatMessage('system', msg)
+                notify: msg => addChatMessage('system', msg),
+                socket: sc.default?.socket,
+                onChange: () => updateUI(),
+                // Animación corta de serrar al construir
+                onWork: () => work.startWork({ tool: 'CARPENTER_SAW', resource: 'wood' }, 1500)
             });
-            // Animación corta de serrar si ha trabajado la madera
-            if (result === 'carved' || result === 'level_up') {
-                work.startWork({ tool: 'CARPENTER_SAW', resource: 'wood' }, 1500);
-            }
-            updateUI();
         });
         return;
     }
