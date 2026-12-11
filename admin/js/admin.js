@@ -5,6 +5,7 @@
 
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
 import { SPELLS } from '../../js/systems/SpellTypes.js';
+import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIcons, RACE_KEYS } from './adminIcons.js';
 
 // Configuración
 // Usar la URL de la API desde las variables de entorno
@@ -24,6 +25,7 @@ let currentCharacterFilter = {
 
 // Inicializar cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', () => {
+    hydrateIcons();
     initAdminDashboard();
 });
 
@@ -195,14 +197,14 @@ function navigateToSection(section) {
 
     // Actualizar título
     const titles = {
-        stats: '📊 Estadísticas del Servidor',
-        users: '👥 Gestión de Usuarios',
-        characters: '⚔️ Gestión de Personajes',
-        online: '🟢 Jugadores Online',
-        npcs: '🎭 NPCs Activos',
-        maintenance: '🔧 Mantenimiento del Servidor'
+        stats: 'Estadísticas del Servidor',
+        users: 'Gestión de Usuarios',
+        characters: 'Gestión de Personajes',
+        online: 'Jugadores Online',
+        npcs: 'NPCs Activos',
+        maintenance: 'Mantenimiento del Servidor',
     };
-    document.getElementById('sectionTitle').textContent = titles[section];
+    document.getElementById('sectionTitle').innerHTML = `${uiIcon(section, 24)} ${titles[section]}`;
 
     // Cargar datos de la sección
     switch (section) {
@@ -284,7 +286,7 @@ function displayStats(stats) {
         <div class="ranking-item">
             <span class="rank">${i + 1}</span>
             <span class="name">${char.name}</span>
-            <span class="value">${char.stats.gold.toLocaleString()} 💰</span>
+            <span class="value">${char.stats.gold.toLocaleString()} ${uiIcon('gold', 16)}</span>
         </div>
     `).join('');
 
@@ -353,11 +355,11 @@ function displayUsers(users) {
             </td>
             <td data-label="Último login">${user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('es-ES') : 'Nunca'}</td>
             <td class="cell-actions">
-                <button class="btn btn-sm btn-primary" onclick="viewUserCharacters('${user._id}', '${user.username}')" title="Ver personajes">👁️</button>
-                <button class="btn btn-sm btn-warning" onclick="editUser('${user._id}')">✏️</button>
+                <button class="btn btn-sm btn-primary" onclick="viewUserCharacters('${user._id}', '${user.username}')" title="Ver personajes">Ver</button>
+                <button class="btn btn-sm btn-warning" onclick="editUser('${user._id}')">Editar</button>
                 ${!user.isBanned 
-                    ? `<button class="btn btn-sm btn-danger" onclick="banUser('${user._id}', '${user.username}')">🚫</button>`
-                    : `<button class="btn btn-sm btn-success" onclick="unbanUser('${user._id}', '${user.username}')">✅</button>`
+                    ? `<button class="btn btn-sm btn-danger" onclick="banUser('${user._id}', '${user.username}')">Banear</button>`
+                    : `<button class="btn btn-sm btn-success" onclick="unbanUser('${user._id}', '${user.username}')">Desbanear</button>`
                 }
             </td>
         </tr>
@@ -435,9 +437,9 @@ function updateCharacterFilterBanner() {
         }
         
         existingBanner.innerHTML = `
-            <span>📋 Mostrando personajes de: <strong>${currentCharacterFilter.username}</strong></span>
+            <span>Mostrando personajes de: <strong>${currentCharacterFilter.username}</strong></span>
             <button onclick="clearCharacterFilter()" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white;">
-                ❌ Limpiar Filtro
+                Limpiar Filtro
             </button>
         `;
     } else {
@@ -472,7 +474,7 @@ function displayCharacters(characters) {
             <td data-label="Clase">${char.class}</td>
             <td data-label="Nivel">${char.stats.level}</td>
             <td data-label="HP">${char.stats.hp}/${char.stats.maxHp}</td>
-            <td data-label="Oro">${char.stats.gold.toLocaleString()} 💰</td>
+            <td data-label="Oro">${char.stats.gold.toLocaleString()} ${uiIcon('gold', 16)}</td>
             <td data-label="Estado">
                 ${char.state.isOnline 
                     ? '<span class="badge badge-online">Online</span>' 
@@ -482,8 +484,8 @@ function displayCharacters(characters) {
                 }
             </td>
             <td class="cell-actions">
-                <button class="btn btn-sm btn-primary" onclick="viewCharacter('${char._id}')">👁️</button>
-                <button class="btn btn-sm btn-warning" onclick="editCharacter('${char._id}')">✏️</button>
+                <button class="btn btn-sm btn-primary" onclick="viewCharacter('${char._id}')">Ver</button>
+                <button class="btn btn-sm btn-warning" onclick="editCharacter('${char._id}')">Editar</button>
             </td>
         </tr>
     `).join('');
@@ -542,7 +544,7 @@ function displayOnlinePlayers(players) {
                  ${clickHandler}
                  style="${cursorStyle} transition: transform 0.2s, box-shadow 0.2s;"
                  ${hoverEffects}>
-                <h4>${player.username} ${player.isGhost ? '👻' : '❤️'}</h4>
+                <h4>${player.username} ${uiIcon(player.isGhost ? 'dead' : 'alive', 18)}</h4>
                 <div class="player-details">
                     <p><strong>Nivel:</strong> ${player.level}</p>
                     <p><strong>Mapa:</strong> ${player.map}</p>
@@ -552,11 +554,11 @@ function displayOnlinePlayers(players) {
                 </div>
                 ${isClickable ? `
                     <div style="text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                        <small style="color: #667eea;">👁️ Click para ver detalles completos</small>
+                        <small style="color: #667eea;">Click para ver detalles completos</small>
                     </div>
                 ` : `
                     <div style="text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
-                        <small style="color: #a0aec0;">ℹ️ Reconectarse para ver detalles</small>
+                        <small style="color: #a0aec0;">Reconectarse para ver detalles</small>
                     </div>
                 `}
             </div>
@@ -602,10 +604,10 @@ function showNotification(message, type = 'success') {
     notification.className = `notification notification-${type}`;
     
     const icon = {
-        success: '✅',
-        error: '❌',
-        info: 'ℹ️'
-    }[type] || '✅';
+        success: uiIcon('alive', 22),
+        error: uiIcon('dead', 22),
+        info: uiIcon('stats', 22)
+    }[type] || '';
     
     notification.innerHTML = `
         <span class="notification-icon">${icon}</span>
@@ -725,7 +727,7 @@ window.editUser = async function(userId) {
 function showEditUserModal(user) {
     const modal = document.getElementById('modalContent');
     modal.innerHTML = `
-        <h2>✏️ Editar Usuario: ${user.username}</h2>
+        <h2>Editar Usuario: ${user.username}</h2>
         <form id="editUserForm">
             <div class="form-group">
                 <label>Email</label>
@@ -747,7 +749,7 @@ function showEditUserModal(user) {
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
-                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
             </div>
         </form>
     `;
@@ -821,20 +823,20 @@ window.viewCharacter = async function(charId) {
 function showCharacterDetailsModal(char) {
     const modal = document.getElementById('modalContent');
     modal.innerHTML = `
-        <h2>⚔️ Detalles de ${char.name}</h2>
+        <h2>Detalles de ${char.name}</h2>
         <div style="max-height: 60vh; overflow-y: auto;">
             <!-- Sprite del Personaje -->
             <div class="form-group" style="text-align: center; padding: 20px; background: #f7fafc; border-radius: 10px; margin-bottom: 20px;">
-                <h3 style="color: #667eea; margin-bottom: 15px;">🎨 Apariencia</h3>
+                <h3 style="color: #667eea; margin-bottom: 15px;">Apariencia</h3>
                 <canvas id="characterSpriteCanvas" width="64" height="64" style="image-rendering: pixelated; border: 2px solid #667eea; border-radius: 8px; background: white;"></canvas>
                 <p style="margin-top: 10px; font-size: 12px; color: #718096;">
-                    ${char.state.isAlive ? '❤️ Vivo' : '👻 Fantasma'}
+                    ${uiIcon(char.state.isAlive ? 'alive' : 'dead', 18)} ${char.state.isAlive ? 'Vivo' : 'Fantasma'}
                 </p>
             </div>
 
             <!-- Información Básica -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">📋 Información Básica</h3>
+                <h3 style="color: #667eea; margin-bottom: 10px;">Información Básica</h3>
                 <p><strong>Nombre:</strong> ${char.name}</p>
                 <p><strong>Clase:</strong> ${char.class}</p>
                 <p><strong>Nivel:</strong> ${char.stats.level}</p>
@@ -843,16 +845,16 @@ function showCharacterDetailsModal(char) {
 
             <!-- Stats -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">📊 Estadísticas</h3>
+                <h3 style="color: #667eea; margin-bottom: 10px;">${uiIcon('stats')} Estadísticas</h3>
                 <p><strong>HP:</strong> ${char.stats.hp}/${char.stats.maxHp}</p>
                 <p><strong>Mana:</strong> ${char.stats.mana}/${char.stats.maxMana}</p>
                 <p><strong>Stamina:</strong> ${char.stats.stamina}/${char.stats.maxStamina}</p>
-                <p><strong>Oro:</strong> ${char.stats.gold.toLocaleString()} 💰</p>
+                <p><strong>Oro:</strong> ${char.stats.gold.toLocaleString()} ${uiIcon('gold', 16)}</p>
             </div>
 
             <!-- Atributos -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">💪 Atributos</h3>
+                <h3 style="color: #667eea; margin-bottom: 10px;">${uiIcon('attributes')} Atributos</h3>
                 <p><strong>Fuerza:</strong> ${char.stats.strength || 10}</p>
                 <p><strong>Destreza:</strong> ${char.stats.dexterity || 10}</p>
                 <p><strong>Inteligencia:</strong> ${char.stats.intelligence || 10}</p>
@@ -862,25 +864,25 @@ function showCharacterDetailsModal(char) {
 
             <!-- Posición -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">📍 Ubicación</h3>
+                <h3 style="color: #667eea; margin-bottom: 10px;">${uiIcon('map')} Ubicación</h3>
                 <p><strong>Mapa:</strong> ${char.position.map}</p>
                 <p><strong>Posición:</strong> (${char.position.x}, ${char.position.y})</p>
             </div>
 
             <!-- Estado -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">🎮 Estado</h3>
-                <p><strong>Online:</strong> ${char.state.isOnline ? '🟢 Sí' : '⚫ No'}</p>
-                <p><strong>Vivo:</strong> ${char.state.isAlive ? '❤️ Sí' : '💀 No'}</p>
-                <p><strong>Meditando:</strong> ${char.state.isMeditating ? '🧘 Sí' : 'No'}</p>
+                <h3 style="color: #667eea; margin-bottom: 10px;">Estado</h3>
+                <p><strong>Online:</strong> ${char.state.isOnline ? 'Sí' : 'No'}</p>
+                <p><strong>Vivo:</strong> ${uiIcon(char.state.isAlive ? 'alive' : 'dead', 16)} ${char.state.isAlive ? 'Sí' : 'No'}</p>
+                <p><strong>Meditando:</strong> ${char.state.isMeditating ? 'Sí' : 'No'}</p>
             </div>
 
             <!-- Inventario -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">🎒 Inventario</h3>
+                <h3 style="color: #667eea; margin-bottom: 10px;">${uiIcon('inventory')} Inventario</h3>
                 ${char.inventory && char.inventory.length > 0 
                     ? char.inventory.map(item => `
-                        <p>• ${item.itemId || item.type || 'Item'} x${item.quantity}</p>
+                        <p class="icon-line">${itemIcon(item.itemId || item.type)} ${escapeHtml(ITEM_TYPES[item.itemId || item.type]?.name || item.itemId || item.type || 'Item')} x${item.quantity}</p>
                     `).join('')
                     : '<p style="color: #a0aec0; font-style: italic;">Inventario vacío</p>'
                 }
@@ -888,23 +890,23 @@ function showCharacterDetailsModal(char) {
 
             <!-- Equipamiento -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">🛡️ Equipamiento</h3>
-                <p><strong>Arma:</strong> ${char.equipment.weapon || 'Ninguna'}</p>
-                <p><strong>Escudo:</strong> ${char.equipment.shield || 'Ninguno'}</p>
-                <p><strong>Armadura:</strong> ${char.equipment.armor || 'Ninguna'}</p>
-                <p><strong>Casco:</strong> ${char.equipment.helmet || 'Ninguno'}</p>
+                <h3 style="color: #667eea; margin-bottom: 10px;">${uiIcon('equipment')} Equipamiento</h3>
+                <p><strong>Arma:</strong> ${equipLabel(char.equipment.weapon, 'Ninguna')}</p>
+                <p><strong>Escudo:</strong> ${equipLabel(char.equipment.shield, 'Ninguno')}</p>
+                <p><strong>Armadura:</strong> ${equipLabel(char.equipment.armor, 'Ninguna')}</p>
+                <p><strong>Casco:</strong> ${equipLabel(char.equipment.helmet, 'Ninguno')}</p>
             </div>
 
             <!-- Facción -->
             <div class="form-group">
-                <h3 style="color: #667eea; margin-bottom: 10px;">⚔️ Facción & Criminalidad</h3>
+                <h3 style="color: #667eea; margin-bottom: 10px;">${uiIcon('faction')} Facción & Criminalidad</h3>
                 <p><strong>Facción:</strong> ${char.faction || 'Ninguna'}</p>
                 <p><strong>Criminalidad:</strong> ${char.criminalStatus || 0} puntos</p>
             </div>
         </div>
         <div class="modal-actions" style="margin-top: 20px;">
             <button class="btn btn-secondary" onclick="closeModal()">Cerrar</button>
-            <button class="btn btn-warning" onclick="editCharacter('${char._id}')">✏️ Editar</button>
+            <button class="btn btn-warning" onclick="editCharacter('${char._id}')">Editar</button>
         </div>
     `;
 
@@ -1034,20 +1036,20 @@ function showEditCharacterModal(char) {
     ];
     
     const classes = [
-        { id: 'guerrero', name: 'Guerrero', icon: '⚔️' },
-        { id: 'mago', name: 'Mago', icon: '🔮' },
-        { id: 'arquero', name: 'Arquero', icon: '🏹' },
-        { id: 'clerigo', name: 'Clérigo', icon: '✨' },
-        { id: 'asesino', name: 'Asesino', icon: '🗡️' },
-        { id: 'paladin', name: 'Paladín', icon: '🛡️' },
-        { id: 'bardo', name: 'Bardo', icon: '🎵' }
+        { id: 'guerrero', name: 'Guerrero' },
+        { id: 'mago', name: 'Mago' },
+        { id: 'arquero', name: 'Arquero' },
+        { id: 'clerigo', name: 'Clérigo' },
+        { id: 'asesino', name: 'Asesino' },
+        { id: 'paladin', name: 'Paladín' },
+        { id: 'bardo', name: 'Bardo' }
     ];
     
     modal.innerHTML = `
-        <h2>✏️ Editar Personaje: ${char.name}</h2>
+        <h2>Editar Personaje: ${char.name}</h2>
         <form id="editCharacterForm" style="max-height: 60vh; overflow-y: auto;">
             <!-- Nombre del Personaje -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">📝 Nombre</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">Nombre</h3>
             <div class="form-group">
                 <input type="text" id="editName" value="${char.name}" 
                        style="width: 100%; padding: 10px; border-radius: 6px; border: 2px solid #e2e8f0;"
@@ -1056,19 +1058,19 @@ function showEditCharacterModal(char) {
             </div>
 
             <!-- Profesión -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎭 Profesión</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('characters')} Profesión</h3>
             <div class="form-group">
                 <select id="editClass" style="width: 100%; padding: 8px; border-radius: 6px; border: 2px solid #e2e8f0;">
                     ${classes.map(c => `
                         <option value="${c.id}" ${char.class === c.id ? 'selected' : ''}>
-                            ${c.icon} ${c.name}
+                            ${c.name}
                         </option>
                     `).join('')}
                 </select>
             </div>
 
             <!-- Stats -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">📊 Estadísticas</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('stats')} Estadísticas</h3>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                 <div class="form-group">
                     <label>Nivel</label>
@@ -1101,7 +1103,7 @@ function showEditCharacterModal(char) {
             </div>
 
             <!-- Atributos -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">💪 Atributos</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('attributes')} Atributos</h3>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                 <div class="form-group">
                     <label>Fuerza</label>
@@ -1122,7 +1124,7 @@ function showEditCharacterModal(char) {
             </div>
 
             <!-- Apariencia -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎨 Apariencia</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">Apariencia</h3>
             
             <!-- Color de Túnica con preview visual -->
             <div class="form-group">
@@ -1171,53 +1173,53 @@ function showEditCharacterModal(char) {
                     <label style="cursor: pointer; padding: 10px 15px; background: ${(char.appearance?.race || 1) === 1 ? '#667eea' : '#f7fafc'}; 
                                   color: ${(char.appearance?.race || 1) === 1 ? 'white' : '#2d3748'}; border-radius: 8px; transition: all 0.3s;">
                         <input type="radio" name="race" value="1" ${(char.appearance?.race || 1) === 1 ? 'checked' : ''} style="margin-right: 5px;">
-                        🧑 Humano
+                        ${characterIcon(RACE_KEYS[1])} Humano
                     </label>
                     <label style="cursor: pointer; padding: 10px 15px; background: ${(char.appearance?.race || 1) === 2 ? '#667eea' : '#f7fafc'}; 
                                   color: ${(char.appearance?.race || 1) === 2 ? 'white' : '#2d3748'}; border-radius: 8px; transition: all 0.3s;">
                         <input type="radio" name="race" value="2" ${(char.appearance?.race || 1) === 2 ? 'checked' : ''} style="margin-right: 5px;">
-                        🧔 Enano
+                        ${characterIcon(RACE_KEYS[2])} Enano
                     </label>
                     <label style="cursor: pointer; padding: 10px 15px; background: ${(char.appearance?.race || 1) === 3 ? '#667eea' : '#f7fafc'}; 
                                   color: ${(char.appearance?.race || 1) === 3 ? 'white' : '#2d3748'}; border-radius: 8px; transition: all 0.3s;">
                         <input type="radio" name="race" value="3" ${(char.appearance?.race || 1) === 3 ? 'checked' : ''} style="margin-right: 5px;">
-                        👹 Criatura
+                        ${characterIcon(RACE_KEYS[3])} Criatura
                     </label>
                 </div>
             </div>
 
             <!-- Estado -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎮 Estado</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">Estado</h3>
             <div class="form-group">
                 <label style="cursor: pointer; padding: 10px; background: #f7fafc; border-radius: 8px; display: inline-block;">
                     <input type="checkbox" id="editIsAlive" ${char.state.isAlive ? 'checked' : ''} style="margin-right: 8px;">
-                    <strong>Personaje vivo</strong> (desmarcar = fantasma 👻)
+                    <strong>Personaje vivo</strong> (desmarcar = fantasma)
                 </label>
             </div>
 
             <!-- Facción -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">⚔️ Facción</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('faction')} Facción</h3>
             <div class="form-group">
                 <label>Puntos de Criminalidad</label>
                 <input type="number" id="editCriminalStatus" value="${char.criminalStatus || 0}" min="0">
-                <small style="color: #718096;">0-49: Ciudadano 😇 | 50-99: Criminal 😈 | 100+: Asesino 💀</small>
+                <small style="color: #718096;">0-49: Ciudadano | 50-99: Criminal | 100+: Asesino</small>
             </div>
 
             <!-- Inventario -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎒 Inventario</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('inventory')} Inventario</h3>
             <div id="adminInventoryEditor"></div>
 
             <!-- Hechizos -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">📜 Hechizos</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('spells')} Hechizos</h3>
             <div id="adminSpellsEditor"></div>
 
             <!-- Skills -->
-            <h3 style="color: #667eea; margin: 15px 0 10px 0;">🎯 Skills</h3>
+            <h3 style="color: #667eea; margin: 15px 0 10px 0;">${uiIcon('skills')} Skills</h3>
             <div id="adminSkillsEditor"></div>
 
             <div class="modal-actions" style="margin-top: 25px;">
                 <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
-                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
             </div>
         </form>
     `;
@@ -1276,14 +1278,19 @@ function escapeHtml(v) {
     return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+function equipLabel(itemId, none) {
+    if (!itemId) return none;
+    return `${itemIcon(itemId, 18)} ${escapeHtml(ITEM_TYPES[itemId]?.name || itemId)}`;
+}
+
 function itemLabel(itemId) {
     const it = ITEM_TYPES[itemId];
-    return it ? `${it.icon || ''} ${it.name}` : `❓ ${itemId}`;
+    return it ? it.name : itemId;
 }
 
 function spellLabel(spellId) {
     const sp = SPELLS[spellId];
-    return sp ? `${sp.icon || ''} ${sp.name}` : `❓ ${spellId}`;
+    return sp ? sp.name : spellId;
 }
 
 function initInventorySpellEditor(char) {
@@ -1311,7 +1318,7 @@ function renderInventoryEditor() {
     for (const [id, it] of Object.entries(ITEM_TYPES)) (groups[it.type || 'otros'] ||= []).push([id, it]);
     const options = Object.entries(groups).map(([type, items]) => `
         <optgroup label="${escapeHtml(ITEM_TYPE_LABELS[type] || type)}">
-            ${items.map(([id, it]) => `<option value="${id}">${escapeHtml(`${it.icon || ''} ${it.name}`)}</option>`).join('')}
+            ${items.map(([id, it]) => `<option value="${id}">${escapeHtml(it.name)}</option>`).join('')}
         </optgroup>`).join('');
 
     box.innerHTML = `
@@ -1320,14 +1327,14 @@ function renderInventoryEditor() {
         ${inv.map((i, idx) => `
             <div class="admin-inv-row" style="${rowStyle}">
                 <span style="color:#a0aec0; min-width:24px;">#${i.slot}</span>
-                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(i.itemId)}">${escapeHtml(itemLabel(i.itemId))}</span>
+                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(i.itemId)}">${itemIcon(i.itemId)} ${escapeHtml(itemLabel(i.itemId))}</span>
                 <input type="number" min="1" value="${i.quantity}" data-inv-qty="${idx}" aria-label="Cantidad" style="${inputStyle} width:80px;">
-                <button type="button" class="btn btn-sm btn-danger" data-inv-del="${idx}" title="Quitar">🗑️</button>
+                <button type="button" class="btn btn-sm btn-danger" data-inv-del="${idx}" title="Quitar">Quitar</button>
             </div>`).join('')}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
             <select id="adminAddItem" style="${inputStyle} flex:1; min-width:160px;" ${full ? 'disabled' : ''}>${options}</select>
             <input type="number" id="adminAddItemQty" min="1" value="1" aria-label="Cantidad a añadir" style="${inputStyle} width:80px;" ${full ? 'disabled' : ''}>
-            <button type="button" class="btn btn-sm btn-success" id="adminAddItemBtn" ${full ? 'disabled' : ''}>➕ Añadir objeto</button>
+            <button type="button" class="btn btn-sm btn-success" id="adminAddItemBtn" ${full ? 'disabled' : ''}>Añadir objeto</button>
         </div>
         ${inv.length ? '<button type="button" class="btn btn-sm btn-secondary" id="adminClearInv" style="margin-top:8px;">Vaciar inventario</button>' : ''}
     `;
@@ -1379,16 +1386,16 @@ function renderSpellsEditor() {
         ${spells.map((id, idx) => `
             <div class="admin-spell-row" style="${rowStyle}">
                 <span style="color:#a0aec0; min-width:24px;">#${idx + 1}</span>
-                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(id)}">${escapeHtml(spellLabel(id))}</span>
-                <button type="button" class="btn btn-sm btn-danger" data-spell-del="${idx}" title="Quitar">🗑️</button>
+                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(id)}">${spellIcon(id)} ${escapeHtml(spellLabel(id))}</span>
+                <button type="button" class="btn btn-sm btn-danger" data-spell-del="${idx}" title="Quitar">Quitar</button>
             </div>`).join('')}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
             <select id="adminAddSpell" style="${inputStyle} flex:1; min-width:160px;" ${canAdd ? '' : 'disabled'}>
                 ${available.length
-                    ? available.map(([id, sp]) => `<option value="${id}">${escapeHtml(`${sp.icon || ''} ${sp.name}`)}</option>`).join('')
+                    ? available.map(([id, sp]) => `<option value="${id}">${escapeHtml(sp.name)}</option>`).join('')
                     : '<option>Ya conoce todos los hechizos</option>'}
             </select>
-            <button type="button" class="btn btn-sm btn-success" id="adminAddSpellBtn" ${canAdd ? '' : 'disabled'}>➕ Añadir hechizo</button>
+            <button type="button" class="btn btn-sm btn-success" id="adminAddSpellBtn" ${canAdd ? '' : 'disabled'}>Añadir hechizo</button>
             <button type="button" class="btn btn-sm btn-secondary" id="adminAddAllSpells" ${canAdd ? '' : 'disabled'}>Añadir todos</button>
         </div>
     `;
@@ -1619,41 +1626,41 @@ function displayNPCs(npcData) {
         html += `
             <div class="map-npc-group">
                 <h3 class="map-title">
-                    🗺️ ${mapName}
+                    ${uiIcon('map')} ${mapName}
                     <span class="npc-count">${npcsInMap.length} NPC(s)</span>
                 </h3>
                 <div class="npc-grid">
                     ${npcsInMap.map(npc => `
                         <div class="npc-card ${!npc.isAlive ? 'dead' : ''}">
                             <div class="npc-header">
-                                <span class="npc-icon">${getNPCIcon(npc.npcTypeName)}</span>
+                                <span class="npc-icon">${npcInstanceIcon(npc, 32)}</span>
                                 <div class="npc-info">
                                     <h4>${npc.name}</h4>
                                     <small>${npc.npcTypeName}</small>
                                 </div>
                                 <span class="npc-status ${npc.isAlive ? 'alive' : 'dead'}">
-                                    ${npc.isAlive ? '❤️' : '💀'}
+                                    ${uiIcon(npc.isAlive ? 'alive' : 'dead', 20)}
                                 </span>
                             </div>
                             <div class="npc-stats">
                                 <div class="stat-row">
-                                    <span>📍 Posición:</span>
+                                    <span>Posición:</span>
                                     <span>(${npc.position.x}, ${npc.position.y})</span>
                                 </div>
                                 <div class="stat-row">
-                                    <span>❤️ HP:</span>
+                                    <span>HP:</span>
                                     <span>${npc.stats.hp}/${npc.stats.maxHp}</span>
                                 </div>
                                 <div class="stat-row">
-                                    <span>⚔️ Nivel:</span>
+                                    <span>Nivel:</span>
                                     <span>${npc.stats.level}</span>
                                 </div>
                                 <div class="stat-row">
-                                    <span>⚠️ Hostil:</span>
-                                    <span>${npc.behavior.hostile ? 'Sí 🔴' : 'No 🟢'}</span>
+                                    <span>Hostil:</span>
+                                    <span>${npc.behavior.hostile ? 'Sí' : 'No'}</span>
                                 </div>
                                 <div class="stat-row">
-                                    <span>🔄 Spawneado:</span>
+                                    <span>Spawneado:</span>
                                     <span>${new Date(npc.spawnedAt).toLocaleTimeString('es-ES')}</span>
                                 </div>
                             </div>
@@ -1668,23 +1675,6 @@ function displayNPCs(npcData) {
     }
     
     container.innerHTML = html;
-}
-
-/**
- * Obtener icono según tipo de NPC
- */
-function getNPCIcon(npcType) {
-    const icons = {
-        'Goblin': '👹',
-        'Araña Gigante': '🕷️',
-        'Lobo Salvaje': '🐺',
-        'Sacerdote': '⛪',
-        'Comerciante': '🏪',
-        'Guardia': '🛡️',
-        'Herrero': '⚒️'
-    };
-    
-    return icons[npcType] || '🎭';
 }
 
 /**
@@ -1764,7 +1754,7 @@ window.runMaintenance = async function(action, confirmMsg) {
         }
     };
 
-    addLog(`⏳ Ejecutando: ${action}...`, '#fbd38d');
+    addLog(`Ejecutando: ${action}...`, '#fbd38d');
 
     // Deshabilitar botones durante la ejecución
     const buttons = document.querySelectorAll('#maintenanceSection button[onclick]');
@@ -1782,14 +1772,14 @@ window.runMaintenance = async function(action, confirmMsg) {
         const data = await response.json();
 
         if (data.success) {
-            addLog(`✅ ${data.message}`, '#68d391');
+            addLog(`${data.message}`, '#68d391');
             
             // Mostrar detalles si existen
             if (data.data) {
                 const details = Object.entries(data.data)
                     .map(([k, v]) => `${k}: ${v}`)
                     .join(' | ');
-                addLog(`   📊 ${details}`, '#90cdf4');
+                addLog(`   ${details}`, '#90cdf4');
             }
 
             showNotification(data.message, 'success');
@@ -1797,12 +1787,12 @@ window.runMaintenance = async function(action, confirmMsg) {
             // Recargar stats después de la acción
             setTimeout(() => loadMaintenanceStats(), 1000);
         } else {
-            addLog(`❌ Error: ${data.message}`, '#fc8181');
+            addLog(`Error: ${data.message}`, '#fc8181');
             showNotification(data.message, 'error');
         }
     } catch (error) {
         console.error(`Error en acción ${action}:`, error);
-        addLog(`❌ Error de conexión: ${error.message}`, '#fc8181');
+        addLog(`Error de conexión: ${error.message}`, '#fc8181');
         showNotification('Error de conexión con el servidor', 'error');
     } finally {
         // Re-habilitar botones
@@ -1810,4 +1800,4 @@ window.runMaintenance = async function(action, confirmMsg) {
     }
 };
 
-console.log('🔧 Admin Dashboard iniciado');
+console.log('Admin Dashboard iniciado');
