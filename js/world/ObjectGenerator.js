@@ -7,7 +7,7 @@ import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { MAP_DEFINITIONS } from './MapDefinitions.js';
 import { STATIC_WORLD_MAPS, getStaticMap } from './StaticWorldMaps.js';
-import { ENEMY_STATS } from '../entities/EnemyTypes.js';
+import { ENEMY_STATS, LOCAL_ANIMAL_SPAWNS } from '../entities/EnemyTypes.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { TILES } from './TileTypes.js';
 import { isWalkable } from './MapGenerator.js';
@@ -219,6 +219,42 @@ export function generateObjects(mapType) {
  * @returns {Array} Array of enemies
  */
 export function generateEnemies(mapType) {
+    const enemies = generateHostileEnemies(mapType);
+    // Online los animales los pone el servidor; en local se añaden aquí
+    if (gameState.isOnline || !gameState.map) return enemies;
+    return enemies.concat(generateLocalAnimals(mapType, enemies));
+}
+
+/** Animales de ambiente del mapa (LOCAL_ANIMAL_SPAWNS) en casillas libres */
+export function generateLocalAnimals(mapType, taken = []) {
+    const table = LOCAL_ANIMAL_SPAWNS[mapType];
+    if (!table) return [];
+    const animals = [];
+    const busy = (x, y) => taken.some(e => e.x === x && e.y === y) || animals.some(e => e.x === x && e.y === y);
+    const h = gameState.map.length, w = gameState.map[0]?.length || 0;
+    for (const [type, count] of Object.entries(table)) {
+        const stats = ENEMY_STATS[type];
+        if (!stats) continue;
+        for (let i = 0; i < count; i++) {
+            for (let attempt = 0; attempt < 50; attempt++) {
+                const x = Math.floor(Math.random() * (w - 2)) + 1;
+                const y = Math.floor(Math.random() * (h - 2)) + 1;
+                if (!isWalkable(gameState.map, x, y) || busy(x, y)) continue;
+                animals.push({
+                    type, animal: true, x, y,
+                    hp: stats.hp, maxHp: stats.hp,
+                    lastMoveTime: 0, moveDelay: stats.moveDelay,
+                    lastAttackTime: 0, attackDelay: stats.attackDelay,
+                    damage: stats.damage, goldDrop: stats.goldDrop, expReward: stats.expReward
+                });
+                break;
+            }
+        }
+    }
+    return animals;
+}
+
+function generateHostileEnemies(mapType) {
     const enemies = [];
 
     // Online, todas las criaturas (slime, murciélago, oso...) las pone el servidor como

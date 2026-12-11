@@ -24,12 +24,18 @@ import { updateSpellEffects, recoverMana, toggleMeditation } from '../systems/Ma
 import { getSpellsUIState } from '../ui/SpellsUI.js';
 import { updateOverheadMessages } from '../ui/Chat.js';
 import { checkMapEdgeTransition } from '../world/MapTransitions.js';
-import { createPortalStepDetector } from '../world/PortalStep.js';
+import { createPortalStepDetector, createPortalDangerGate } from '../world/PortalStep.js';
+import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { botManager } from '../systems/BotManager.js';
 import { isGhostEntity } from './Ghosts.js';
 import { cancelGathering, gatheringState } from '../systems/ResourceGathering.js';
 
 const detectPortalStep = createPortalStepDetector();
+// Avisa antes de cruzar un portal a una zona de nivel muy superior (p. ej. Claro del Ermitaño desde la ciudad)
+const allowPortal = createPortalDangerGate(
+    (mapId) => { try { return getStaticMap(mapId); } catch { return null; } },
+    (msg) => addChatMessage('system', msg)
+);
 
 let lastMoveTime = 0;
 const MOVE_DELAY = CONFIG.PLAYER.MOVE_DELAY; // milliseconds
@@ -61,7 +67,7 @@ export function gameLoop(timestamp) {
 
         // Pisar un portal teletransporta directamente (como en Godot), sin pulsar ESPACIO
         const portal = detectPortalStep(gameState);
-        if (portal) {
+        if (portal && allowPortal(portal, gameState.player.level)) {
             changeMap(portal.targetMap, portal.targetX, portal.targetY);
             return;
         }
@@ -373,7 +379,8 @@ function handleInteractions() {
                     addChatMessage('system', '❌ ¡Inventario lleno! No puedes recoger el item.');
                 }
             } else if (obj.type === 'portal') {
-                // Portal interaction - change map
+                // Portal interaction - change map (con aviso si la zona es de nivel muy superior)
+                if (!allowPortal(obj, gameState.player.level)) return;
                 changeMap(obj.targetMap, obj.targetX, obj.targetY);
                 return; // Exit immediately after map change
             } else if (obj.type === 'dropped_item') {
@@ -531,6 +538,8 @@ function updateEnemies(timestamp) {
     for (let enemy of gameState.enemies) {
         if (timestamp - enemy.lastMoveTime < enemy.moveDelay) continue;
 
+        if (enemy.animal) { wanderAnimal(enemy, timestamp); continue; }
+
         // Skip if player is a ghost - enemies ignore ghosts
         if (gameState.player.isGhost) continue;
 
@@ -554,29 +563,36 @@ function updateEnemies(timestamp) {
             newX += dx > 0 ? 1 : -1;
         }
 
-        // Check if new position is valid and not occupied by another enemy, NPC, or bot
-        // La función isWalkable ya incluye la comprobación de árboles
-        if (isWalkable(gameState.map, newX, newY)) {
-            const occupiedByEnemy = gameState.enemies.some(e =>
-                e !== enemy && e.x === newX && e.y === newY
-            );
-            
-            const occupiedByNPC = gameState.npcs.some(npc =>
-                npc.x === newX && npc.y === newY
-            );
-            
-            const occupiedByBot = gameState.bots && gameState.bots.some(bot =>
-                bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY && !isGhostEntity(bot)
-            );
-            const occupiedByPlayer = newX === gameState.player.x && newY === gameState.player.y && !isGhostEntity(gameState.player);
-
-            if (!occupiedByEnemy && !occupiedByNPC && !occupiedByBot && !occupiedByPlayer) {
-                enemy.x = newX;
-                enemy.y = newY;
-                enemy.lastMoveTime = timestamp;
-            }
+        if (canEnemyStep(enemy, newX, newY)) {
+            enemy.x = newX;
+            enemy.y = newY;
+            enemy.lastMoveTime = timestamp;
         }
     }
+}
+
+/** Animal de ambiente (modo local): pasea al azar y nunca persigue ni ataca */
+function wanderAnimal(enemy, timestamp) {
+    enemy.lastMoveTime = timestamp;
+    if (Math.random() < 0.5) return; // a ratos se queda pastando
+    const [mx, my] = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(Math.random() * 4)];
+    if (canEnemyStep(enemy, enemy.x + mx, enemy.y + my)) {
+        enemy.x += mx;
+        enemy.y += my;
+    }
+}
+
+/** ¿Puede un enemigo/animal moverse a (x, y)? (caminable y sin nadie vivo encima) */
+function canEnemyStep(enemy, newX, newY) {
+    // La función isWalkable ya incluye la comprobación de árboles
+    if (!isWalkable(gameState.map, newX, newY)) return false;
+    const occupiedByEnemy = gameState.enemies.some(e => e !== enemy && e.x === newX && e.y === newY);
+    const occupiedByNPC = gameState.npcs.some(npc => npc.x === newX && npc.y === newY);
+    const occupiedByBot = gameState.bots && gameState.bots.some(bot =>
+        bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY && !isGhostEntity(bot)
+    );
+    const occupiedByPlayer = newX === gameState.player.x && newY === gameState.player.y && !isGhostEntity(gameState.player);
+    return !occupiedByEnemy && !occupiedByNPC && !occupiedByBot && !occupiedByPlayer;
 }
 
 /**
@@ -585,6 +601,7 @@ function updateEnemies(timestamp) {
  */
 function enemyAttacks(timestamp) {
     for (let enemy of gameState.enemies) {
+        if (enemy.animal) continue; // los animales no atacan
         if (timestamp - enemy.lastAttackTime < enemy.attackDelay) continue;
 
         // Skip if player is a ghost - enemies can't attack ghosts
@@ -626,8 +643,16 @@ function handleGhostInteractions() {
     }
 
     // Los fantasmas no pueden interactuar con objetos, enemigos, etc.
-    addChatMessage('system', '👻 Como fantasma solo puedes hablar con NPCs. Busca un sacerdote.');
+    // Aviso como mucho una vez cada GHOST_HINT_COOLDOWN_MS para no llenar el chat al pulsar ESPACIO.
+    const now = Date.now();
+    if (now - lastGhostHintAt >= GHOST_HINT_COOLDOWN_MS) {
+        lastGhostHintAt = now;
+        addChatMessage('system', '👻 Como fantasma solo puedes hablar con NPCs. Busca un sacerdote.');
+    }
 }
+
+const GHOST_HINT_COOLDOWN_MS = 10000;
+let lastGhostHintAt = -Infinity;
 
 /**
  * Configurar super velocidad para debugging

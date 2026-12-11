@@ -23,6 +23,8 @@ import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprite
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
+import { getCanopyRevealTiles } from './LayerRenderers.js';
+import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
 
 // Cache de sprites de bots
@@ -382,6 +384,7 @@ export function renderObjects(camera, ctx) {
 export function renderResourceCanopies(camera, ctx) {
     if (!layerVisibility.objects) return;
 
+    const occupied = getCanopyRevealTiles();
     for (const obj of gameState.objects) {
         if (obj.type !== 'resource') continue;
         if (gameState.playerInBuilding && !isInsideCurrentBuilding(obj.x, obj.y)) continue;
@@ -392,7 +395,8 @@ export function renderResourceCanopies(camera, ctx) {
         if (!canopy) continue; // sin copa que sobresalga
         const { sprite, h, dx, dy, alpha } = canopy;
         const screenPos = worldToScreen(obj.x, obj.y);
-        ctx.globalAlpha = alpha;
+        // Copa semitransparente si tapa a un monstruo o jugador
+        ctx.globalAlpha = canopyHidesEntity(occupied, obj.x, obj.y, dx, sprite.width, h) ? Math.min(alpha, CANOPY_REVEAL_ALPHA) : alpha;
         ctx.drawImage(sprite, 0, 0, sprite.width, h, screenPos.x + dx, screenPos.y + dy, sprite.width, h);
         ctx.globalAlpha = 1.0;
     }

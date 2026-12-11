@@ -603,7 +603,8 @@ function spawnEnemy(enemyType) {
                 attackDelay: enemyStats.attackDelay,
                 damage: enemyStats.damage,
                 goldDrop: enemyStats.goldDrop,
-                expReward: enemyStats.expReward
+                expReward: enemyStats.expReward,
+                animal: !!enemyStats.animal
             };
 
             gameState.enemies.push(enemy);
