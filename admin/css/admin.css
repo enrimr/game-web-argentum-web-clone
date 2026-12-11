@@ -1322,3 +1322,15 @@ html { -webkit-text-size-adjust: 100%; }
     .data-table td.cell-actions .btn { min-width: 0; min-height: 0; font-size: 13px; }
     .data-table td.loading, .data-table td.error { text-align: center; }
 }
+
+/* ===== Gráficos del juego (pixel-art) en lugar de emojis ===== */
+.game-icon {
+    image-rendering: pixelated;
+    vertical-align: middle;
+    display: inline-block;
+    flex-shrink: 0;
+}
+[data-icon] { display: inline-flex; align-items: center; justify-content: center; }
+.stat-icon .game-icon { opacity: 1; }
+.notification-icon { display: inline-flex; }
+.icon-line { display: flex; align-items: center; gap: 6px; }
