@@ -315,6 +315,12 @@ export const ITEM_TYPES = {
         description: 'Lana de oveja'
     },
     
+    // Botín de monstruos y caza (se vende a cualquier mercader)
+    MEAT: { name: 'Carne', icon: '🍖', stackable: true, maxStack: 100, sprite: 'wool', type: 'consumable', effect: 'heal_hp', value: 10, sellPrice: 4, description: 'Carne de caza que restaura 10 HP (vende: 4 oro)' },
+    HIDE: { name: 'Piel', icon: '🟫', stackable: true, maxStack: 100, sprite: 'wool', type: 'resource', sellPrice: 8, description: 'Piel de animal (vende: 8 oro)' },
+    WOLF_FANG: { name: 'Colmillo', icon: '🦷', stackable: true, maxStack: 100, sprite: 'wool', type: 'resource', sellPrice: 12, description: 'Colmillo de lobo o león (vende: 12 oro)' },
+    SPIDER_SILK: { name: 'Seda de araña', icon: '🕸️', stackable: true, maxStack: 100, sprite: 'wool', type: 'resource', sellPrice: 10, description: 'Hilo de araña gigante (vende: 10 oro)' },
+
     // Peces (consumibles y vendibles)
     FISH: {
         name: 'Pez',

@@ -29,6 +29,7 @@ export function levelUp() {
     gameState.player.skillPoints = (gameState.player.skillPoints || 0) + skillPointsGained;
 
     addChatMessage('system', `🎉 ¡NIVEL ${gameState.player.level}! +${hpIncrease} HP máx, +${manaIncrease} Maná máx, +${skillPointsGained} puntos de habilidad`);
+    addChatMessage('system', `✨ Tienes ${gameState.player.skillPoints} puntos de habilidad por repartir: pulsa el botón ✨ o «📊 Ver Habilidades».`);
     updateUI(); // Update UI after leveling up
 }
 

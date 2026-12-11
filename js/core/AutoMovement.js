@@ -18,6 +18,7 @@ const { TILE_SIZE } = CONFIG;
 let autoMoveTarget = null; // {x, y, type, target}
 let isAutoMoving = false;
 let lastAutoMoveTime = 0;
+import { mountMoveDelay } from '../systems/Adventure.js';
 const MOVE_DELAY = CONFIG.PLAYER.MOVE_DELAY; // milliseconds
 
 /**
@@ -56,7 +57,7 @@ export function updateAutoMovement(timestamp) {
     }
 
     // Aplicar el mismo delay que el movimiento manual
-    if (timestamp - lastAutoMoveTime < MOVE_DELAY) {
+    if (timestamp - lastAutoMoveTime < mountMoveDelay(MOVE_DELAY)) {
         return true; // Continuar esperando
     }
 

@@ -26,6 +26,7 @@ import { drawWorkAnimation } from './WorkAnimation.js';
 import { getCanopyRevealTiles } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
+import { drawEquipmentOverlay, getEnemyLevel, levelColor } from '../../systems/Adventure.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -78,12 +79,19 @@ export function renderPlayer(camera, ctx) {
     const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
+    // 🐎 Montado: el caballo debajo y el jinete un poco más alto
+    const mounted = !!gameState.player.mount && !sailing;
+    if (mounted) drawOutlinedSprite(ctx, getEnemySprite('horse'), playerScreenPos.x, playerScreenPos.y + 4, TILE_SIZE);
+    const riderPos = mounted ? { x: playerScreenPos.x, y: playerScreenPos.y - 10 } : playerScreenPos;
+
     // Draw the base sprite
-    drawOutlinedSprite(ctx, playerSprite, playerScreenPos.x, playerScreenPos.y, TILE_SIZE);
+    drawOutlinedSprite(ctx, playerSprite, riderPos.x, riderPos.y, TILE_SIZE);
     
     // Draw equipment layers (armor, helmet, weapon, shield)
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
-    renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites);
+    renderEquipmentLayers(ctx, riderPos, playerEquipment, sprites);
+    // Si no hay sprite de capa, el equipo se dibuja igualmente (espada, escudo, armadura, casco)
+    if (!gameState.player.isGhost) drawEquipmentOverlay(ctx, riderPos, TILE_SIZE, gameState.player.equipped || {}, playerEquipment, sprites);
     // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     const work = getLocalWork();
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
@@ -274,6 +282,20 @@ export function renderEnemies(camera, ctx) {
 
             // Draw enemy health bar
             renderHealthBar(screenPos.x, screenPos.y, enemy.hp, enemy.maxHp, ctx);
+
+            // Nombre y nivel coloreados según tu nivel; «!» al detectarte
+            if (!enemy.animal) {
+                const lvl = getEnemyLevel(enemy);
+                ctx.font = 'bold 9px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = levelColor(lvl, gameState.player.level || 1);
+                drawOutlinedText(ctx, `${enemy.type} Nv${lvl}`, screenPos.x + TILE_SIZE / 2, screenPos.y + TILE_SIZE + 9);
+                if (enemy.alertUntil > now) {
+                    ctx.font = 'bold 16px monospace';
+                    ctx.fillStyle = '#ef4444';
+                    drawOutlinedText(ctx, '!', screenPos.x + TILE_SIZE / 2, screenPos.y - 8);
+                }
+            }
         }
     }
 }

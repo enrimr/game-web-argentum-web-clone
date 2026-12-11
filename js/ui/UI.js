@@ -12,6 +12,7 @@ import { applyHpFeedback, barPercent, hpState } from './HudFeedback.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getClassData } from '../systems/Classes.js';
+import { updateSkillPointsReminder } from '../systems/Adventure.js';
 // Note: We import the Inventory module dynamically when needed to avoid circular dependencies
 
 const { MAX_INVENTORY_SLOTS, INVENTORY_SLOTS_PER_PAGE } = CONFIG;
@@ -70,6 +71,7 @@ export function updateUI() {
     updateInventory();
     updateCurrentMap();
     updateMinimap();
+    updateSkillPointsReminder();
 }
 
 /**

@@ -3,6 +3,7 @@
  * Funciones centrales del sistema de renderizado
  */
 
+import { renderFloatingTexts, renderGuideArrows } from '../../systems/Adventure.js';
 import { gameState } from '../../state.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
@@ -127,6 +128,10 @@ export function render() {
         // Usar los efectos Dragon Ball Z para el jugador también
         drawDBZMeditationEffects(playerScreenPos, ctx);
     }
+
+    // Números de daño flotantes y flechas guía (cadáver / sacerdote)
+    renderFloatingTexts(ctx, worldToScreen, TILE_SIZE);
+    renderGuideArrows(ctx, worldToScreen(gameState.player.x, gameState.player.y), TILE_SIZE);
 
     // Draw chat overhead messages above everything
     renderOverheadMessages(ctx);

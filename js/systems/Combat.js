@@ -10,6 +10,8 @@ import { isVessel } from './Boat.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { CONFIG } from '../config.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
+import { addDamageNumber, dropLoot, onEnemyKilledForQuest, keepsOnDeath, recordCorpse, adjustRespawnTime, questSnapshot } from './Adventure.js';
+import { renderQuestTracker } from '../ui/QuestTracker.js';
 import { setPlayerAnimationState } from '../core/Renderer.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { isWalkable } from '../world/MapGenerator.js';
@@ -34,6 +36,7 @@ export function playerAttack(enemy) {
 
     const damage = calculatePlayerDamage();
     enemy.hp -= damage;
+    addDamageNumber(enemy.x, enemy.y, damage, '#fde047');
     addChatMessage('player', `¡Atacas al ${enemy.type} causando ${damage} de daño!`);
 
     // Check if enemy died
@@ -56,6 +59,7 @@ export function enemyAttack(enemy) {
     gameState.player.hp -= damage;
 
     if (gameState.player.hp < 0) gameState.player.hp = 0;
+    addDamageNumber(gameState.player.x, gameState.player.y, damage, '#ef4444');
 
     addChatMessage('system', `¡Un ${enemy.type} te ataca causando ${damage} de daño!`);
     updateUI(); // Update UI after taking damage
@@ -78,6 +82,7 @@ export function enterGhostMode(killedBy = null) {
     audioManager.play('battle/death', 'battle');
 
     gameState.player.isGhost = true;
+    gameState.player.mount = null; // el caballo se escapa al morir
 
     // Drop all items to the ground
     dropAllPlayerItems();
@@ -139,6 +144,10 @@ function dropAllBotItems(bot) {
     
     let itemsDropped = 0;
     const allItems = [];
+    // Novatos: conservan lo equipado y las herramientas iniciales
+    const level = gameState.player.level || 1;
+    const keptItems = [];
+    recordCorpse(gameState.player, currentMap);
 
     // Recopilar todos los items del inventario del bot
     if (bot.inventory && bot.inventory.length > 0) {
@@ -237,7 +246,9 @@ function dropAllPlayerItems() {
     // La barca no se pierde al morir (va ligada al personaje)
     const keptBoat = gameState.player.inventory.filter(item => isVessel(item?.type));
     gameState.player.inventory.forEach(item => {
-        if (item && item.type && !isVessel(item.type)) {
+        if (item && item.type && !isVessel(item.type) && keepsOnDeath(item.type, level)) {
+            keptItems.push(item);
+        } else if (item && item.type && !isVessel(item.type)) {
             allItems.push({
                 type: item.type,
                 quantity: item.quantity,
@@ -249,6 +260,7 @@ function dropAllPlayerItems() {
     // Recopilar todos los items equipados
     Object.keys(gameState.player.equipped).forEach(slot => {
         const itemType = gameState.player.equipped[slot];
+        if (itemType && slot !== 'boat' && keepsOnDeath(itemType, level, slot)) return;
         if (itemType && slot !== 'boat') {
             allItems.push({
                 type: itemType,
@@ -299,7 +311,8 @@ function dropAllPlayerItems() {
     });
 
     // Clear player's inventory and equipment
-    gameState.player.inventory = keptBoat;
+    gameState.player.inventory = [...keptBoat, ...keptItems];
+    const prevEquipped = gameState.player.equipped || {};
     gameState.player.equipped = {
         weapon: null,
         shield: null,
@@ -307,6 +320,12 @@ function dropAllPlayerItems() {
         body: null,
         head: null
     };
+    Object.keys(prevEquipped).forEach(slot => {
+        if (prevEquipped[slot] && slot !== 'boat' && keepsOnDeath(prevEquipped[slot], level, slot)) gameState.player.equipped[slot] = prevEquipped[slot];
+    });
+    if (keptItems.length || Object.values(gameState.player.equipped).some(Boolean)) {
+        addChatMessage('system', `🛡️ Como novato (nivel ${level} ≤ 10) conservas tu equipo puesto y tus herramientas.`);
+    }
 
     // Lose gold (optional - could keep it or drop it too)
     // For now, keep gold for resurrection
@@ -328,6 +347,14 @@ export function handleEnemyDeath(enemy) {
     gameState.stats.enemiesKilled++;
 
     addChatMessage('system', `¡Has derrotado al ${enemy.type}! +${goldDrop} oro, +${expGain} EXP`);
+    const loot = dropLoot(enemy);
+    if (loot.length) {
+        addChatMessage('system', `🎁 Suelta: ${loot.map(l => `${l.quantity}x ${ITEM_TYPES[l.type]?.name || l.type}`).join(', ')}`);
+    }
+    if (onEnemyKilledForQuest(enemy.type)) {
+        addChatMessage('system', '📜 ¡Encargo cumplido! Habla con un PNJ para cobrar la recompensa.');
+    }
+    if (gameState.player.localQuest && (!gameState.tutorialQuest || gameState.tutorialQuest.done)) renderQuestTracker(questSnapshot());
     addExp(expGain);
 
     // Add enemy to dead enemies list for respawn
@@ -480,6 +507,7 @@ export function updateProjectiles() {
             if (enemy.x === projectile.x && enemy.y === projectile.y) {
                 // Apply damage
                 enemy.hp -= projectile.damage;
+                addDamageNumber(enemy.x, enemy.y, projectile.damage, '#fde047');
 
                 // Show damage message
                 addChatMessage('system', `🏹 ¡Flecha impacta al ${enemy.type} causando ${projectile.damage} de daño!`);
@@ -547,7 +575,7 @@ function getRespawnTimeForMap(mapId) {
     // Check static maps first
     const staticMap = getStaticMap(mapId);
     if (staticMap && staticMap.enemies && staticMap.enemies.respawnTime) {
-        return staticMap.enemies.respawnTime;
+        return adjustRespawnTime(mapId, staticMap.enemies.respawnTime);
     }
 
     // Default respawn time (30 seconds)
@@ -854,6 +882,7 @@ export function handlePlayerAttacked(data) {
 
     // Update player HP
     gameState.player.hp = newHp;
+    addDamageNumber(gameState.player.x, gameState.player.y, damage, '#ef4444');
 
     // Show damage message
     addChatMessage('system', `⚔️ ${attackerUsername} te ataca causando ${damage} de daño!`);

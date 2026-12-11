@@ -3,6 +3,7 @@
  * Orquestador principal del juego - punto de entrada
  */
 
+import { showZoneBanner } from '../systems/Adventure.js';
 import { gameState, resetGameState } from '../state.js';
 import { fromServerFaction } from '../systems/Factions.js';
 import { loginScreen } from '../ui/LoginScreen.js';
@@ -1526,6 +1527,7 @@ export function changeMap(targetMap, targetX, targetY) {
     const displayName = staticMap ? staticMap.name : (mapNames[targetMap] || targetMap);
 
     addChatMessage('system', `🌟 ¡Viajas a ${displayName}!`);
+    showZoneBanner(targetMap, displayName);
     updateUI();
 
     // Cambiar música según tipo de mapa

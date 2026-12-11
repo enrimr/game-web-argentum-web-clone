@@ -11,6 +11,7 @@ import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
+import { updateAggro, mountMoveDelay, updateMountButton } from '../systems/Adventure.js';
 import { playerAttack, enemyAttack, shootArrow, updateProjectiles, isPlayerAlive, checkEnemyRespawns } from '../systems/Combat.js';
 import { checkDoorEntry, checkBuildingExit, toggleDoor, getDoorInFrontOfPlayer } from '../systems/BuildingSystem.js';
 import { toggleEquipItem, addItemToInventory } from '../systems/Inventory.js';
@@ -73,6 +74,10 @@ export function gameLoop(timestamp) {
         }
 
         updateBoatButton();
+        if (effectiveTimestamp - (gameLoop.lastMountCheck || 0) > 300) {
+            updateMountButton({ isFree: (x, y) => isWalkable(gameState.map, x, y) && !gameState.enemies.some(e => e.x === x && e.y === y) && !gameState.npcs.some(n => n.x === x && n.y === y), addChatMessage });
+            gameLoop.lastMountCheck = effectiveTimestamp;
+        }
 
         // Check for automatic map transitions at edges
         const transition = checkMapEdgeTransition();
@@ -187,7 +192,7 @@ function handleMovement(timestamp) {
 
     // Only move if not on cooldown and position is valid
     // Aplicar super velocidad al delay de movimiento si está activada
-    const moveDelay = superSpeedEnabled ? MOVE_DELAY / superSpeedMultiplier : MOVE_DELAY;
+    const moveDelay = mountMoveDelay(superSpeedEnabled ? MOVE_DELAY / superSpeedMultiplier : MOVE_DELAY);
     if (moved && timestamp - lastMoveTime >= moveDelay && canPlayerEnter(isWalkable(gameState.map, newX, newY), newX, newY)) {
         // Check if there's an enemy in the target position (fantasmas también tienen colisión con enemigos)
         const enemyInPosition = gameState.enemies.some(e => e.x === newX && e.y === newY);
@@ -545,10 +550,10 @@ function updateEnemies(timestamp) {
 
         const dx = gameState.player.x - enemy.x;
         const dy = gameState.player.y - enemy.y;
-        const distance = Math.abs(dx) + Math.abs(dy);
 
-        // Only move if player is within range (8 tiles)
-        if (distance > 8) continue;
+        // Persigue solo si te ha detectado (rango de detección propio de cada monstruo)
+        if (!updateAggro(enemy, gameState.player, timestamp)) continue;
+        if (Math.abs(dx) + Math.abs(dy) <= 1) continue; // ya está al lado: ataca
 
         // Try to move towards player
         let newX = enemy.x;

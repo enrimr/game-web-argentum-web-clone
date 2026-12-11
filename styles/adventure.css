@@ -1,0 +1,30 @@
+/* Añadidos de jugabilidad (js/systems/Adventure.js) */
+.zone-banner {
+    position: fixed; left: 50%; top: calc(18% + env(safe-area-inset-top, 0px));
+    transform: translate(-50%, -10px); z-index: 1500; pointer-events: none;
+    padding: 10px 22px; border-radius: 10px; text-align: center;
+    background: rgba(10, 10, 20, 0.78); border: 2px solid rgba(253, 224, 71, 0.6);
+    color: #fff; font-family: Georgia, serif; text-shadow: 0 2px 3px #000;
+    opacity: 0; transition: opacity .4s, transform .4s; max-width: 90vw;
+}
+.zone-banner.show { opacity: 1; transform: translate(-50%, 0); }
+.zone-banner-name { font-size: 22px; font-weight: bold; }
+.zone-banner-level { font-size: 16px; font-weight: bold; margin-top: 2px; }
+.skill-points-reminder, .mount-btn {
+    position: fixed; z-index: 1400; border: 2px solid #fbbf24; border-radius: 999px;
+    background: rgba(30, 20, 5, 0.9); color: #fde68a; font-weight: bold; font-size: 13px;
+    padding: 7px 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+.skill-points-reminder { left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); animation: skillPulse 1.6s ease-in-out infinite; }
+.mount-btn { left: 50%; transform: translateX(-50%); bottom: calc(68px + env(safe-area-inset-bottom, 0px)); border-color: #a16207; }
+.skill-points-reminder[hidden], .mount-btn[hidden] { display: none; }
+#toggleSkillsBtn.has-points { box-shadow: 0 0 0 2px #fbbf24, 0 0 10px #fbbf24; }
+@keyframes skillPulse { 50% { box-shadow: 0 0 14px #fbbf24; } }
+.skill-points-reminder, .mount-btn { white-space: nowrap; }
+@media (max-width: 900px), (pointer: coarse) {
+    .skill-points-reminder, .mount-btn { bottom: auto; font-size: 12px; padding: 5px 12px; }
+    .skill-points-reminder { top: calc(212px + env(safe-area-inset-top, 0px)); }
+    .mount-btn { top: calc(250px + env(safe-area-inset-top, 0px)); }
+    .zone-banner-name { font-size: 18px; }
+    .zone-banner-level { font-size: 14px; }
+}

@@ -10,6 +10,9 @@ import { setPlayerAnimationState } from '../core/Renderer.js';
 import { openTrade } from './Trading.js';
 import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.js';
 import socketClient from '../api/SocketClient.js';
+import { questDialogueOptions, questSnapshot } from '../systems/Adventure.js';
+import { addExp } from '../systems/Experience.js';
+import { renderQuestTracker } from './QuestTracker.js';
 
 /**
  * En partida online decide el servidor (comprueba nivel, oro y criminalidad y cobra el oro):
@@ -93,6 +96,17 @@ export function showDialogue(npc) {
 
     // Obtener diálogo basado en el tipo de NPC
     const dialogueData = getNPCDialogue(npc);
+    // 📜 Encargos sencillos (modo local): cualquier PNJ los da y los cobra
+    if (!/^recruiter_/.test(npc.npcType || '')) {
+        const questOptions = questDialogueOptions({
+            addChatMessage, addExp,
+            refresh: () => {
+                if (!gameState.tutorialQuest || gameState.tutorialQuest.done) renderQuestTracker(questSnapshot());
+                updateUI();
+            }
+        });
+        dialogueData.options = [...questOptions, ...dialogueData.options];
+    }
 
     // Mostrar diálogo
     dialogueContainer.querySelector('.dialogue-speaker').textContent = npc.name;

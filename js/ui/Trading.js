@@ -213,9 +213,10 @@ function updateTradeItems() {
             // Calcular precio de venta (50% del precio de compra)
             // Buscar si el mercader vende este tipo de item
             const merchantItem = currentMerchant.inventory.find(i => i.itemType === item.type);
-            if (!merchantItem) return; // El mercader no compra este item
+            // Botín (pieles, colmillos, carne...): cualquier mercader lo compra a su sellPrice
+            if (!merchantItem && !itemDef.sellPrice) return; // El mercader no compra este item
             
-            const sellPrice = Math.floor(merchantItem.price * 0.5);
+            const sellPrice = merchantItem ? Math.floor(merchantItem.price * 0.5) : itemDef.sellPrice;
             
             const itemEl = document.createElement('div');
             itemEl.className = 'trade-item';
@@ -407,13 +408,19 @@ function executeTrade() {
         
         // Verificar que el mercader compre este tipo de item
         const merchantItem = currentMerchant.inventory.find(i => i.itemType === itemType);
-        if (!merchantItem) {
+        if (!merchantItem && !itemDef.sellPrice) {
             addChatMessage('error', `❌ El mercader no compra ${itemDef.name}`);
             return;
         }
         
-        // El jugador vende al NPC
-        result = currentMerchant.buyItem(itemType, quantity, gameState.player);
+        // El jugador vende al NPC (el botín sin stock en la tienda se paga a su sellPrice)
+        if (merchantItem) {
+            result = currentMerchant.buyItem(itemType, quantity, gameState.player);
+        } else {
+            const total = itemDef.sellPrice * quantity;
+            gameState.player.gold += total;
+            result = { success: true, message: `Vendes ${quantity}x ${itemDef.name} por ${total} oro` };
+        }
         
         if (result.success) {
             // Quitar item del inventario del jugador

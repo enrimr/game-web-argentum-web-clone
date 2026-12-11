@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { SKILLS, calculateSkillExpRequired } from '../systems/Skills.js';
 import { getSkillModifier } from '../systems/Classes.js';
+import { updateSkillPointsReminder } from '../systems/Adventure.js';
 
 let isPanelVisible = false;
 
@@ -287,6 +288,7 @@ function spendSkillPoint(skillKey) {
     updateSkillsPanel();
     
     // Mostrar mensaje de éxito
+    updateSkillPointsReminder();
     import('../ui/UI.js').then(({ addChatMessage }) => {
         addChatMessage('system', `✨ ¡${skill.name} subió a nivel ${currentLevel + 1}!`);
     });
