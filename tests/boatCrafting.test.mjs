@@ -6,7 +6,7 @@ import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
 import {
     tryBuildBoat, carveWood, boatRequirements, getCarpentryLevel,
-    canSail, canPlayerEnter, ensureBoatItem, applyBoatBuilt, BOAT_ITEM,
+    canSail, canPlayerEnter, ensureBoatItem, applyBoatBuilt, applyBoatBuildFailed, BOAT_ITEM,
     BOAT_TOOL, BOAT_MIN_CARPENTRY, BOAT_WOOD_COST, CARVE_WOOD_COST, CARVE_ARROWS
 } from '../js/systems/Boat.js';
 
@@ -69,6 +69,34 @@ p.inventory = [];
 applyBoatBuilt({ hasBoat: true, alreadyHad: true }, notify);
 assert.ok(p.inventory.some(i => i.type === BOAT_ITEM), 'online: la respuesta del servidor también la añade');
 p.equipped.boat = null;
+
+// Online: la madera se gasta y la barca aparece al momento; el servidor confirma con su inventario
+{
+    const sent = [];
+    const socket = { emit: (ev, d) => sent.push([ev, d]) };
+    gameState.isOnline = true;
+    p.hasBoat = false; p.equipped.boat = null;
+    p.inventory = [{ type: 'WOOD', quantity: BOAT_WOOD_COST + 7 }, { type: BOAT_TOOL, quantity: 1 }];
+    assert.strictEqual(tryBuildBoat({ socket, notify }), 'pending');
+    assert.strictEqual(sent[0][0], 'build_boat');
+    assert.strictEqual(sent[0][1].inventory[0].quantity, BOAT_WOOD_COST + 7, 'al servidor va el inventario previo');
+    assert.deepStrictEqual(p.inventory.find(i => i.type === 'WOOD'), { type: 'WOOD', quantity: 7 }, 'la madera se gasta ya');
+    assert.ok(p.inventory.some(i => i.type === BOAT_ITEM) && p.equipped.boat === BOAT_ITEM);
+    applyBoatBuilt({ hasBoat: true, inventory: [{ slot: 1, itemId: 'WOOD', quantity: 7 }, { slot: 2, itemId: BOAT_TOOL, quantity: 1 }, { slot: 3, itemId: BOAT_ITEM, quantity: 1 }] }, notify);
+    assert.strictEqual(p.inventory.filter(i => i.type === BOAT_ITEM).length, 1);
+    assert.strictEqual(p.inventory.find(i => i.type === 'WOOD').quantity, 7);
+
+    // Si el servidor la rechaza, se devuelve la madera y se quita la barca
+    p.hasBoat = false; p.equipped.boat = null;
+    p.inventory = [{ type: 'WOOD', quantity: BOAT_WOOD_COST }, { type: BOAT_TOOL, quantity: 1 }];
+    tryBuildBoat({ socket, notify });
+    assert.ok(!p.inventory.some(i => i.type === 'WOOD'));
+    applyBoatBuildFailed();
+    assert.deepStrictEqual(p.inventory, [{ type: 'WOOD', quantity: BOAT_WOOD_COST }, { type: BOAT_TOOL, quantity: 1 }]);
+    assert.strictEqual(p.hasBoat, false);
+    assert.ok(!p.equipped.boat);
+    gameState.isOnline = false;
+}
 
 // Sin madera no se puede trabajar
 p.inventory = [{ type: BOAT_TOOL, quantity: 1 }];

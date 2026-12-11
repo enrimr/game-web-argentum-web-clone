@@ -133,22 +133,40 @@ export function tryBuildBoat({ socket, notify, onDone } = {}) {
         notify(`🪵 Necesitas ${BOAT_WOOD_COST} de madera para construir una barca (tienes ${have}). Tala árboles con el hacha.`);
         return 'not_enough_wood';
     }
-    if (socket && gameState.isOnline) {
-        // Online decide el servidor: responde con boat_built / boat_build_failed
-        socket.emit('build_boat', { inventory: inventoryToServer(gameState.player.inventory), carpentry: req.level });
-        return 'pending';
+    const p = gameState.player;
+    const online = !!(socket && gameState.isOnline);
+    if (online) {
+        // Online decide el servidor (boat_built / boat_build_failed), pero la madera se gasta ya en local:
+        // así ninguna sincronización periódica devuelve al servidor el inventario con la madera.
+        pendingBuild = { inventory: p.inventory.map(it => ({ ...it })), equipped: { ...(p.equipped || {}) } };
+        socket.emit('build_boat', { inventory: inventoryToServer(p.inventory), carpentry: req.level });
     }
     consumeWood(BOAT_WOOD_COST);
-    gameState.player.hasBoat = true;
+    p.hasBoat = true;
     ensureBoatItem();
     equipBoat();
     notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar. Al sur de la Playa de las Caracolas está la Isla del Dragón.`);
     onDone?.();
-    return 'built';
+    return online ? 'pending' : 'built';
+}
+
+/** Estado anterior a una construcción online pendiente de confirmar (para deshacerla si el servidor la rechaza) */
+let pendingBuild = null;
+
+/** El servidor rechazó build_boat: se devuelve la madera y se quita la barca */
+export function applyBoatBuildFailed() {
+    const p = gameState.player;
+    if (!pendingBuild || !p) return;
+    p.inventory = pendingBuild.inventory;
+    p.equipped = pendingBuild.equipped;
+    p.hasBoat = false;
+    pendingBuild = null;
 }
 
 /** Respuesta del servidor a build_boat */
 export function applyBoatBuilt(data, notify) {
+    const wasPending = !!pendingBuild;
+    pendingBuild = null;
     gameState.player.hasBoat = true;
     if (Array.isArray(data?.inventory)) {
         gameState.player.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
@@ -156,9 +174,10 @@ export function applyBoatBuilt(data, notify) {
     ensureBoatItem();
     if (!data?.alreadyHad) {
         equipBoat();
-        notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar.`);
+        if (!wasPending) notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar.`);
     } else {
-        notify('⛵ Ya tienes una barca: la tienes en el inventario. Equípala para navegar.');
+        equipBoat();
+        notify('⛵ Ya tenías una barca construida: no se ha gastado madera. Está en tu inventario y equipada.');
     }
 }
 

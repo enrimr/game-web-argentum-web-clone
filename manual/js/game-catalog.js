@@ -9,6 +9,7 @@
  */
 
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
+import { CARPENTRY_RECIPES, materialsText } from '../../js/systems/Carpentry.js';
 import { SPELLS, SPELL_TYPES } from '../../js/systems/SpellTypes.js';
 import { NPC_DEFINITIONS } from '../../js/entities/NPCTypes.js';
 import { getItemIconURL } from '../../js/graphics/sprites/CozyItems.js';
@@ -62,7 +63,7 @@ const EQUIP_SLOTS = ['shield', 'body', 'head'];
 function itemCard(item, tag, shops) {
     const lines = [];
     // Solo cifras del servidor: las de ItemTypes.js (damage/defense) son del modo local y no se aplican online
-    const isWeapon = item.type === 'weapon' || item.type === 'tool';
+    const isWeapon = item.type === 'weapon' || (item.type === 'tool' && item.slot !== 'boat');
     const isArmor = EQUIP_SLOTS.includes(item.slot);
     if (isWeapon) {
         const bonus = weaponBonus(item.id);
@@ -78,6 +79,9 @@ function itemCard(item, tag, shops) {
     const shop = shops[item.id];
     lines.push(stat('Precio', shop ? `${fmt(shop[0].price)} oro` : 'No se vende'));
     if (shop) lines.push(stat('Lo vende', [...new Set(shop.map(s => s.npc))].join(', ')));
+    // Objetos de carpintería (serrucho): nivel y materiales
+    const recipe = CARPENTRY_RECIPES.find(r => r.item === item.id);
+    if (recipe) lines.push(stat('Se construye', `🪚 Carpintería ${recipe.level}, ${materialsText(recipe)}`));
     // Las descripciones del web llevan cifras locales ("+15 defensa"): se quitan en armas y armaduras
     let desc = item.description;
     if (isWeapon || isArmor) {
