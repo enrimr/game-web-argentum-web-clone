@@ -10,6 +10,7 @@
 
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
 import { CARPENTRY_RECIPES, materialsText } from '../../js/systems/Carpentry.js';
+import { VESSELS } from '../../js/systems/Boat.js';
 import { SPELLS, SPELL_TYPES } from '../../js/systems/SpellTypes.js';
 import { NPC_DEFINITIONS } from '../../js/entities/NPCTypes.js';
 import { getItemIconURL } from '../../js/graphics/sprites/CozyItems.js';
@@ -72,6 +73,11 @@ function itemCard(item, tag, shops) {
     if (isArmor) {
         const red = ARMOR_REDUCTION[item.id] || 0;
         lines.push(stat('Reduce daño online', red ? `${red}%` : 'Nada'));
+    }
+    const vessel = VESSELS[item.id];
+    if (vessel) {
+        lines.push(stat('Para usarla', `⛵ Navegación ${vessel.navigation}${vessel.pirateOnly ? ' · solo Piratas' : ''}`));
+        lines.push(stat('Equipada', vessel.attack ? `+${vessel.attack} ataque, +${vessel.defense}% defensa` : 'Sin bonus'));
     }
     if (item.range) lines.push(stat('Alcance', `${item.range} casillas`));
     if (item.spellKey && SPELLS[item.spellKey]) lines.push(stat('Enseña', SPELLS[item.spellKey].name));

@@ -165,6 +165,37 @@ export const ITEM_TYPES = {
         slot: 'boat',
         description: 'Barca de madera. Equípala y camina hacia el agua para navegar'
     },
+    // Barcos (js/systems/Boat.js VESSELS): piden Navegación para usarlos y dan ataque/defensa extra
+    CARAVEL: {
+        name: 'Carabela',
+        icon: '⛵',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'boat',
+        type: 'tool',
+        slot: 'boat',
+        description: 'Barco ligero. Requiere Navegación 10. Equipada: +3 de ataque y +5% de defensa'
+    },
+    NAO: {
+        name: 'Nao',
+        icon: '🚢',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'boat',
+        type: 'tool',
+        slot: 'boat',
+        description: 'Gran barco de carga. Requiere Navegación 25. Equipada: +6 de ataque y +10% de defensa'
+    },
+    PIRATE_SHIP: {
+        name: 'Barco pirata',
+        icon: '🏴‍☠️',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'boat',
+        type: 'tool',
+        slot: 'boat',
+        description: 'Solo para Piratas. Requiere Navegación 40. Equipado: +10 de ataque y +15% de defensa'
+    },
     PICKAXE: {
         name: 'Pico',
         icon: '⛏️',

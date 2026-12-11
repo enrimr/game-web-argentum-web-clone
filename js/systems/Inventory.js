@@ -7,6 +7,7 @@ import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { TILES } from '../world/TileTypes.js';
+import { isVessel, VESSELS, vesselUseCheck, vesselUseMessage, getVesselBonus } from './Boat.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { addSpellToPlayer, castSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
@@ -219,6 +220,12 @@ export function equipItem(slotIndex) {
     } else if (equipSlot === 'boat' && !gameState.player.hasBoat) {
         addChatMessage('system', '⛵ Esta barca no es tuya: constrúyela con el serrucho para poder navegar.');
         return;
+    } else if (equipSlot === 'boat' && !vesselUseCheck(item.type).ok) {
+        addChatMessage('system', vesselUseMessage(item.type));
+        return;
+    } else if (equipSlot === 'boat' && currentlyEquipped && gameState.map?.[gameState.player.y]?.[gameState.player.x] === TILES.WATER) {
+        addChatMessage('system', '⛵ No puedes cambiar de embarcación en mitad del agua: vuelve a tierra primero.');
+        return;
     } else {
         // Play equipment sound based on slot type
         if (equipSlot === 'head' || equipSlot === 'body' || equipSlot === 'shield') {
@@ -232,8 +239,9 @@ export function equipItem(slotIndex) {
             const oldItemDef = ITEM_TYPES[currentlyEquipped];
             addChatMessage('system', `📤 ${oldItemDef.name} reemplazado por ${itemDef.name}`);
         } else {
+            const vb = VESSELS[item.type];
             addChatMessage('system', equipSlot === 'boat'
-                ? '⛵ Has equipado la barca: camina hacia el agua para navegar.'
+                ? `⛵ Has equipado: ${vb.name}${vb.attack ? ` (+${vb.attack} ataque, +${vb.defense}% defensa)` : ''}. Camina hacia el agua para navegar.`
                 : `⚔️ Has equipado: ${itemDef.name}`);
         }
         gameState.player.equipped[equipSlot] = item.type;
@@ -254,8 +262,8 @@ export function dropItem(slotIndex, quantity = null) {
     if (!item) return false;
 
     // La barca va ligada al personaje (se construye una vez): no se tira
-    if (item.type === 'BOAT') {
-        addChatMessage('system', '⛵ No puedes tirar tu barca.');
+    if (isVessel(item.type)) {
+        addChatMessage('system', '⛵ No puedes tirar tus embarcaciones.');
         return false;
     }
 
@@ -342,7 +350,9 @@ export function getEquippedWeaponDamage() {
     // Misma escala que el servidor (calima-online-server/src/config/balance.js): Espada +6, Espada de hierro +10.
     const weapon = gameState.player.equipped.weapon;
     const weaponDef = weapon ? ITEM_TYPES[weapon] : null;
-    return weaponDef && weaponDef.damage ? Math.floor(weaponDef.damage / 2.5) : 0;
+    const weaponBonus = weaponDef && weaponDef.damage ? Math.floor(weaponDef.damage / 2.5) : 0;
+    // ⛵ Ataque extra de la embarcación equipada (Carabela, Nao, Barco pirata)
+    return weaponBonus + getVesselBonus().attack;
 }
 
 /**
@@ -356,7 +366,8 @@ export function getEquippedArmorDefense() {
         const def = id ? ITEM_TYPES[id] : null;
         if (def && def.defense) total += Math.round(def.defense / 2);
     }
-    return Math.min(45, total);
+    // ⛵ La defensa de la embarcación se suma aparte (no cuenta en el tope de la armadura)
+    return Math.min(45, total) + getVesselBonus().defense;
 }
 
 /**

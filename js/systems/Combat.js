@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { ENEMY_STATS } from '../entities/EnemyTypes.js';
 import { getEquippedWeaponDamage, getEquippedArmorDefense, hasAmmunitionEquipped, hasRangedWeaponEquipped, getItemQuantity } from './Inventory.js';
+import { isVessel } from './Boat.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { CONFIG } from '../config.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
@@ -234,9 +235,9 @@ function dropAllPlayerItems() {
 
     // Recopilar todos los items del inventario
     // La barca no se pierde al morir (va ligada al personaje)
-    const keptBoat = gameState.player.inventory.filter(item => item?.type === 'BOAT');
+    const keptBoat = gameState.player.inventory.filter(item => isVessel(item?.type));
     gameState.player.inventory.forEach(item => {
-        if (item && item.type && item.type !== 'BOAT') {
+        if (item && item.type && !isVessel(item.type)) {
             allItems.push({
                 type: item.type,
                 quantity: item.quantity,
