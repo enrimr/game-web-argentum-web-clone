@@ -163,7 +163,7 @@ export const ITEM_TYPES = {
         sprite: 'boat',
         type: 'tool',
         slot: 'boat',
-        description: 'Barca de madera. Equípala y camina hacia el agua para navegar'
+        description: 'Barca de madera. Equípala al borde del agua para montarte; desequípala junto a la orilla para bajarte'
     },
     // Barcos (js/systems/Boat.js VESSELS): piden Navegación para usarlos y dan ataque/defensa extra
     CARAVEL: {

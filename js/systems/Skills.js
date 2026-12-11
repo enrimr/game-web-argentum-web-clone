@@ -115,6 +115,33 @@ export const SKILLS = {
         icon: '🪚',
         profession: 'carpintero'
     },
+    TAILORING: {
+        id: 21,
+        name: 'Sastrería',
+        description: 'Curte pieles y cose ropa y armaduras de cuero',
+        type: 'craft',
+        maxLevel: 100,
+        icon: '🧵',
+        profession: 'sastre'
+    },
+    COOKING: {
+        id: 22,
+        name: 'Cocina',
+        description: 'Cocina el pescado y la carne para recuperar vida',
+        type: 'craft',
+        maxLevel: 100,
+        icon: '🍳',
+        profession: 'cocinero'
+    },
+    ALCHEMY: {
+        id: 23,
+        name: 'Alquimia',
+        description: 'Prepara pociones de vida, maná y antídotos',
+        type: 'craft',
+        maxLevel: 100,
+        icon: '⚗️',
+        profession: 'alquimista'
+    },
     
     // Habilidades sociales
     TRADING: {
@@ -123,7 +150,8 @@ export const SKILLS = {
         description: 'Mejores precios al comprar y vender',
         type: 'social',
         maxLevel: 100,
-        icon: '💰'
+        icon: '💰',
+        profession: 'mercader'
     },
     LEADERSHIP: {
         id: 14,
@@ -151,6 +179,14 @@ export const SKILLS = {
         maxLevel: 100,
         icon: '🥷'
     },
+    LOCKPICKING: {
+        id: 24,
+        name: 'Abrir Cerraduras',
+        description: 'Abre cofres y puertas cerradas sin llave',
+        type: 'rogue',
+        maxLevel: 100,
+        icon: '🔓'
+    },
     STABBING: {
         id: 17,
         name: 'Apuñalar',
@@ -165,7 +201,8 @@ export const SKILLS = {
         description: 'Domestica criaturas salvajes',
         type: 'special',
         maxLevel: 100,
-        icon: '🐺'
+        icon: '🐺',
+        profession: 'domador'
     },
     SURVIVAL: {
         id: 19,
@@ -178,10 +215,11 @@ export const SKILLS = {
     NAVIGATION: {
         id: 20,
         name: 'Navegación',
-        description: 'Maneja barcos y embarcaciones',
+        description: 'Maneja barcos y embarcaciones: se entrena navegando y desbloquea la Carabela, la Nao y el Barco pirata',
         type: 'special',
         maxLevel: 100,
-        icon: '⛵'
+        icon: '⛵',
+        profession: 'navegante'
     }
 };
 
@@ -306,8 +344,101 @@ export const PROFESSIONS = {
                 expGained: 200
             }
         ]
+    },
+
+    NAVIGATOR: {
+        id: 'navegante',
+        name: 'Navegante',
+        description: 'Gobierna barcas y barcos. Equipa la embarcación al borde del agua para montarte y desequípala junto a la orilla para bajar',
+        mainSkill: 'NAVIGATION',
+        icon: '⛵',
+        // Embarcaciones que desbloquea según el nivel de Navegación (js/systems/Boat.js VESSELS)
+        unlocks: [
+            { id: 'BOAT', name: 'Barca', minLevel: 0 },
+            { id: 'CARAVEL', name: 'Carabela', minLevel: 10 },
+            { id: 'NAO', name: 'Nao', minLevel: 25 },
+            { id: 'PIRATE_SHIP', name: 'Barco pirata (solo Piratas)', minLevel: 40 }
+        ]
+    },
+
+    TAILOR: {
+        id: 'sastre',
+        name: 'Sastre',
+        description: 'Curte las pieles y el cuero que sueltan las bestias y cose ropa y armaduras',
+        mainSkill: 'TAILORING',
+        icon: '🧵',
+        workInterval: 4000,
+        craftingRecipes: [
+            { result: 'HELMET_LEATHER', materials: [{ itemType: 'PELT', quantity: 3 }], minLevel: 5, expGained: 30 },
+            { result: 'ARMOR_LEATHER', materials: [{ itemType: 'PELT', quantity: 6 }, { itemType: 'WOOL', quantity: 2 }], minLevel: 15, expGained: 70 },
+            { result: 'ROBE_MAGE', materials: [{ itemType: 'WOOL', quantity: 10 }], minLevel: 30, expGained: 120 },
+            { result: 'HOOD_MAGE', materials: [{ itemType: 'WOOL', quantity: 5 }, { itemType: 'TROLL_HIDE', quantity: 1 }], minLevel: 40, expGained: 150 }
+        ]
+    },
+
+    COOK: {
+        id: 'cocinero',
+        name: 'Cocinero',
+        description: 'Cocina lo que pescas y cazas: la comida cura más que el pescado crudo',
+        mainSkill: 'COOKING',
+        icon: '🍳',
+        workInterval: 3000,
+        craftingRecipes: [
+            { result: 'FISH', materials: [{ itemType: 'FISH', quantity: 1 }, { itemType: 'WOOD', quantity: 1 }], minLevel: 1, expGained: 10 },
+            { result: 'FISH_BIG', materials: [{ itemType: 'FISH_BIG', quantity: 1 }, { itemType: 'WOOD', quantity: 2 }], minLevel: 20, expGained: 30 },
+            { result: 'FISH_RARE', materials: [{ itemType: 'FISH_RARE', quantity: 1 }, { itemType: 'WOOD', quantity: 3 }], minLevel: 50, expGained: 80 }
+        ]
+    },
+
+    ALCHEMIST: {
+        id: 'alquimista',
+        name: 'Alquimista',
+        description: 'Destila pociones con lo que dan los monstruos y la naturaleza',
+        mainSkill: 'ALCHEMY',
+        icon: '⚗️',
+        workInterval: 5000,
+        craftingRecipes: [
+            { result: 'POTION_RED', materials: [{ itemType: 'FISH', quantity: 2 }], minLevel: 5, expGained: 25 },
+            { result: 'POTION_BLUE', materials: [{ itemType: 'FANG', quantity: 2 }], minLevel: 15, expGained: 50 },
+            { result: 'POTION_GREEN', materials: [{ itemType: 'FANG', quantity: 1 }, { itemType: 'PELT', quantity: 1 }], minLevel: 25, expGained: 70 }
+        ]
+    },
+
+    TAMER: {
+        id: 'domador',
+        name: 'Domador',
+        description: 'Amansa animales salvajes para que luchen a tu lado',
+        mainSkill: 'TAMING',
+        icon: '🐺'
+    },
+
+    MERCHANT: {
+        id: 'mercader',
+        name: 'Mercader',
+        description: 'Compra barato y vende caro a los comerciantes de las ciudades',
+        mainSkill: 'TRADING',
+        icon: '💰'
     }
 };
+
+/** Rango de una profesión según el nivel de su skill principal */
+export function getProfessionRank(level) {
+    const lvl = Number(level) || 0;
+    if (lvl >= 75) return 'Gran Maestro';
+    if (lvl >= 50) return 'Maestro';
+    if (lvl >= 25) return 'Oficial';
+    if (lvl >= 10) return 'Aprendiz';
+    return 'Novato';
+}
+
+/** Profesiones con el nivel del jugador (skills locales en MAYÚSCULAS o del servidor en minúsculas) */
+export function getPlayerProfessions(player) {
+    const sk = player?.skills || {};
+    return Object.entries(PROFESSIONS).map(([key, prof]) => {
+        const level = Math.max(Number(sk[prof.mainSkill]) || 0, Number(sk[prof.mainSkill.toLowerCase()]) || 0);
+        return { key, ...prof, level, rank: getProfessionRank(level) };
+    });
+}
 
 /**
  * Calcula la experiencia necesaria para el siguiente nivel de skill

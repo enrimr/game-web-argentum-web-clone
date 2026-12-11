@@ -386,3 +386,25 @@
         padding: 4px 8px;
     }
 }
+/* Profesiones (panel de habilidades) */
+.professions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.profession-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    align-items: center;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(71, 85, 105, 0.5);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+}
+.profession-icon { grid-row: span 2; font-size: 22px; }
+.profession-name { color: #e2e8f0; font-weight: 600; font-size: 14px; }
+.profession-rank { color: #94a3b8; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
