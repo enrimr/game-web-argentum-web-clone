@@ -364,7 +364,18 @@ export const ITEM_TYPES = {
         sellPrice: 100,
         description: 'Pez dorado legendario, restaura 75 HP (vende: 100 oro)'
     },
-    
+
+    // Botín de monstruos (se vende a cualquier mercader por su sellPrice)
+    SLIME_GEL:    { name: 'Gelatina de Slime', icon: '🟢', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 4,   description: 'Gelatina pegajosa de slime (vende: 4 oro)' },
+    BAT_WING:     { name: 'Ala de Murciélago', icon: '🦇', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 8,   description: 'Ala membranosa (vende: 8 oro)' },
+    PELT:         { name: 'Piel', icon: '🟫', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 12, description: 'Piel de animal salvaje, buscada por los peleteros (vende: 12 oro)' },
+    FANG:         { name: 'Colmillo', icon: '🦷', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 15, description: 'Colmillo afilado de una bestia (vende: 15 oro)' },
+    SPIDER_SILK:  { name: 'Seda de Araña', icon: '🕸️', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 18, description: 'Hilo resistente de araña (vende: 18 oro)' },
+    GOBLIN_EAR:   { name: 'Oreja de Goblin', icon: '👂', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 10, description: 'Trofeo de caza de goblins (vende: 10 oro)' },
+    TROLL_HIDE:   { name: 'Cuero de Troll', icon: '🟤', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 35, description: 'Cuero grueso y duro de troll (vende: 35 oro)' },
+    STONE_CORE:   { name: 'Núcleo de Piedra', icon: '💠', sprite: 'silverOre', stackable: true, maxStack: 100, type: 'loot', sellPrice: 60, description: 'Corazón mágico de un gólem (vende: 60 oro)' },
+    DRAGON_SCALE: { name: 'Escama de Dragón', icon: '🐉', sprite: 'goldOre', stackable: true, maxStack: 100, type: 'loot', sellPrice: 250, description: 'Escama casi indestructible (vende: 250 oro)' },
+
     // Armas (aumentan daño)
     SWORD: {
         name: 'Espada',

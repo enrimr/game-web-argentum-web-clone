@@ -26,6 +26,7 @@ import { updateOverheadMessages } from '../ui/Chat.js';
 import { checkMapEdgeTransition } from '../world/MapTransitions.js';
 import { createPortalStepDetector, createPortalDangerGate } from '../world/PortalStep.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
+import { getDetectionRange, CHASE_LEASH_EXTRA } from '../entities/EnemyTypes.js';
 import { botManager } from '../systems/BotManager.js';
 import { isGhostEntity } from './Ghosts.js';
 import { cancelGathering, gatheringState } from '../systems/ResourceGathering.js';
@@ -547,8 +548,19 @@ function updateEnemies(timestamp) {
         const dy = gameState.player.y - enemy.y;
         const distance = Math.abs(dx) + Math.abs(dy);
 
-        // Only move if player is within range (8 tiles)
-        if (distance > 8) continue;
+        // Cada monstruo te detecta a su distancia; una vez te persigue, solo te suelta
+        // si te alejas un poco más (detección + CHASE_LEASH_EXTRA)
+        const detect = getDetectionRange(enemy.type);
+        if (!enemy.chasing && distance <= detect) {
+            enemy.chasing = true;
+            if (!enemy.warned) {
+                enemy.warned = true;
+                addChatMessage('combat', `⚠️ ¡Un ${enemy.type} te ha visto y viene a por ti!`);
+            }
+        } else if (enemy.chasing && distance > detect + CHASE_LEASH_EXTRA) {
+            enemy.chasing = false;
+        }
+        if (!enemy.chasing) continue;
 
         // Try to move towards player
         let newX = enemy.x;
@@ -561,6 +573,12 @@ function updateEnemies(timestamp) {
             newY += dy > 0 ? 1 : -1;
         } else if (dx !== 0) {
             newX += dx > 0 ? 1 : -1;
+        }
+
+        // Si el eje principal está bloqueado, prueba a rodear por el otro eje
+        if (!canEnemyStep(enemy, newX, newY)) {
+            if (newX !== enemy.x && dy !== 0) { newX = enemy.x; newY = enemy.y + (dy > 0 ? 1 : -1); }
+            else if (newY !== enemy.y && dx !== 0) { newY = enemy.y; newX = enemy.x + (dx > 0 ? 1 : -1); }
         }
 
         if (canEnemyStep(enemy, newX, newY)) {

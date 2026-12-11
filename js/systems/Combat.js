@@ -4,8 +4,8 @@
  */
 
 import { gameState } from '../state.js';
-import { ENEMY_STATS } from '../entities/EnemyTypes.js';
-import { getEquippedWeaponDamage, getEquippedArmorDefense, hasAmmunitionEquipped, hasRangedWeaponEquipped, getItemQuantity } from './Inventory.js';
+import { ENEMY_STATS, rollEnemyLoot } from '../entities/EnemyTypes.js';
+import { addItemToInventory, getEquippedWeaponDamage, getEquippedArmorDefense, hasAmmunitionEquipped, hasRangedWeaponEquipped, getItemQuantity } from './Inventory.js';
 import { isVessel } from './Boat.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { CONFIG } from '../config.js';
@@ -329,6 +329,16 @@ export function handleEnemyDeath(enemy) {
 
     addChatMessage('system', `¡Has derrotado al ${enemy.type}! +${goldDrop} oro, +${expGain} EXP`);
     addExp(expGain);
+
+    // Botín: pieles, colmillos, equipo... directo al inventario (si cabe)
+    const loot = rollEnemyLoot(enemy.type);
+    const got = [], lost = [];
+    for (const { item, amount } of loot) {
+        const label = `${ITEM_TYPES[item]?.icon || '📦'} ${amount}x ${ITEM_TYPES[item]?.name || item}`;
+        (addItemToInventory(item, amount) ? got : lost).push(label);
+    }
+    if (got.length) addChatMessage('system', `🎒 Botín: ${got.join(', ')}`);
+    if (lost.length) addChatMessage('error', `🎒 Inventario lleno, se pierde: ${lost.join(', ')}`);
 
     // Add enemy to dead enemies list for respawn
     gameState.deadEnemies.push({
