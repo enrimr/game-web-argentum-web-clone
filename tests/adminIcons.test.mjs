@@ -4,7 +4,7 @@ import assert from 'assert';
 import fs from 'fs';
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2139}\u{23F0}-\u{23FF}\u{FE0F}]/u;
-for (const f of ['admin/index.html', 'admin/js/admin.js', 'admin/js/adminIcons.js']) {
+for (const f of ['admin/index.html', 'admin/js/admin.js', 'admin/js/adminIcons.js', 'admin/js/adminBots.js']) {
     const lines = fs.readFileSync(f, 'utf8').split('\n');
     const bad = lines.map((l, i) => [i + 1, l]).filter(([, l]) => EMOJI.test(l));
     assert.deepStrictEqual(bad, [], `${f} no debe tener emojis`);

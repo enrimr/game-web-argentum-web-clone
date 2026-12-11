@@ -76,6 +76,7 @@ const UI = {
     characters: (s, c) => itemIcon('SWORD_IRON', s, c),
     online: (s, c) => npcSprite('npc_trainer', s, c),
     npcs: (s, c) => enemySprite('goblin', s, c),
+    bots: (s, c) => npcSprite('npc_blacksmith', s, c),
     maintenance: (s, c) => itemIcon('CARPENTER_SAW', s, c),
     gold: (s, c) => itemIcon('GOLD_ORE', s, c),
     alive: (s, c) => itemIcon('POTION_RED', s, c),

@@ -5,6 +5,7 @@
 
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
 import { SPELLS } from '../../js/systems/SpellTypes.js';
+import { initBotsAdmin, loadBots } from './adminBots.js';
 import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIcons, RACE_KEYS } from './adminIcons.js';
 
 // Configuración
@@ -33,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
  * Inicializar el dashboard
  */
 function initAdminDashboard() {
+    initBotsAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification, showModal });
     // Verificar si ya hay sesión activa
     const token = localStorage.getItem('authToken');
     if (token) {
@@ -202,6 +204,7 @@ function navigateToSection(section) {
         characters: 'Gestión de Personajes',
         online: 'Jugadores Online',
         npcs: 'NPCs Activos',
+        bots: 'Bots del Multijugador',
         maintenance: 'Mantenimiento del Servidor',
     };
     document.getElementById('sectionTitle').innerHTML = `${uiIcon(section, 24)} ${titles[section]}`;
@@ -223,6 +226,9 @@ function navigateToSection(section) {
             break;
         case 'npcs':
             loadNPCs();
+            break;
+        case 'bots':
+            loadBots();
             break;
         case 'maintenance':
             loadMaintenanceStats();
