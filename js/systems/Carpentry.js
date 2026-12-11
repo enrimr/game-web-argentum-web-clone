@@ -10,7 +10,7 @@ import {
     CARVE_WOOD_COST, CARVE_ARROWS, CARVE_SKILL_EXP
 } from './Boat.js';
 
-/** Recetas ordenadas por nivel. `item: 'BOAT'` es la barca (se construye junto al agua). */
+/** Recetas ordenadas por nivel. `item: 'BOAT'` es la barca (no es un objeto: activa la navegación). */
 export const CARPENTRY_RECIPES = [
     { id: 'ARROW', item: 'ARROW', yield: CARVE_ARROWS, level: 1, materials: { WOOD: CARVE_WOOD_COST }, exp: CARVE_SKILL_EXP },
     { id: 'FISHING_ROD', item: 'FISHING_ROD', yield: 1, level: 3, materials: { WOOD: 20 }, exp: 250 },
@@ -38,10 +38,24 @@ export function getAvailableRecipes(player = gameState.player) {
     return CARPENTRY_RECIPES.filter(r => r.level <= lvl && !(r.item === 'BOAT' && player?.hasBoat));
 }
 
+/**
+ * Recetas que muestra la ventana del serrucho: las disponibles por nivel y, siempre, la barca
+ * (bloqueada si falta nivel o ya se tiene) para que el jugador sepa cómo conseguirla.
+ */
+export function getMenuRecipes(player = gameState.player) {
+    const list = getAvailableRecipes(player);
+    if (!list.some(r => r.item === 'BOAT')) {
+        const boat = getRecipe('BOAT');
+        const at = list.findIndex(r => r.level > boat.level);
+        list.splice(at < 0 ? list.length : at, 0, boat);
+    }
+    return list;
+}
+
 /** Siguiente receta que se desbloquea al subir Carpintería (o null) */
 export function getNextRecipe(player = gameState.player) {
     const lvl = getCarpentryLevel(player);
-    return CARPENTRY_RECIPES.find(r => r.level > lvl) || null;
+    return CARPENTRY_RECIPES.find(r => r.level > lvl && r.item !== 'BOAT') || null;
 }
 
 /** Cuántas unidades se pueden hacer con los materiales del inventario */

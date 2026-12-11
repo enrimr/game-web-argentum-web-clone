@@ -5,9 +5,9 @@
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
-import { getCarpentryLevel, tryBuildBoat, isNearWater } from '../systems/Boat.js';
+import { getCarpentryLevel, tryBuildBoat } from '../systems/Boat.js';
 import {
-    getAvailableRecipes, getNextRecipe, maxCraftable, recipeName, materialsText, countItem, craftCarpentry
+    getMenuRecipes, getNextRecipe, maxCraftable, recipeName, materialsText, countItem, craftCarpentry
 } from '../systems/Carpentry.js';
 
 let overlay = null;
@@ -68,7 +68,7 @@ function render() {
     overlay.querySelector('.carpentry-level').textContent = `Nivel ${getCarpentryLevel(p)}`;
     const list = overlay.querySelector('.carpentry-list');
     list.textContent = '';
-    for (const recipe of getAvailableRecipes(p)) {
+    for (const recipe of getMenuRecipes(p)) {
         const li = el('li', 'carpentry-item');
         const icon = el('span', 'item-info-icon');
         const img = recipe.item === 'BOAT' ? null : createItemIconImg(recipe.item);
@@ -80,14 +80,21 @@ function render() {
         info.appendChild(el('strong', '', recipeName(recipe) + (recipe.yield > 1 ? ` ×${recipe.yield}` : '')));
         const have = Object.keys(recipe.materials).map(t => countItem(t)).join(' / ');
         let detail = `${materialsText(recipe)} · tienes ${have}`;
-        if (recipe.item === 'BOAT') detail += isNearWater() ? '' : ' · junto al agua';
+        const isBoat = recipe.item === 'BOAT';
+        const lvl = getCarpentryLevel(p);
+        const boatOwned = isBoat && !!p?.hasBoat;
+        const lowLevel = lvl < recipe.level;
+        if (boatOwned) detail = '✅ Ya tienes una barca: camina hacia el agua para navegar';
+        else if (lowLevel) detail += ` · requiere Carpintería ${recipe.level}`;
+        else if (isBoat) detail += ' · luego camina hacia el agua para navegar';
         info.appendChild(el('small', '', detail));
         li.appendChild(info);
+        if (lowLevel || boatOwned) li.classList.add('carpentry-item--locked');
 
-        const btn = el('button', 'carpentry-build', 'Construir');
+        const btn = el('button', 'carpentry-build', boatOwned ? 'Hecha' : 'Construir');
         btn.type = 'button';
         btn.dataset.recipe = recipe.id;
-        const canMake = maxCraftable(recipe) >= 1 && (recipe.item !== 'BOAT' || isNearWater());
+        const canMake = maxCraftable(recipe) >= 1 && !lowLevel && !boatOwned;
         btn.disabled = !canMake;
         li.appendChild(btn);
         list.appendChild(li);

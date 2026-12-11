@@ -11,7 +11,7 @@ import { addItemToInventory } from './Inventory.js';
 import { SKILLS, calculateSuccessChance, gainSkillExperience, calculateSkillExpRequired } from './Skills.js';
 import { getSkillModifier } from './Classes.js';
 import { audioManager } from './AudioManager.js';
-import { startWork, stopWork } from './WorkState.js';
+import { startWork, stopWork, markWorkSuccess } from './WorkState.js';
 
 /**
  * Configuración de tipos de recursos recolectables
@@ -321,6 +321,8 @@ function performGatheringAttempt() {
             }
         }
         
+        markWorkSuccess();
+
         // Mostrar progreso del recurso
         const totalResources = resourceObject.totalResources || resourceType.minTotalResources;
         const percentage = Math.floor((resourceObject.remainingResources / totalResources) * 100);

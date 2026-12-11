@@ -1,7 +1,7 @@
 // Herramienta visible y animación periódica al trabajar (talar, pescar...)
 // Ejecutar: node tests/workAnimation.test.mjs
 import assert from 'assert';
-import { getWorkToolKind, getWorkPose, drawWorkAnimation, WORK_PERIODS } from '../js/graphics/renderers/WorkAnimation.js';
+import { getWorkToolKind, getWorkPose, drawWorkAnimation, WORK_PERIODS, getWorkIconProgress, CATCH_ICON_MS } from '../js/graphics/renderers/WorkAnimation.js';
 import { OnlinePlayer } from '../js/entities/OnlinePlayer.js';
 
 assert.strictEqual(getWorkToolKind('AXE_IRON'), 'axe');
@@ -48,4 +48,16 @@ assert.strictEqual(op.work, null);
 const joined = new OnlinePlayer({ socketId: 's2', username: 'v', position: { x: 1, y: 1, map: 'm' }, work: { active: true, tool: 'FISHING_ROD' } });
 assert.strictEqual(joined.work.tool, 'FISHING_ROD', 'al entrar al mapa se ve si ya estaba pescando');
 
+// El pez solo sale tras una captura real, no en cada tirón de la caña
+const bite = getWorkPose('rod', WORK_PERIODS.rod * 0.9);
+assert.strictEqual(getWorkIconProgress('rod', bite, { tool: 'FISHING_ROD' }, 1000), null, 'sin captura no hay pez');
+assert.ok(getWorkIconProgress('rod', bite, { tool: 'FISHING_ROD', successAt: 1000 }, 1300) > 0, 'pez tras la captura');
+assert.strictEqual(getWorkIconProgress('rod', bite, { tool: 'FISHING_ROD', successAt: 1000 }, 1000 + CATCH_ICON_MS), null, 'el pez desaparece');
+assert.ok(getWorkIconProgress('axe', getWorkPose('axe', WORK_PERIODS.axe * 0.75), {}, 0) > 0, 'el hacha sigue igual');
+const fisher = new OnlinePlayer({ socketId: 'f', username: 'f', position: { x: 0, y: 0, map: 'm' } });
+fisher.setWork({ active: true, tool: 'FISHING_ROD', resource: 'fishing_spot', dirX: 1 });
+const st = fisher.work.startTime;
+assert.ok(!fisher.work.successAt);
+fisher.setWork({ active: true, tool: 'FISHING_ROD', resource: 'fishing_spot', dirX: 1, caught: true });
+assert.ok(fisher.work.successAt && fisher.work.startTime === st, 'captura de otro jugador sin reiniciar la animación');
 console.log('✅ workAnimation OK');

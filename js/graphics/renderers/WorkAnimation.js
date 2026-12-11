@@ -145,6 +145,23 @@ function drawParticles(ctx, x, y, t, colors, impact, seed) {
     ctx.globalAlpha = 1;
 }
 
+/** Duración (ms) del pez que sube tras una captura */
+export const CATCH_ICON_MS = 1200;
+
+/**
+ * Progreso 0..1 del icono flotante, o null si no hay que dibujarlo.
+ * Caña: solo tras una captura real; resto de herramientas: en cada golpe.
+ */
+export function getWorkIconProgress(kind, pose, work, now) {
+    if (kind === 'saw') return null;
+    if (kind === 'rod') {
+        if (!work?.successAt) return null;
+        const age = now - work.successAt;
+        return age >= 0 && age < CATCH_ICON_MS ? age / CATCH_ICON_MS : null;
+    }
+    return pose.impact ? pose.impact : null;
+}
+
 /**
  * Dibuja la herramienta y la animación de trabajo sobre un personaje.
  * @param {CanvasRenderingContext2D} ctx
@@ -201,14 +218,16 @@ export function drawWorkAnimation(ctx, screenPos, t, work) {
     drawTool(ctx, kind, work.tool, t, pose);
     ctx.restore();
 
-    // Icono de la profesión que aparece y sube en cada golpe
-    if (pose.impact && kind !== 'saw') {
+    // Icono de la profesión que aparece y sube en cada golpe.
+    // El pez solo sale cuando de verdad se ha pescado algo (work.successAt).
+    const iconProgress = getWorkIconProgress(kind, pose, work, now);
+    if (iconProgress !== null) {
         const icon = { axe: '🪓', pickaxe: '⛏️', rod: '🐟', shears: '✂️' }[kind];
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - pose.impact);
+        ctx.globalAlpha = Math.max(0, 1 - iconProgress);
         ctx.font = `${Math.round(t * 0.32)}px sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(icon, screenPos.x + t / 2 + dir * t * 0.35, screenPos.y - t * 0.05 - pose.impact * t * 0.3);
+        ctx.fillText(icon, screenPos.x + t / 2 + dir * t * 0.35, screenPos.y - t * 0.05 - iconProgress * t * 0.3);
         ctx.restore();
     }
     return true;
