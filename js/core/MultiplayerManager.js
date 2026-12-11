@@ -5,6 +5,7 @@
 
 import socketClient from '../api/SocketClient.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
+import { getCarpentryLevel } from '../systems/Boat.js';
 import { playerSpells, addSpellToPlayer } from '../systems/MagicSystem.js';
 import {
     inventoryFromServer, inventoryToServer, equipmentFromServer, equipmentToServer,
@@ -127,7 +128,9 @@ class MultiplayerManager {
             // Formato del modelo Character del servidor (el mismo que usa Godot)
             inventory: inventoryToServer(player.inventory),
             equipment: equipmentToServer(player.equipped),
-            spells: spellsToServer(playerSpells)
+            spells: spellsToServer(playerSpells),
+            // Carpintería (serrucho): sin esto el nivel se perdía al volver a entrar
+            skills: { carpentry: getCarpentryLevel(player) }
         };
 
         socketClient.socket.emit('update_stats', fullState);
@@ -211,6 +214,14 @@ class MultiplayerManager {
         if (Array.isArray(characterData.inventory) && characterData.inventory.length > 0) {
             player.inventory = inventoryFromServer(characterData.inventory, id => !!ITEM_TYPES[id]);
             console.log(`✅ Inventario cargado: ${characterData.inventory.length} items`);
+        }
+
+        // Carpintería guardada en el servidor (el web la entrena como CARPENTRY)
+        const savedCarpentry = Number(characterData.skills?.carpentry) || 0;
+        if (savedCarpentry > 0) {
+            player.skills = player.skills || {};
+            player.skills.carpentry = savedCarpentry;
+            player.skills.CARPENTRY = Math.max(Number(player.skills.CARPENTRY) || 0, savedCarpentry);
         }
 
         // Cargar equipamiento
