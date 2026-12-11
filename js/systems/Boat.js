@@ -22,13 +22,81 @@ export const hasBoat = () => !!gameState.player?.hasBoat;
 /** Objeto de inventario de la barca: equipada (slot 'boat') permite navegar */
 export const BOAT_ITEM = 'BOAT';
 
+/**
+ * Embarcaciones (todas van en el hueco 'boat'). Las mejores piden más Carpintería y madera
+ * para construirlas, más Navegación para usarlas y dan más ataque (daño extra) y defensa (% de
+ * reducción del daño recibido) mientras están equipadas. El Barco pirata solo lo usan los Piratas.
+ * Mismos valores que el servidor (src/systems/Boat.js).
+ */
+export const VESSELS = {
+    BOAT: { name: 'Barca', wood: BOAT_WOOD_COST, carpentry: BOAT_MIN_CARPENTRY, navigation: 0, attack: 0, defense: 0 },
+    CARAVEL: { name: 'Carabela', wood: 15000, carpentry: 20, navigation: 10, attack: 3, defense: 5 },
+    NAO: { name: 'Nao', wood: 25000, carpentry: 30, navigation: 25, attack: 6, defense: 10 },
+    PIRATE_SHIP: { name: 'Barco pirata', wood: 40000, carpentry: 40, navigation: 40, attack: 10, defense: 15, pirateOnly: true }
+};
+export const VESSEL_IDS = Object.keys(VESSELS);
+export const isVessel = type => !!VESSELS[type];
+/** Experiencia de Navegación por cada casilla de agua recorrida navegando */
+export const SAIL_SKILL_EXP = 25;
+
 export function hasBoatItem(inventory = gameState.player?.inventory) {
     return (inventory || []).some(it => it?.type === BOAT_ITEM);
 }
+export function hasVesselItem(type, inventory = gameState.player?.inventory) {
+    return (inventory || []).some(it => it?.type === type);
+}
+export function hasAnyVessel(inventory = gameState.player?.inventory) {
+    return (inventory || []).some(it => isVessel(it?.type));
+}
 
-/** Navega quien ha construido la barca, la lleva en el inventario y la tiene equipada */
+/** Nivel de Navegación (local: NAVIGATION; personajes del servidor: navigation) */
+export function getNavigationLevel(player = gameState.player) {
+    const sk = player?.skills || {};
+    return Math.max(0, Number(sk.NAVIGATION) || 0, Number(sk.navigation) || 0);
+}
+
+/** Navegantes = clase Pirata (local 'PIRATE', servidor 'pirata') */
+export function isSailorClass(player = gameState.player) {
+    return [player?.class, player?.characterClass].some(c => /^(pirate|pirata)$/i.test(String(c || '')));
+}
+
+/**
+ * ¿Puede este personaje usar (equipar y navegar con) la embarcación?
+ * @returns {{ ok: boolean, reason?: 'unknown'|'not_sailor'|'low_navigation', need?: number, have?: number }}
+ */
+export function vesselUseCheck(type, player = gameState.player) {
+    const v = VESSELS[type];
+    if (!v) return { ok: false, reason: 'unknown' };
+    if (v.pirateOnly && !isSailorClass(player)) return { ok: false, reason: 'not_sailor' };
+    const have = getNavigationLevel(player);
+    if (have < v.navigation) return { ok: false, reason: 'low_navigation', need: v.navigation, have };
+    return { ok: true };
+}
+
+export function vesselUseMessage(type, check = vesselUseCheck(type)) {
+    const name = VESSELS[type]?.name || 'barco';
+    if (check.reason === 'not_sailor') return `🏴‍☠️ Solo los Piratas (navegantes) pueden usar el ${name}.`;
+    if (check.reason === 'low_navigation') return `⛵ Necesitas Navegación ${check.need} para usar la ${name} (tienes ${check.have}). Navega con una embarcación más sencilla para practicar.`;
+    return '';
+}
+
+/** Navega quien ha construido una embarcación, la lleva en el inventario, la tiene equipada y puede usarla */
 export function canSail(player = gameState.player) {
-    return !!player?.hasBoat && player.equipped?.boat === BOAT_ITEM && hasBoatItem(player.inventory);
+    const type = player?.equipped?.boat;
+    return !!player?.hasBoat && isVessel(type) && hasVesselItem(type, player.inventory) && vesselUseCheck(type, player).ok;
+}
+
+/** Bonus de la embarcación equipada (y usable): { attack, defense } */
+export function getVesselBonus(player = gameState.player) {
+    if (!canSail(player)) return { attack: 0, defense: 0 };
+    const v = VESSELS[player.equipped.boat];
+    return { attack: v.attack, defense: v.defense };
+}
+
+/** ¿Ya tiene esta embarcación? La barca antigua (solo flag hasBoat) cuenta si no hay ninguna otra */
+export function ownsVessel(type, player = gameState.player) {
+    if (hasVesselItem(type, player?.inventory)) return true;
+    return type === BOAT_ITEM && !!player?.hasBoat && !hasAnyVessel(player?.inventory);
 }
 
 /**
@@ -37,17 +105,23 @@ export function canSail(player = gameState.player) {
  * @returns {boolean} true si lo ha añadido
  */
 export function ensureBoatItem(player = gameState.player, maxSlots = 20) {
-    if (!player?.hasBoat || !Array.isArray(player.inventory) || hasBoatItem(player.inventory)) return false;
+    if (!player?.hasBoat || !Array.isArray(player.inventory) || hasAnyVessel(player.inventory)) return false;
     if (player.inventory.length >= maxSlots) return false;
     player.inventory.push({ type: BOAT_ITEM, quantity: 1 });
     return true;
 }
 
-/** Equipa la barca (tras construirla, o al cargar un personaje que está en el agua) */
-export function equipBoat(player = gameState.player) {
-    if (!player || !hasBoatItem(player.inventory)) return false;
+/**
+ * Equipa una embarcación (tras construirla, o al cargar el personaje). Sin `type`, la mejor que
+ * tenga y pueda usar.
+ */
+export function equipBoat(player = gameState.player, type = null) {
+    if (!player) return false;
+    const usable = t => hasVesselItem(t, player.inventory) && vesselUseCheck(t, player).ok;
+    const pick = type ? (usable(type) ? type : null) : [...VESSEL_IDS].reverse().find(usable);
+    if (!pick) return false;
     if (!player.equipped) player.equipped = {};
-    player.equipped.boat = BOAT_ITEM;
+    player.equipped.boat = pick;
     return true;
 }
 
@@ -82,11 +156,13 @@ export function hasBuildTool(inventory = gameState.player?.inventory) {
  * Requisitos para construir la barca (sin contar estar junto al agua).
  * @returns {{ ok: boolean, tool: boolean, level: number, wood: number }}
  */
-export function boatRequirements(player = gameState.player) {
+export function boatRequirements(player = gameState.player, type = BOAT_ITEM) {
+    const v = VESSELS[type] || VESSELS.BOAT;
     const tool = hasBuildTool(player?.inventory);
     const level = getCarpentryLevel(player);
     const wood = countWood(player?.inventory);
-    return { ok: tool && level >= BOAT_MIN_CARPENTRY && wood >= BOAT_WOOD_COST, tool, level, wood };
+    const sailor = !v.pirateOnly || isSailorClass(player);
+    return { ok: tool && sailor && level >= v.carpentry && wood >= v.wood, tool, level, wood, sailor };
 }
 
 /** El botón "Construir barca" solo se ofrece junto al agua y si se cumplen TODOS los requisitos */
@@ -112,25 +188,36 @@ function consumeWood(amount) {
 }
 
 /**
- * Intenta construir la barca.
- * @param {{ socket?: object, notify: (msg:string)=>void, onDone?: ()=>void }} opts
+ * Intenta construir una embarcación (por defecto la barca).
+ * @param {{ socket?: object, notify: (msg:string)=>void, onDone?: ()=>void, vessel?: string }} opts
  * Se puede construir en cualquier sitio: después basta con caminar hacia el agua para navegar.
- * @returns {'already'|'no_tool'|'low_skill'|'not_enough_wood'|'pending'|'built'}
+ * @returns {'unknown'|'already'|'no_tool'|'not_sailor'|'low_skill'|'not_enough_wood'|'pending'|'built'}
  */
-export function tryBuildBoat({ socket, notify, onDone } = {}) {
-    if (hasBoat()) { notify('⛵ Ya tienes una barca: equípala desde el inventario y camina hacia el agua para navegar.'); return 'already'; }
-    const req = boatRequirements();
+export function tryBuildBoat({ socket, notify, onDone, vessel = BOAT_ITEM } = {}) {
+    const v = VESSELS[vessel];
+    if (!v) return 'unknown';
+    const isBoat = vessel === BOAT_ITEM;
+    if (ownsVessel(vessel)) {
+        notify(isBoat ? '⛵ Ya tienes una barca: equípala desde el inventario y camina hacia el agua para navegar.'
+            : `⛵ Ya tienes: ${v.name}. Está en tu inventario.`);
+        return 'already';
+    }
+    const req = boatRequirements(gameState.player, vessel);
     if (!req.tool) {
-        notify('🪚 Necesitas un Serrucho de Carpintero en el inventario para construir la barca. Lo vende el Mercader Andrés.');
+        notify(`🪚 Necesitas un Serrucho de Carpintero en el inventario para construir: ${v.name}. Lo vende el Mercader Andrés.`);
         return 'no_tool';
     }
-    if (req.level < BOAT_MIN_CARPENTRY) {
-        notify(`🪚 Necesitas Carpintería nivel ${BOAT_MIN_CARPENTRY} para construir la barca (tienes ${req.level}). Usa el serrucho con madera para practicar.`);
+    if (!req.sailor) {
+        notify(`🏴‍☠️ Solo los Piratas (navegantes) pueden construir y usar el ${v.name}.`);
+        return 'not_sailor';
+    }
+    if (req.level < v.carpentry) {
+        notify(`🪚 Necesitas Carpintería nivel ${v.carpentry} para construir: ${v.name} (tienes ${req.level}). Usa el serrucho con madera para practicar.`);
         return 'low_skill';
     }
     const have = req.wood;
-    if (have < BOAT_WOOD_COST) {
-        notify(`🪵 Necesitas ${BOAT_WOOD_COST} de madera para construir una barca (tienes ${have}). Tala árboles con el hacha.`);
+    if (have < v.wood) {
+        notify(`🪵 Necesitas ${v.wood} de madera para construir: ${v.name} (tienes ${have}). Tala árboles con el hacha.`);
         return 'not_enough_wood';
     }
     const p = gameState.player;
@@ -138,16 +225,25 @@ export function tryBuildBoat({ socket, notify, onDone } = {}) {
     if (online) {
         // Online decide el servidor (boat_built / boat_build_failed), pero la madera se gasta ya en local:
         // así ninguna sincronización periódica devuelve al servidor el inventario con la madera.
-        pendingBuild = { inventory: p.inventory.map(it => ({ ...it })), equipped: { ...(p.equipped || {}) } };
-        socket.emit('build_boat', { inventory: inventoryToServer(p.inventory), carpentry: req.level });
+        pendingBuild = { inventory: p.inventory.map(it => ({ ...it })), equipped: { ...(p.equipped || {}) }, hasBoat: !!p.hasBoat, vessel };
+        socket.emit('build_boat', { vessel, inventory: inventoryToServer(p.inventory), carpentry: req.level });
     }
-    consumeWood(BOAT_WOOD_COST);
+    consumeWood(v.wood);
     p.hasBoat = true;
-    ensureBoatItem();
-    equipBoat();
-    notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar. Al sur de la Playa de las Caracolas está la Isla del Dragón.`);
+    if (!hasVesselItem(vessel)) p.inventory.push({ type: vessel, quantity: 1 });
+    const equipped = equipBoat(p, vessel);
+    notify(builtMessage(vessel, equipped));
     onDone?.();
     return online ? 'pending' : 'built';
+}
+
+function builtMessage(vessel, equipped) {
+    const v = VESSELS[vessel];
+    if (vessel === BOAT_ITEM) return `⛵ ¡Has construido una barca con ${v.wood} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar. Al sur de la Playa de las Caracolas está la Isla del Dragón.`;
+    const bonus = `+${v.attack} ataque y +${v.defense}% defensa`;
+    return equipped
+        ? `⛵ ¡Has construido: ${v.name} con ${v.wood} de madera! Está en tu inventario y equipada (${bonus}).`
+        : `⛵ ¡Has construido: ${v.name} con ${v.wood} de madera! Está en tu inventario. ${vesselUseMessage(vessel)}`;
 }
 
 /** Estado anterior a una construcción online pendiente de confirmar (para deshacerla si el servidor la rechaza) */
@@ -159,25 +255,25 @@ export function applyBoatBuildFailed() {
     if (!pendingBuild || !p) return;
     p.inventory = pendingBuild.inventory;
     p.equipped = pendingBuild.equipped;
-    p.hasBoat = false;
+    p.hasBoat = pendingBuild.hasBoat;
     pendingBuild = null;
 }
 
 /** Respuesta del servidor a build_boat */
 export function applyBoatBuilt(data, notify) {
     const wasPending = !!pendingBuild;
+    const vessel = isVessel(data?.vessel) ? data.vessel : (pendingBuild?.vessel || BOAT_ITEM);
     pendingBuild = null;
     gameState.player.hasBoat = true;
     if (Array.isArray(data?.inventory)) {
         gameState.player.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
     }
     ensureBoatItem();
+    const equipped = equipBoat(gameState.player, vessel) || equipBoat();
     if (!data?.alreadyHad) {
-        equipBoat();
-        if (!wasPending) notify(`⛵ ¡Has construido una barca con ${BOAT_WOOD_COST} de madera! Está en tu inventario y equipada: camina hacia el agua para navegar.`);
+        if (!wasPending) notify(builtMessage(vessel, equipped));
     } else {
-        equipBoat();
-        notify('⛵ Ya tenías una barca construida: no se ha gastado madera. Está en tu inventario y equipada.');
+        notify(`⛵ Ya tenías: ${VESSELS[vessel].name}. No se ha gastado madera; está en tu inventario.`);
     }
 }
 
@@ -209,4 +305,22 @@ export function carveWood({ gainSkill, addItem, notify }) {
     }
     notify(`🪚 Has trabajado ${CARVE_WOOD_COST} de madera: +${CARVE_ARROWS} flechas. Carpintería ${p.skills.CARPENTRY}/${BOAT_MIN_CARPENTRY} para la barca.`);
     return 'carved';
+}
+
+/**
+ * Cada casilla de agua recorrida navegando entrena Navegación.
+ * @param {{ gainSkill: (player, skill, success, baseExp)=>boolean, notify: (msg:string)=>void }} deps
+ * @returns {boolean} true si ha subido de nivel
+ */
+export function trainNavigation({ gainSkill, notify }) {
+    const p = gameState.player;
+    if (!p || !canSail(p) || !isWaterAt(p.x, p.y)) return false;
+    if (!p.skills) p.skills = {};
+    const before = getNavigationLevel(p);
+    p.skills.NAVIGATION = Math.max(1, before);
+    if (!gainSkill(p, 'NAVIGATION', true, SAIL_SKILL_EXP)) return false;
+    const lvl = p.skills.NAVIGATION;
+    const unlocked = VESSEL_IDS.filter(t => VESSELS[t].navigation === lvl).map(t => VESSELS[t].name);
+    notify(`⭐ ¡Tu Navegación ha subido a nivel ${lvl}!` + (unlocked.length ? ` Ya puedes usar: ${unlocked.join(', ')}.` : ''));
+    return true;
 }

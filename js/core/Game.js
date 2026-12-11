@@ -486,7 +486,9 @@ function setupMultiplayerListeners() {
     socketClient.on('boat_build_failed', (data) => {
         applyBoatBuildFailed();
         updateUI();
-        const msg = data?.reason === 'no_tool'
+        const msg = data?.reason === 'not_sailor'
+            ? '🏴‍☠️ El servidor no ha aceptado el barco pirata: solo los Piratas (navegantes) pueden construirlo.'
+            : data?.reason === 'no_tool'
             ? '🪚 El servidor no ha aceptado la barca: necesitas un Serrucho de Carpintero en el inventario.'
             : data?.reason === 'low_skill'
                 ? `🪚 El servidor no ha aceptado la barca: necesitas Carpintería nivel ${data?.need} (tienes ${data?.have ?? 0}).`

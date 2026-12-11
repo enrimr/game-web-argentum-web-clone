@@ -5,7 +5,7 @@
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
-import { getCarpentryLevel, tryBuildBoat } from '../systems/Boat.js';
+import { getCarpentryLevel, tryBuildBoat, isVessel, VESSELS, ownsVessel, isSailorClass } from '../systems/Boat.js';
 import {
     getMenuRecipes, getNextRecipe, maxCraftable, recipeName, materialsText, countItem, craftCarpentry
 } from '../systems/Carpentry.js';
@@ -51,8 +51,8 @@ let deps = null;
 
 function build(recipeId) {
     if (!deps) return;
-    if (recipeId === 'BOAT') {
-        const r = tryBuildBoat({ socket: deps.socket, notify: deps.notify, onDone: deps.onChange });
+    if (isVessel(recipeId)) {
+        const r = tryBuildBoat({ socket: deps.socket, notify: deps.notify, onDone: deps.onChange, vessel: recipeId });
         if (r === 'built' || r === 'pending') hideCarpentryMenu();
         return;
     }
@@ -73,7 +73,7 @@ function render() {
         const icon = el('span', 'item-info-icon');
         const img = recipe.item === 'BOAT' ? null : createItemIconImg(recipe.item);
         if (img) icon.appendChild(img);
-        else icon.textContent = recipe.item === 'BOAT' ? '⛵' : (ITEM_TYPES[recipe.item]?.icon || '');
+        else icon.textContent = ITEM_TYPES[recipe.item]?.icon || '⛵';
         li.appendChild(icon);
 
         const info = el('div', 'carpentry-info');
@@ -81,20 +81,24 @@ function render() {
         const have = Object.keys(recipe.materials).map(t => countItem(t)).join(' / ');
         let detail = `${materialsText(recipe)} · tienes ${have}`;
         const isBoat = recipe.item === 'BOAT';
+        const vessel = VESSELS[recipe.item];
         const lvl = getCarpentryLevel(p);
-        const boatOwned = isBoat && !!p?.hasBoat;
+        const boatOwned = !!vessel && ownsVessel(recipe.item, p);
         const lowLevel = lvl < recipe.level;
-        if (boatOwned) detail = '✅ Ya tienes una barca: está en tu inventario, equípala para navegar';
+        const notSailor = !!vessel?.pirateOnly && !isSailorClass(p);
+        if (boatOwned) detail = `✅ Ya tienes: ${vessel.name}. Está en tu inventario, equípala para navegar`;
+        else if (notSailor) detail += ' · 🏴‍☠️ solo Piratas';
         else if (lowLevel) detail += ` · requiere Carpintería ${recipe.level}`;
         else if (isBoat) detail += ' · luego camina hacia el agua para navegar';
+        if (vessel && !isBoat && !boatOwned) detail += ` · ⚔️ +${vessel.attack} 🛡️ +${vessel.defense}% · Navegación ${vessel.navigation} para usarla`;
         info.appendChild(el('small', '', detail));
         li.appendChild(info);
-        if (lowLevel || boatOwned) li.classList.add('carpentry-item--locked');
+        if (lowLevel || boatOwned || notSailor) li.classList.add('carpentry-item--locked');
 
         const btn = el('button', 'carpentry-build', boatOwned ? 'Hecha' : 'Construir');
         btn.type = 'button';
         btn.dataset.recipe = recipe.id;
-        const canMake = maxCraftable(recipe) >= 1 && !lowLevel && !boatOwned;
+        const canMake = maxCraftable(recipe) >= 1 && !lowLevel && !boatOwned && !notSailor;
         btn.disabled = !canMake;
         li.appendChild(btn);
         list.appendChild(li);

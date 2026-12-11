@@ -7,10 +7,12 @@ import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import {
     getCarpentryLevel, hasBuildTool, BOAT_WOOD_COST, BOAT_MIN_CARPENTRY,
-    CARVE_WOOD_COST, CARVE_ARROWS, CARVE_SKILL_EXP
+    CARVE_WOOD_COST, CARVE_ARROWS, CARVE_SKILL_EXP, VESSELS, isVessel, ownsVessel
 } from './Boat.js';
 
-/** Recetas ordenadas por nivel. `item: 'BOAT'` es la barca (no es un objeto: activa la navegación). */
+const vesselRecipe = id => ({ id, item: id, yield: 1, level: VESSELS[id].carpentry, materials: { WOOD: VESSELS[id].wood }, exp: 0 });
+
+/** Recetas ordenadas por nivel. Las embarcaciones (Barca, Carabela, Nao, Barco pirata) van por tryBuildBoat. */
 export const CARPENTRY_RECIPES = [
     { id: 'ARROW', item: 'ARROW', yield: CARVE_ARROWS, level: 1, materials: { WOOD: CARVE_WOOD_COST }, exp: CARVE_SKILL_EXP },
     { id: 'FISHING_ROD', item: 'FISHING_ROD', yield: 1, level: 3, materials: { WOOD: 20 }, exp: 250 },
@@ -18,13 +20,16 @@ export const CARPENTRY_RECIPES = [
     { id: 'SHIELD', item: 'SHIELD', yield: 1, level: 8, materials: { WOOD: 60 }, exp: 350 },
     { id: 'BOAT', item: 'BOAT', yield: 1, level: BOAT_MIN_CARPENTRY, materials: { WOOD: BOAT_WOOD_COST }, exp: 0 },
     { id: 'FISHING_ROD_GOOD', item: 'FISHING_ROD_GOOD', yield: 1, level: 15, materials: { OAK_WOOD: 30 }, exp: 400 },
-    { id: 'BOW_ELVEN', item: 'BOW_ELVEN', yield: 1, level: 25, materials: { ELVEN_WOOD: 30 }, exp: 500 }
+    vesselRecipe('CARAVEL'),
+    { id: 'BOW_ELVEN', item: 'BOW_ELVEN', yield: 1, level: 25, materials: { ELVEN_WOOD: 30 }, exp: 500 },
+    vesselRecipe('NAO'),
+    vesselRecipe('PIRATE_SHIP')
 ];
 
 export const getRecipe = id => CARPENTRY_RECIPES.find(r => r.id === id);
 
 export function recipeName(recipe) {
-    if (recipe.item === 'BOAT') return 'Barca';
+    if (isVessel(recipe.item)) return VESSELS[recipe.item].name;
     return ITEM_TYPES[recipe.item]?.name || recipe.item;
 }
 
@@ -35,7 +40,7 @@ export function countItem(type, inventory = gameState.player?.inventory) {
 /** Recetas que el nivel actual permite construir (como en AO, las demás no se listan) */
 export function getAvailableRecipes(player = gameState.player) {
     const lvl = getCarpentryLevel(player);
-    return CARPENTRY_RECIPES.filter(r => r.level <= lvl && !(r.item === 'BOAT' && player?.hasBoat));
+    return CARPENTRY_RECIPES.filter(r => r.level <= lvl && !(isVessel(r.item) && ownsVessel(r.item, player)));
 }
 
 /**
@@ -89,7 +94,7 @@ function consumeItem(type, amount) {
 export function craftCarpentry(recipeId, qty, { gainSkill, addItem, notify }) {
     const p = gameState.player;
     const recipe = getRecipe(recipeId);
-    if (!recipe || recipe.item === 'BOAT') return { result: 'unknown', made: 0 };
+    if (!recipe || isVessel(recipe.item)) return { result: 'unknown', made: 0 };
     const name = recipeName(recipe);
     if (!hasBuildTool(p.inventory)) {
         notify('🪚 Necesitas un Serrucho de Carpintero en el inventario.');
