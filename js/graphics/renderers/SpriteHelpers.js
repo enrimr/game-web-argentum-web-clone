@@ -96,7 +96,7 @@ export function getEnemySprite(enemyType) {
         case 'cave_troll': return sprites.cave_troll || sprites.enemy;
         case 'mountain_giant': return sprites.mountain_giant || sprites.enemy;
         
-        default: return sprites.enemy;
+        default: return sprites[enemyType] || sprites.enemy;
     }
 }
 

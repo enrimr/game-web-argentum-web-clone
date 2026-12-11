@@ -9,8 +9,12 @@ const LOOK_BY_TYPE = {
     11: 'lion', 12: 'great_dragon', 13: 'monoloco',
     14: 'slime', 15: 'bat', 16: 'bear', 17: 'cave_troll', 18: 'mountain_goat', 19: 'troll',
     20: 'mountain_troll', 21: 'mountain_giant', 22: 'cave_golem', 23: 'ancient_guardian', 24: 'dragon',
+    30: 'chicken', 31: 'bird', 32: 'worm', 33: 'sheep', 34: 'cow', 35: 'horse',
     100: 'priest'
 };
+
+/** Fauna no hostil (no ataca sola; se defiende si le pegas) */
+export const PASSIVE_LOOKS = ['chicken', 'bird', 'worm', 'sheep', 'cow', 'horse'];
 
 export function getMonsterLook(npc) {
     if (!npc) return 'goblin';

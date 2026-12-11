@@ -4,7 +4,7 @@ import { TILES } from '../../world/TileTypes.js';
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
  */
 
-import { getMonsterLook } from '../../entities/MonsterLook.js';
+import { getMonsterLook, PASSIVE_LOOKS } from '../../entities/MonsterLook.js';
 import { isGuardParalyzed } from '../../systems/GuardStatus.js';
 import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
@@ -21,7 +21,7 @@ import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/E
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
-import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
+import { getEnemyPose, drawAnimatedEnemy, getFlightOffset } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
 import { getLocalWork } from '../../systems/WorkState.js';
 
@@ -450,6 +450,25 @@ export function renderSyncedNPCs(camera, ctx) {
 
             const pose = getEnemyPose(instanceId, npc.x, npc.y, npc.hp, now, look);
             const screenPos = worldToScreen(pose.x, pose.y);
+            // Fauna no hostil (gallinas, vacas...): se dibuja como criatura, no como NPC con nombre
+            const isAnimal = !!(npc.behavior && npc.behavior.passive) || PASSIVE_LOOKS.includes(look);
+            // Pájaros que llegan o se van volando
+            const flight = getFlightOffset(npc.flyInAt, npc.flyAwayAt, now, pose.facing);
+            if (flight) {
+                pose.offsetX += flight.offsetX;
+                pose.offsetY += flight.offsetY;
+                pose.alpha = flight.alpha;
+                pose.shadowScale *= 0.5;
+                pose.scaleX *= 1 + Math.sin(now / 40) * 0.12; // aleteo
+            }
+
+            if (isAnimal) {
+                const sprite = getEnemySprite(look);
+                if (sprite) drawAnimatedEnemy(ctx, sprite, screenPos.x, screenPos.y, TILE_SIZE, pose);
+                // Barra de vida solo si está herido (no llenar la ciudad de barras)
+                if (!flight && npc.hp < npc.maxHp) renderHealthBar(screenPos.x, screenPos.y, npc.hp, npc.maxHp, ctx);
+                continue;
+            }
 
             // Si es un NPC no hostil (como sacerdote), usar sprite de NPC
             if (npc.behavior && !npc.behavior.hostile) {

@@ -23,8 +23,30 @@ const MOTION_BY_LOOK = {
     bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover',
     slime: 'blob',
     spider: 'scuttle',
-    wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', monoloco: 'gallop'
+    wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', monoloco: 'gallop',
+    horse: 'gallop', sheep: 'walk', cow: 'walk', chicken: 'hop', bird: 'hop', worm: 'crawl'
 };
+
+export const FLY_DURATION = 900; // ms en llegar o irse volando (pájaros)
+
+/**
+ * Desplazamiento/opacidad de un pájaro que llega (flyInAt) o se va (flyAwayAt) volando.
+ * Devuelve null si no está volando.
+ */
+export function getFlightOffset(flyInAt, flyAwayAt, now = Date.now(), facing = 1) {
+    if (flyAwayAt) {
+        const p = Math.min(1, Math.max(0, (now - flyAwayAt) / FLY_DURATION));
+        const e = p * p;
+        return { offsetX: facing * e * 70, offsetY: -e * 140, alpha: 1 - p, flap: true, done: p >= 1 };
+    }
+    if (flyInAt) {
+        const p = Math.min(1, Math.max(0, (now - flyInAt) / FLY_DURATION));
+        if (p >= 1) return null;
+        const e = 1 - (1 - p) * (1 - p);
+        return { offsetX: -facing * (1 - e) * 70, offsetY: -(1 - e) * 140, alpha: Math.min(1, p * 2), flap: true, done: false };
+    }
+    return null;
+}
 
 export function getMotionStyle(look) {
     return MOTION_BY_LOOK[look] || 'walk';
@@ -167,6 +189,14 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
             scaleX *= 1 - squash * 0.12;
         } else if (style === 'hover') {
             rotation = st.facing * arc * 0.12;
+        } else if (style === 'hop') {
+            // Saltitos cortos (gallinas y pájaros)
+            offsetY -= Math.abs(Math.sin(moveP * Math.PI * 3)) * 3;
+        } else if (style === 'crawl') {
+            // Se estira y encoge como un gusano
+            const s = Math.sin(moveP * Math.PI * 2);
+            scaleX *= 1 + s * 0.15;
+            scaleY *= 1 - s * 0.1;
         }
         if (style !== 'hover') shadowScale = 1 - arc * 0.15;
     }
@@ -227,6 +257,7 @@ export function drawAnimatedEnemy(ctx, sprite, x, y, size, pose) {
 
     // La sombra se queda en el suelo y se encoge al saltar/volar
     ctx.save();
+    if (pose.alpha !== undefined && pose.alpha < 1) ctx.globalAlpha = Math.max(0, pose.alpha);
     const s = pose.shadowScale;
     ctx.translate(x + size / 2 + pose.offsetX * 0.5, y + size - 3);
     ctx.scale(s, s);
@@ -235,6 +266,7 @@ export function drawAnimatedEnemy(ctx, sprite, x, y, size, pose) {
     ctx.restore();
 
     ctx.save();
+    if (pose.alpha !== undefined && pose.alpha < 1) ctx.globalAlpha = Math.max(0, pose.alpha);
     // Pivote en los pies para que respire/se aplaste desde el suelo
     ctx.translate(Math.round(x + size / 2 + pose.offsetX), Math.round(y + size + pose.offsetY));
     if (pose.rotation) ctx.rotate(pose.rotation);

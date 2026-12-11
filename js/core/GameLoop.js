@@ -494,7 +494,7 @@ function handleInteractions() {
                 // Check if player is facing the NPC
                 if (isTargetInFacingDirection(npc.x, npc.y, playerFacing)) {
                     // Si es hostil y atacable, atacar
-                    if (npc.behavior && npc.behavior.hostile && npc.behavior.attackable) {
+                    if (npc.behavior && (npc.behavior.hostile || npc.behavior.passive) && npc.behavior.attackable && !npc.flyAwayAt) {
                         console.log(`⚔️ Atacando NPC sincronizado: ${npc.name} (${instanceId})`);
                         
                         // Atacar usando SocketClient

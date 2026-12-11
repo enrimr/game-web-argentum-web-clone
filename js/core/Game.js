@@ -814,7 +814,9 @@ function setupMultiplayerListeners() {
             maxHp: data.stats.maxHp,
             level: data.stats.level,
             behavior: data.behavior,
-            isAlive: true
+            isAlive: true,
+            // Los pájaros llegan volando
+            flyInAt: data.arrival === 'fly' ? Date.now() : 0
         };
         
         gameState.syncedNPCs.set(data.instanceId, syncedNPC);
@@ -859,6 +861,16 @@ function setupMultiplayerListeners() {
         }
     });
 
+    // Un pájaro sale volando: animación de despegue y se quita del mapa
+    socketClient.on('npc_flew_away', (data) => {
+        const npc = gameState.syncedNPCs.get(data.instanceId);
+        if (!npc) return;
+        npc.flyAwayAt = Date.now();
+        setTimeout(() => {
+            if (gameState.syncedNPCs.get(data.instanceId) === npc) gameState.syncedNPCs.delete(data.instanceId);
+        }, 1000);
+    });
+
     // Cuando un NPC respawnea
     socketClient.on('npc_respawned', (data) => {
         console.log('🔄 EVENTO npc_respawned recibido:', data);
@@ -876,7 +888,9 @@ function setupMultiplayerListeners() {
             maxHp: data.stats.maxHp,
             level: data.stats.level,
             behavior: data.behavior,
-            isAlive: true
+            isAlive: true,
+            // Los pájaros llegan volando
+            flyInAt: data.arrival === 'fly' ? Date.now() : 0
         };
         
         gameState.syncedNPCs.set(data.instanceId, syncedNPC);
@@ -1131,6 +1145,11 @@ function setupMultiplayerListeners() {
             
             if (data.npcDied) {
                 addChatMessage('combat', `💀 ¡Has matado a ${npcName}!`);
+            }
+            // Pegar a animales pacíficos dentro de una ciudad es delito
+            if (data.criminalityGained > 0) {
+                if (gameState.player && typeof data.criminalStatus === 'number') gameState.player.criminalStatus = data.criminalStatus;
+                addChatMessage('system', `⚖️ Maltratar animales en la ciudad: +${data.criminalityGained} de criminalidad${typeof data.criminalStatus === 'number' ? ` (total ${data.criminalStatus})` : ''}`);
             }
         } else {
             addChatMessage('combat', `❌ ${data.reason || data.message || 'No puedes atacar'}`);

@@ -196,6 +196,11 @@ class SocketClient {
             this.emit('npc_died', data);
         });
 
+        // Evento: un pájaro sale volando (desaparece y vuelve más tarde con npc_respawned)
+        this.socket.on('npc_flew_away', (data) => {
+            this.emit('npc_flew_away', data);
+        });
+
         // Evento: NPC respawneó
         this.socket.on('npc_respawned', (data) => {
             console.log('🔄 NPC respawneó:', data.name);
