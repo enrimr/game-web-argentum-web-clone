@@ -45,5 +45,21 @@ if (!serverDir) {
         const want = { level: b.level, hp: b.hp, minHit: b.minHit, maxHit: b.maxHit, defense: b.defense, evasion: b.evasion, experience: b.experience, gold: b.gold, respawn: b.respawnTime / 1000, boss: !!b.boss };
         assert.deepStrictEqual(got, want, `${e.name}: cifras iguales que el servidor`);
     }
+    // Cada animal del servidor sale en el manual con sus mismas cifras y zonas
+    const { animalsData, ANIMAL_CRIME } = await import('../manual/js/animals-data.js');
+    const spawns = await import(pathToFileURL(path.join(serverDir, 'src/data/onlineSpawns.js')).href);
+    assert.deepStrictEqual(ANIMAL_CRIME, spawns.ANIMAL_CRIME, 'ANIMAL_CRIME igual que el servidor');
+    assert.strictEqual(animalsData.length, spawns.ANIMAL_TYPES.length, 'todos los animales en el manual');
+    for (const t of spawns.ANIMAL_TYPES) {
+        const a = animalsData.find(x => x.id === t.npcTypeId);
+        assert.ok(a, `animal ${t.npcTypeId} está en el manual`);
+        const s = t.stats;
+        assert.deepStrictEqual(
+            { name: a.name, look: a.look, level: a.level, hp: a.hp, minHit: a.minHit, maxHit: a.maxHit, defense: a.defense, evasion: a.evasion, experience: a.experience, respawn: a.respawn, flies: a.flies },
+            { name: t.name, look: spawns.MONSTER_LOOKS[t.npcTypeId], level: s.level, hp: s.hp, minHit: s.minHit, maxHit: s.maxHit, defense: s.defense, evasion: s.evasion, experience: t.rewards.experience, respawn: t.spawnConfig.respawnTime / 1000, flies: !!t.behavior.flies },
+            `${a.name}: cifras iguales que el servidor`);
+        const maps = Object.entries(spawns.ANIMAL_SPAWN_TABLE).filter(([, l]) => l.some(([id]) => id === t.npcTypeId));
+        assert.strictEqual(a.zones.length, maps.length, `${a.name}: mismas zonas que el servidor`);
+    }
     console.log('manualServerData: OK (comparado con el servidor)');
 }

@@ -18,6 +18,7 @@ import { getSpellIconURL } from '../../js/graphics/sprites/SpellIcons.js';
 import { generateGodotEnemySprites } from '../../js/graphics/sprites/GodotEnemySprites.js';
 import { getEnemyPose, drawAnimatedEnemy, notifyEnemyAttack, getMotionStyle } from '../../js/graphics/renderers/EnemyAnimator.js';
 import { enemiesData } from './enemies-data.js';
+import { animalsData, ANIMAL_CRIME } from './animals-data.js';
 
 // Cifras que aplica el servidor en el juego online (copia de calima-online-server/src/config/balance.js)
 import { ARMOR_REDUCTION, SPELL_BALANCE, weaponBonus } from './server-data.js';
@@ -169,7 +170,7 @@ function renderSpells(container) {
 // ── Monstruos animados ─────────────────────────────────────────────────────
 
 const STAGE_W = 132, STAGE_H = 76, SPRITE = 44, CYCLE = 5200;
-const MOTION_NAMES = { walk: 'Camina', gallop: 'Galopa', scuttle: 'Corretea', blob: 'Salta', hover: 'Vuela' };
+const MOTION_NAMES = { walk: 'Camina', gallop: 'Galopa', scuttle: 'Corretea', blob: 'Salta', hover: 'Vuela', fly: 'Vuela' };
 
 /** Pequeña escena en bucle: respira, avanza, embiste, recibe un golpe y vuelve */
 function sceneAt(i, t) {
@@ -244,6 +245,28 @@ function renderEnemies(container) {
     renderEnemyGrid(container, enemiesData, onlineCard, 'manual');
 }
 
+function animalCard(a, i) {
+    return `
+        <div class="card enemy-card animal-card" data-animal="${esc(a.look)}">
+            <canvas class="enemy-stage" width="${STAGE_W}" height="${STAGE_H}" data-index="${i}" aria-label="${esc(a.name)} animado"></canvas>
+            <div class="card-title"><span>${esc(a.name)}</span></div>
+            <span class="tag tag-heal">Pacífico · Nivel ${a.level}</span>
+            ${stat('Vida', fmt(a.hp))}
+            ${stat('Golpe (si le atacas)', `${a.minHit}-${a.maxHit}`)}
+            ${stat('Defensa / Evasión', `${a.defense} / ${a.evasion}`)}
+            ${stat('Experiencia', fmt(a.experience))}
+            ${stat('Movimiento', a.flies ? 'Vuela (huye si te acercas)' : (MOTION_NAMES[getMotionStyle(a.look)] || 'Camina'))}
+            ${stat('Reaparece', `${a.respawn} s`)}
+            <div class="description">${esc(a.description)}.<br><strong>Dónde:</strong> ${a.zones.map(esc).join(', ')}</div>
+        </div>`;
+}
+
+function renderAnimals(container) {
+    renderEnemyGrid(container, animalsData, animalCard, 'manual-animal');
+    const note = document.getElementById('animal-crime');
+    if (note) note.textContent = `+${ANIMAL_CRIME.perHit} por golpe y +${ANIMAL_CRIME.perKill} más si lo matas`;
+}
+
 export function renderGameCatalog() {
     const items = document.getElementById('catalog-items');
     const spells = document.getElementById('catalog-spells');
@@ -251,4 +274,6 @@ export function renderGameCatalog() {
     if (items) renderItems(items);
     if (spells) renderSpells(spells);
     if (enemies) renderEnemies(enemies);
+    const animals = document.getElementById('catalog-animals');
+    if (animals) renderAnimals(animals);
 }
