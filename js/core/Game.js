@@ -32,6 +32,7 @@ import { initMagicSystem, updateSpellEffects, recoverMana, toggleMeditation } fr
 import { isPlayerAlive } from '../systems/Combat.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
+import { showZoneBanner } from '../ui/ZoneBanner.js';
 import { initMouseControls } from './MouseControls.js';
 import { notifyEnemyAttack } from '../graphics/renderers/EnemyAnimator.js';
 import { initDebugPanel } from '../ui/DebugPanel.js';
@@ -941,8 +942,16 @@ function setupMultiplayerListeners() {
     socketClient.on('npc_loot_dropped', (data) => {
         console.log('📦 EVENTO npc_loot_dropped recibido:', data);
         
-        const itemNames = data.items.map(item => `${item.amount}x Item#${item.itemId}`).join(', ');
-        addChatMessage('system', `📦 Items dropeados: ${itemNames}`);
+        // El servidor manda el botín solo a quien remató al monstruo; va directo al inventario
+        const got = [], lost = [];
+        for (const it of data.items || []) {
+            const def = ITEM_TYPES[it.itemId];
+            const label = `${def?.icon || '📦'} ${it.amount}x ${def?.name || it.name || it.itemId}`;
+            (def && addItemToInventory(it.itemId, it.amount) ? got : lost).push(label);
+        }
+        if (got.length) addChatMessage('system', `🎒 Botín de ${data.npcName || 'el monstruo'}: ${got.join(', ')}`);
+        if (lost.length) addChatMessage('error', `🎒 No te cabe en el inventario: ${lost.join(', ')}`);
+        updateUI();
     });
 
     // Cuando vemos acción de combate de un NPC
@@ -1429,6 +1438,11 @@ export function changeMap(targetMap, targetX, targetY) {
 
     // Cambiamos el mapa actual
     gameState.currentMap = targetMap;
+
+    // Cartel «Zona nivel X–Y» al entrar en un mapa con niveles
+    if (oldMap !== targetMap) {
+        try { showZoneBanner(getStaticMap(targetMap), gameState.player?.level); } catch (e) { /* sin datos del mapa */ }
+    }
     
     // Notificar al botManager sobre el cambio de mapa
     botManager.onPlayerMapChange(targetMap, gameState);

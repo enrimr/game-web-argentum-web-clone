@@ -210,3 +210,61 @@ export const LOCAL_ANIMAL_SPAWNS = {
     mountain_pass_middle: { sheep: 3 },
     desert_ruins:         { horse: 2, worm: 2 }
 };
+
+/**
+ * Distancia de detección (casillas) de cada monstruo en modo local: al acercarte a menos
+ * de esa distancia te persigue y te ataca. Los depredadores (lobo, león) ven más lejos;
+ * los lentos o ciegos (slime, gólem/elemental) menos. Mismo criterio que el servidor
+ * (calima-online-server/src/data/monsterLoot.js, MONSTER_DETECTION_RANGE).
+ */
+export const DEFAULT_DETECTION_RANGE = 6;
+export const ENEMY_DETECTION_RANGE = {
+    slime: 4, worm: 0, elemental: 5, skeleton: 6, goblin: 6, bandit: 7, bat: 7,
+    spider: 6, orc: 7, bear: 7, troll: 6, monoloco: 8, wolf: 9, lion: 10, demon: 9, dragon: 10
+};
+
+/** Distancia de detección de un tipo de enemigo (0 para animales: nunca persiguen) */
+export function getDetectionRange(type) {
+    if (ENEMY_STATS[type]?.animal) return 0;
+    return ENEMY_DETECTION_RANGE[type] ?? DEFAULT_DETECTION_RANGE;
+}
+
+/**
+ * Si te alejas más de detección + este margen, el monstruo deja de perseguirte.
+ */
+export const CHASE_LEASH_EXTRA = 4;
+
+/** Botín de cada enemigo en modo local: { item, chance (0-1), min, max } */
+export const ENEMY_LOOT = {
+    slime:     [{ item: 'SLIME_GEL', chance: 0.7, min: 1, max: 2 }],
+    bat:       [{ item: 'BAT_WING', chance: 0.6, min: 1, max: 2 }],
+    goblin:    [{ item: 'GOBLIN_EAR', chance: 0.6, min: 1, max: 1 }, { item: 'SWORD', chance: 0.05, min: 1, max: 1 }, { item: 'HELMET_LEATHER', chance: 0.05, min: 1, max: 1 }],
+    bandit:    [{ item: 'POTION_RED', chance: 0.3, min: 1, max: 1 }, { item: 'BOW', chance: 0.05, min: 1, max: 1 }, { item: 'ARMOR_LEATHER', chance: 0.05, min: 1, max: 1 }],
+    skeleton:  [{ item: 'SHIELD', chance: 0.06, min: 1, max: 1 }, { item: 'SWORD', chance: 0.06, min: 1, max: 1 }],
+    wolf:      [{ item: 'PELT', chance: 0.7, min: 1, max: 1 }, { item: 'FANG', chance: 0.4, min: 1, max: 2 }],
+    bear:      [{ item: 'PELT', chance: 0.8, min: 1, max: 2 }, { item: 'FANG', chance: 0.3, min: 1, max: 1 }],
+    lion:      [{ item: 'PELT', chance: 0.8, min: 1, max: 2 }, { item: 'FANG', chance: 0.5, min: 1, max: 2 }],
+    monoloco:  [{ item: 'PELT', chance: 0.5, min: 1, max: 1 }, { item: 'POTION_RED', chance: 0.2, min: 1, max: 1 }],
+    spider:    [{ item: 'SPIDER_SILK', chance: 0.7, min: 1, max: 2 }, { item: 'POTION_GREEN', chance: 0.1, min: 1, max: 1 }],
+    orc:       [{ item: 'FANG', chance: 0.4, min: 1, max: 1 }, { item: 'SWORD_IRON', chance: 0.06, min: 1, max: 1 }, { item: 'SHIELD_IRON', chance: 0.05, min: 1, max: 1 }],
+    troll:     [{ item: 'TROLL_HIDE', chance: 0.7, min: 1, max: 1 }, { item: 'HELMET_FULL', chance: 0.05, min: 1, max: 1 }],
+    elemental: [{ item: 'STONE_CORE', chance: 0.5, min: 1, max: 1 }, { item: 'POTION_BLUE', chance: 0.3, min: 1, max: 1 }],
+    demon:     [{ item: 'POTION_BLUE', chance: 0.4, min: 1, max: 2 }, { item: 'ARMOR_PLATE', chance: 0.06, min: 1, max: 1 }],
+    dragon:    [{ item: 'DRAGON_SCALE', chance: 0.9, min: 1, max: 3 }, { item: 'ARMOR_PLATE_GOLD', chance: 0.1, min: 1, max: 1 }]
+};
+
+/**
+ * Tira el botín de un tipo de enemigo.
+ * @param {string} type
+ * @param {() => number} rng - Aleatorio en [0, 1) (inyectable en los tests)
+ * @returns {Array<{item: string, amount: number}>}
+ */
+export function rollEnemyLoot(type, rng = Math.random) {
+    const drops = [];
+    for (const entry of ENEMY_LOOT[type] || []) {
+        if (rng() >= entry.chance) continue;
+        const amount = entry.min + Math.floor(rng() * (entry.max - entry.min + 1));
+        drops.push({ item: entry.item, amount });
+    }
+    return drops;
+}

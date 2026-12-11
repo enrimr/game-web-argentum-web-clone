@@ -7,6 +7,7 @@
 import { Character } from './Character.js';
 import { NPC_DEFINITIONS } from './NPCTypes.js';
 import { gameState } from '../state.js';
+import { ITEM_TYPES } from '../systems/ItemTypes.js';
 
 export class NPC extends Character {
     constructor(npcType, x, y, currentMap = null) {
@@ -221,22 +222,24 @@ export class NPC extends Character {
     buyItem(itemType, quantity, player) {
         // NPCs buy at 50% of sell price
         const item = this.inventory.find(i => i.itemType === itemType);
-        if (!item) {
+        // El botín de monstruos (pieles, colmillos...) lo compra cualquier mercader a su sellPrice
+        const lootPrice = ITEM_TYPES[itemType]?.sellPrice;
+        if (!item && !lootPrice) {
             return { success: false, message: 'No compro ese tipo de items.' };
         }
         
-        const buyPrice = Math.floor(item.price * 0.5);
+        const buyPrice = item ? Math.floor(item.price * 0.5) : lootPrice;
         const totalValue = buyPrice * quantity;
         
         // Give gold to player
         player.gold += totalValue;
         
         // Add to NPC inventory
-        item.quantity += quantity;
+        if (item) item.quantity += quantity;
         
         return {
             success: true,
-            message: `Has vendido ${quantity}x ${itemType} por ${totalValue} oro.`,
+            message: `Has vendido ${quantity}x ${ITEM_TYPES[itemType]?.name || itemType} por ${totalValue} oro.`,
             earned: totalValue
         };
     }

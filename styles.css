@@ -2916,3 +2916,22 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     font: 600 14px system-ui, sans-serif;
 }
 .boat-btn[hidden], .boat-badge[hidden] { display: none; }
+
+/* Cartel de zona al entrar en un mapa con niveles («Zona nivel 9–12») */
+.zone-banner {
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 18%);
+    transform: translate(-50%, -12px); z-index: 900; pointer-events: none;
+    min-width: min(80vw, 260px); max-width: 92vw; padding: 10px 22px;
+    text-align: center; color: #fff; border-radius: 10px;
+    background: rgba(20, 16, 10, 0.82); border: 2px solid #6fbf5a;
+    box-shadow: 0 6px 24px rgba(0,0,0,.5); text-shadow: 0 2px 3px #000;
+    opacity: 0; transition: opacity .35s ease, transform .35s ease;
+}
+.zone-banner.visible { opacity: 1; transform: translate(-50%, 0); }
+.zone-banner.danger-medium { border-color: #e0a030; }
+.zone-banner.danger-high { border-color: #e04030; background: rgba(60, 10, 8, 0.85); }
+.zone-banner-name { font-size: 15px; opacity: .9; }
+.zone-banner-title { font-size: clamp(18px, 6vw, 26px); white-space: nowrap; font-weight: bold; letter-spacing: .5px; }
+.zone-banner.danger-medium .zone-banner-title { color: #ffc95a; }
+.zone-banner.danger-high .zone-banner-title { color: #ff7a66; }
+.zone-banner-hint { font-size: 13px; opacity: .85; margin-top: 2px; }
