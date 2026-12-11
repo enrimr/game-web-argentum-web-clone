@@ -2795,7 +2795,19 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 .item-info-name { margin: 0; color: #ffd700; font-size: 15px; }
 .item-info-desc { margin: 8px 0; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
 .item-info-stats { margin: 0 0 10px; padding-left: 18px; color: #9ae6b4; }
+.item-info-actions { display: flex; gap: 8px; }
+.item-info-drop {
+    flex: 1;
+    padding: 6px;
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid #f87171;
+    border-radius: 4px;
+    color: #fca5a5;
+    font-family: inherit;
+    cursor: pointer;
+}
 .item-info-close {
+    flex: 1;
     width: 100%;
     padding: 6px;
     background: rgba(255, 215, 0, 0.15);

@@ -542,7 +542,7 @@ function initInventoryListeners(selector) {
                     const item = gameState.player.inventory[actualIndex];
                     if (item) {
                         suppressNextClick = true;
-                        showItemInfo(item);
+                        showItemInfo(item, actualIndex);
                     }
                 }, LONG_PRESS_MS);
             }, { passive: true });
@@ -604,23 +604,16 @@ function showContextMenu(e, slotIndex, item) {
     infoOption.innerHTML = '<span class="icon">ℹ️</span> Ver descripción';
     infoOption.addEventListener('click', () => {
         hideContextMenu();
-        showItemInfo(item);
+        showItemInfo(item, slotIndex);
     });
     contextMenu.appendChild(infoOption);
-    
+
     // Drop option
     const dropOption = document.createElement('div');
     dropOption.className = 'context-menu-item';
     dropOption.innerHTML = '<span class="icon">🗑️</span> Tirar al suelo';
     dropOption.addEventListener('click', () => {
-        if (item.quantity > 1) {
-            showQuantityPrompt(slotIndex, item);
-        } else {
-            // Import dropItem dynamically to avoid circular dependencies
-            import('../systems/Inventory.js').then(({ dropItem }) => {
-                dropItem(slotIndex);
-            });
-        }
+        requestDropItem(slotIndex, item);
         hideContextMenu();
     });
     
@@ -655,7 +648,26 @@ export function getItemInfoLines(itemDef) {
  * Mostrar una ficha con nombre, descripción y estadísticas del objeto
  * @param {Object} item - Objeto del inventario ({ type, quantity })
  */
-export function showItemInfo(item) {
+/**
+ * Tirar al suelo el objeto de una casilla (pide cantidad si es un montón)
+ * @param {number} slotIndex - Casilla del inventario
+ * @param {Object} item - Objeto del inventario
+ */
+function requestDropItem(slotIndex, item) {
+    if (item.quantity > 1) {
+        showQuantityPrompt(slotIndex, item);
+    } else {
+        // Import dropItem dynamically to avoid circular dependencies
+        import('../systems/Inventory.js').then(({ dropItem }) => {
+            dropItem(slotIndex);
+        });
+    }
+}
+
+/**
+ * @param {number} [slotIndex] - Casilla del inventario; si se indica, la ficha muestra el botón «Tirar»
+ */
+export function showItemInfo(item, slotIndex) {
     const itemDef = item && ITEM_TYPES[item.type];
     if (!itemDef) return;
 
@@ -672,9 +684,20 @@ export function showItemInfo(item) {
                 </div>
                 <p class="item-info-desc"></p>
                 <ul class="item-info-stats"></ul>
-                <button type="button" class="item-info-close">Cerrar</button>
+                <div class="item-info-actions">
+                    <button type="button" class="item-info-drop">Tirar</button>
+                    <button type="button" class="item-info-close">Cerrar</button>
+                </div>
             </div>`;
         overlay.addEventListener('click', (e) => {
+            if (e.target.closest('.item-info-drop')) {
+                const index = overlay._slotIndex;
+                const current = gameState.player.inventory[index];
+                hideItemInfo();
+                // Solo si la casilla sigue teniendo el mismo objeto que se mostró
+                if (current && current.type === overlay._itemType) requestDropItem(index, current);
+                return;
+            }
             if (e.target === overlay || e.target.closest('.item-info-close')) hideItemInfo();
         });
         document.body.appendChild(overlay);
@@ -699,6 +722,11 @@ export function showItemInfo(item) {
         statsEl.appendChild(li);
     }
     statsEl.style.display = statsEl.children.length ? '' : 'none';
+
+    const canDrop = Number.isInteger(slotIndex) && slotIndex >= 0;
+    overlay._slotIndex = canDrop ? slotIndex : -1;
+    overlay._itemType = item.type;
+    overlay.querySelector('.item-info-drop').style.display = canDrop ? '' : 'none';
 
     overlay.style.display = 'flex';
 }
