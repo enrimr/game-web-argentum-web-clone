@@ -828,6 +828,8 @@ function setupMultiplayerListeners() {
             npc.x = data.position.x;
             npc.y = data.position.y;
             npc.heading = data.position.heading;
+            // Pájaros: el servidor avisa de que se va volando (el animador hace el vuelo)
+            if (data.flying) npc.flightAt = Date.now();
         }
     });
 
@@ -1131,6 +1133,13 @@ function setupMultiplayerListeners() {
             
             if (data.npcDied) {
                 addChatMessage('combat', `💀 ¡Has matado a ${npcName}!`);
+            }
+            // Pegar a un animal dentro de la ciudad es un delito
+            if (data.criminalityGained > 0 && gameState.player) {
+                gameState.player.criminalStatus = typeof data.criminalStatus === 'number'
+                    ? data.criminalStatus
+                    : (gameState.player.criminalStatus || 0) + data.criminalityGained;
+                addChatMessage('system', `⚖️ Maltratar animales en la ciudad: +${data.criminalityGained} puntos criminales`);
             }
         } else {
             addChatMessage('combat', `❌ ${data.reason || data.message || 'No puedes atacar'}`);

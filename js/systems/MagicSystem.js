@@ -4,6 +4,7 @@
  * Basado en el sistema de hechizos de Argentum Online
  */
 
+import { canAttackSyncedNPC } from '../entities/MonsterLook.js';
 import { gameState } from '../state.js';
 import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from './SpellTypes.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
@@ -234,7 +235,7 @@ function serverTargetId(target) {
 
 function isAttackableSyncedNPC(npc) {
     return npc.isAlive !== false && !(npc.hp <= 0) && npc.map === gameState.currentMap &&
-        !!(npc.behavior && npc.behavior.hostile && npc.behavior.attackable);
+        canAttackSyncedNPC(npc);
 }
 
 function isInSpellRange(spell, target) {

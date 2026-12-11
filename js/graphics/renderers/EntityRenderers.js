@@ -4,7 +4,7 @@ import { TILES } from '../../world/TileTypes.js';
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
  */
 
-import { getMonsterLook } from '../../entities/MonsterLook.js';
+import { getMonsterLook, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { isGuardParalyzed } from '../../systems/GuardStatus.js';
 import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
@@ -443,16 +443,17 @@ export function renderSyncedNPCs(camera, ctx) {
             continue;
         }
         
-        if (isInViewport(npc.x, npc.y, camera)) {
-            // Dibujo elegido por el servidor (campo look), igual que en Godot
-            const look = getMonsterLook(npc);
-            const enemyType = look === 'priest' ? null : look;
+        // Dibujo elegido por el servidor (campo look), igual que en Godot
+        const look = getMonsterLook(npc);
+        const enemyType = look === 'priest' ? null : look;
+        // La pose va antes del recorte: un pájaro en vuelo se ve aunque aterrice fuera de pantalla
+        const pose = getEnemyPose(instanceId, npc.x, npc.y, npc.hp, now, look);
 
-            const pose = getEnemyPose(instanceId, npc.x, npc.y, npc.hp, now, look);
+        if (isInViewport(Math.round(pose.x), Math.round(pose.y), camera)) {
             const screenPos = worldToScreen(pose.x, pose.y);
 
             // Si es un NPC no hostil (como sacerdote), usar sprite de NPC
-            if (npc.behavior && !npc.behavior.hostile) {
+            if (npc.behavior && !npc.behavior.hostile && !isAnimalNPC(npc)) {
                 // Usar sprite de NPC estándar
                 const npcSprite = sprites.npc || sprites.player;
                 if (npcSprite) {
@@ -466,11 +467,13 @@ export function renderSyncedNPCs(camera, ctx) {
                 }
             }
             
-            // Dibujar barra de salud
-            renderHealthBar(screenPos.x, screenPos.y, npc.hp, npc.maxHp, ctx);
+            // Dibujar barra de salud (los animales solo si están heridos)
+            if (!isAnimalNPC(npc) || npc.hp < npc.maxHp) {
+                renderHealthBar(screenPos.x, screenPos.y, npc.hp, npc.maxHp, ctx);
+            }
             
             // Dibujar nombre debajo del NPC (solo si no es hostil o en debug)
-            if (npc.behavior && !npc.behavior.hostile) {
+            if (npc.behavior && !npc.behavior.hostile && !isAnimalNPC(npc)) {
                 ctx.fillStyle = '#fbbf24';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';

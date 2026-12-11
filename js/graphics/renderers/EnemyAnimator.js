@@ -23,8 +23,14 @@ const MOTION_BY_LOOK = {
     bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover',
     slime: 'blob',
     spider: 'scuttle',
-    wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', monoloco: 'gallop'
+    wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', monoloco: 'gallop',
+    // Animales no hostiles
+    horse: 'gallop', sheep: 'gallop', chicken: 'scuttle', worm: 'blob', bird: 'fly'
 };
+
+export const FLIGHT_MIN_MS = 900;  // vuelo de un pájaro (más largo cuanto más lejos)
+export const FLIGHT_MS_PER_TILE = 90;
+export const FLIGHT_HEIGHT = 48;   // px de altura máxima del vuelo
 
 export function getMotionStyle(look) {
     return MOTION_BY_LOOK[look] || 'walk';
@@ -105,9 +111,16 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
     const curX = st.fromX + (st.toX - st.fromX) * e;
     const curY = st.fromY + (st.toY - st.fromY) * e;
 
+    const style = getMotionStyle(look);
     if (tileX !== st.toX || tileY !== st.toY) {
         const dist = Math.hypot(tileX - curX, tileY - curY);
-        if (dist > TELEPORT_DISTANCE) {
+        if (style === 'fly' && dist > 1.5) {
+            // Despega, cruza el mapa por el aire y aterriza en el destino
+            st.fromX = curX; st.fromY = curY;
+            st.flightStart = now;
+            st.flightDur = Math.max(FLIGHT_MIN_MS, dist * FLIGHT_MS_PER_TILE);
+            st.moveStart = -Infinity;
+        } else if (dist > TELEPORT_DISTANCE) {
             st.fromX = tileX; st.fromY = tileY; st.moveStart = -Infinity;
         } else {
             st.fromX = curX; st.fromY = curY; st.moveStart = now;
@@ -123,7 +136,6 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
     }
     st.lastHp = hp;
 
-    const style = getMotionStyle(look);
     const moveP = Math.min(1, Math.max(0, (now - st.moveStart) / MOVE_DURATION));
     const moving = moveP < 1;
     const t = now / 1000;
@@ -169,6 +181,22 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
             rotation = st.facing * arc * 0.12;
         }
         if (style !== 'hover') shadowScale = 1 - arc * 0.15;
+    }
+
+    // Vuelo de pájaro: arco de altura, aleteo rápido y sombra pequeña en el suelo
+    const fp = st.flightStart !== undefined ? (now - st.flightStart) / st.flightDur : 1;
+    if (fp >= 0 && fp < 1) {
+        const lift = Math.sin(fp * Math.PI);
+        const e2 = easeInOut(fp);
+        offsetY -= lift * FLIGHT_HEIGHT;
+        scaleY *= 1 + Math.sin(now / 45) * 0.25 * Math.min(1, lift * 4); // aleteo
+        rotation = -st.facing * 0.15 * lift;
+        return {
+            x: st.fromX + (st.toX - st.fromX) * e2,
+            y: st.fromY + (st.toY - st.fromY) * e2,
+            offsetX, offsetY, rotation, scaleX, scaleY,
+            facing: st.facing, flash: 0, moving: true, shadowScale: Math.max(0.3, 1 - lift * 0.7), flying: true
+        };
     }
 
     // Embestida al atacar

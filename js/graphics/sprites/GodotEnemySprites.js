@@ -30,9 +30,10 @@ const PERSON_SCALE = {
     goblin: 0.72, orc: 1.05, troll: 1.18, cave_troll: 1.12, mountain_troll: 1.2,
     mountain_giant: 1.3, ancient_guardian: 1.12, demon: 1.05,
 };
-export const CREATURE_LOOKS = ['wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton'];
+export const ANIMAL_LOOKS = ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep'];
+export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton'];
 /** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
-export const BIG_LOOKS = { great_dragon: 2.4, lion: 1.4 };
+export const BIG_LOOKS = { great_dragon: 2.4, lion: 1.4, horse: 1.15, cow: 1.1 };
 
 // En Godot las armas, colas y alas desbordan la casilla; aquí se mide el dibujo
 // y se encaje (anclado a los pies) para que quepa entero en el sprite.
@@ -276,6 +277,71 @@ export function drawCreature(ctx, lk) {
             r(24, 8, 2, 14, '#8a8070'); r(22, 20, 6, 2, '#5a4a3a');
             break;
         }
+        // ── Animales no hostiles (mismo dibujo que NPCEntity.gd) ──
+        case 'horse':
+            c = '#8a5a32';
+            poly([[5, 11], [0, 13], [1, 22], [4, 15]], '#3a2618');            // cola
+            for (const lx of [5, 9, 18, 21]) r(lx, 19, 2.5, 10, darken(c, 0.25));
+            for (const lx of [5, 9, 18, 21]) r(lx, 28, 2.5, 1.5, '#2a1a10');  // cascos
+            r(4, 10, 20, 10, c); r(4, 17, 20, 3, darken(c, 0.2));
+            poly([[18, 11], [21, 3], [26, 3], [24, 13]], c);                // cuello
+            r(22, 2, 6, 6, c); r(26, 5, 5, 4, lighten('#8a5a32', 0.15));     // cabeza y hocico
+            poly([[19, 4], [21, 1], [23, 2], [21, 12], [18, 12]], '#3a2618'); // crin
+            r(23, 0, 2, 3, darken(c, 0.2));                                 // oreja
+            r(25, 4, 1.5, 1.5, '#000');
+            break;
+        case 'cow':
+            c = '#f0ece4';
+            r(2, 11, 3, 8, darken(c, 0.2));                                 // cola
+            for (const lx of [4, 8, 17, 21]) r(lx, 21, 3, 8, darken(c, 0.15));
+            r(3, 11, 22, 11, c); r(3, 19, 22, 3, darken(c, 0.12));
+            r(7, 12, 6, 5, '#2a2a2a'); r(16, 15, 5, 4, '#2a2a2a'); r(4, 17, 3, 3, '#2a2a2a');
+            r(13, 22, 5, 2, '#e8a0a8');                                     // ubre
+            r(22, 8, 8, 9, c); r(26, 13, 6, 5, '#e8a0a8');                   // cabeza y morro
+            r(22, 6, 2, 3, '#e0d8b0'); r(28, 6, 2, 3, '#e0d8b0');            // cuernos
+            r(20, 9, 3, 2, '#2a2a2a');                                      // oreja
+            r(26, 10, 2, 2, '#000'); r(29, 15, 1, 1, '#000');
+            break;
+        case 'sheep':
+            c = '#f2efe6';
+            for (const lx of [6, 10, 17, 21]) r(lx, 20, 2, 9, '#3a3030');
+            for (const [cx, cy, cr] of [[7, 14, 5], [12, 11, 5], [18, 11, 5], [22, 15, 5], [10, 18, 5], [17, 18, 5]]) circle(cx, cy, cr, darken(c, 0.08));
+            for (const [cx, cy, cr] of [[8, 13, 4], [13, 10, 4], [18, 10, 4], [21, 14, 4], [11, 17, 4], [17, 17, 4]]) circle(cx, cy, cr, c);
+            r(23, 9, 7, 7, '#3a3030'); r(22, 10, 3, 2, '#3a3030');           // cabeza y oreja
+            circle(25, 9, 3, c);                                            // tupé de lana
+            r(26, 12, 2, 1.5, '#fff');
+            break;
+        case 'chicken':
+            c = '#f5f2ea';
+            line(13, 24, 12, 29, '#e0a020', 1.2); line(17, 24, 18, 29, '#e0a020', 1.2);
+            r(10, 29, 4, 1, '#e0a020'); r(16, 29, 4, 1, '#e0a020');
+            poly([[9, 19], [5, 12], [8, 13], [7, 9], [11, 15]], darken(c, 0.1));  // cola
+            circle(15, 20, 6, c);
+            poly([[12, 19], [18, 19], [15, 23]], darken(c, 0.12));            // ala
+            circle(20, 13, 3.5, c);
+            r(18.5, 8, 3, 3, '#d02020');                                    // cresta
+            poly([[23, 12], [26, 13.5], [23, 15]], '#f0b020');                // pico
+            r(20, 15.5, 2, 2.5, '#d02020');                                 // barbilla
+            r(21, 12, 1.5, 1.5, '#000');
+            break;
+        case 'bird':
+            c = '#8a6a4a';
+            line(14, 26, 13, 29, '#c08040', 1); line(17, 26, 17, 29, '#c08040', 1);
+            poly([[10, 21], [4, 19], [5, 23]], darken(c, 0.3));                // cola
+            circle(14, 23, 4.5, c);
+            r(11, 24, 7, 2.5, '#e8d8c0');                                   // pecho
+            poly([[10, 20], [17, 19], [14, 25]], darken(c, 0.25));             // ala
+            circle(19, 19, 3, c);
+            poly([[21.5, 18], [24.5, 19.5], [21.5, 20.5]], '#e0a020');        // pico
+            r(19.5, 18, 1.2, 1.2, '#000');
+            break;
+        case 'worm':
+            c = '#e08a8a';
+            for (const [cx, cy] of [[7, 27], [10, 25.5], [13, 26.5], [16, 27.5], [19, 26.5], [22, 25]]) circle(cx, cy, 2.6, c);
+            for (const sx of [9.5, 13, 16.5, 20]) r(sx, 24.5, 0.8, 4, darken(c, 0.2));
+            circle(24.5, 23.5, 2.8, lighten('#e08a8a', 0.1));
+            r(25, 22.5, 1.2, 1.2, '#000');
+            break;
         default: // criatura genérica
             c = '#8a3030';
             r(4, 8, 24, 20, c); r(4, 24, 24, 4, darken(c, 0.4));
@@ -303,6 +369,7 @@ export const GODOT_ENEMY_TYPES = [
     'goblin', 'skeleton', 'bandit', 'orc', 'troll', 'dragon', 'elemental', 'slime', 'wolf', 'spider',
     'bear', 'mountain_goat', 'cave_golem', 'ancient_guardian', 'mountain_troll', 'bat', 'cave_troll',
     'mountain_giant', 'demon', 'lion', 'great_dragon', 'monoloco',
+    'horse', 'chicken', 'bird', 'worm', 'cow', 'sheep',
 ];
 
 /** Sprites de todos los enemigos con aspecto Godot: { goblin: canvas, ... , enemy: genérico } */
