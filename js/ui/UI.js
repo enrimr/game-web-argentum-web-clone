@@ -9,6 +9,9 @@ import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { toggleEquipItem } from '../systems/Inventory.js';
 import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { applyHpFeedback, barPercent, hpState } from './HudFeedback.js';
+import { getStaticMap } from '../world/StaticWorldMaps.js';
+import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
+import { getClassData } from '../systems/Classes.js';
 // Note: We import the Inventory module dynamically when needed to avoid circular dependencies
 
 const { MAX_INVENTORY_SLOTS, INVENTORY_SLOTS_PER_PAGE } = CONFIG;
@@ -95,6 +98,8 @@ function updatePlayerStats() {
     if (levelEl) {
         levelEl.textContent = gameState.player.level;
     }
+    setText('charLevel', gameState.player.level);
+    setText('charClass', getClassDisplayName(gameState.player.class));
     if (expEl) {
         const currentExp = gameState.player.experience || gameState.player.exp || 0;
         // Calcular siempre desde la tabla real del servidor según el nivel actual
@@ -202,19 +207,12 @@ function updateMobileHUD() {
     if (miniLevel) miniLevel.textContent = gameState.player.level;
     if (miniGold) miniGold.textContent = gameState.player.gold || 0;
 
-    // Update map name (abreviado para single row)
-    const mapNames = {
-        'field': 'Campo',
-        'city': 'Ciudad',
-        'dungeon': 'Maz',
-        'newbie_city': 'Nov',
-        'newbie_field': 'CNov',
-        'dark_forest': 'BOsc',
-        'forest': 'Bosq',
-        'canarias_capital': 'LP',
-        'canarias_playa_canteras': 'Cant'
-    };
-    if (miniMap) miniMap.textContent = mapNames[gameState.currentMap] || 'Campo';
+    // Update map name (nombre real del mapa, sin emoji para la fila compacta)
+    if (miniMap) {
+        const name = getMapDisplayName(gameState.currentMap, { plain: true });
+        miniMap.textContent = name;
+        miniMap.title = name;
+    }
 
     // Update position
     if (miniPos) miniPos.textContent = `${gameState.player.x},${gameState.player.y}`;
@@ -329,19 +327,32 @@ function updateInventorySection(selector) {
 function updateCurrentMap() {
     const currentMapEl = document.getElementById('currentMap');
     const currentMapIdEl = document.getElementById('currentMapId');
-    const mapNames = {
-        'field': '🏞️ Campo',
-        'city': '🏘️ Ciudad',
-        'dungeon': '🏰 Mazmorra'
-    };
 
     if (currentMapEl) {
-        currentMapEl.textContent = mapNames[gameState.currentMap] || '🏞️ Campo';
+        currentMapEl.textContent = getMapDisplayName(gameState.currentMap);
     }
 
     if (currentMapIdEl) {
         currentMapIdEl.textContent = gameState.currentMap;
     }
+}
+
+/**
+ * Nombre visible de un mapa: el de su JSON (js/world/maps) o, si no, el de las
+ * definiciones antiguas. Con plain=true se quitan los emojis del principio.
+ */
+export function getMapDisplayName(mapId, { plain = false } = {}) {
+    let name = null;
+    try { name = getStaticMap(mapId)?.name; } catch { /* mapa no estático */ }
+    name = name || MAP_DEFINITIONS[mapId]?.name || mapId || '';
+    if (plain) name = name.replace(/^[^\p{L}\p{N}]+/u, '').trim() || name;
+    return name;
+}
+
+/** Nombre visible de la clase del jugador (id 'warrior' -> 'Guerrero') */
+export function getClassDisplayName(classId) {
+    if (!classId) return '-';
+    return getClassData(classId)?.name || String(classId).charAt(0).toUpperCase() + String(classId).slice(1);
 }
 
 /**

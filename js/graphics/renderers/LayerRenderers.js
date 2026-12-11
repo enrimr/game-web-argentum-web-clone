@@ -10,6 +10,7 @@ import { shouldRenderRoof, shouldRenderWindow, isInsideCurrentBuilding } from '.
 import { isInViewport, worldToScreen, getBuildingForTile } from './RendererCore.js';
 import { getTileSprite } from './SpriteHelpers.js';
 import { sprites } from './RendererCore.js';
+import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.js';
 import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/CozyObjects.js';
 import { getCozyNatureSprite } from '../sprites/CozyNature.js';
@@ -168,6 +169,9 @@ function drawTrees(camera, ctx, canopyOnly) {
     // Los árboles miden 1,5 × 2 casillas: se recorre una casilla de margen para
     // que las copas de árboles justo fuera de la vista sigan asomando.
     // Se dibuja fila a fila (de arriba abajo) para que los de delante tapen a los de detrás.
+    // Casillas con monstruos/jugador: la copa que las tape se dibuja semitransparente
+    // para que nadie quede escondido detrás de un árbol.
+    const occupied = canopyOnly ? getCanopyRevealTiles() : null;
     for (let vy = 0; vy <= CONFIG.VIEWPORT_HEIGHT + 1; vy++) {
         for (let vx = -1; vx <= CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
@@ -202,13 +206,30 @@ function drawTrees(camera, ctx, canopyOnly) {
                 // Solo la franja del sprite que queda por encima de la casilla del árbol
                 const tileTop = screenPos.y;
                 const h = Math.min(treeSprite.height, tileTop - y);
-                if (h > 0) ctx.drawImage(treeSprite, 0, 0, treeSprite.width, h, x, y, treeSprite.width, h);
+                if (h > 0) {
+                    const see = canopyHidesEntity(occupied, worldX, worldY, x - screenPos.x, treeSprite.width, h);
+                    if (see) ctx.globalAlpha = CANOPY_REVEAL_ALPHA;
+                    ctx.drawImage(treeSprite, 0, 0, treeSprite.width, h, x, y, treeSprite.width, h);
+                    if (see) ctx.globalAlpha = dim ? 0.7 : 1.0;
+                }
             } else {
                 ctx.drawImage(treeSprite, x, y);
             }
             if (dim) ctx.globalAlpha = 1.0;
         }
     }
+}
+
+/** Casillas ("x,y") ocupadas por monstruos vivos, bots, jugadores online y el jugador */
+export function getCanopyRevealTiles() {
+    const set = new Set();
+    const add = (e) => { if (e && Number.isFinite(e.x) && Number.isFinite(e.y)) set.add(`${Math.round(e.x)},${Math.round(e.y)}`); };
+    for (const e of gameState.enemies || []) if (!(e.hp <= 0) && !e.isDead) add(e);
+    for (const b of gameState.bots || []) if (!b.currentMap || b.currentMap === gameState.currentMap) add(b);
+    const online = gameState.onlinePlayers;
+    if (online) for (const p of (online.values ? online.values() : Object.values(online))) add(p);
+    add(gameState.player);
+    return set;
 }
 
 /**

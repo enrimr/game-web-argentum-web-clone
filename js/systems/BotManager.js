@@ -51,6 +51,9 @@ export class BotManager {
      * @returns {BotPlayer|null} El bot creado o null si no se pudo crear
      */
     spawnBot(gameState, mapName) {
+        // Límite duro por mapa: init, respawn, cambios de mapa y portales no pueden superarlo
+        if (this.getBotsInMap(mapName).length >= this.maxBotsPerMap) return null;
+
         // Buscar una posición caminable aleatoria
         const spawnPos = this.findRandomSpawnPosition(gameState, mapName);
         
@@ -123,6 +126,7 @@ export class BotManager {
     update(deltaTime, gameState) {
         if (gameState.isOnline) return;
         // Actualizar cada bot en el mapa actual
+        this.enforceMapLimit(gameState.currentMap);
         const currentMapBots = this.bots.filter(bot => bot.currentMap === gameState.currentMap);
         
         for (const bot of currentMapBots) {
@@ -147,6 +151,8 @@ export class BotManager {
             if ((obj.type === 'PORTAL' || obj.type === 'portal') && 
                 obj.x === bot.x && obj.y === bot.y && 
                 obj.targetMap) {
+                // Si el mapa destino ya está lleno, el bot no cruza
+                if (this.getBotsInMap(obj.targetMap).length >= this.maxBotsPerMap) return;
                 
                 // Cambiar al bot de mapa
                 console.log(`🌀 Bot ${bot.name} viaja de ${bot.currentMap} a ${obj.targetMap}`);
@@ -197,6 +203,20 @@ export class BotManager {
         return this.bots.filter(bot => bot.currentMap === mapName);
     }
     
+    /**
+     * Quita los bots que sobren en un mapa (primero los muertos/fantasmas)
+     * @param {string} mapName - Nombre del mapa
+     */
+    enforceMapLimit(mapName) {
+        const inMap = this.getBotsInMap(mapName);
+        const excess = inMap.length - this.maxBotsPerMap;
+        if (excess <= 0) return;
+        const victims = [...inMap]
+            .sort((a, b) => (b.isDead || b.isGhost ? 1 : 0) - (a.isDead || a.isGhost ? 1 : 0))
+            .slice(0, excess);
+        for (const bot of victims) this.removeBot(bot.id);
+    }
+
     /**
      * Elimina un bot por ID
      * @param {string} botId - ID del bot a eliminar

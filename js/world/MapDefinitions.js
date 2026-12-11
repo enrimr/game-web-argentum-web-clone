@@ -32,7 +32,7 @@ export const MAP_DEFINITIONS = {
         zone: 'forest',
         portals: [
             { x: 30, y: 39, targetMap: 'training_fields', targetX: 30, targetY: 1, name: 'Campos Sur' },
-            { x: 30, y: 1, targetMap: 'dark_forest_north', targetX: 30, targetY: 39, name: 'Bosque Oscuro Norte' }
+            { x: 30, y: 1, targetMap: 'dark_forest_south', targetX: 30, targetY: 39, name: 'Bosque Oscuro Sur' }
         ]
     },
 
@@ -60,35 +60,35 @@ export const MAP_DEFINITIONS = {
     // ===== ZONA 3: BOSQUE OSCURO =====
     'dark_forest_north': {
         name: '🌲🌑 Bosque Oscuro Norte',
-        description: 'El bosque se vuelve más oscuro y peligroso. Los lobos acechan entre las sombras.',
-        worldX: 350, worldY: 550,
+        description: 'El bosque se abre hacia las montañas. Niveles 12-15.',
+        worldX: 350, worldY: 350,
         zone: 'dark_forest',
         portals: [
-            { x: 30, y: 39, targetMap: 'forest_outskirts_1', targetX: 30, targetY: 1, name: 'Bosque Exterior Sur' },
-            { x: 30, y: 1, targetMap: 'dark_forest_center', targetX: 30, targetY: 39, name: 'Bosque Oscuro Centro' }
+            { x: 30, y: 39, targetMap: 'dark_forest_center', targetX: 30, targetY: 1, name: 'Bosque Oscuro Centro' },
+            { x: 30, y: 1, targetMap: 'mountain_pass_lower', targetX: 30, targetY: 39, name: 'Paso de Montaña Inferior' }
         ]
     },
 
     'dark_forest_center': {
-        name: '🌲🌑 Bosque Oscuro Centro',
-        description: 'El corazón del bosque oscuro. Más denso y peligroso, con una entrada a una cueva misteriosa.',
+        name: '🌲🌑 Claro del Ermitaño',
+        description: 'Campamento seguro en el corazón del Bosque Oscuro, con piedra de viaje. Niveles 9-12.',
         worldX: 350, worldY: 450,
         zone: 'dark_forest',
         portals: [
-            { x: 30, y: 39, targetMap: 'dark_forest_north', targetX: 30, targetY: 1, name: 'Bosque Oscuro Norte' },
-            { x: 30, y: 1, targetMap: 'dark_forest_south', targetX: 30, targetY: 39, name: 'Bosque Oscuro Sur' },
+            { x: 30, y: 39, targetMap: 'dark_forest_south', targetX: 30, targetY: 1, name: 'Bosque Oscuro Sur' },
+            { x: 30, y: 1, targetMap: 'dark_forest_north', targetX: 30, targetY: 39, name: 'Bosque Oscuro Norte' },
             { x: 59, y: 20, targetMap: 'dark_forest_east', targetX: 1, targetY: 20, name: 'Bosque Oscuro Este' }
         ]
     },
 
     'dark_forest_south': {
         name: '🌲🌑 Bosque Oscuro Sur',
-        description: 'La zona sur del bosque oscuro. Más cerca de las montañas, con menos árboles pero mayor peligro.',
-        worldX: 350, worldY: 350,
+        description: 'La luz apenas atraviesa las copas. Niveles 7-10.',
+        worldX: 350, worldY: 550,
         zone: 'dark_forest',
         portals: [
-            { x: 30, y: 39, targetMap: 'dark_forest_center', targetX: 30, targetY: 1, name: 'Bosque Oscuro Centro' },
-            { x: 30, y: 1, targetMap: 'mountain_pass_lower', targetX: 30, targetY: 39, name: 'Paso de Montaña Inferior' }
+            { x: 30, y: 39, targetMap: 'forest_outskirts_1', targetX: 30, targetY: 1, name: 'Sendero del Norte' },
+            { x: 30, y: 1, targetMap: 'dark_forest_center', targetX: 30, targetY: 39, name: 'Claro del Ermitaño' }
         ]
     },
 
@@ -119,7 +119,7 @@ export const MAP_DEFINITIONS = {
         worldX: 350, worldY: 250,
         zone: 'mountain',
         portals: [
-            { x: 30, y: 39, targetMap: 'dark_forest_south', targetX: 30, targetY: 1, name: 'Bosque Oscuro Norte' },
+            { x: 30, y: 39, targetMap: 'dark_forest_north', targetX: 30, targetY: 1, name: 'Bosque Oscuro Norte' },
             { x: 30, y: 1, targetMap: 'mountain_pass_middle', targetX: 30, targetY: 39, name: 'Paso de Montaña Medio' },
             { x: 1, y: 20, targetMap: 'mountain_city', targetX: 59, targetY: 20, name: 'Ciudad de Piedra Alta' }
         ]
@@ -201,17 +201,17 @@ export const WORLD_CONNECTIONS = [
     ['training_fields', 'forest_outskirts_2'],
 
     // ===== BOSQUES EXTERIORES =====
-    ['forest_outskirts_1', 'dark_forest_north'],
+    ['forest_outskirts_1', 'dark_forest_south'],
     ['forest_outskirts_2', 'forest_outskirts_3'],
 
     // ===== BOSQUE OSCURO =====
-    ['dark_forest_north', 'dark_forest_center'],
-    ['dark_forest_center', 'dark_forest_south'],
+    ['dark_forest_south', 'dark_forest_center'],
+    ['dark_forest_center', 'dark_forest_north'],
     ['dark_forest_center', 'dark_forest_east'],
 
     // ===== MONTAÑAS =====
     ['mountain_city', 'mountain_pass_lower'],
-    ['dark_forest_south', 'mountain_pass_lower'],
+    ['dark_forest_north', 'mountain_pass_lower'],
     ['mountain_pass_lower', 'mountain_pass_middle'],
     ['mountain_pass_middle', 'mountain_pass_upper'],
     ['mountain_pass_upper', 'mountain_peak'],

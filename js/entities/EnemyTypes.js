@@ -1,5 +1,14 @@
 // Enemy types and stats (inspirado en NPCs.dat de AO)
 export const ENEMY_STATS = {
+    // Animales de ambiente en modo local (mismos datos que el servidor, onlineSpawns.js):
+    // no persiguen ni atacan; dan poca experiencia y nada de oro.
+    horse:   { animal: true, name: 'Caballo', hp: 60, moveDelay: 3500, attackDelay: 99999, damage: { min: 0, max: 0 }, goldDrop: { min: 0, max: 0 }, expReward: 6 },
+    chicken: { animal: true, name: 'Gallina', hp: 12, moveDelay: 2200, attackDelay: 99999, damage: { min: 0, max: 0 }, goldDrop: { min: 0, max: 0 }, expReward: 1 },
+    bird:    { animal: true, name: 'Pájaro',  hp: 8,  moveDelay: 2600, attackDelay: 99999, damage: { min: 0, max: 0 }, goldDrop: { min: 0, max: 0 }, expReward: 1 },
+    worm:    { animal: true, name: 'Gusano',  hp: 6,  moveDelay: 5000, attackDelay: 99999, damage: { min: 0, max: 0 }, goldDrop: { min: 0, max: 0 }, expReward: 1 },
+    cow:     { animal: true, name: 'Vaca',    hp: 45, moveDelay: 4500, attackDelay: 99999, damage: { min: 0, max: 0 }, goldDrop: { min: 0, max: 0 }, expReward: 4 },
+    sheep:   { animal: true, name: 'Oveja',   hp: 30, moveDelay: 4000, attackDelay: 99999, damage: { min: 0, max: 0 }, goldDrop: { min: 0, max: 0 }, expReward: 3 },
+
     goblin: {
         hp: 30,
         moveDelay: 800,
@@ -182,4 +191,22 @@ export const ENEMY_STATS = {
         goldDrop: { min: 30, max: 60 },
         expReward: 150
     }
+};
+
+/**
+ * Animales por mapa en modo local: copia de ANIMAL_SPAWN_TABLE del servidor
+ * (calima-online-server/src/data/onlineSpawns.js), con el tipo como nombre de dibujo.
+ */
+export const LOCAL_ANIMAL_SPAWNS = {
+    newbie_city:          { chicken: 5, bird: 4, horse: 2 },
+    mountain_city:        { chicken: 3, bird: 3, sheep: 2 },
+    training_fields:      { cow: 3, sheep: 4, horse: 2, bird: 3, worm: 3 },
+    forest_outskirts_1:   { bird: 3, worm: 3, sheep: 2 },
+    forest_outskirts_2:   { cow: 3, horse: 2, chicken: 3, bird: 2 },
+    forest_outskirts_3:   { bird: 3, worm: 2 },
+    dark_forest_south:    { bird: 3, worm: 3 },
+    sunny_coast:          { bird: 4, chicken: 2, horse: 2 },
+    mountain_pass_lower:  { sheep: 4, bird: 2 },
+    mountain_pass_middle: { sheep: 3 },
+    desert_ruins:         { horse: 2, worm: 2 }
 };

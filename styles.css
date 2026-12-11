@@ -2890,11 +2890,12 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     }
 }
 
-/* Ayudas de controles: teclado/ratón en escritorio, táctiles en móvil (ver js/ui/inputHints.js) */
-.hint-touch { display: none; }
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+/* Ayudas de controles según el dispositivo de entrada (no el ancho: un escritorio con
+   ventana estrecha sigue teniendo teclado y ratón). Ver js/ui/inputHints.js */
+.hint-touch { display: none !important; }
+@media (hover: none) and (pointer: coarse) {
     .hint-desktop { display: none !important; }
-    .hint-touch { display: revert; }
+    .hint-touch { display: revert !important; }
 }
 
 /* ⛵ Barca: botón contextual junto al agua y aviso de navegación */

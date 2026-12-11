@@ -16,7 +16,8 @@ import { initInput } from './Input.js';
 import { openPopout, closePopout, isPopoutOpen } from '../ui/Popout.js';
 import { generateMap, isWalkable } from '../world/MapGenerator.js';
 import { generateObjects, generateEnemies, generateNPCs } from '../world/ObjectGenerator.js';
-import { addItemToInventory } from '../systems/Inventory.js';
+import { addItemToInventory, getEquippedWeaponDamage } from '../systems/Inventory.js';
+import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { gameLoop } from './GameLoop.js';
 import { render, updatePlayerAnimation } from './Renderer.js';
 import { updateUI, initUI, addChatMessage } from '../ui/UI.js';
@@ -1291,6 +1292,13 @@ async function initGame() {
     addItemToInventory('POTION_RED', 20);   // Pociones HP
     addItemToInventory('POTION_BLUE', 15);  // Pociones Mana
     addItemToInventory('POTION_GREEN', 10); // Pociones Antídoto
+
+    // Empezar con espada y escudo YA equipados (igual que el servidor, startingKits.js)
+    // y avisarlo: si no, el jugador no nota la diferencia de daño.
+    const eq = gameState.player.equipped || (gameState.player.equipped = {});
+    if (!eq.weapon) eq.weapon = 'SWORD';
+    if (!eq.shield) eq.shield = 'SHIELD';
+    addChatMessage('system', `⚔️ Llevas equipada la ${ITEM_TYPES[eq.weapon]?.name || 'espada'} (+${getEquippedWeaponDamage()} de daño) y el ${ITEM_TYPES[eq.shield]?.name || 'escudo'}. Puedes cambiar el equipo desde el inventario.`);
 
     // Actualizar apariencia del jugador si hay datos de personalización
     if (gameState.player.appearance && gameState.player.race) {

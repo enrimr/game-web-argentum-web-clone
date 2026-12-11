@@ -39,7 +39,7 @@ const WORLD_MAP_LAYOUT = {
     'forest_outskirts_1': {
         worldPos: { x: 110, y: 90 },
         adjacentMaps: {
-            north: 'dark_forest_north',
+            north: 'dark_forest_south',
             south: 'training_fields',
             east: null,
             west: null
@@ -65,50 +65,30 @@ const WORLD_MAP_LAYOUT = {
     },
 
     // ===== ZONA 2: DARK FOREST REGION =====
-    'dark_forest_north': {
+    'dark_forest_south': {
         worldPos: { x: 110, y: 80 },
-        adjacentMaps: {
-            north: 'mountain_peak',
-            south: 'forest_outskirts_1',
-            east: null,
-            west: null
-        }
+        adjacentMaps: { north: 'dark_forest_center', south: 'forest_outskirts_1', east: null, west: null }
     },
     'dark_forest_center': {
         worldPos: { x: 110, y: 70 },
-        adjacentMaps: {
-            north: 'dark_forest_north',
-            south: 'dark_forest_south',
-            east: 'dark_forest_east',
-            west: null
-        }
+        adjacentMaps: { north: 'dark_forest_north', south: 'dark_forest_south', east: 'dark_forest_east', west: null }
     },
-    'dark_forest_south': {
+    'dark_forest_north': {
         worldPos: { x: 110, y: 60 },
-        adjacentMaps: {
-            north: 'dark_forest_center',
-            south: 'mountain_pass_lower',
-            east: null,
-            west: null
-        }
+        adjacentMaps: { north: 'mountain_pass_lower', south: 'dark_forest_center', east: null, west: null }
     },
     'dark_forest_east': {
         worldPos: { x: 120, y: 70 },
-        adjacentMaps: {
-            north: null,
-            south: null,
-            east: 'mountain_pass_lower',
-            west: 'dark_forest_center'
-        }
+        adjacentMaps: { north: null, south: null, east: null, west: 'dark_forest_center' }
     },
 
     // ===== ZONA 3: MOUNTAIN REGION =====
     'mountain_pass_lower': {
         worldPos: { x: 110, y: 50 },
         adjacentMaps: {
-            north: 'dark_forest_south',
+            north: 'dark_forest_north',
             south: 'mountain_pass_middle',
-            east: 'dark_forest_east',
+            east: null,
             west: null
         }
     },
