@@ -9,6 +9,14 @@ import { getSkillModifier } from '../systems/Classes.js';
 
 let isPanelVisible = false;
 
+/** Botón de práctica de cada profesión en su tarjeta */
+const PROFESSION_ACTIONS = {
+    TAILOR: { label: 'Coser', run: m => m.showProfessionMenu('TAILOR') },
+    COOK: { label: 'Cocinar', run: m => m.showProfessionMenu('COOK') },
+    ALCHEMIST: { label: 'Destilar', run: m => m.showProfessionMenu('ALCHEMIST') },
+    TAMER: { label: 'Domar', run: m => m.tryTame() }
+};
+
 /**
  * Toggle the skills panel visibility
  */
@@ -154,13 +162,30 @@ export function updateSkillsPanel() {
     profSection.appendChild(profHeader);
     const profGrid = document.createElement('div');
     profGrid.className = 'professions-grid';
-    getPlayerProfessions(gameState.player).forEach(prof => {
+    getPlayerProfessions(gameState.player).forEach(({ key, ...prof }) => {
         const card = document.createElement('div');
         card.className = 'profession-item';
         card.title = `${prof.description} (${SKILLS[prof.mainSkill]?.name || ''})`;
         card.innerHTML = `<span class="profession-icon">${prof.icon}</span>`
             + `<span class="profession-name">${prof.name}</span>`
             + `<span class="profession-rank">${prof.rank} · Nv ${prof.level || 1}</span>`;
+        // Sastre, Cocinero y Alquimista fabrican; el Domador doma; el Mercader sube comerciando
+        const action = PROFESSION_ACTIONS[key];
+        if (action) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'profession-action';
+            btn.textContent = action.label;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                import('./ProfessionMenu.js').then(m => action.run(m));
+            });
+            card.appendChild(btn);
+        } else if (key === 'MERCHANT') {
+            card.appendChild(Object.assign(document.createElement('span'), {
+                className: 'profession-hint', textContent: 'Sube comprando y vendiendo'
+            }));
+        }
         profGrid.appendChild(card);
     });
     profSection.appendChild(profGrid);

@@ -352,6 +352,10 @@ export const ITEM_TYPES = {
         sellPrice: 50,
         description: 'Pez raro que restaura 50 HP (vende: 50 oro)'
     },
+    // Cocinero: el pescado cocinado cura más que el crudo
+    FISH_COOKED: { name: 'Pez Asado', icon: '🍢', stackable: true, maxStack: 100, sprite: 'fish', type: 'consumable', effect: 'heal_hp', value: 30, sellPrice: 18, description: 'Pez asado que restaura 30 HP (vende: 18 oro)' },
+    FISH_BIG_COOKED: { name: 'Pez Grande Asado', icon: '🍲', stackable: true, maxStack: 100, sprite: 'fishBig', type: 'consumable', effect: 'heal_hp', value: 60, sellPrice: 40, description: 'Pez grande asado que restaura 60 HP (vende: 40 oro)' },
+    FISH_RARE_COOKED: { name: 'Pez Raro Asado', icon: '🍛', stackable: true, maxStack: 100, sprite: 'fishRare', type: 'consumable', effect: 'heal_hp', value: 100, sellPrice: 80, description: 'Pez raro asado que restaura 100 HP (vende: 80 oro)' },
     FISH_GOLDEN: {
         name: 'Pez Dorado',
         icon: '🐡',

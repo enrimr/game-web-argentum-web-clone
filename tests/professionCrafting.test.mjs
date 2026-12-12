@@ -1,0 +1,81 @@
+// Sastre, Cocinero y Alquimista fabrican y suben su skill; Comercio y Domar; todas las skills se guardan.
+// Ejecutar: node tests/professionCrafting.test.mjs
+import assert from 'assert';
+
+const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : el()), apply: () => el(), set: () => true });
+globalThis.window = globalThis.window || { addEventListener() {}, innerWidth: 800, innerHeight: 600, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+globalThis.document = globalThis.document || { getElementById: () => el(), querySelector: () => el(), querySelectorAll: () => [], addEventListener() {}, createElement: () => el(), body: el(), documentElement: el() };
+globalThis.Audio = globalThis.Audio || class { addEventListener() {} load() {} play() { return Promise.resolve(); } pause() {} };
+globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.Image = globalThis.Image || class {};
+const { gameState } = await import('../js/state.js');
+const { PROFESSIONS, gainSkillExperience, skillsToServer, applyServerSkills } = await import('../js/systems/Skills.js');
+const { ITEM_TYPES } = await import('../js/systems/ItemTypes.js');
+const pc = await import('../js/systems/ProfessionCrafting.js');
+
+// Todas las recetas de las profesiones de fabricación dan objetos que existen
+for (const key of pc.CRAFT_PROFESSIONS) {
+    assert.ok(pc.isCraftProfession(key), key);
+    for (const r of pc.getProfessionRecipes(key)) assert.ok(ITEM_TYPES[r.result], `${key}: ${r.result}`);
+}
+// Cocinar transforma el pescado en algo distinto que cura más
+const cookFish = pc.getProfessionRecipes('COOK')[0];
+assert.strictEqual(cookFish.result, 'FISH_COOKED');
+assert.ok(ITEM_TYPES.FISH_COOKED.value > ITEM_TYPES.FISH.value);
+
+const msgs = [];
+const deps = {
+    gainSkill: gainSkillExperience,
+    addItem: (type, qty) => { const it = gameState.player.inventory.find(i => i.type === type); if (it) it.quantity += qty; else gameState.player.inventory.push({ type, quantity: qty }); return true; },
+    notify: m => msgs.push(m)
+};
+gameState.player = { class: 'GUERRERO', skills: { COOKING: 1 }, skillExp: {}, inventory: [{ type: 'FISH', quantity: 3 }, { type: 'WOOD', quantity: 2 }], level: 1, exp: 0 };
+let r = pc.craftProfession('COOK', 0, 5, deps);
+assert.strictEqual(r.made, 2, 'solo hay madera para 2');
+assert.strictEqual(pc.maxCraftableRecipe(cookFish), 0);
+assert.deepStrictEqual(gameState.player.inventory.map(i => [i.type, i.quantity]), [['FISH', 1], ['FISH_COOKED', 2]]);
+assert.ok(gameState.player.skillExp.COOKING > 0 || gameState.player.skills.COOKING > 1, 'Cocina entrena');
+assert.strictEqual(pc.craftProfession('COOK', 0, 1, deps).result, 'no_materials');
+// Nivel insuficiente
+gameState.player.inventory.push({ type: 'PELT', quantity: 9 }, { type: 'WOOL', quantity: 9 });
+assert.strictEqual(pc.craftProfession('TAILOR', 1, 1, deps).result, 'low_skill');
+// Subir de nivel con fabricación
+gameState.player.skills.TAILORING = 5;
+r = pc.craftProfession('TAILOR', 0, 3, deps);
+assert.strictEqual(r.made, 3);
+assert.ok(gameState.player.skills.TAILORING > 5 || gameState.player.skillExp.TAILORING > 0, 'Sastrería entrena');
+// Inventario lleno: devuelve los materiales
+const before = JSON.stringify(gameState.player.inventory);
+gameState.player.skills.ALCHEMY = 30;
+gameState.player.inventory.push({ type: 'FANG', quantity: 2 });
+const snap = JSON.stringify(gameState.player.inventory);
+r = pc.craftProfession('ALCHEMIST', 1, 1, { ...deps, addItem: (t, q) => (t === 'FANG' ? deps.addItem(t, q) : false) });
+assert.strictEqual(r.result, 'full');
+assert.strictEqual(JSON.stringify(gameState.player.inventory), snap);
+assert.ok(before);
+
+// Comercio: más oro, más experiencia (con tope)
+assert.ok(pc.tradingExp(500) > pc.tradingExp(10));
+assert.strictEqual(pc.tradingExp(100000), 60);
+
+// Domar: el animal más cercano a 2 casillas
+const npcs = new Map([
+    ['a', { instanceId: 'a', x: 14, y: 10, hp: 5 }],
+    ['b', { instanceId: 'b', x: 11, y: 11, hp: 5 }],
+    ['c', { instanceId: 'c', x: 10, y: 11, hp: 0 }],
+    ['g', { instanceId: 'g', x: 10, y: 10, hp: 9, behavior: { isGuard: true } }]
+]);
+assert.strictEqual(pc.findTameTarget({ x: 10, y: 10 }, npcs).instanceId, 'b');
+assert.strictEqual(pc.findTameTarget({ x: 30, y: 30 }, npcs), null);
+
+// Guardado: se envían todas las skills que entiende el servidor y se cargan de vuelta
+const sent = skillsToServer({ skills: { TAILORING: 7, COOKING: 3, ALCHEMY: 2, TAMING: 4, TRADING: 9, CARPENTRY: 12, NAVIGATION: 5, COMBAT: 40, HIDING: 3 } });
+assert.deepStrictEqual(sent, { taming: 4, carpentry: 12, navigation: 5, tailoring: 7, cooking: 3, alchemy: 2, trading: 9, stealth: 3 });
+const loaded = { skills: { TAILORING: 1, COOKING: 20 } };
+applyServerSkills(loaded, { tailoring: 15, cooking: 4, taming: 6 });
+assert.strictEqual(loaded.skills.TAILORING, 15);
+assert.strictEqual(loaded.skills.COOKING, 20, 'no baja lo local');
+assert.strictEqual(loaded.skills.TAMING, 6);
+assert.ok(PROFESSIONS.TAMER && PROFESSIONS.MERCHANT);
+
+console.log('✅ professionCrafting OK');
