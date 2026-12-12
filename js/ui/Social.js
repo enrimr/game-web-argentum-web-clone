@@ -48,6 +48,25 @@ function renderParty() {
     }).join('');
     el('party-frame', 'social-panel', `<div class="party-title">👥 Grupo <button id="party-leave" title="Salir del grupo">✕</button></div>${rows}`);
     document.getElementById('party-leave').onclick = () => send('party_leave');
+    placeParty();
+}
+
+// El panel de misiones comparte esquina con el grupo: si se pisan, el grupo va debajo
+let questObserver = null;
+function placeParty() {
+    const f = document.getElementById('party-frame');
+    if (!f) return;
+    f.style.top = '';
+    const q = document.querySelector('.quest-tracker');
+    if (q && !questObserver && typeof ResizeObserver !== 'undefined') {
+        questObserver = new ResizeObserver(() => placeParty());
+        questObserver.observe(q);
+        window.addEventListener('resize', placeParty);
+    }
+    if (!q || q.hidden || !q.getClientRects().length) return; // offsetParent es null si es fixed
+    const a = f.getBoundingClientRect(), b = q.getBoundingClientRect();
+    const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    if (overlap) f.style.top = `${Math.round(b.bottom + 6)}px`;
 }
 
 function showPrompt(id, text, onYes, onNo) {
@@ -256,6 +275,7 @@ function injectStyles() {
     s.textContent = `
     .social-panel{position:fixed;z-index:900;background:rgba(20,16,10,.9);color:#f3e6c4;border:1px solid #8a6d3b;border-radius:8px;padding:6px 8px;font:12px sans-serif}
     #party-frame{top:calc(env(safe-area-inset-top,0px) + 215px);left:calc(env(safe-area-inset-left,0px) + 8px);width:170px}
+    @media (min-width:769px){#party-frame{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}}
     .party-title{font-weight:bold;display:flex;justify-content:space-between;margin-bottom:4px}
     .party-title button{background:none;border:0;color:#f3e6c4;cursor:pointer}
     .party-member{margin:3px 0}.party-far{opacity:.55}.party-name span{opacity:.7;font-size:10px}
