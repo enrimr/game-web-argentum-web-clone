@@ -847,8 +847,9 @@ export class LoginScreen {
 
         // Personajes existentes
         characters.forEach((char, index) => {
-            const classData = CHARACTER_CLASSES[char.class.toUpperCase()];
-            const raceData = RACES[char.race.toUpperCase()];
+            // Fallback para no ocultar personajes con clase/raza desconocida para este cliente
+            const classData = CHARACTER_CLASSES[String(char.class || '').toUpperCase()] || CHARACTER_CLASSES.WARRIOR;
+            const raceData = RACES[String(char.race || '').toUpperCase()] || RACES.HUMAN;
             
             // Validar que existan los datos
             if (!classData || !raceData) {

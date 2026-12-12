@@ -354,6 +354,50 @@ export const CHARACTER_CLASSES = {
         tamingBonus: 1.2
     },
 
+    // Clase de servidor 'arquero' (también creable desde el cliente Godot)
+    ARCHER: {
+        id: 'archer',
+        name: 'Arquero',
+        description: 'Experto en combate a distancia',
+        icon: '🏹',
+        color: '#ca8a04',
+        stats: {
+            hpMultiplier: 0.9,
+            manaMultiplier: 0.6,
+            strengthBonus: 1,
+            dexterityBonus: 4,
+            constitutionBonus: 1,
+            intelligenceBonus: 0,
+            charismaBonus: 1
+        },
+        skillModifiers: {
+            COMBAT: 1.3,
+            DEFENSE: 1.4,
+            RANGED: 1.0,            // Experto en arco
+            WRESTLING: 1.5,
+            TACTICS: 1.2,
+            MAGIC: 3.0,
+            MEDITATE: 3.0,
+            MINING: 2.0,
+            WOODCUTTING: 1.5,
+            FISHING: 1.5,
+            BLACKSMITHING: 2.5,
+            CARPENTRY: 1.5,
+            TRADING: 1.5,
+            LEADERSHIP: 1.8,
+            STEALING: 2.5,
+            HIDING: 1.3,
+            STABBING: 2.0,
+            TAMING: 1.5,
+            SURVIVAL: 1.2,
+            NAVIGATION: 1.5
+        },
+        startingItems: ['BOW', 'ARROW', 'POTION_RED'],
+        canUseHeavyArmor: false,
+        canUseMagic: false,
+        rangedBonus: 1.4
+    },
+
     DRUID: {
         id: 'druid',
         name: 'Druida',
@@ -594,6 +638,7 @@ export const AVAILABLE_CLASSES = [
     'THIEF',
     'BANDIT',
     'HUNTER',
+    'ARCHER',
     'DRUID',
     'BARD',
     'WORKER',
