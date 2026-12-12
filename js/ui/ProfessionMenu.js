@@ -10,7 +10,7 @@ import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { countItem } from '../systems/Carpentry.js';
 import {
     getProfessionRecipes, professionLevel, maxCraftableRecipe, recipeMaterialsText, itemName,
-    craftProfession, findTameTarget
+    craftProfession, findTameTarget, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
 import { addChatMessage, updateUI } from './UI.js';
@@ -122,13 +122,17 @@ function onTameResult(data) {
     const p = gameState.player;
     const name = data.name || 'el animal';
     if (data.reason === 'is_pet') { notify(`🐾 ${name} ya es la mascota de ${data.owner || 'otro jugador'}.`); return; }
-    if (data.reason === 'has_pet') { notify(`🐾 Ya tienes una mascota (${data.pet || 'tu animal'}). Libérala en el panel de habilidades para domar otra.`); return; }
+    if (data.reason === 'has_pet') {
+        notify(`🐾 Ya tienes una mascota (${data.pet || 'tu animal'}). Libérala en el panel de habilidades para domar otra.`);
+        // El intento cuenta como práctica aunque no puedas quedártelo
+        if (gainSkillExperience(p, 'TAMING', false, tameAttemptExp(data))) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
+        return;
+    }
     if (data.reason === 'not_tameable') { notify(`🐺 ${name} no se puede domar.`); return; }
     if (data.reason === 'too_far') { notify('🐺 Acércate más al animal (2 casillas).'); return; }
     if (data.reason && data.reason !== 'failed') { notify('🐺 No hay ningún animal que domar ahí.'); return; }
     // Domar entrena aunque falle (menos experiencia)
-    const exp = (data.success ? 40 : 10) + (Number(data.level) || 1) * 5;
-    const up = gainSkillExperience(p, 'TAMING', !!data.success, exp);
+    const up = gainSkillExperience(p, 'TAMING', !!data.success, tameAttemptExp(data));
     notify(data.success ? `🐾 ¡Has domado a ${name}! Ahora es tu mascota: te sigue y lucha a tu lado.` : `🐺 ${name} se resiste y se revuelve contra ti.`);
     if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
 }
@@ -166,6 +170,15 @@ export function onPetUpdate(data) {
         else if (!data?.event && data?.pet) notify(data.pet.fainted ? `🐾 ${name} se está recuperando y volverá pronto.` : `🐾 ${name} te acompaña.`);
         window.dispatchEvent(new CustomEvent('pet-changed'));
     }
+}
+
+/** Golpe de combate (npc_combat_action): si participa tu mascota, entrena Domar; lo conecta Game.js */
+export function onPetCombat(data) {
+    const exp = petCombatTamingExp(data, gameState.pet);
+    if (!exp) return false;
+    const p = gameState.player;
+    if (gainSkillExperience(p, 'TAMING', true, exp)) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
+    return true;
 }
 
 /** Libera la mascota actual (se va para siempre) */

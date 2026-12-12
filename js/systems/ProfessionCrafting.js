@@ -122,3 +122,25 @@ export function findTameTarget(player = gameState.player, npcs = gameState.synce
     }
     return best;
 }
+
+/**
+ * Experiencia de Domar por un intento (respuesta tame_result del servidor). Entrena todo intento
+ * real sobre un animal domable a tu alcance, salga bien, falle o ya tengas mascota; 0 si no hubo intento.
+ */
+export function tameAttemptExp(data) {
+    if (!data) return 0;
+    const lvl = Number(data.level) || 1;
+    if (data.success) return 40 + lvl * 5;
+    if (data.reason === 'failed') return 10 + lvl * 5;
+    if (data.reason === 'has_pet') return 5;
+    return 0;
+}
+
+/** Experiencia de Domar por un golpe de combate en el que participa tu mascota (atacando o recibiendo); 0 si no es tuya */
+export function petCombatTamingExp(data, pet = gameState.pet) {
+    const petId = pet?.instanceId;
+    if (!data || petId == null) return 0;
+    if (data.instanceId === petId) return 4;          // tu mascota golpea
+    if (data.targetInstanceId === petId) return 2;    // tu mascota recibe un golpe
+    return 0;
+}
