@@ -505,7 +505,12 @@ function setupMultiplayerListeners() {
     socketClient.on('movement_rejected', (data) => {
         const pos = data?.correctPosition;
         if (!pos || !gameState.player) return;
-        if (pos.map && gameState.currentMap && pos.map !== gameState.currentMap) return;
+        if (pos.map && gameState.currentMap && pos.map !== gameState.currentMap) {
+            // Cambio de mapa rechazado por el servidor: volver al mapa en el que nos tiene
+            // (un rechazo antiguo de un paso en el mapa anterior se ignora)
+            if (data.mapChangeRejected) changeMap(pos.map, pos.x, pos.y);
+            return;
+        }
         gameState.player.x = pos.x;
         gameState.player.y = pos.y;
     });
