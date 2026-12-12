@@ -181,6 +181,18 @@ export function updateSkillsPanel() {
                 import('./ProfessionMenu.js').then(m => action.run(m));
             });
             card.appendChild(btn);
+            if (key === 'TAMER') {
+                // La mascota te sigue y lucha a tu lado hasta que la liberas
+                const rel = document.createElement('button');
+                rel.type = 'button';
+                rel.className = 'profession-action';
+                rel.textContent = 'Liberar';
+                rel.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    import('./ProfessionMenu.js').then(m => m.releasePet());
+                });
+                card.appendChild(rel);
+            }
         } else if (key === 'MERCHANT') {
             card.appendChild(Object.assign(document.createElement('span'), {
                 className: 'profession-hint', textContent: 'Sube comprando y vendiendo'

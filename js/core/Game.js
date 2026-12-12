@@ -863,6 +863,11 @@ function setupMultiplayerListeners() {
         }
     });
 
+    // NPC retirado sin morir: el animal domado se va y las mascotas cambian de mapa con su dueño
+    socketClient.on('npc_despawned', (data) => {
+        gameState.syncedNPCs.delete(data.instanceId);
+    });
+
     // Cuando un NPC respawnea
     socketClient.on('npc_respawned', (data) => {
         console.log('🔄 EVENTO npc_respawned recibido:', data);

@@ -196,6 +196,11 @@ class SocketClient {
             this.emit('npc_died', data);
         });
 
+        // Evento: NPC retirado sin morir (animal domado, mascota que se va con su dueño)
+        this.socket.on('npc_despawned', (data) => {
+            this.emit('npc_despawned', data);
+        });
+
         // Evento: NPC respawneó
         this.socket.on('npc_respawned', (data) => {
             console.log('🔄 NPC respawneó:', data.name);

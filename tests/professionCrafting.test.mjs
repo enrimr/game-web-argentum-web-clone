@@ -67,6 +67,12 @@ const npcs = new Map([
 ]);
 assert.strictEqual(pc.findTameTarget({ x: 10, y: 10 }, npcs).instanceId, 'b');
 assert.strictEqual(pc.findTameTarget({ x: 30, y: 30 }, npcs), null);
+// Las mascotas no se doman; findMyPet encuentra la tuya
+npcs.set('p', { instanceId: 'p', x: 10, y: 11, hp: 9, behavior: { pet: true, petOwnerId: 'c1', petOwnerName: 'Ana' } });
+assert.strictEqual(pc.findTameTarget({ x: 10, y: 10 }, npcs).instanceId, 'b');
+assert.strictEqual(pc.findMyPet({ characterId: 'c1' }, npcs).instanceId, 'p');
+assert.strictEqual(pc.findMyPet({ name: 'Ana' }, npcs).instanceId, 'p');
+assert.strictEqual(pc.findMyPet({ characterId: 'c2', name: 'Bea' }, npcs), null);
 
 // Guardado: se envían todas las skills que entiende el servidor y se cargan de vuelta
 const sent = skillsToServer({ skills: { TAILORING: 7, COOKING: 3, ALCHEMY: 2, TAMING: 4, TRADING: 9, CARPENTRY: 12, NAVIGATION: 5, COMBAT: 40, HIDING: 3 } });

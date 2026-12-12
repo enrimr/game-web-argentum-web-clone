@@ -121,14 +121,20 @@ function onTameResult(data) {
     pendingTame = null;
     const p = gameState.player;
     const name = data.name || 'el animal';
-    if (data.success && data.already) { notify(`🐺 ${name} ya está domado: no te atacará.`); return; }
+    if (data.success && data.already) { notify(`🐺 ${name} ya es tu mascota.`); return; }
+    if (data.reason === 'is_pet') { notify(`🐺 ${name} ya tiene dueño.`); return; }
     if (data.reason === 'not_tameable') { notify(`🐺 ${name} no se puede domar.`); return; }
     if (data.reason === 'too_far') { notify('🐺 Acércate más al animal (2 casillas).'); return; }
     if (data.reason && data.reason !== 'failed') { notify('🐺 No hay ningún animal que domar ahí.'); return; }
     // Domar entrena aunque falle (menos experiencia)
     const exp = (data.success ? 40 : 10) + (Number(data.level) || 1) * 5;
     const up = gainSkillExperience(p, 'TAMING', !!data.success, exp);
-    notify(data.success ? `🐺 ¡Has domado a ${name}! Ya no te atacará.` : `🐺 ${name} se resiste y se revuelve contra ti.`);
+    if (data.success) {
+        if (data.replaced) notify(`🐺 ${data.replaced} vuelve a la naturaleza.`);
+        notify(`🐺 ¡Has domado a ${name}! Ahora es tu mascota: te sigue y lucha a tu lado. Volverá contigo cada vez que entres.`);
+    } else {
+        notify(`🐺 ${name} se resiste y se revuelve contra ti.`);
+    }
     if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
 }
 
@@ -149,5 +155,24 @@ export function tryTame() {
     const sk = gameState.player.skills || {};
     socket.emit('tame_npc', { instanceId: target.instanceId, taming: Math.max(Number(sk.TAMING) || 0, Number(sk.taming) || 0) });
     notify(`🐺 Intentas domar a ${target.name}…`);
+    return 'sent';
+}
+
+let releaseListener = false;
+
+/** Libera tu mascota: deja de seguirte y se olvida del personaje */
+export function releasePet() {
+    const socket = socketClient?.socket;
+    if (!socket || !socket.connected) {
+        notify('🐺 Las mascotas solo existen en el mundo online.');
+        return 'offline';
+    }
+    if (!releaseListener) {
+        socket.on('pet_released', (data) => {
+            notify(data?.success ? `🐺 Has liberado a ${data.name}. Vuelve a la naturaleza.` : '🐺 No tienes ninguna mascota.');
+        });
+        releaseListener = true;
+    }
+    socket.emit('release_pet');
     return 'sent';
 }

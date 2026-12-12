@@ -115,10 +115,20 @@ export function findTameTarget(player = gameState.player, npcs = gameState.synce
     let best = null;
     let bestDist = Infinity;
     for (const npc of (npcs?.values ? npcs.values() : [])) {
-        if (!npc || npc.isAlive === false || npc.hp <= 0 || npc.behavior?.isGuard) continue;
+        if (!npc || npc.isAlive === false || npc.hp <= 0 || npc.behavior?.isGuard || npc.behavior?.pet) continue;
         if (npc.map != null && player.map != null && String(npc.map) !== String(player.map)) continue;
         const d = Math.max(Math.abs(npc.x - player.x), Math.abs(npc.y - player.y));
         if (d <= TAME_RANGE && d < bestDist) { best = npc; bestDist = d; }
     }
     return best;
+}
+
+/** Tu mascota (NPC del servidor con behavior.pet que te sigue), o null */
+export function findMyPet(player = gameState.player, npcs = gameState.syncedNPCs) {
+    for (const npc of (npcs?.values ? npcs.values() : [])) {
+        const b = npc?.behavior;
+        if (!b?.pet) continue;
+        if ((player.characterId && b.petOwnerId === String(player.characterId)) || (player.name && b.petOwnerName === player.name)) return npc;
+    }
+    return null;
 }
