@@ -415,7 +415,12 @@ export function addMessageToChat(type, prefix, message, target) {
         messageElement.classList.add(`msg-${target}`);
     }
     
-    messageElement.innerHTML = `<span class="${type}">${prefix}</span> ${message}`;
+    // Texto plano: el mensaje y el nombre vienen de otros jugadores (evita XSS)
+    const prefixSpan = document.createElement('span');
+    if (type) prefixSpan.className = String(type);
+    prefixSpan.textContent = prefix ?? '';
+    messageElement.appendChild(prefixSpan);
+    messageElement.appendChild(document.createTextNode(` ${message ?? ''}`));
     chatLog.appendChild(messageElement);
     chatLog.scrollTop = chatLog.scrollHeight;
 }

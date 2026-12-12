@@ -101,10 +101,15 @@ class ApiClient {
      * Cambiar contraseña
      */
     async changePassword(currentPassword, newPassword) {
-        return await this.request('/auth/change-password', {
+        const response = await this.request('/auth/change-password', {
             method: 'PUT',
             body: JSON.stringify({ currentPassword, newPassword })
         });
+        // El servidor invalida los tokens anteriores y devuelve uno nuevo
+        if (response.success && response.data?.token) {
+            this.setToken(response.data.token);
+        }
+        return response;
     }
 
     /**
