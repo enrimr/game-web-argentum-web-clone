@@ -8,6 +8,7 @@ import { TILES, isDoor, isRoof, isToggleableDoor, isClosedDoor, isOpenDoor, getD
 import { CONFIG } from '../config.js';
 import { addChatMessage } from '../ui/UI.js';
 import { audioManager } from '../systems/AudioManager.js';
+import socketClient from '../api/SocketClient.js';
 
 /**
  * Check if player is entering a building through a door
@@ -209,6 +210,13 @@ export function toggleDoor(x, y) {
 
     if (!isToggleableDoor(currentDoorTile)) {
         return false;
+    }
+
+    // Online: las puertas las controla el servidor (todos ven el mismo estado).
+    // Se le pide el cambio y se aplica cuando llega door_state (ver Game.js / DoorSync.js)
+    if (gameState.isOnline && socketClient.isSocketConnected()) {
+        socketClient.toggleDoor(x, y);
+        return true;
     }
 
     // Determinar el estado actual de la puerta basado en el tile visual

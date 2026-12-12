@@ -240,7 +240,8 @@ class SocketClient {
 
         // Guardias gestionados por el servidor
         for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed',
-                           'player_status_changed', 'player_poison_tick', 'faction_changed', 'player_faction_changed', 'quest_update']) {
+                           'player_status_changed', 'player_poison_tick', 'faction_changed', 'player_faction_changed', 'quest_update',
+                           'doors_state', 'door_state', 'door_rejected']) {
             this.socket.on(ev, (data) => this.emit(ev, data));
         }
 
@@ -291,6 +292,15 @@ class SocketClient {
 
         console.log('💬 Enviando mensaje de chat:', chatData);
         this.socket.emit('chat_message', chatData);
+    }
+
+    /**
+     * Pedir al servidor abrir/cerrar una puerta (él decide y avisa a todo el mapa con door_state)
+     */
+    toggleDoor(x, y) {
+        if (!this.socket || !this.socket.connected) return false;
+        this.socket.emit('toggle_door', { x, y });
+        return true;
     }
 
     /**
