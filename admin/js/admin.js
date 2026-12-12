@@ -348,8 +348,8 @@ function displayUsers(users) {
 
     tbody.innerHTML = users.map(user => `
         <tr>
-            <td class="cell-title" data-label="Usuario"><strong>${user.username}</strong></td>
-            <td data-label="Email" class="cell-wrap">${user.email}</td>
+            <td class="cell-title" data-label="Usuario"><strong>${escapeHtml(user.username)}</strong></td>
+            <td data-label="Email" class="cell-wrap">${escapeHtml(user.email)}</td>
             <td data-label="Rol"><span class="badge badge-${user.role}">${user.role}</span></td>
             <td data-label="Estado">
                 ${user.isBanned 
@@ -737,7 +737,7 @@ function showEditUserModal(user) {
         <form id="editUserForm">
             <div class="form-group">
                 <label>Email</label>
-                <input type="email" id="editEmail" value="${user.email}" required>
+                <input type="email" id="editEmail" value="${escapeHtml(user.email)}" required>
             </div>
             <div class="form-group">
                 <label>Rol</label>
