@@ -63,7 +63,8 @@ const npcs = new Map([
     ['a', { instanceId: 'a', x: 14, y: 10, hp: 5 }],
     ['b', { instanceId: 'b', x: 11, y: 11, hp: 5 }],
     ['c', { instanceId: 'c', x: 10, y: 11, hp: 0 }],
-    ['g', { instanceId: 'g', x: 10, y: 10, hp: 9, behavior: { isGuard: true } }]
+    ['g', { instanceId: 'g', x: 10, y: 10, hp: 9, behavior: { isGuard: true } }],
+    ['p', { instanceId: 'p', x: 10, y: 10, hp: 9, petOf: { name: 'Ana' } }]
 ]);
 assert.strictEqual(pc.findTameTarget({ x: 10, y: 10 }, npcs).instanceId, 'b');
 assert.strictEqual(pc.findTameTarget({ x: 30, y: 30 }, npcs), null);

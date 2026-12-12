@@ -121,14 +121,15 @@ function onTameResult(data) {
     pendingTame = null;
     const p = gameState.player;
     const name = data.name || 'el animal';
-    if (data.success && data.already) { notify(`🐺 ${name} ya está domado: no te atacará.`); return; }
+    if (data.reason === 'is_pet') { notify(`🐾 ${name} ya es la mascota de ${data.owner || 'otro jugador'}.`); return; }
+    if (data.reason === 'has_pet') { notify(`🐾 Ya tienes una mascota (${data.pet || 'tu animal'}). Libérala en el panel de habilidades para domar otra.`); return; }
     if (data.reason === 'not_tameable') { notify(`🐺 ${name} no se puede domar.`); return; }
     if (data.reason === 'too_far') { notify('🐺 Acércate más al animal (2 casillas).'); return; }
     if (data.reason && data.reason !== 'failed') { notify('🐺 No hay ningún animal que domar ahí.'); return; }
     // Domar entrena aunque falle (menos experiencia)
     const exp = (data.success ? 40 : 10) + (Number(data.level) || 1) * 5;
     const up = gainSkillExperience(p, 'TAMING', !!data.success, exp);
-    notify(data.success ? `🐺 ¡Has domado a ${name}! Ya no te atacará.` : `🐺 ${name} se resiste y se revuelve contra ti.`);
+    notify(data.success ? `🐾 ¡Has domado a ${name}! Ahora es tu mascota: te sigue y lucha a tu lado.` : `🐺 ${name} se resiste y se revuelve contra ti.`);
     if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
 }
 
@@ -150,4 +151,27 @@ export function tryTame() {
     socket.emit('tame_npc', { instanceId: target.instanceId, taming: Math.max(Number(sk.TAMING) || 0, Number(sk.taming) || 0) });
     notify(`🐺 Intentas domar a ${target.name}…`);
     return 'sent';
+}
+
+// ==================== MASCOTA ====================
+
+/** Aviso del servidor sobre la mascota (domada, derrotada, de vuelta, liberada); lo conecta Game.js */
+export function onPetUpdate(data) {
+    {
+        gameState.pet = data?.pet || null;
+        const name = data?.pet?.name || 'Tu mascota';
+        if (data?.event === 'fainted') notify(`🐾 ${name} ha caído en combate. Volverá contigo en un minuto.`);
+        else if (data?.event === 'returned') notify(`🐾 ${name} vuelve a tu lado.`);
+        else if (data?.event === 'released') notify('🐾 Has liberado a tu mascota. Ya puedes domar otra.');
+        else if (!data?.event && data?.pet) notify(data.pet.fainted ? `🐾 ${name} se está recuperando y volverá pronto.` : `🐾 ${name} te acompaña.`);
+        window.dispatchEvent(new CustomEvent('pet-changed'));
+    }
+}
+
+/** Libera la mascota actual (se va para siempre) */
+export function releasePet() {
+    const socket = socketClient?.socket;
+    if (!socket || !socket.connected || !gameState.pet) return false;
+    socket.emit('release_pet');
+    return true;
 }

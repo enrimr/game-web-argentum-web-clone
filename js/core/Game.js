@@ -282,6 +282,7 @@ function setupLoginEvents() {
                     maxHp: npcData.stats.maxHp,
                     level: npcData.stats.level,
                     behavior: npcData.behavior,
+                    petOf: npcData.petOf || null,
                     isAlive: true
                 };
                 
@@ -408,6 +409,7 @@ async function processMultiplayerInitData(data) {
                 maxHp: npcData.stats.maxHp,
                 level: npcData.stats.level,
                 behavior: npcData.behavior,
+                petOf: npcData.petOf || null,
                 isAlive: true
             };
             
@@ -600,6 +602,7 @@ function setupMultiplayerListeners() {
                     maxHp: npcData.stats.maxHp,
                     level: npcData.stats.level,
                     behavior: npcData.behavior,
+                    petOf: npcData.petOf || null,
                     isAlive: true
                 };
                 
@@ -816,11 +819,17 @@ function setupMultiplayerListeners() {
             maxHp: data.stats.maxHp,
             level: data.stats.level,
             behavior: data.behavior,
+            petOf: data.petOf || null,
             isAlive: true
         };
         
         gameState.syncedNPCs.set(data.instanceId, syncedNPC);
         console.log(`✨ NPC añadido: ${data.name} en (${data.position.x}, ${data.position.y})`);
+    });
+
+    // Mascota del Domador
+    socketClient.on('pet_update', (data) => {
+        import('../ui/ProfessionMenu.js').then(m => m.onPetUpdate(data));
     });
 
     // Cuando un NPC se mueve
@@ -880,6 +889,7 @@ function setupMultiplayerListeners() {
             maxHp: data.stats.maxHp,
             level: data.stats.level,
             behavior: data.behavior,
+            petOf: data.petOf || null,
             isAlive: true
         };
         
@@ -958,7 +968,10 @@ function setupMultiplayerListeners() {
     socketClient.on('npc_combat_action', (data) => {
         console.log('⚔️ EVENTO npc_combat_action recibido:', data);
         // Embestida del monstruo hacia su objetivo
-        const target = data.targetSocketId === socketClient.socket?.id
+        // Mascota de Domador contra un NPC (o al revés): targetInstanceId
+        const target = data.targetInstanceId !== undefined
+            ? gameState.syncedNPCs?.get(data.targetInstanceId)
+            : data.targetSocketId === socketClient.socket?.id
             ? gameState.player
             : gameState.onlinePlayers?.get(data.targetSocketId);
         if (target && data.instanceId !== undefined) notifyEnemyAttack(data.instanceId, target.x, target.y);

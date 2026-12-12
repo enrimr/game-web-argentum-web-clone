@@ -19,6 +19,8 @@ for (const [id, look] of Object.entries(LOOKS)) {
 const cow = { behavior: { hostile: false, attackable: true, animal: true } };
 assert.ok(isAnimalNPC(cow) && canAttackSyncedNPC(cow));
 assert.ok(canAttackSyncedNPC({ behavior: { hostile: true, attackable: true } }));
+// Mascota de un Domador: nunca se ataca
+assert.ok(!canAttackSyncedNPC({ petOf: { name: "Ana" }, behavior: { hostile: true, attackable: true } }));
 assert.ok(!canAttackSyncedNPC({ behavior: { hostile: false, attackable: true } }), 'sacerdote');
 
 // Pájaro: un salto largo se anima como vuelo (sube y aterriza), no como teletransporte
