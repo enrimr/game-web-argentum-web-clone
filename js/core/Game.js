@@ -132,6 +132,8 @@ function setupLoginEvents() {
             if (event.detail.character) {
                 gameState.player.name = event.detail.character.name;
                 gameState.player.characterClass = event.detail.character.class;
+                // El panel, las skills y los modificadores leen player.class (si no, se queda en WORKER)
+                if (event.detail.character.class) gameState.player.class = event.detail.character.class;
                 gameState.player.race = event.detail.character.race;
                 gameState.player.appearance = event.detail.character.appearance;
                 // Facción guardada en el servidor (ids comunes: ciudadano, criminal, armada, caos, neutral)
@@ -1311,14 +1313,17 @@ async function initGame() {
         console.log(`  Objeto ${index + 1}: ${obj.type} en (${obj.x}, ${obj.y})`);
     });
 
-    // Add some test items for demonstration (AO style)
-    addItemToInventory('BOW', 1);      // Arco para combate a distancia
-    addItemToInventory('ARROW', 50);   // Flechas para el arco
-    addItemToInventory('SWORD', 1);    // Espada para combate cuerpo a cuerpo
-    addItemToInventory('SHIELD', 1);   // Escudo para defensa
-    addItemToInventory('POTION_RED', 20);   // Pociones HP
-    addItemToInventory('POTION_BLUE', 15);  // Pociones Mana
-    addItemToInventory('POTION_GREEN', 10); // Pociones Antídoto
+    // Kit inicial solo en modo local. En online el inventario viene del servidor
+    // (startingKits.js al crear el personaje); añadirlo aquí lo duplicaba en cada entrada.
+    if (!gameState.isOnline) {
+        addItemToInventory('BOW', 1);      // Arco para combate a distancia
+        addItemToInventory('ARROW', 50);   // Flechas para el arco
+        addItemToInventory('SWORD', 1);    // Espada para combate cuerpo a cuerpo
+        addItemToInventory('SHIELD', 1);   // Escudo para defensa
+        addItemToInventory('POTION_RED', 20);   // Pociones HP
+        addItemToInventory('POTION_BLUE', 15);  // Pociones Mana
+        addItemToInventory('POTION_GREEN', 10); // Pociones Antídoto
+    }
 
     // Empezar con espada y escudo YA equipados (igual que el servidor, startingKits.js)
     // y avisarlo: si no, el jugador no nota la diferencia de daño.
