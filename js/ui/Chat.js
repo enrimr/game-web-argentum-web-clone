@@ -260,6 +260,9 @@ async function handleChatCommand(message) {
     const parts = message.split(' ');
     const command = parts[0].toLowerCase();
     
+    const { handleSocialCommand } = await import('./Social.js');
+    if (handleSocialCommand(command, parts.slice(1).filter(Boolean))) return true;
+
     switch (command) {
         case '/admin':
             // Abrir panel de administración
@@ -287,6 +290,7 @@ async function handleChatCommand(message) {
             addChatMessage('system', '📋 Comandos disponibles:');
             addChatMessage('system', '/admin - Panel de administración (solo admin/moderator)');
             addChatMessage('system', '/help - Mostrar esta ayuda');
+            (await import('./Social.js')).socialHelpLines().forEach(l => addChatMessage('system', l));
             return true;
             
         default:

@@ -202,6 +202,11 @@ class SocketClient {
             this.emit('npc_respawned', data);
         });
 
+        // Grupos, comercio entre jugadores y banco (ui/Social.js)
+        ['party_invite', 'party_update', 'party_message', 'trade_request', 'trade_pending', 'trade_error',
+            'trade_state', 'trade_closed', 'bank_state', 'bank_error', 'inventory_sync'
+        ].forEach(ev => this.socket.on(ev, (data) => this.emit(ev, data)));
+
         // Evento: Recompensa de NPC recibida
         this.socket.on('npc_reward', (data) => {
             console.log('💰 Recompensa de NPC:', data);
@@ -322,6 +327,11 @@ class SocketClient {
     /**
      * Actualizar stats del jugador
      */
+    /** Envío genérico (grupos, comercio, banco) */
+    send(event, data) {
+        if (this.socket && this.socket.connected) this.socket.emit(event, data);
+    }
+
     updateStats(stats, inventory = null, equipment = null) {
         if (!this.socket || !this.socket.connected) {
             return;

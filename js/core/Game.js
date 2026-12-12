@@ -27,6 +27,7 @@ import { initMapEditor, toggleMapEditor, isMapEditorVisible } from '../ui/MapEdi
 import { initDialogue } from '../ui/Dialogue.js';
 import { initTrading } from '../ui/Trading.js';
 import { initChat } from '../ui/Chat.js';
+import { initSocial } from '../ui/Social.js';
 import { initSpellsUI, updateSpellsList, handleTargetSelection } from '../ui/SpellsUI.js';
 import { initMagicSystem, updateSpellEffects, recoverMana, toggleMeditation } from '../systems/MagicSystem.js';
 import { isPlayerAlive } from '../systems/Combat.js';
@@ -486,6 +487,7 @@ function setupMultiplayerListeners() {
     // El servidor rechazó un movimiento: volver a la posición que el servidor considera válida.
     // Sin esto el cliente se desincroniza y el servidor rechaza todos los movimientos siguientes
     // (valida que cada paso sea adyacente a la última posición aceptada).
+    initSocial();
     socketClient.on('boat_built', (data) => {
         applyBoatBuilt(data, msg => addChatMessage('system', msg));
         updateUI();
@@ -931,6 +933,9 @@ function setupMultiplayerListeners() {
         
         if (data.wasKiller) {
             rewardMessage += ` (¡Golpe final!)`;
+        }
+        if (data.partyShare) {
+            rewardMessage += ` 👥 (experiencia de grupo)`;
         }
         
         console.log(`  📝 Mensaje final: ${rewardMessage}`);
