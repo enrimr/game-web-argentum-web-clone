@@ -975,6 +975,11 @@ function setupMultiplayerListeners() {
             ? gameState.player
             : gameState.onlinePlayers?.get(data.targetSocketId);
         if (target && data.instanceId !== undefined) notifyEnemyAttack(data.instanceId, target.x, target.y);
+        // Combate de tu mascota: entrena Domar
+        const petId = gameState.pet?.instanceId;
+        if (petId != null && (data.instanceId === petId || data.targetInstanceId === petId)) {
+            import('../ui/ProfessionMenu.js').then(m => m.onPetCombat(data));
+        }
     });
 
     // Guardias (los mueve el servidor; NPC.update aplica las posiciones)

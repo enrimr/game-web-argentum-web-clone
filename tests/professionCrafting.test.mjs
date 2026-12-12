@@ -69,6 +69,22 @@ const npcs = new Map([
 assert.strictEqual(pc.findTameTarget({ x: 10, y: 10 }, npcs).instanceId, 'b');
 assert.strictEqual(pc.findTameTarget({ x: 30, y: 30 }, npcs), null);
 
+// Domar sube con cada intento (éxito, fallo o ya tienes mascota), no con errores de alcance
+assert.strictEqual(pc.tameAttemptExp({ success: true, level: 2 }), 50);
+assert.strictEqual(pc.tameAttemptExp({ success: false, reason: 'failed', level: 2 }), 20);
+assert.ok(pc.tameAttemptExp({ success: false, reason: 'has_pet' }) > 0);
+for (const reason of ['too_far', 'not_found', 'not_tameable', 'is_pet']) assert.strictEqual(pc.tameAttemptExp({ success: false, reason }), 0);
+
+// Domar sube con el combate de tu mascota (golpea o recibe), no con el de otras
+const myPet = { instanceId: 'pet1' };
+assert.ok(pc.petCombatTamingExp({ instanceId: 'pet1', targetInstanceId: 'n1' }, myPet) > 0);
+assert.ok(pc.petCombatTamingExp({ instanceId: 'n1', targetInstanceId: 'pet1' }, myPet) > 0);
+assert.strictEqual(pc.petCombatTamingExp({ instanceId: 'pet2', targetInstanceId: 'n1' }, myPet), 0);
+assert.strictEqual(pc.petCombatTamingExp({ instanceId: 'pet1' }, null), 0);
+const tamer = { skills: { TAMING: 1 }, skillExp: {} };
+for (let i = 0; i < 40; i++) gainSkillExperience(tamer, 'TAMING', true, pc.petCombatTamingExp({ instanceId: 'pet1' }, myPet));
+assert.ok(tamer.skills.TAMING > 1, 'pelear con la mascota sube Domar');
+
 // Guardado: se envían todas las skills que entiende el servidor y se cargan de vuelta
 const sent = skillsToServer({ skills: { TAILORING: 7, COOKING: 3, ALCHEMY: 2, TAMING: 4, TRADING: 9, CARPENTRY: 12, NAVIGATION: 5, COMBAT: 40, HIDING: 3 } });
 assert.deepStrictEqual(sent, { taming: 4, carpentry: 12, navigation: 5, tailoring: 7, cooking: 3, alchemy: 2, trading: 9, stealth: 3 });
