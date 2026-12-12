@@ -572,6 +572,12 @@ function handleSyncedNPCClick(npc, instanceId) {
         return;
     }
 
+    // Mascota de un Domador: no se ataca
+    if (npc.petOf) {
+        addChatMessage('system', `🐾 ${npc.name} es la mascota de ${npc.petOf.name || 'otro jugador'}.`);
+        return;
+    }
+
     // Verificar si el NPC es hostil (atacable)
     if (npc.behavior && !npc.behavior.attackable) {
         addChatMessage('system', '❌ Este NPC no puede ser atacado.');

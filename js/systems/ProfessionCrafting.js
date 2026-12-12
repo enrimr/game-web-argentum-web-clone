@@ -115,7 +115,7 @@ export function findTameTarget(player = gameState.player, npcs = gameState.synce
     let best = null;
     let bestDist = Infinity;
     for (const npc of (npcs?.values ? npcs.values() : [])) {
-        if (!npc || npc.isAlive === false || npc.hp <= 0 || npc.behavior?.isGuard) continue;
+        if (!npc || npc.petOf || npc.isAlive === false || npc.hp <= 0 || npc.behavior?.isGuard) continue;
         if (npc.map != null && player.map != null && String(npc.map) !== String(player.map)) continue;
         const d = Math.max(Math.abs(npc.x - player.x), Math.abs(npc.y - player.y));
         if (d <= TAME_RANGE && d < bestDist) { best = npc; bestDist = d; }

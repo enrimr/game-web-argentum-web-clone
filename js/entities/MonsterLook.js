@@ -26,5 +26,5 @@ export function isAnimalNPC(npc) {
 
 /** ¿Se puede atacar este NPC del servidor? (monstruos hostiles y animales) */
 export function canAttackSyncedNPC(npc) {
-    return !!(npc && npc.behavior && npc.behavior.attackable && (npc.behavior.hostile || npc.behavior.animal));
+    return !!(npc && !npc.petOf && npc.behavior && npc.behavior.attackable && (npc.behavior.hostile || npc.behavior.animal));
 }

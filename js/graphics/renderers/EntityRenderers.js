@@ -476,6 +476,13 @@ export function renderSyncedNPCs(camera, ctx) {
                 renderHealthBar(screenPos.x, screenPos.y, npc.hp, npc.maxHp, ctx);
             }
             
+            // Mascota de un Domador: nombre y dueño en verde
+            if (npc.petOf) {
+                ctx.fillStyle = '#4ade80';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'center';
+                drawOutlinedText(ctx, `🐾 ${npc.name} de ${npc.petOf.name || '?'}`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+            } else
             // Dibujar nombre debajo del NPC (solo si no es hostil o en debug)
             if (npc.behavior && !npc.behavior.hostile && !isAnimalNPC(npc)) {
                 ctx.fillStyle = '#fbbf24';

@@ -181,6 +181,20 @@ export function updateSkillsPanel() {
                 import('./ProfessionMenu.js').then(m => action.run(m));
             });
             card.appendChild(btn);
+            // Domador con mascota: botón para liberarla
+            if (key === 'TAMER' && gameState.pet) {
+                const rel = document.createElement('button');
+                rel.type = 'button';
+                rel.className = 'profession-action';
+                rel.textContent = `Liberar ${gameState.pet.name || 'mascota'}`;
+                rel.title = 'Tu mascota se irá para siempre y podrás domar otra';
+                rel.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!confirm(`¿Liberar a ${gameState.pet.name || 'tu mascota'}? Se irá para siempre.`)) return;
+                    import('./ProfessionMenu.js').then(m => m.releasePet());
+                });
+                card.appendChild(rel);
+            }
         } else if (key === 'MERCHANT') {
             card.appendChild(Object.assign(document.createElement('span'), {
                 className: 'profession-hint', textContent: 'Sube comprando y vendiendo'
@@ -359,4 +373,10 @@ function filterSkills(type) {
 export function initSkillsPanel() {
     // Panel will be created when first toggled
     console.log('Skills panel module loaded');
+}
+// La mascota cambia (domada, liberada…): refrescar el botón «Liberar» del Domador
+if (typeof window !== 'undefined') {
+    window.addEventListener('pet-changed', () => {
+        try { updateSkillsPanel(); } catch (e) { /* panel aún sin montar */ }
+    });
 }
