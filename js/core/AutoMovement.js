@@ -11,6 +11,7 @@ import { addChatMessage } from '../ui/UI.js';
 import { toggleDoor } from '../systems/BuildingSystem.js';
 import { updatePlayerFacingTowardsTarget } from './CoordinateUtils.js';
 import { setPlayerAnimationState } from './Renderer.js';
+import { nextStepTowards, closestReachable } from './Pathfinding.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -32,7 +33,8 @@ export function setAutoMoveTarget(x, y, type, target) {
         x: x,
         y: y,
         type: type,
-        target: target
+        target: target,
+        map: gameState.currentMap // al cambiar de mapa el destino deja de tener sentido
     };
     isAutoMoving = true;
 }
@@ -63,93 +65,100 @@ export function updateAutoMovement(timestamp) {
     const player = gameState.player;
     const target = autoMoveTarget;
 
-    // Verificar si ya estamos en el objetivo
-    if (player.x === target.x && player.y === target.y) {
-        // Llegamos al objetivo - ejecutar acción correspondiente
+    // Al cruzar un borde o un portal se para: si no, seguiría andando hacia esas coordenadas en el mapa nuevo
+    if (target.map && target.map !== gameState.currentMap) {
+        cancelAutoMovement();
+        return false;
+    }
+
+    // Los objetivos que se mueven (enemigos, NPCs, jugadores) se siguen en su posición actual
+    refreshTargetPosition(target);
+
+    // Objetivos que ocupan su casilla (enemigo, árbol, puerta...): basta con llegar al lado
+    const dist = Math.abs(target.x - player.x) + Math.abs(target.y - player.y);
+    if (dist === 0 || (ADJACENT_TARGET_TYPES.has(target.type) && dist === 1)) {
         executeTargetAction();
         return false; // Movimiento completado
     }
 
-    // Calcular dirección hacia el objetivo
-    const dx = target.x - player.x;
-    const dy = target.y - player.y;
+    const bounds = { width: CONFIG.MAP_WIDTH, height: CONFIG.MAP_HEIGHT };
+    const occupied = getOccupiedTiles();
+    const isFree = (x, y) => !occupied.has(`${x},${y}`) && isWalkable(gameState.map, x, y);
+    const isGoal = ADJACENT_TARGET_TYPES.has(target.type)
+        ? (x, y) => Math.abs(target.x - x) + Math.abs(target.y - y) === 1
+        : (x, y) => x === target.x && y === target.y;
 
-    // Solo movimientos ortogonales (arriba, abajo, izquierda, derecha)
-    const possibleMoves = [];
+    // Camino más corto rodeando árboles, muros, agua y otras entidades (antes iba en línea recta y se atascaba)
+    let step = nextStepTowards(player, isGoal, isFree, bounds);
 
-    // Determinar eje prioritario (el que tiene mayor distancia)
-    if (Math.abs(dx) > Math.abs(dy)) {
-        // Priorizar movimiento horizontal
-        if (dx !== 0) {
-            possibleMoves.push({ x: dx > 0 ? 1 : -1, y: 0 }); // izquierda/derecha
-        }
-        if (dy !== 0) {
-            possibleMoves.push({ x: 0, y: dy > 0 ? 1 : -1 }); // arriba/abajo
-        }
-    } else {
-        // Priorizar movimiento vertical
-        if (dy !== 0) {
-            possibleMoves.push({ x: 0, y: dy > 0 ? 1 : -1 }); // arriba/abajo
-        }
-        if (dx !== 0) {
-            possibleMoves.push({ x: dx > 0 ? 1 : -1, y: 0 }); // izquierda/derecha
+    // Clic en una casilla inalcanzable (árbol, agua, muro): ir a la casilla accesible más cercana
+    if (!step && target.type === 'position') {
+        const near = closestReachable(player, target.x, target.y, isFree, bounds);
+        if (near.x !== player.x || near.y !== player.y) {
+            target.x = near.x;
+            target.y = near.y;
+            step = nextStepTowards(player, (x, y) => x === near.x && y === near.y, isFree, bounds);
+        } else if (dist > 0) {
+            cancelAutoMovement();
+            return false; // Ya estamos lo más cerca posible
         }
     }
 
-    // Intentar cada movimiento posible
-    for (const move of possibleMoves) {
-        const newX = player.x + move.x;
-        const newY = player.y + move.y;
-
-        // Verificar si la nueva posición es válida
-        if (isWalkable(gameState.map, newX, newY)) {
-            // Verificar que no haya un enemigo bloqueando el camino
-            const enemyAtPosition = gameState.enemies.some(e => e.x === newX && e.y === newY);
-
-            // Verificar que no haya un NPC bloqueando el camino
-            const npcAtPosition = gameState.npcs.some(npc => npc.x === newX && npc.y === newY);
-
-            // Verificar que no haya un bot bloqueando el camino
-            const botAtPosition = gameState.bots && gameState.bots.some(bot => 
-                bot.currentMap === gameState.currentMap && bot.x === newX && bot.y === newY && !isGhostEntity(bot)
-            );
-
-            // Verificar que no haya un jugador online bloqueando el camino
-            const onlinePlayerAtPosition = gameState.isOnline && gameState.onlinePlayers && 
-                Array.from(gameState.onlinePlayers.values()).some(player => 
-                    player.map === gameState.currentMap && 
-                    Math.round(player.x) === newX && 
-                    Math.round(player.y) === newY &&
-                    !isGhostEntity(player)
-                );
-
-            // Verificar que no haya un NPC sincronizado bloqueando el camino
-            const syncedNPCAtPosition = gameState.isOnline && gameState.syncedNPCs && 
-                Array.from(gameState.syncedNPCs.values()).some(npc => 
-                    npc.map === gameState.currentMap && 
-                    npc.x === newX && 
-                    npc.y === newY &&
-                    npc.isAlive
-                );
-
-            if (!enemyAtPosition && !npcAtPosition && !botAtPosition && !onlinePlayerAtPosition && !syncedNPCAtPosition) {
-                // Movimiento válido encontrado
-                player.x = newX;
-                player.y = newY;
-                lastAutoMoveTime = timestamp;
-
-                // Actualizar dirección del jugador basada en el movimiento
-                updatePlayerFacing(move.x, move.y);
-
-                return true; // Continuar movimiento
-            }
-        }
+    if (step) {
+        const moveX = step.x - player.x;
+        const moveY = step.y - player.y;
+        player.x = step.x;
+        player.y = step.y;
+        lastAutoMoveTime = timestamp;
+        updatePlayerFacing(moveX, moveY);
+        return true; // Continuar movimiento
     }
 
-    // No se puede mover en ninguna dirección - cancelar movimiento automático
+    // No hay camino posible - cancelar movimiento automático
     cancelAutoMovement();
     addChatMessage('system', '❌ Camino bloqueado, movimiento cancelado');
     return false;
+}
+
+// Tipos de objetivo cuya casilla no se pisa: la acción se ejecuta desde una casilla adyacente
+const ADJACENT_TARGET_TYPES = new Set(['enemy', 'npc', 'object', 'door', 'resource', 'onlinePlayer', 'syncedNPC']);
+
+/** Actualiza target.x/y con la posición actual de la entidad perseguida */
+function refreshTargetPosition(target) {
+    const t = target.target;
+    if (!t) return;
+    let pos = null;
+    if (target.type === 'enemy' || target.type === 'npc') {
+        pos = t;
+    } else if (target.type === 'onlinePlayer') {
+        pos = gameState.onlinePlayers?.get(t.socketId);
+    } else if (target.type === 'syncedNPC') {
+        pos = gameState.syncedNPCs?.get(t.instanceId);
+    }
+    if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+        target.x = Math.round(pos.x);
+        target.y = Math.round(pos.y);
+    }
+}
+
+/** Casillas ocupadas por enemigos, NPCs, bots o jugadores ("x,y") */
+function getOccupiedTiles() {
+    const occupied = new Set();
+    const add = (x, y) => occupied.add(`${Math.round(x)},${Math.round(y)}`);
+    for (const e of gameState.enemies || []) add(e.x, e.y);
+    for (const npc of gameState.npcs || []) add(npc.x, npc.y);
+    for (const bot of gameState.bots || []) {
+        if (bot.currentMap === gameState.currentMap && !isGhostEntity(bot)) add(bot.x, bot.y);
+    }
+    if (gameState.isOnline) {
+        for (const p of gameState.onlinePlayers?.values?.() || []) {
+            if (p.map === gameState.currentMap && !isGhostEntity(p)) add(p.x, p.y);
+        }
+        for (const npc of gameState.syncedNPCs?.values?.() || []) {
+            if (npc.map === gameState.currentMap && npc.isAlive) add(npc.x, npc.y);
+        }
+    }
+    return occupied;
 }
 
 /**
