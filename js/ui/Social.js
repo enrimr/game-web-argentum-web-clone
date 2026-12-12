@@ -6,7 +6,7 @@
  */
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
-import { inventoryFromServer, inventoryToServer } from '../systems/CharacterFormat.js';
+import { inventoryFromServer, inventoryToServer, equipmentToServer } from '../systems/CharacterFormat.js';
 import socketClient from '../api/SocketClient.js';
 import { addChatMessage, updateUI } from './UI.js';
 
@@ -39,10 +39,11 @@ function renderParty() {
     const me = socketClient.getSocketId();
     const rows = party.members.map(m => {
         const pct = m.maxHp ? Math.max(0, Math.min(100, Math.round((m.hp / m.maxHp) * 100))) : 0;
-        const far = m.map !== gameState.currentMap ? ' party-far' : '';
+        const offline = m.online === false;
+        const far = offline ? ' party-offline' : m.map !== gameState.currentMap ? ' party-far' : '';
         return `<div class="party-member${far}">
             <div class="party-name">${m.socketId === party.leader ? '👑 ' : ''}${esc(m.username)}${m.socketId === me ? ' (tú)' : ''} <span>Nv ${m.level}</span></div>
-            <div class="party-bar"><div style="width:${pct}%;background:${m.isGhost ? '#777' : pct < 30 ? '#d33' : '#3a3'}"></div><span>${m.isGhost ? '👻' : `${m.hp}/${m.maxHp}`}</span></div>
+            <div class="party-bar"><div style="width:${pct}%;background:${m.isGhost ? '#777' : pct < 30 ? '#d33' : '#3a3'}"></div><span>${offline ? '💤 desconectado' : m.isGhost ? '👻' : `${m.hp}/${m.maxHp}`}</span></div>
         </div>`;
     }).join('');
     el('party-frame', 'social-panel', `<div class="party-title">👥 Grupo <button id="party-leave" title="Salir del grupo">✕</button></div>${rows}`);
@@ -56,6 +57,15 @@ function showPrompt(id, text, onYes, onNo) {
     setTimeout(() => hide(id), 30000);
 }
 
+// ---------------- Objetos equipados ----------------
+// Lo que llevas puesto sigue en el inventario: no se puede comerciar ni guardar en el banco.
+const EQUIP_SLOTS = ['weapon', 'shield', 'head', 'body', 'boat'];
+export function equippedUnits(type, equipped = gameState.player.equipped) {
+    return EQUIP_SLOTS.filter(s => equipped?.[s] && equipped[s] === type).length;
+}
+const lockedLi = (it, n) => `<li class="equipped-lock" title="Quítatelo para poder usarlo aquí">🔒 ${itemLabel(it.type)}${n > 1 ? ` x${n}` : ''} <small>equipado</small></li>`;
+const EQUIP_HINT = 'Lo que llevas puesto (🔒) no se puede comerciar ni guardar: quítatelo antes.';
+
 // ---------------- Comercio ----------------
 function offerList(offer, mine) {
     const items = offer.items.map((it, i) => `<li ${mine ? `data-rm="${i}"` : ''}>${itemLabel(it.itemId)} x${it.quantity}</li>`).join('');
@@ -66,8 +76,9 @@ function renderTrade() {
     if (!trade) return hide('p2p-trade');
     const inv = (gameState.player.inventory || []).map((it, i) => {
         const offered = myOffer.items.find(o => o.slot === i + 1)?.quantity || 0;
-        const left = it.quantity - offered;
-        return left > 0 ? `<li data-add="${i}">${itemLabel(it.type)} x${left}</li>` : '';
+        const locked = Math.min(it.quantity, equippedUnits(it.type));
+        const left = it.quantity - locked - offered;
+        return (left > 0 ? `<li data-add="${i}">${itemLabel(it.type)} x${left}</li>` : '') + (locked ? lockedLi(it, locked) : '');
     }).join('');
     const n = el('p2p-trade', 'social-window', `
         <h3>🤝 Comercio con ${esc(trade.partnerUsername)}</h3>
@@ -78,11 +89,12 @@ function renderTrade() {
         </div>
         <h4>Tu inventario <small>(toca para ofrecer 1)</small></h4>
         <ul class="trade-list trade-inv">${inv || '<li class="empty">Vacío</li>'}</ul>
-        <p class="social-hint">Si alguien cambia su oferta, las dos confirmaciones se anulan.</p>
+        <p class="social-hint">Si alguien cambia su oferta, las dos confirmaciones se anulan. ${EQUIP_HINT}</p>
         <div class="social-actions"><button id="p2p-confirm" ${trade.myConfirmed ? 'disabled' : ''}>${trade.myConfirmed ? 'Esperando…' : 'Confirmar'}</button><button id="p2p-cancel" class="no">Cancelar</button></div>`);
     n.querySelectorAll('[data-add]').forEach(li => li.onclick = () => {
         const i = +li.dataset.add, it = gameState.player.inventory[i];
         const o = myOffer.items.find(x => x.slot === i + 1);
+        if ((o?.quantity || 0) + 1 > it.quantity - equippedUnits(it.type)) return sys('🤝 No puedes ofrecer lo que llevas puesto');
         if (o) o.quantity++; else myOffer.items.push({ slot: i + 1, itemId: it.type, quantity: 1 });
         pushOffer();
     });
@@ -102,7 +114,8 @@ function pushOffer() {
 
 // El servidor valida la oferta contra el inventario guardado: guardarlo antes
 function flushInventory() {
-    socketClient.updateStats({ gold: gameState.player.gold }, inventoryToServer(gameState.player.inventory));
+    // El equipo también: el servidor bloquea lo que llevas puesto
+    socketClient.updateStats({ gold: gameState.player.gold }, inventoryToServer(gameState.player.inventory), equipmentToServer(gameState.player.equipped));
 }
 
 // ---------------- Banco ----------------
@@ -114,7 +127,11 @@ export function openBank() {
 
 function renderBank() {
     if (!bank) return hide('bank-window');
-    const inv = (gameState.player.inventory || []).map((it, i) => `<li data-dep="${i}">${itemLabel(it.type)} x${it.quantity}</li>`).join('');
+    const inv = (gameState.player.inventory || []).map((it, i) => {
+        const locked = Math.min(it.quantity, equippedUnits(it.type));
+        const free = it.quantity - locked;
+        return (free > 0 ? `<li data-dep="${i}">${itemLabel(it.type)} x${free}</li>` : '') + (locked ? lockedLi(it, locked) : '');
+    }).join('');
     const stored = bank.items.map(it => `<li data-wd="${esc(it.itemId)}">${itemLabel(it.itemId)} x${it.quantity}</li>`).join('');
     const n = el('bank-window', 'social-window', `
         <h3>🏦 Banco <small>(el mismo en todas las ciudades)</small></h3>
@@ -124,10 +141,14 @@ function renderBank() {
             <div><h4>Inventario <small>(toca para guardar)</small></h4><ul class="trade-list">${inv || '<li class="empty">Vacío</li>'}</ul></div>
             <div><h4>Banco <small>(toca para sacar)</small></h4><ul class="trade-list">${stored || '<li class="empty">Vacío</li>'}</ul></div>
         </div>
+        <p class="social-hint">${EQUIP_HINT}</p>
         <div class="social-actions"><button id="bank-close" class="no">Cerrar</button></div>`);
     n.querySelectorAll('[data-dep]').forEach(li => li.onclick = () => {
-        const i = +li.dataset.dep;
-        send('bank_op', { action: 'deposit', slot: i + 1, quantity: gameState.player.inventory[i].quantity });
+        const i = +li.dataset.dep, it = gameState.player.inventory[i];
+        const free = it.quantity - equippedUnits(it.type);
+        if (free <= 0) return sys('🏦 Llevas puesto ese objeto: quítatelo antes de guardarlo');
+        flushInventory();
+        send('bank_op', { action: 'deposit', slot: i + 1, quantity: free });
     });
     n.querySelectorAll('[data-wd]').forEach(li => li.onclick = () => send('bank_op', { action: 'withdraw', itemId: li.dataset.wd }));
     const amount = () => Math.floor(+n.querySelector('#bank-amount').value || 0);
@@ -218,6 +239,9 @@ export function initSocial() {
     socketClient.on('inventory_sync', (d) => {
         gameState.player.inventory = inventoryFromServer(d.inventory, id => !!ITEM_TYPES[id]);
         if (typeof d.gold === 'number') gameState.player.gold = d.gold;
+        // Nada equipado que ya no esté en el inventario
+        const eq = gameState.player.equipped || {};
+        for (const s of EQUIP_SLOTS) if (eq[s] && !gameState.player.inventory.some(i => i.type === eq[s])) eq[s] = null;
         if (d.bank && bank) bank = d.bank;
         updateUI();
         if (trade) renderTrade();
@@ -243,7 +267,7 @@ function injectStyles() {
     .trade-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .trade-list{list-style:none;margin:0;padding:0;max-height:160px;overflow:auto}
     .trade-list li{padding:5px 6px;margin:2px 0;background:rgba(255,255,255,.07);border-radius:4px;cursor:pointer;word-break:break-word}
-    .trade-list li.empty{cursor:default;opacity:.5}
+    .trade-list li.empty{cursor:default;opacity:.5}.trade-list li.equipped-lock{cursor:not-allowed;opacity:.55;background:rgba(255,255,255,.03)}.party-offline{opacity:.5}
     .trade-inv{display:grid;grid-template-columns:1fr 1fr;gap:2px;max-height:180px}
     .social-actions{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
     .social-actions input,.social-window input{width:110px;padding:5px;background:#120e08;color:#f3e6c4;border:1px solid #8a6d3b;border-radius:4px}
