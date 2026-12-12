@@ -1354,7 +1354,7 @@ async function initGame() {
     const eq = gameState.player.equipped || (gameState.player.equipped = {});
     if (!eq.weapon) eq.weapon = 'SWORD';
     if (!eq.shield) eq.shield = 'SHIELD';
-    addChatMessage('system', `⚔️ Llevas equipada la ${ITEM_TYPES[eq.weapon]?.name || 'espada'} (+${getEquippedWeaponDamage()} de daño) y el ${ITEM_TYPES[eq.shield]?.name || 'escudo'}. Puedes cambiar el equipo desde el inventario.`);
+    addChatMessage('system', `⚔️ Equipo: ${ITEM_TYPES[eq.weapon]?.name || 'Espada'} (+${getEquippedWeaponDamage()} de daño) y ${ITEM_TYPES[eq.shield]?.name || 'Escudo'}. Puedes cambiar el equipo desde el inventario.`);
 
     // Actualizar apariencia del jugador si hay datos de personalización
     if (gameState.player.appearance && gameState.player.race) {
