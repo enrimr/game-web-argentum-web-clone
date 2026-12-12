@@ -12,6 +12,7 @@ import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
 import { playerAttack, enemyAttack, shootArrow, updateProjectiles, isPlayerAlive, checkEnemyRespawns } from '../systems/Combat.js';
+import { applyServerDoors } from '../systems/DoorSync.js';
 import { checkDoorEntry, checkBuildingExit, toggleDoor, getDoorInFrontOfPlayer } from '../systems/BuildingSystem.js';
 import { toggleEquipItem, addItemToInventory } from '../systems/Inventory.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
@@ -52,6 +53,9 @@ let superSpeedMultiplier = 5; // 5x velocidad normal
 export function gameLoop(timestamp) {
     // Aplicar super velocidad si está activada
     const effectiveTimestamp = superSpeedEnabled ? timestamp * superSpeedMultiplier : timestamp;
+
+    // Online: estado de las puertas del servidor sobre la capa recién cargada (no-op si no cambió)
+    if (gameState.isOnline) applyServerDoors(gameState);
 
     // Only process game logic if player is alive
     if (isPlayerAlive()) {

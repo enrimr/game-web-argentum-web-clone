@@ -42,6 +42,7 @@ import { botManager } from '../systems/BotManager.js';
 import { updatePlayerAppearance } from '../graphics/renderers/RendererCore.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
+import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -987,6 +988,24 @@ function setupMultiplayerListeners() {
         if (petId != null && (data.instanceId === petId || data.targetInstanceId === petId)) {
             import('../ui/ProfessionMenu.js').then(m => m.onPetCombat(data));
         }
+    });
+
+    // Puertas (las controla el servidor: todos los jugadores del mapa ven el mismo estado)
+    socketClient.on('doors_state', (data) => handleDoorsState(gameState, data));
+    socketClient.on('door_state', (data) => {
+        if (!handleDoorState(gameState, data)) return;
+        const mine = data.by && socketClient.isMySocketId(data.by);
+        const p = gameState.player;
+        const near = p && Math.abs(p.x - data.x) + Math.abs(p.y - data.y) <= 12;
+        if (mine || near) audioManager.play(data.open ? 'world/openDoor' : 'world/closeDoor', 'world');
+        // Las puertas dobles mandan un door_state por hoja: un único mensaje por acción
+        if (mine && Date.now() - (gameState._lastDoorMsg || 0) > 300) {
+            gameState._lastDoorMsg = Date.now();
+            addChatMessage('system', data.open ? '🔓 Has abierto la puerta.' : '🔒 Has cerrado la puerta.');
+        }
+    });
+    socketClient.on('door_rejected', (data) => {
+        if (data?.reason) addChatMessage('system', `🚪 ${data.reason}`);
     });
 
     // Guardias (los mueve el servidor; NPC.update aplica las posiciones)
