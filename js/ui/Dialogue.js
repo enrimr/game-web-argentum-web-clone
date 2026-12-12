@@ -365,17 +365,10 @@ function getNPCDialogue(npc) {
             text: "¡Bienvenido al banco! Tu oro estará seguro aquí. ¿Qué deseas hacer?",
             options: [
                 {
-                    text: "Depositar oro",
-                    response: "Sistema de depósito próximamente...",
+                    text: "Abrir mi cuenta (oro y objetos)",
+                    response: "Aquí tienes tu cuenta. Lo que guardes lo recoges en el banco de cualquier ciudad.",
                     action: () => {
-                        addChatMessage('system', 'Sistema bancario próximamente...');
-                    }
-                },
-                {
-                    text: "Retirar oro",
-                    response: "Sistema de retiro próximamente...",
-                    action: () => {
-                        addChatMessage('system', 'Sistema bancario próximamente...');
+                        import('./Social.js').then(m => m.openBank());
                     }
                 },
                 {

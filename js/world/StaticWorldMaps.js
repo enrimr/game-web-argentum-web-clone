@@ -502,7 +502,8 @@ export const STATIC_WORLD_MAPS = {
 // Tipos de NPC de los JSON del servidor -> tipos definidos en NPCTypes.js del web
 const JSON_NPC_TO_WEB = {
     priest: 'healer_city', guard: 'guard_city', merchant: 'merchant_general',
-    blacksmith: 'blacksmith_ullathorpe', guide: 'trainer_skills', training_master: 'trainer_skills'
+    blacksmith: 'blacksmith_ullathorpe', guide: 'trainer_skills', training_master: 'trainer_skills',
+    banker: 'banker_city'
 };
 function toWebNpc(npc) {
     // Tipos con tienda propia (p. ej. merchant_arenaria) se respetan tal cual
