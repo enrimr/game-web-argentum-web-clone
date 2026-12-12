@@ -322,6 +322,75 @@ export const NPC_DEFINITIONS = {
             farewell: '¡Viento en popa!'
         },
         faction: 'Armada'
+    },
+
+    // ===== Arenaria (ciudad del desierto): objetos que no se venden en otras ciudades =====
+    armorer_arenaria: {
+        name: 'Armero Zahir',
+        type: NPC_TYPE.BLACKSMITH,
+        sprite: 'npc_blacksmith',
+        dialogue: {
+            greeting: 'El acero curvo de Arenaria corta hasta el viento.',
+            trade: 'Cimitarras, bronce y túnicas: lo mejor para cruzar las dunas.',
+            farewell: '¡Que la arena no te ciegue!'
+        },
+        inventory: [
+            { itemType: 'SCIMITAR', quantity: 4, price: 600 },
+            { itemType: 'SHIELD_BRONZE', quantity: 4, price: 650 },
+            { itemType: 'TURBAN_DESERT', quantity: 6, price: 300 },
+            { itemType: 'ROBE_DESERT', quantity: 4, price: 800 }
+        ]
+    },
+    merchant_arenaria: {
+        name: 'Bazar de Yasmina',
+        type: NPC_TYPE.MERCHANT,
+        sprite: 'npc_merchant',
+        dialogue: {
+            greeting: '¡Pasa, pasa! En mi bazar hay de todo para los mineros del desierto.',
+            trade: 'Picos, carbón y mineral recién llegados de las canteras.',
+            farewell: '¡Vuelve cuando quieras, amigo!'
+        },
+        inventory: [
+            { itemType: 'PICKAXE', quantity: 10, price: 80 },
+            { itemType: 'PICKAXE_IRON', quantity: 4, price: 450 },
+            { itemType: 'COAL', quantity: 200, price: 6 },
+            { itemType: 'IRON_ORE', quantity: 200, price: 10 },
+            { itemType: 'POTION_GREEN', quantity: 60, price: 12 }
+        ]
+    },
+
+    // ===== Sylvaran (aldea élfica): objetos que no se venden en otras ciudades =====
+    bowyer_sylvaran: {
+        name: 'Arquera Lúthien',
+        type: NPC_TYPE.CARPENTER,
+        sprite: 'npc_carpenter',
+        dialogue: {
+            greeting: 'Bienvenido a Sylvaran. Nuestros arcos no fallan.',
+            trade: 'Arcos élficos y hachas para la madera noble.',
+            farewell: 'Que el bosque te proteja.'
+        },
+        inventory: [
+            { itemType: 'BOW_LONG_ELVEN', quantity: 2, price: 2600 },
+            { itemType: 'AXE', quantity: 10, price: 60 },
+            { itemType: 'AXE_IRON', quantity: 4, price: 380 },
+            { itemType: 'FISHING_ROD_GOOD', quantity: 4, price: 300 }
+        ]
+    },
+    druid_sylvaran: {
+        name: 'Druida Elarion',
+        type: NPC_TYPE.MAGE,
+        sprite: 'npc_mage',
+        dialogue: {
+            greeting: 'Las hojas susurraban que vendrías.',
+            trade: 'Prendas tejidas por los elfos y madera de los árboles antiguos.',
+            farewell: 'Camina en armonía.'
+        },
+        inventory: [
+            { itemType: 'CLOAK_ELVEN', quantity: 3, price: 1500 },
+            { itemType: 'CIRCLET_ELVEN', quantity: 3, price: 900 },
+            { itemType: 'ELVEN_WOOD', quantity: 100, price: 30 },
+            { itemType: 'OAK_WOOD', quantity: 200, price: 5 }
+        ]
     }
 };
 

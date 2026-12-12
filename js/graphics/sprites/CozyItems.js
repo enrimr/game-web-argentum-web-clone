@@ -490,6 +490,13 @@ export const ITEM_ICONS = {
     HELMET_FULL: ['helmet', { ...metal, v: '#2e2d33', e: '#b8343a' }],
     HELMET_GOLD: ['helmet', { ...gold, v: '#2e2d33', e: '#3a6bb8' }],
     HOOD_MAGE: ['hood', { l: '#8a7ac8', m: '#5a4a9a', d: '#3a2e6a', s: '#1b1828' }],
+    SCIMITAR: ['sword', { s: '#f4f1de', b: '#c9a86a', g: '#e0a526', h: '#b8343a', p: '#e0a526' }],
+    SHIELD_BRONZE: ['shield', { r: '#6e4526', l: '#f0c27a', m: '#c98a3e', d: '#8a5a22', e: '#3a8a7a' }],
+    TURBAN_DESERT: ['hood', { l: '#f8ecd0', m: '#e0c898', d: '#b89a62', s: '#5a3a22' }],
+    ROBE_DESERT: ['robe', { l: '#f0dcb0', m: '#d8b878', d: '#a8844a', b: '#b8343a', e: '#e0a526' }],
+    BOW_LONG_ELVEN: ['bow', { w: '#f4f1de', W: '#3a8a5a', S: '#d0fbff', g: '#c9d2dc' }],
+    CLOAK_ELVEN: ['robe', { l: '#9fd8a0', m: '#4f9f5a', d: '#2f5a3a', b: '#c9d2dc', e: '#e0f0e0' }],
+    CIRCLET_ELVEN: ['cap', { l: '#f4f6f8', m: '#c9d2dc', d: '#8794a3', b: '#5ad0e0' }],
 };
 
 // Forma y paleta por nombre de sprite antiguo (objetos sin entrada propia)
