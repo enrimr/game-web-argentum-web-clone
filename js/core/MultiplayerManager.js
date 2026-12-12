@@ -7,6 +7,7 @@ import socketClient from '../api/SocketClient.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { getCarpentryLevel, getNavigationLevel, ensureBoatItem, equipBoat } from '../systems/Boat.js';
 import { playerSpells, addSpellToPlayer } from '../systems/MagicSystem.js';
+import { skillsToServer, applyServerSkills } from '../systems/Skills.js';
 import {
     inventoryFromServer, inventoryToServer, equipmentFromServer, equipmentToServer,
     spellKeysFromServer, spellsToServer
@@ -129,8 +130,8 @@ class MultiplayerManager {
             inventory: inventoryToServer(player.inventory),
             equipment: equipmentToServer(player.equipped),
             spells: spellsToServer(playerSpells),
-            // Carpintería (serrucho): sin esto el nivel se perdía al volver a entrar
-            skills: { carpentry: getCarpentryLevel(player), navigation: getNavigationLevel(player) }
+            // Todas las skills que guarda el servidor (profesiones incluidas); sin esto se perdían al volver a entrar
+            skills: { ...skillsToServer(player), carpentry: getCarpentryLevel(player), navigation: getNavigationLevel(player) }
         };
 
         socketClient.socket.emit('update_stats', fullState);
@@ -230,6 +231,9 @@ class MultiplayerManager {
             player.skills.navigation = savedNavigation;
             player.skills.NAVIGATION = Math.max(Number(player.skills.NAVIGATION) || 0, savedNavigation);
         }
+
+        // Resto de skills guardadas (Sastrería, Cocina, Alquimia, Domar, Comercio…)
+        applyServerSkills(player, characterData.skills);
 
         // Cargar equipamiento
         if (characterData.equipment) {

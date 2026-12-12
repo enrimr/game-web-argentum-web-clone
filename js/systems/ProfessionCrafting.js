@@ -1,0 +1,124 @@
+/**
+ * Fabricación de las profesiones Sastre, Cocinero y Alquimista con las recetas de PROFESSIONS
+ * (js/systems/Skills.js). Cada unidad gasta materiales, entrena la skill principal y va a la mochila.
+ */
+import { gameState } from '../state.js';
+import { ITEM_TYPES } from './ItemTypes.js';
+import { PROFESSIONS, SKILLS, SERVER_SKILL_KEYS } from './Skills.js';
+import { countItem } from './Carpentry.js';
+
+/** Profesiones que se practican fabricando desde el panel de habilidades */
+export const CRAFT_PROFESSIONS = ['TAILOR', 'COOK', 'ALCHEMIST'];
+
+export const isCraftProfession = key => CRAFT_PROFESSIONS.includes(key) && !!PROFESSIONS[key]?.craftingRecipes;
+
+/** Nivel de la skill principal (local en MAYÚSCULAS o guardada en minúsculas); mínimo 1 */
+export function professionLevel(profKey, player = gameState.player) {
+    const skill = PROFESSIONS[profKey]?.mainSkill;
+    const sk = player?.skills || {};
+    return Math.max(1, Number(sk[skill]) || 0, Number(sk[SERVER_SKILL_KEYS[skill]]) || 0);
+}
+
+export function getProfessionRecipes(profKey) {
+    return (PROFESSIONS[profKey]?.craftingRecipes || []).slice().sort((a, b) => a.minLevel - b.minLevel);
+}
+
+export function maxCraftableRecipe(recipe, inventory = gameState.player?.inventory) {
+    let max = Infinity;
+    for (const m of recipe.materials) max = Math.min(max, Math.floor(countItem(m.itemType, inventory) / m.quantity));
+    return Number.isFinite(max) ? max : 0;
+}
+
+export const itemName = type => ITEM_TYPES[type]?.name || type;
+
+export function recipeMaterialsText(recipe) {
+    return recipe.materials.map(m => `${m.quantity} de ${itemName(m.itemType).toLowerCase()}`).join(', ');
+}
+
+function consume(type, amount) {
+    const p = gameState.player;
+    let left = amount;
+    for (const it of p.inventory) {
+        if (left <= 0) break;
+        if (it.type !== type) continue;
+        const take = Math.min(left, it.quantity);
+        it.quantity -= take;
+        left -= take;
+    }
+    p.inventory = p.inventory.filter(it => !(it.type === type && it.quantity <= 0));
+}
+
+/**
+ * Fabrica `qty` unidades de la receta `index` de la profesión.
+ * @param {{ gainSkill: Function, addItem: (type, qty)=>boolean, notify: (msg:string)=>void }} deps
+ * @returns {{ result: 'unknown'|'low_skill'|'no_materials'|'full'|'crafted'|'level_up', made: number }}
+ */
+export function craftProfession(profKey, index, qty, { gainSkill, addItem, notify }) {
+    const p = gameState.player;
+    const prof = PROFESSIONS[profKey];
+    const recipe = getProfessionRecipes(profKey)[index];
+    if (!isCraftProfession(profKey) || !recipe || !ITEM_TYPES[recipe.result]) return { result: 'unknown', made: 0 };
+    const skill = prof.mainSkill;
+    const skillName = SKILLS[skill]?.name || skill;
+    const name = itemName(recipe.result);
+    const startLevel = professionLevel(profKey, p);
+    if (startLevel < recipe.minLevel) {
+        notify(`${prof.icon} Necesitas ${skillName} nivel ${recipe.minLevel} para hacer ${name} (tienes ${startLevel}).`);
+        return { result: 'low_skill', made: 0 };
+    }
+    if (maxCraftableRecipe(recipe) < 1) {
+        notify(`${prof.icon} No tienes materiales para ${name}: ${recipeMaterialsText(recipe)}.`);
+        return { result: 'no_materials', made: 0 };
+    }
+    if (!p.skills) p.skills = {};
+    p.skills[skill] = startLevel;
+    const want = Math.max(1, Math.floor(Number(qty) || 1));
+    let made = 0;
+    let full = false;
+    while (made < want && maxCraftableRecipe(recipe) >= 1) {
+        for (const m of recipe.materials) consume(m.itemType, m.quantity);
+        if (!addItem(recipe.result, 1)) {
+            for (const m of recipe.materials) addItem(m.itemType, m.quantity);
+            full = true;
+            break;
+        }
+        made++;
+        gainSkill(p, skill, true, recipe.expGained);
+    }
+    if (made === 0) {
+        notify('🎒 No tienes sitio en el inventario.');
+        return { result: 'full', made: 0 };
+    }
+    notify(`${prof.icon} Has hecho ${made > 1 ? made + ' × ' : ''}${name}.` + (full ? ' Inventario lleno.' : ''));
+    const lvl = p.skills[skill];
+    if (lvl > startLevel) {
+        const unlocked = getProfessionRecipes(profKey).filter(r => r.minLevel > startLevel && r.minLevel <= lvl).map(r => itemName(r.result));
+        notify(`⭐ ¡Tu ${skillName} ha subido a nivel ${lvl}!` + (unlocked.length ? ` Ya puedes hacer: ${unlocked.join(', ')}.` : ''));
+        return { result: 'level_up', made };
+    }
+    return { result: 'crafted', made };
+}
+
+// ==================== MERCADER ====================
+
+/** Exp de Comercio por operación: crece con el oro movido (mín. 2, máx. 60) */
+export function tradingExp(gold) {
+    return Math.max(2, Math.min(60, Math.round((Number(gold) || 0) / 5)));
+}
+
+// ==================== DOMADOR ====================
+
+export const TAME_RANGE = 2;
+
+/** NPC del servidor más cercano a TAME_RANGE casillas que se puede intentar domar */
+export function findTameTarget(player = gameState.player, npcs = gameState.syncedNPCs) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const npc of (npcs?.values ? npcs.values() : [])) {
+        if (!npc || npc.isAlive === false || npc.hp <= 0 || npc.behavior?.isGuard) continue;
+        if (npc.map != null && player.map != null && String(npc.map) !== String(player.map)) continue;
+        const d = Math.max(Math.abs(npc.x - player.x), Math.abs(npc.y - player.y));
+        if (d <= TAME_RANGE && d < bestDist) { best = npc; bestDist = d; }
+    }
+    return best;
+}

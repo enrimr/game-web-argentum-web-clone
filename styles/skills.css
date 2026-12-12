@@ -408,3 +408,21 @@
 .profession-icon { grid-row: span 2; font-size: 22px; }
 .profession-name { color: #e2e8f0; font-weight: 600; font-size: 14px; }
 .profession-rank { color: #94a3b8; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Botón para practicar la profesión (Coser, Cocinar, Destilar, Domar) */
+.profession-action {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    min-height: 32px;
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    border-radius: 6px;
+    background: rgba(250, 204, 21, 0.15);
+    color: #fde68a;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+}
+.profession-action:active { background: rgba(250, 204, 21, 0.3); }
+.profession-hint { grid-column: 1 / -1; margin-top: 4px; color: #94a3b8; font-size: 11px; }
+/* La ventana de fabricación se abre por encima del panel de habilidades */
+#professionOverlay { z-index: 10010; }

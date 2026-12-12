@@ -384,9 +384,9 @@ export const PROFESSIONS = {
         icon: '🍳',
         workInterval: 3000,
         craftingRecipes: [
-            { result: 'FISH', materials: [{ itemType: 'FISH', quantity: 1 }, { itemType: 'WOOD', quantity: 1 }], minLevel: 1, expGained: 10 },
-            { result: 'FISH_BIG', materials: [{ itemType: 'FISH_BIG', quantity: 1 }, { itemType: 'WOOD', quantity: 2 }], minLevel: 20, expGained: 30 },
-            { result: 'FISH_RARE', materials: [{ itemType: 'FISH_RARE', quantity: 1 }, { itemType: 'WOOD', quantity: 3 }], minLevel: 50, expGained: 80 }
+            { result: 'FISH_COOKED', materials: [{ itemType: 'FISH', quantity: 1 }, { itemType: 'WOOD', quantity: 1 }], minLevel: 1, expGained: 10 },
+            { result: 'FISH_BIG_COOKED', materials: [{ itemType: 'FISH_BIG', quantity: 1 }, { itemType: 'WOOD', quantity: 2 }], minLevel: 20, expGained: 30 },
+            { result: 'FISH_RARE_COOKED', materials: [{ itemType: 'FISH_RARE', quantity: 1 }, { itemType: 'WOOD', quantity: 3 }], minLevel: 50, expGained: 80 }
         ]
     },
 
@@ -525,4 +525,35 @@ export function calculateSkillExpGain(skillLevel, taskDifficulty, success) {
     const successMultiplier = success ? 1 : 0.5;
     
     return Math.floor(baseExp * difficultyMultiplier * successMultiplier);
+}
+
+/** Skills del web (MAYÚSCULAS) ↔ claves del modelo Character del servidor */
+export const SERVER_SKILL_KEYS = {
+    MEDITATE: 'meditation', SURVIVAL: 'survival', TAMING: 'taming', MINING: 'mining',
+    WOODCUTTING: 'woodcutting', FISHING: 'fishing', BLACKSMITHING: 'blacksmithing',
+    CARPENTRY: 'carpentry', NAVIGATION: 'navigation', TAILORING: 'tailoring', COOKING: 'cooking',
+    ALCHEMY: 'alchemy', TRADING: 'trading', LOCKPICKING: 'lockpicking', HIDING: 'stealth', MAGIC: 'magic'
+};
+
+/** Skills para update_stats: todas las que el servidor guarda (el servidor nunca las baja) */
+export function skillsToServer(player) {
+    const sk = player?.skills || {};
+    const out = {};
+    for (const [local, server] of Object.entries(SERVER_SKILL_KEYS)) {
+        const lvl = Math.max(Number(sk[local]) || 0, Number(sk[server]) || 0);
+        if (lvl > 0) out[server] = Math.min(100, Math.floor(lvl));
+    }
+    return out;
+}
+
+/** Carga las skills guardadas en el servidor (se queda con el mayor de local y guardado) */
+export function applyServerSkills(player, saved) {
+    if (!player || !saved || typeof saved !== 'object') return;
+    player.skills = player.skills || {};
+    for (const [local, server] of Object.entries(SERVER_SKILL_KEYS)) {
+        const v = Number(saved[server]) || 0;
+        if (v <= 0) continue;
+        player.skills[server] = v;
+        player.skills[local] = Math.max(Number(player.skills[local]) || 0, v);
+    }
 }

@@ -7,6 +7,8 @@ import { gameState } from '../state.js';
 import { addItemToInventory, dropItem } from '../systems/Inventory.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
+import { gainSkillExperience } from '../systems/Skills.js';
+import { tradingExp } from '../systems/ProfessionCrafting.js';
 import { getItemIconURL } from '../graphics/sprites/CozyItems.js';
 
 function itemIconHTML(type, def) {
@@ -379,6 +381,7 @@ function executeTrade() {
         result = currentMerchant.sellItem(itemType, quantity, gameState.player);
         
         if (result.success) {
+            trainTrading(totalCost);
             // Añadir item al inventario del jugador
             addItemToInventory(itemType, quantity);
             addChatMessage('system', `✅ ${result.message}`);
@@ -414,9 +417,11 @@ function executeTrade() {
         }
         
         // El jugador vende al NPC
+        const goldBefore = gameState.player.gold;
         result = currentMerchant.buyItem(itemType, quantity, gameState.player);
         
         if (result.success) {
+            trainTrading(gameState.player.gold - goldBefore);
             // Quitar item del inventario del jugador
             item.quantity -= quantity;
             if (item.quantity <= 0) {
@@ -445,4 +450,13 @@ function executeTrade() {
  */
 export function isTradeOpen() {
     return tradeContainer && tradeContainer.style.display !== 'none';
+}
+
+/** Mercader: cada compra o venta entrena Comercio (más oro, más experiencia) */
+function trainTrading(gold) {
+    const p = gameState.player;
+    if (!p) return;
+    if (gainSkillExperience(p, 'TRADING', true, tradingExp(gold))) {
+        addChatMessage('system', `⭐ ¡Tu Comercio ha subido a nivel ${p.skills.TRADING}!`);
+    }
 }
