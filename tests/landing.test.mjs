@@ -40,3 +40,10 @@ for (const [name, src] of [['index.html', html], ['landing.js', js], ['landing.c
 }
 
 console.log('✅ landing.test.mjs OK');
+
+// Interfaz completa: vídeo de escritorio y de móvil
+assert.ok(html.includes('id="interfaz"'), 'falta la sección de interfaz');
+for (const f of ['ui-desktop', 'ui-mobile']) {
+    assert.ok(html.includes(`/landing/media/${f}.webm`) && html.includes(`/landing/media/${f}.jpg`), `falta el vídeo ${f}`);
+}
+console.log('✓ interfaz escritorio + móvil');

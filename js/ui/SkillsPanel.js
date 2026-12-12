@@ -63,7 +63,7 @@ function createSkillsPanel() {
     const header = document.createElement('div');
     header.className = 'skills-panel-header';
     header.innerHTML = `
-        <h2>📊 Habilidades de ${gameState.player.name}</h2>
+        <h2>📊 ${gameState.player.name ? `Habilidades de ${gameState.player.name}` : 'Habilidades'}</h2>
         <button type="button" class="skills-panel-close" aria-label="Cerrar">✕</button>
     `;
     
