@@ -87,6 +87,23 @@ export const WORLD_MAP_LAYOUT = {
    "h": 120,
    "portals": []
   },
+  "desert_city": {
+   "name": "🏜️🏘️ Ciudad de Arenaria",
+   "description": "Ciudad amurallada junto a un oasis, al oeste de las ruinas. Cimitarras, bronce y el bazar de los mineros.",
+   "type": "city",
+   "x": 36,
+   "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": [
+    {
+     "x": 117,
+     "y": 1194,
+     "to": "newbie_city",
+     "name": "🌀 Piedra de viaje: Ullathorpe"
+    }
+   ]
+  },
   "desert_ruins": {
    "name": "🏜️ Ruinas del Desierto",
    "description": "Dunas, cactus y los muros caídos de una ciudad antigua. Niveles 5-8.",
@@ -106,6 +123,23 @@ export const WORLD_MAP_LAYOUT = {
    "w": 180,
    "h": 120,
    "portals": []
+  },
+  "elf_village": {
+   "name": "🌳🏘️ Aldea Élfica de Sylvaran",
+   "description": "Aldea élfica oculta al norte del Bosque Oscuro. Arcos largos, capas élficas y madera noble.",
+   "type": "city",
+   "x": 396,
+   "y": 516,
+   "w": 180,
+   "h": 120,
+   "portals": [
+    {
+     "x": 477,
+     "y": 594,
+     "to": "dark_forest_center",
+     "name": "🌀 Piedra de viaje: Claro del Ermitaño"
+    }
+   ]
   },
   "forest_cave": {
    "name": "🕳️ Cueva de las Arañas",
@@ -393,6 +427,11 @@ export const WORLD_MAP_LAYOUT = {
   ],
   [
    "dark_forest_east",
+   "elf_village",
+   "road"
+  ],
+  [
+   "dark_forest_east",
    "forest_cave",
    "entrance"
   ],
@@ -407,6 +446,16 @@ export const WORLD_MAP_LAYOUT = {
    "road"
   ],
   [
+   "desert_city",
+   "desert_ruins",
+   "road"
+  ],
+  [
+   "desert_city",
+   "newbie_city",
+   "waystone"
+  ],
+  [
    "desert_ruins",
    "sunny_coast",
    "road"
@@ -415,6 +464,11 @@ export const WORLD_MAP_LAYOUT = {
    "dragon_isle",
    "sunny_coast",
    "road"
+  ],
+  [
+   "elf_village",
+   "dark_forest_center",
+   "waystone"
   ],
   [
    "forest_outskirts_1",

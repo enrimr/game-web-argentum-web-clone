@@ -5,6 +5,7 @@
 
 import { TILES } from './TileTypes.js';
 import { CONFIG } from '../config.js';
+import { NPC_DEFINITIONS } from '../entities/NPCTypes.js';
 import {
     generateNewbieCityLayout,
     generateNewbieFieldLayout,
@@ -504,6 +505,8 @@ const JSON_NPC_TO_WEB = {
     blacksmith: 'blacksmith_ullathorpe', guide: 'trainer_skills', training_master: 'trainer_skills'
 };
 function toWebNpc(npc) {
+    // Tipos con tienda propia (p. ej. merchant_arenaria) se respetan tal cual
+    if (NPC_DEFINITIONS[npc.type]) return { ...npc };
     const base = String(npc.type || '').split('_')[0];
     return { ...npc, type: JSON_NPC_TO_WEB[npc.type] || JSON_NPC_TO_WEB[base] || npc.type };
 }

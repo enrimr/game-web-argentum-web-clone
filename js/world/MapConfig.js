@@ -323,6 +323,25 @@ export const MAP_CONFIG = {
         fileSource: 'desert_ruins.json'
     },
 
+    desert_city: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: true,
+        description: 'Ciudad amurallada junto a un oasis, al oeste de las ruinas del desierto.',
+        worldPosition: null,
+        fileSource: 'desert_city.json'
+    },
+    elf_village: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: true,
+        description: 'Aldea élfica oculta al norte del Bosque Oscuro.',
+        worldPosition: null,
+        fileSource: 'elf_village.json'
+    },
+
     // Mazmorras
     forest_cave: {
         type: 'static',

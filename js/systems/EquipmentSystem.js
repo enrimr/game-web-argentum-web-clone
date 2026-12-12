@@ -204,23 +204,30 @@ function mapItemToVisualSprite(itemType, category) {
             'SWORD': 'weaponSwordShort',
             'SWORD_IRON': 'weaponSwordLong',
             'BOW': 'weaponBow',
-            'BOW_ELVEN': 'weaponBow'
+            'BOW_ELVEN': 'weaponBow',
+            'BOW_LONG_ELVEN': 'weaponBow',
+            'SCIMITAR': 'weaponSwordLong'
         },
         shield: {
             'SHIELD': 'shieldLarge',
-            'SHIELD_IRON': 'shieldLarge'
+            'SHIELD_IRON': 'shieldLarge',
+            'SHIELD_BRONZE': 'shieldLarge'
         },
         armor: {
             'ARMOR_LEATHER': 'armorLeather',
             'ARMOR_PLATE': 'armorPlate',
             'ARMOR_PLATE_GOLD': 'armorPlateGold',
-            'ROBE_MAGE': 'armorRobeLightBlue'
+            'ROBE_MAGE': 'armorRobeLightBlue',
+            'ROBE_DESERT': 'armorRobeLightBlue',
+            'CLOAK_ELVEN': 'armorRobeLightBlue'
         },
         helmet: {
             'HELMET_LEATHER': 'helmetLight',
             'HELMET_FULL': 'helmetFull',
             'HELMET_GOLD': 'helmetFullGold',
-            'HOOD_MAGE': 'helmetHood'
+            'HOOD_MAGE': 'helmetHood',
+            'TURBAN_DESERT': 'helmetHood',
+            'CIRCLET_ELVEN': 'helmetLight'
         }
     };
     

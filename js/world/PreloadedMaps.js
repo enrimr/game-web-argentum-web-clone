@@ -74,6 +74,10 @@ export function preloadAllMaps() {
         { id: 'desert_ruins', path: 'js/world/maps/desert_ruins.json' },
         { id: 'dragon_isle', path: 'js/world/maps/dragon_isle.json' }, // solo en barca, al sur de sunny_coast
 
+        // ===== CIUDADES NUEVAS =====
+        { id: 'desert_city', path: 'js/world/maps/desert_city.json' }, // al oeste de desert_ruins
+        { id: 'elf_village', path: 'js/world/maps/elf_village.json' }, // al norte de dark_forest_east
+
         // ===== MAZMORRAS =====
         { id: 'forest_cave', path: 'js/world/maps/forest_cave.json' },
         { id: 'mountain_dungeon', path: 'js/world/maps/mountain_dungeon.json' },

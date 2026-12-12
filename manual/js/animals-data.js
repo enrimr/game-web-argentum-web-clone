@@ -19,6 +19,7 @@ export const animalsData = [
   "respawn": 30,
   "flies": false,
   "zones": [
+   "🏜️🏘️ Ciudad de Arenaria",
    "🏘️ Ciudad de Ullathorpe",
    "⛰️🏘️ Ciudad de Piedra Alta",
    "🌲 Linde del Bosque",
@@ -40,6 +41,7 @@ export const animalsData = [
   "respawn": 30,
   "flies": true,
   "zones": [
+   "🌳🏘️ Aldea Élfica de Sylvaran",
    "🏘️ Ciudad de Ullathorpe",
    "⛰️🏘️ Ciudad de Piedra Alta",
    "🏞️ Campos de Entrenamiento",
@@ -107,6 +109,7 @@ export const animalsData = [
   "respawn": 30,
   "flies": false,
   "zones": [
+   "🌳🏘️ Aldea Élfica de Sylvaran",
    "⛰️🏘️ Ciudad de Piedra Alta",
    "🏞️ Campos de Entrenamiento",
    "🌲 Sendero del Norte",
@@ -129,6 +132,7 @@ export const animalsData = [
   "respawn": 30,
   "flies": false,
   "zones": [
+   "🏜️🏘️ Ciudad de Arenaria",
    "🏘️ Ciudad de Ullathorpe",
    "🏞️ Campos de Entrenamiento",
    "🌲 Linde del Bosque",

@@ -556,5 +556,90 @@ export const ITEM_TYPES = {
         defense: 3,
         manaBonus: 10,
         description: 'Capucha de mago (+3 defensa, +10 mana máximo)'
+    },
+
+    // ===== Exclusivos de Arenaria (ciudad del desierto) =====
+    SCIMITAR: {
+        name: 'Cimitarra',
+        icon: '🗡️',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'sword',
+        type: 'weapon',
+        slot: 'weapon',
+        damage: 20,
+        description: 'Hoja curva del desierto (+20 daño de ataque)'
+    },
+    SHIELD_BRONZE: {
+        name: 'Escudo de Bronce',
+        icon: '🛡️',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'shield',
+        type: 'armor',
+        slot: 'shield',
+        defense: 15,
+        description: 'Escudo redondo de bronce (+15 defensa)'
+    },
+    TURBAN_DESERT: {
+        name: 'Turbante del Desierto',
+        icon: '👳',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'helmetHood',
+        type: 'armor',
+        slot: 'head',
+        defense: 6,
+        description: 'Protege del sol y de los golpes (+6 defensa)'
+    },
+    ROBE_DESERT: {
+        name: 'Túnica del Desierto',
+        icon: '🥻',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'armorRobeLightBlue',
+        type: 'armor',
+        slot: 'body',
+        defense: 12,
+        description: 'Túnica acolchada de los nómadas (+12 defensa)'
+    },
+
+    // ===== Exclusivos de Sylvaran (aldea élfica) =====
+    BOW_LONG_ELVEN: {
+        name: 'Arco Largo Élfico',
+        icon: '🏹',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'bow',
+        type: 'weapon',
+        slot: 'weapon',
+        ranged: true,
+        range: 11,
+        damage: 24,
+        description: 'Arco largo de madera élfica (+24 daño, rango 11)'
+    },
+    CLOAK_ELVEN: {
+        name: 'Capa Élfica',
+        icon: '🧥',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'armorRobeLightBlue',
+        type: 'armor',
+        slot: 'body',
+        defense: 10,
+        manaBonus: 15,
+        description: 'Capa tejida por los elfos (+10 defensa, +15 mana máximo)'
+    },
+    CIRCLET_ELVEN: {
+        name: 'Diadema Élfica',
+        icon: '👑',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'helmetHood',
+        type: 'armor',
+        slot: 'head',
+        defense: 5,
+        manaBonus: 10,
+        description: 'Diadema de plata élfica (+5 defensa, +10 mana máximo)'
     }
 };
