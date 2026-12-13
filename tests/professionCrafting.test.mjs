@@ -95,4 +95,22 @@ assert.strictEqual(loaded.skills.COOKING, 20, 'no baja lo local');
 assert.strictEqual(loaded.skills.TAMING, 6);
 assert.ok(PROFESSIONS.TAMER && PROFESSIONS.MERCHANT);
 
+// Herrero: mineral → lingote → espada; el sastre curte las pieles en cuero
+assert.ok(pc.isCraftProfession('BLACKSMITH'));
+const bsRecipes = pc.getProfessionRecipes('BLACKSMITH');
+assert.strictEqual(bsRecipes[0].result, 'IRON_INGOT', 'lo primero es fundir hierro');
+for (const r of bsRecipes) assert.ok(!r.materials.some(m => /_ORE$/.test(m.itemType)) || /_INGOT$/.test(r.result), `${r.result}: las armas se forjan con lingotes`);
+gameState.player = { class: 'GUERRERO', skills: { BLACKSMITHING: 10 }, skillExp: {}, inventory: [{ type: 'IRON_ORE', quantity: 10 }, { type: 'WOOD', quantity: 1 }], level: 1, exp: 0 };
+r = pc.craftProfession('BLACKSMITH', 0, 99, deps);
+assert.strictEqual(r.made, 3, '10 de mineral dan 3 lingotes');
+const swordIdx = bsRecipes.findIndex(x => x.result === 'SWORD');
+r = pc.craftProfession('BLACKSMITH', swordIdx, 1, deps);
+assert.strictEqual(r.made, 1);
+assert.deepStrictEqual(gameState.player.inventory.map(i => [i.type, i.quantity]), [['IRON_ORE', 1], ['SWORD', 1]]);
+assert.ok(gameState.player.skillExp.BLACKSMITHING > 0 || gameState.player.skills.BLACKSMITHING > 10, 'Herrería entrena');
+gameState.player.inventory = [{ type: 'PELT', quantity: 4 }];
+gameState.player.skills.TAILORING = 1;
+assert.strictEqual(pc.craftProfession('TAILOR', 0, 5, deps).made, 2);
+assert.deepStrictEqual(gameState.player.inventory.map(i => [i.type, i.quantity]), [['LEATHER', 2]]);
+
 console.log('✅ professionCrafting OK');

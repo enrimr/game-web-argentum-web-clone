@@ -307,6 +307,24 @@ export const BASE_ITEM_TYPES = {
         type: 'resource',
         description: 'Mineral de oro sin refinar'
     },
+    // Lingotes: los funde el Herrero con el mineral y son la materia prima de armas y armaduras
+    IRON_INGOT: {
+        name: 'Lingote de Hierro', icon: '🧱', stackable: true, maxStack: 100, sprite: 'ironIngot',
+        type: 'resource', sellPrice: 8, description: 'Hierro fundido por un herrero; sirve para forjar armas, armaduras y herramientas'
+    },
+    SILVER_INGOT: {
+        name: 'Lingote de Plata', icon: '🥈', stackable: true, maxStack: 100, sprite: 'silverIngot',
+        type: 'resource', sellPrice: 20, description: 'Plata fundida por un herrero; se usa en las hojas finas'
+    },
+    GOLD_INGOT: {
+        name: 'Lingote de Oro', icon: '🥇', stackable: true, maxStack: 100, sprite: 'goldIngot',
+        type: 'resource', sellPrice: 40, description: 'Oro fundido por un herrero; para las armaduras y yelmos dorados'
+    },
+    // Cuero: lo curte el Sastre con las pieles que sueltan las bestias
+    LEATHER: {
+        name: 'Cuero Curtido', icon: '🟫', stackable: true, maxStack: 100, sprite: 'leather',
+        type: 'resource', sellPrice: 30, description: 'Piel curtida por un sastre; base de la ropa resistente'
+    },
     WOOL: {
         name: 'Lana',
         icon: '🧶',
