@@ -2,7 +2,7 @@
 
 ## Introducción
 
-Este documento presenta un análisis y propuesta para transformar el actual juego Calima Online de un juego single-player a un juego multijugador online. La implementación permitirá que múltiples jugadores interactúen en el mismo mundo, vean a otros jugadores, combatan, comercien e interactúen de manera similar al Argentum Online original.
+Este documento presenta un análisis y propuesta para transformar el actual juego Calima Online de un juego single-player a un juego multijugador online. La implementación permitirá que múltiples jugadores interactúen en el mismo mundo, vean a otros jugadores, combatan, comercien e interactúen en tiempo real.
 
 ## Estado Actual (Juego Single-Player)
 
