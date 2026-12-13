@@ -3,11 +3,12 @@
  * objetos que tu nivel de Carpintería permite construir, con sus materiales y una cantidad.
  */
 import { gameState } from '../state.js';
+import { onlineSocket, serverCraft } from '../systems/ServerEconomy.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { getCarpentryLevel, tryBuildBoat, isVessel, VESSELS, ownsVessel, isSailorClass } from '../systems/Boat.js';
 import {
-    getMenuRecipes, getNextRecipe, maxCraftable, recipeName, materialsText, countItem, craftCarpentry
+    getMenuRecipes, getNextRecipe, maxCraftable, recipeName, materialsText, countItem, craftCarpentry, getRecipe
 } from '../systems/Carpentry.js';
 
 let overlay = null;
@@ -57,6 +58,17 @@ function build(recipeId) {
         return;
     }
     const qty = parseInt(overlay.querySelector('.carpentry-qty input').value, 10) || 1;
+    const socket = onlineSocket();
+    const recipe = getRecipe(recipeId);
+    if (socket && recipe) {
+        // Online lo construye el servidor (serrucho, nivel y materiales de su inventario)
+        serverCraft(socket, {
+            profession: 'CARPENTRY_MENU', recipe: recipeId, qty, skill: 'CARPENTRY', exp: recipe.exp,
+            gainSkill: deps.gainSkill, notify: deps.notify,
+            onDone: ok => { if (ok) deps.onWork?.(); deps.onChange?.(); if (isCarpentryMenuOpen()) render(); }
+        });
+        return;
+    }
     const { made } = craftCarpentry(recipeId, qty, deps);
     if (made > 0) deps.onWork?.();
     deps.onChange?.();
