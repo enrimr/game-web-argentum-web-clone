@@ -11,6 +11,7 @@ let isPanelVisible = false;
 
 /** Botón de práctica de cada profesión en su tarjeta */
 const PROFESSION_ACTIONS = {
+    BLACKSMITH: { label: 'Forjar', run: m => m.showProfessionMenu('BLACKSMITH') },
     TAILOR: { label: 'Coser', run: m => m.showProfessionMenu('TAILOR') },
     COOK: { label: 'Cocinar', run: m => m.showProfessionMenu('COOK') },
     ALCHEMIST: { label: 'Destilar', run: m => m.showProfessionMenu('ALCHEMIST') },

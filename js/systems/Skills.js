@@ -272,38 +272,25 @@ export const PROFESSIONS = {
     BLACKSMITH: {
         id: 'herrero',
         name: 'Herrero',
-        description: 'Forja armas y armaduras poderosas',
+        description: 'Funde el mineral en lingotes y forja con ellos armas, armaduras y herramientas',
         mainSkill: 'BLACKSMITHING',
         icon: '🔨',
         workInterval: 5000,
+        // Primero se funde (mineral → lingote) y después se forja con los lingotes
         craftingRecipes: [
-            {
-                result: 'SWORD',
-                materials: [
-                    { itemType: 'IRON_ORE', quantity: 5 },
-                    { itemType: 'COAL', quantity: 2 }
-                ],
-                minLevel: 10,
-                expGained: 50
-            },
-            {
-                result: 'SWORD_IRON',
-                materials: [
-                    { itemType: 'IRON_ORE', quantity: 10 },
-                    { itemType: 'COAL', quantity: 5 }
-                ],
-                minLevel: 25,
-                expGained: 100
-            },
-            {
-                result: 'SHIELD',
-                materials: [
-                    { itemType: 'IRON_ORE', quantity: 8 },
-                    { itemType: 'WOOD', quantity: 5 }
-                ],
-                minLevel: 15,
-                expGained: 60
-            }
+            { result: 'IRON_INGOT', materials: [{ itemType: 'IRON_ORE', quantity: 3 }], minLevel: 1, expGained: 10 },
+            { result: 'PICKAXE_IRON', materials: [{ itemType: 'IRON_INGOT', quantity: 3 }, { itemType: 'WOOD', quantity: 2 }], minLevel: 5, expGained: 30 },
+            { result: 'AXE_IRON', materials: [{ itemType: 'IRON_INGOT', quantity: 3 }, { itemType: 'WOOD', quantity: 2 }], minLevel: 5, expGained: 30 },
+            { result: 'SWORD', materials: [{ itemType: 'IRON_INGOT', quantity: 3 }, { itemType: 'WOOD', quantity: 1 }], minLevel: 10, expGained: 50 },
+            { result: 'SHIELD_IRON', materials: [{ itemType: 'IRON_INGOT', quantity: 5 }, { itemType: 'WOOD', quantity: 3 }], minLevel: 15, expGained: 60 },
+            { result: 'SILVER_INGOT', materials: [{ itemType: 'SILVER_ORE', quantity: 2 }, { itemType: 'COAL', quantity: 1 }], minLevel: 20, expGained: 25 },
+            { result: 'SWORD_IRON', materials: [{ itemType: 'IRON_INGOT', quantity: 6 }, { itemType: 'COAL', quantity: 2 }], minLevel: 25, expGained: 100 },
+            { result: 'HELMET_FULL', materials: [{ itemType: 'IRON_INGOT', quantity: 6 }], minLevel: 30, expGained: 110 },
+            { result: 'SCIMITAR', materials: [{ itemType: 'IRON_INGOT', quantity: 5 }, { itemType: 'SILVER_INGOT', quantity: 3 }], minLevel: 35, expGained: 130 },
+            { result: 'GOLD_INGOT', materials: [{ itemType: 'GOLD_ORE', quantity: 2 }, { itemType: 'COAL', quantity: 1 }], minLevel: 40, expGained: 40 },
+            { result: 'ARMOR_PLATE', materials: [{ itemType: 'IRON_INGOT', quantity: 12 }, { itemType: 'COAL', quantity: 3 }], minLevel: 45, expGained: 180 },
+            { result: 'HELMET_GOLD', materials: [{ itemType: 'IRON_INGOT', quantity: 4 }, { itemType: 'GOLD_INGOT', quantity: 4 }], minLevel: 55, expGained: 220 },
+            { result: 'ARMOR_PLATE_GOLD', materials: [{ itemType: 'IRON_INGOT', quantity: 8 }, { itemType: 'GOLD_INGOT', quantity: 8 }], minLevel: 70, expGained: 300 }
         ]
     },
     
@@ -369,10 +356,14 @@ export const PROFESSIONS = {
         icon: '🧵',
         workInterval: 4000,
         craftingRecipes: [
+            { result: 'LEATHER', materials: [{ itemType: 'PELT', quantity: 2 }], minLevel: 1, expGained: 10 },
             { result: 'HELMET_LEATHER', materials: [{ itemType: 'PELT', quantity: 3 }], minLevel: 5, expGained: 30 },
             { result: 'ARMOR_LEATHER', materials: [{ itemType: 'PELT', quantity: 6 }, { itemType: 'WOOL', quantity: 2 }], minLevel: 15, expGained: 70 },
             { result: 'ROBE_MAGE', materials: [{ itemType: 'WOOL', quantity: 10 }], minLevel: 30, expGained: 120 },
-            { result: 'HOOD_MAGE', materials: [{ itemType: 'WOOL', quantity: 5 }, { itemType: 'TROLL_HIDE', quantity: 1 }], minLevel: 40, expGained: 150 }
+            { result: 'TURBAN_DESERT', materials: [{ itemType: 'WOOL', quantity: 4 }, { itemType: 'LEATHER', quantity: 1 }], minLevel: 20, expGained: 80 },
+            { result: 'ROBE_DESERT', materials: [{ itemType: 'WOOL', quantity: 8 }, { itemType: 'LEATHER', quantity: 3 }], minLevel: 25, expGained: 100 },
+            { result: 'HOOD_MAGE', materials: [{ itemType: 'WOOL', quantity: 5 }, { itemType: 'TROLL_HIDE', quantity: 1 }], minLevel: 40, expGained: 150 },
+            { result: 'CLOAK_ELVEN', materials: [{ itemType: 'SPIDER_SILK', quantity: 6 }, { itemType: 'LEATHER', quantity: 4 }], minLevel: 50, expGained: 220 }
         ]
     },
 

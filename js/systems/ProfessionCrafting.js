@@ -1,5 +1,5 @@
 /**
- * Fabricación de las profesiones Sastre, Cocinero y Alquimista con las recetas de PROFESSIONS
+ * Fabricación de las profesiones Herrero, Sastre, Cocinero y Alquimista con las recetas de PROFESSIONS
  * (js/systems/Skills.js). Cada unidad gasta materiales, entrena la skill principal y va a la mochila.
  */
 import { gameState } from '../state.js';
@@ -8,7 +8,7 @@ import { PROFESSIONS, SKILLS, SERVER_SKILL_KEYS } from './Skills.js';
 import { countItem } from './Carpentry.js';
 
 /** Profesiones que se practican fabricando desde el panel de habilidades */
-export const CRAFT_PROFESSIONS = ['TAILOR', 'COOK', 'ALCHEMIST'];
+export const CRAFT_PROFESSIONS = ['BLACKSMITH', 'TAILOR', 'COOK', 'ALCHEMIST'];
 
 export const isCraftProfession = key => CRAFT_PROFESSIONS.includes(key) && !!PROFESSIONS[key]?.craftingRecipes;
 

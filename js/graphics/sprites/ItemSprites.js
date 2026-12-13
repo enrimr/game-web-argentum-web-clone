@@ -277,6 +277,21 @@ export function generateItemSprites(TILE_SIZE) {
             ctx.fill();
         }),
 
+        // Lingotes y cuero curtido (en el suelo): barra con cara superior clara
+        ...Object.fromEntries([
+            ['ironIngot', '#b8bec6', '#878e98', '#565c66'],
+            ['silverIngot', '#eef3f8', '#c9d2dc', '#8794a3'],
+            ['goldIngot', '#f6d860', '#e0a526', '#a8701a'],
+            ['leather', '#c48a52', '#9a6234', '#6e4222']
+        ].map(([key, light, mid, dark]) => [key, createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            ctx.fillStyle = light;
+            ctx.fillRect(w/2-5, h/2-4, 10, 3);
+            ctx.fillStyle = mid;
+            ctx.fillRect(w/2-7, h/2-1, 14, 5);
+            ctx.fillStyle = dark;
+            ctx.fillRect(w/2-7, h/2+4, 14, 2);
+        })])),
+
         ironOre: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             // Piedra base
             ctx.fillStyle = '#57534e';
