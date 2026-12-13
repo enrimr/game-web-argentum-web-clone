@@ -52,6 +52,13 @@ export function handleObjectInteraction(obj) {
                 addChatMessage('system', '👻 Como fantasma no puedes recoger items.');
                 return;
             }
+            // Lingotes tirados en el modo online: los devuelve el servidor (ground_pickup)
+            if (obj.groundDropId) {
+                import('../systems/GroundSmelted.js').then(({ requestGroundPickup }) => {
+                    if (!requestGroundPickup(obj)) addChatMessage('system', '📦 Sin conexión: no puedes recoger esos lingotes ahora.');
+                });
+                return;
+            }
             // Importar y usar la función de inventario
             import('../systems/Inventory.js').then(({ addItemToInventory }) => {
                 import('../systems/ItemTypes.js').then(({ ITEM_TYPES }) => {

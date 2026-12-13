@@ -148,6 +148,9 @@ export function smithFailMessage(data) {
  * El inventario no se toca hasta que responde (smith_crafted / smith_craft_failed).
  * @returns {'unknown'|'no_forge'|'low_skill'|'no_materials'|'pending'}
  */
+/** Exp de personaje por cada nivel de skill (EXP_POR_SKILL de gainSkillExperience) */
+const SKILL_LEVEL_CHAR_EXP = 50;
+
 export function requestSmithCraft(socket, index, qty, { notify, inventoryToServer }) {
     const p = gameState.player;
     const recipe = getProfessionRecipes('BLACKSMITH')[index];
@@ -165,17 +168,17 @@ export function requestSmithCraft(socket, index, qty, { notify, inventoryToServe
     socket.emit('smith_craft', {
         recipe: recipe.result,
         qty: Math.max(1, Math.floor(Number(qty) || 1)),
-        skill: level,
         inventory: inventoryToServer(p.inventory)
     });
     return 'pending';
 }
 
 /**
- * Respuesta smith_crafted: el inventario es el del servidor; la Herrería sube en local por cada unidad hecha.
+ * Respuesta smith_crafted: el inventario y el nivel de Herrería son los del servidor
+ * (con un servidor antiguo, sin `skill`, la Herrería sube en local por cada unidad hecha).
  * @param {{ gainSkill: Function, inventoryFromServer: Function, notify: Function }} deps
  */
-export function applySmithCrafted(data, { gainSkill, inventoryFromServer, notify }) {
+export function applySmithCrafted(data, { gainSkill, inventoryFromServer, notify, addExp }) {
     const p = gameState.player;
     if (!p || !data) return;
     const recipe = getProfessionRecipes('BLACKSMITH').find(r => r.result === data.recipe);
@@ -185,8 +188,17 @@ export function applySmithCrafted(data, { gainSkill, inventoryFromServer, notify
     const skill = PROFESSIONS.BLACKSMITH.mainSkill;
     const startLevel = professionLevel('BLACKSMITH', p);
     if (!p.skills) p.skills = {};
-    p.skills[skill] = startLevel;
-    for (let i = 0; i < made; i++) gainSkill(p, skill, true, recipe.expGained);
+    if (Number.isFinite(Number(data.skill))) {
+        // Servidor nuevo: él sube la Herrería; aquí solo se copia (y se da la exp de personaje por nivel)
+        const gained = Math.max(0, Math.floor(Number(data.levelsGained) || 0));
+        p.skills[skill] = Math.max(1, Math.min(100, Math.floor(Number(data.skill))));
+        if (!p.skillExp) p.skillExp = {};
+        p.skillExp[skill] = Math.max(0, Number(data.skillExp) || 0);
+        if (gained && addExp) addExp(SKILL_LEVEL_CHAR_EXP * gained);
+    } else {
+        p.skills[skill] = startLevel;
+        for (let i = 0; i < made; i++) gainSkill(p, skill, true, recipe.expGained);
+    }
     notify(`🔨 Has hecho ${made > 1 ? made + ' × ' : ''}${itemName(recipe.result)}.`);
     const lvl = p.skills[skill];
     if (lvl > startLevel) {
