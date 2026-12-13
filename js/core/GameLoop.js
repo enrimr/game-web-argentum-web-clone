@@ -6,6 +6,7 @@
 import { canAttackSyncedNPC } from '../entities/MonsterLook.js';
 import { canPlayerEnter, trainNavigation } from '../systems/Boat.js';
 import { gainSkillExperience } from '../systems/Skills.js';
+import { predictSkillExp } from '../systems/SkillPrediction.js';
 import { updateBoatButton } from '../ui/BoatButton.js';
 import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
@@ -245,7 +246,7 @@ function handleMovement(timestamp) {
             gameState.player.y = newY;
             lastMoveTime = timestamp;
             // ⛵ Navegar entrena la skill de Navegación
-            trainNavigation({ gainSkill: gainSkillExperience, notify: msg => addChatMessage('system', msg) });
+            trainNavigation({ gainSkill: gainSkillExperience, predictSkill: predictSkillExp, notify: msg => addChatMessage('system', msg) });
 
             // Check if player is entering or exiting a building through a door
             checkDoorEntry(newX, newY);

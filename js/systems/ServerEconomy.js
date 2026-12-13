@@ -9,6 +9,7 @@ import { ITEM_TYPES } from './ItemTypes.js';
 import { inventoryToServer, inventoryFromServer } from './CharacterFormat.js';
 import socketClient from '../api/SocketClient.js';
 import { SKILLS, SERVER_SKILL_KEYS } from './Skills.js';
+import { reconcileSkill, resetPredictions } from './SkillPrediction.js';
 
 export const SERVER_TIMEOUT_MS = 8000;
 
@@ -86,11 +87,9 @@ export function applyServerTraining(training, notify) {
     const skill = training.skill;
     p.skills = p.skills || {};
     p.skillExp = p.skillExp || {};
-    const level = Math.max(0, Math.min(100, Math.floor(Number(training.level))));
     const before = Number(p.skills[skill]) || 0;
-    p.skills[skill] = level;
-    if (SERVER_SKILL_KEYS[skill]) p.skills[SERVER_SKILL_KEYS[skill]] = level;
-    p.skillExp[skill] = Math.max(0, Math.floor(Number(training.exp) || 0));
+    // Valor del servidor + lo estimado en local que aún no ha contado (SkillPrediction.js)
+    const { level } = reconcileSkill(skill, training.level, training.exp, training.times);
     const up = level > before;
     if (up && notify) notify('system', `⭐ ¡Tu habilidad ${SKILLS[skill]?.name || skill} ha subido a nivel ${level}!`);
     return up;
@@ -103,6 +102,7 @@ export function applyServerTraining(training, notify) {
 export function applySkillsSync(data) {
     const p = gameState.player;
     if (!p || !data) return;
+    resetPredictions();
     p.skills = p.skills || {};
     p.skillExp = p.skillExp || {};
     const saved = data.skills || {};
