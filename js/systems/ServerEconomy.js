@@ -8,6 +8,7 @@ import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { inventoryToServer, inventoryFromServer } from './CharacterFormat.js';
 import socketClient from '../api/SocketClient.js';
+import { SKILLS, SERVER_SKILL_KEYS } from './Skills.js';
 
 export const SERVER_TIMEOUT_MS = 8000;
 
@@ -56,6 +57,10 @@ export function serverFailMessage(data) {
     switch (data?.reason) {
         case 'ghost': return '👻 Los fantasmas no pueden hacer eso.';
         case 'no_gold': return `❌ El servidor no lo acepta: no tienes suficiente oro (necesitas ${data.cost}).`;
+        case 'no_stock': return `❌ Al mercader no le quedan suficientes (tiene ${Number(data.have) || 0}).`;
+        case 'not_bought': return '❌ El servidor no lo acepta: ningún mercader a tu lado compra eso.';
+        case 'no_items': return '❌ El servidor no ve esos objetos en tu inventario.';
+        case 'no_resource': return '❌ El servidor no ve ese recurso ahí.';
         case 'not_sold': return '❌ El servidor no lo acepta: no estás junto a un mercader que venda eso.';
         case 'full': return '🎒 No tienes sitio en el inventario.';
         case 'low_skill': return `❌ El servidor no lo acepta: necesitas nivel ${data.need} (tienes ${data.have}).`;
@@ -71,6 +76,36 @@ export function serverFailMessage(data) {
 }
 
 /**
+ * Nivel de profesión que manda el servidor (training: { skill, level, exp, levelsGained }):
+ * en el modo online las profesiones las sube el servidor y la web solo copia el resultado.
+ * @returns {boolean} true si ha subido de nivel
+ */
+export function applyServerTraining(training, notify) {
+    const p = gameState.player;
+    if (!p || !training?.skill || !Number.isFinite(Number(training.level))) return false;
+    const skill = training.skill;
+    p.skills = p.skills || {};
+    p.skillExp = p.skillExp || {};
+    const level = Math.max(0, Math.min(100, Math.floor(Number(training.level))));
+    const before = Number(p.skills[skill]) || 0;
+    p.skills[skill] = level;
+    if (SERVER_SKILL_KEYS[skill]) p.skills[SERVER_SKILL_KEYS[skill]] = level;
+    p.skillExp[skill] = Math.max(0, Math.floor(Number(training.exp) || 0));
+    const up = level > before;
+    if (up && notify) notify('system', `⭐ ¡Tu habilidad ${SKILLS[skill]?.name || skill} ha subido a nivel ${level}!`);
+    return up;
+}
+
+/** Existencias del mercader que manda el servidor ({ itemId: cantidad }) */
+export function applyMerchantStock(merchant, stock) {
+    if (!merchant || !Array.isArray(merchant.inventory) || !stock) return;
+    for (const item of merchant.inventory) {
+        const n = Number(stock[item.itemType]);
+        if (Number.isFinite(n)) item.quantity = Math.max(0, Math.floor(n));
+    }
+}
+
+/**
  * Fabricación online (sastre, cocinero, alquimista, carpintero y serrucho): la hace el servidor.
  * Al volver, la skill sube en local por cada unidad hecha (exp de la receta), como offline.
  * @param {{ profession: string, recipe: string, qty: number, skill: string, exp: number, gainSkill: Function, notify: Function, onDone?: Function }} o
@@ -82,14 +117,11 @@ export async function serverCraft(socket, { profession, recipe, qty, skill, exp,
     if (!ok) {
         notify(serverFailMessage({ ...data, recipe }));
     } else {
-        const p = gameState.player;
         const made = Math.max(0, Math.floor(Number(data.made) || 0));
-        const before = Number(p.skills?.[skill]) || 0;
-        for (let i = 0; i < made; i++) gainSkill(p, skill, true, exp);
         const produced = Math.max(made, Math.floor(Number(data.produced) || 0));
         notify(`✅ Has hecho ${produced > 1 ? produced + ' × ' : ''}${NAME(data.result || recipe)}.`);
-        const after = Number(p.skills?.[skill]) || 0;
-        if (after > before) notify(`⭐ ¡Tu habilidad ha subido a nivel ${after}!`);
+        // El nivel lo sube el servidor (exp de la receta por unidad hecha)
+        if (applyServerTraining(data.training)) notify(`⭐ ¡Tu habilidad ha subido a nivel ${data.training.level}!`);
     }
     onDone?.(ok, data);
     return ok;

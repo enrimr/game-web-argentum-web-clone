@@ -12,7 +12,7 @@ import { SKILLS, calculateSuccessChance, gainSkillExperience, calculateSkillExpR
 import { getSkillModifier } from './Classes.js';
 import { audioManager } from './AudioManager.js';
 import { startWork, stopWork, markWorkSuccess } from './WorkState.js';
-import { onlineSocket, requestServer, serverFailMessage } from './ServerEconomy.js';
+import { onlineSocket, requestServer, serverFailMessage, applyServerTraining } from './ServerEconomy.js';
 
 /**
  * Configuración de tipos de recursos recolectables
@@ -388,7 +388,8 @@ function serverGatheringAttempt(socket, resourceType, resourceObject) {
         } else {
             addChatMessage('system', `❌ No has conseguido extraer nada del ${resourceType.name}.`);
         }
-        if (gainSkillExperience(gameState.player, resourceType.requiredSkill, !!data.succeeded)) {
+        // El nivel lo sube el servidor; la web copia el que manda
+        if (applyServerTraining(data.training)) {
             addChatMessage('system', `⭐ ¡Tu habilidad de ${SKILLS[resourceType.requiredSkill].name} ha mejorado a nivel ${gameState.player.skills[resourceType.requiredSkill]}!`);
         }
         import('../ui/UI.js').then(({ updateUI }) => updateUI());
