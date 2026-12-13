@@ -2,7 +2,7 @@
 
 ## Introducción
 
-El sistema de generación de mapas de Argentum Demo emplea un enfoque híbrido que combina mapas estáticos predefinidos (a través de archivos JSON) y generación procedural de terreno. Este documento describe detalladamente la arquitectura del sistema, su funcionamiento y la relación entre sus componentes.
+El sistema de generación de mapas de Calima Online emplea un enfoque híbrido que combina mapas estáticos predefinidos (a través de archivos JSON) y generación procedural de terreno. Este documento describe detalladamente la arquitectura del sistema, su funcionamiento y la relación entre sus componentes.
 
 ## Estructura General
 

@@ -101,7 +101,7 @@ const bsRecipes = pc.getProfessionRecipes('BLACKSMITH');
 assert.strictEqual(bsRecipes[0].result, 'IRON_INGOT', 'lo primero es fundir hierro');
 for (const r of bsRecipes) assert.ok(!r.materials.some(m => /_ORE$/.test(m.itemType)) || /_INGOT$/.test(r.result), `${r.result}: las armas se forjan con lingotes`);
 gameState.player = { class: 'GUERRERO', skills: { BLACKSMITHING: 10 }, skillExp: {}, inventory: [{ type: 'IRON_ORE', quantity: 10 }, { type: 'WOOD', quantity: 1 }], level: 1, exp: 0, x: 20, y: 20 };
-// Como en AO, solo se funde y se forja junto a la fragua de una herrería (un herrero a FORGE_RANGE casillas)
+// Solo se funde y se forja junto a la fragua de una herrería (un herrero a FORGE_RANGE casillas)
 gameState.currentMap = 'newbie_city';
 gameState.npcs = [{ type: 'merchant', x: 20, y: 21, currentMap: 'newbie_city' }, { type: 'blacksmith', x: 20 + pc.FORGE_RANGE + 1, y: 20, currentMap: 'newbie_city' }];
 r = pc.craftProfession('BLACKSMITH', 0, 99, deps);

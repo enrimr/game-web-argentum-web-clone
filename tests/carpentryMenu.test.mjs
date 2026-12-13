@@ -1,4 +1,4 @@
-// Carpintería estilo AO: lista de objetos según el nivel. Ejecutar: node tests/carpentryMenu.test.mjs
+// Carpintería: lista de objetos según el nivel. Ejecutar: node tests/carpentryMenu.test.mjs
 import assert from 'assert';
 import { gameState } from '../js/state.js';
 import { ITEM_TYPES } from '../js/systems/ItemTypes.js';

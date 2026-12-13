@@ -1,7 +1,7 @@
 /**
  * NPC.js
  * Clase NPC (Non-Player Character)
- * Similar a la estructura de NPCs de Argentum Online
+ * Estructura de NPCs
  */
 
 import { Character } from './Character.js';

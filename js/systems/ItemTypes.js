@@ -1,4 +1,4 @@
-// Item types (inspirado en Argentum Online)
+// Item types
 import { deriveItemDef, isRarityId } from './ItemRarity.js';
 
 export const BASE_ITEM_TYPES = {

@@ -1,8 +1,8 @@
-# 📖 Manual de Usuario - Argentum Demo
+# 📖 Manual de Usuario - Calima Online
 
 ## 🎮 Introducción
 
-Bienvenido a **Argentum Demo**, un MMORPG 2D inspirado en Argentum Online. Este manual te guiará a través de todas las funcionalidades del juego.
+Bienvenido a **Calima Online**, un MMORPG 2D. Este manual te guiará a través de todas las funcionalidades del juego.
 
 ---
 
@@ -534,7 +534,7 @@ El juego muestra tu progreso:
 
 ### **Fórmula de Éxito**
 
-El juego usa la fórmula cuadrática de Argentum Online:
+El juego usa la fórmula cuadrática:
 ```
 Suerte = -0.00125 × (Skill²) - 0.3 × Skill + 49
 ```
@@ -1159,7 +1159,6 @@ No, los NPCs permanecen en posiciones fijas. Solo los bots y enemigos se mueven.
 
 ## 📝 Créditos
 
-- **Inspirado en**: Argentum Online
 - **Desarrollado por**: [Tu nombre/equipo]
 - **Versión**: 1.0
 - **Última actualización**: Enero 2026
@@ -1177,6 +1176,6 @@ Para reportar bugs o sugerir mejoras, contacta a través de:
 
 ## 🎉 ¡Disfruta del Juego!
 
-Este es un proyecto en constante evolución. Nuevas características y mejoras se añaden regularmente. ¡Explora, lucha y conquista el mundo de Argentum!
+Este es un proyecto en constante evolución. Nuevas características y mejoras se añaden regularmente. ¡Explora, lucha y conquista el mundo de Calima!
 
 **¡Buena suerte, aventurero!** ⚔️🛡️✨

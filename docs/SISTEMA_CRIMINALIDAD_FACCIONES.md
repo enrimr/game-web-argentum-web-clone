@@ -1,6 +1,6 @@
 # Sistema de Criminalidad y Facciones
 
-## Inspiración: Argentum Online
+## Inspiración: MMORPG 2D clásicos
 
 ### Sistema de Status Ciudadano/Criminal
 

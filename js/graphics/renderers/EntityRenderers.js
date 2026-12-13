@@ -301,7 +301,7 @@ export function renderObjects(camera, ctx) {
             } else if (obj.type === 'gold') {
                 ctx.drawImage(sprites.gold, screenPos.x, screenPos.y);
             } else if (obj.type === 'item') {
-                // Draw item on ground (AO style)
+                // Draw item on ground
                 const itemSprite = getItemGroundSprite(obj.itemType, TILE_SIZE) || sprites[ITEM_TYPES[obj.itemType]?.sprite];
                 if (itemSprite) {
                     ctx.drawImage(itemSprite, screenPos.x, screenPos.y);

@@ -1,4 +1,4 @@
-# 🌐 Instrucciones para Ejecutar Argentum Demo
+# 🌐 Instrucciones para Ejecutar Calima Online
 
 ## ⚠️ Importante: Uso de un Servidor Web
 
@@ -26,13 +26,13 @@ Python incluye un servidor HTTP simple y fácil de usar:
 
 #### Python 3:
 ```bash
-cd /ruta/a/argentum-demo
+cd /ruta/a/calima-online
 python3 -m http.server 9000
 ```
 
 #### Python 2:
 ```bash
-cd /ruta/a/argentum-demo
+cd /ruta/a/calima-online
 python -m SimpleHTTPServer 9000
 ```
 
@@ -48,7 +48,7 @@ Si tienes Node.js instalado:
 npm install -g http-server
 
 # Ejecutar el servidor
-cd /ruta/a/argentum-demo
+cd /ruta/a/calima-online
 http-server -p 9000
 ```
 
@@ -58,7 +58,7 @@ http-server -p 9000
 npm install -g serve
 
 # Ejecutar el servidor
-cd /ruta/a/argentum-demo
+cd /ruta/a/calima-online
 serve -l 9000
 ```
 
@@ -66,7 +66,7 @@ serve -l 9000
 
 Si tienes PHP instalado:
 ```bash
-cd /ruta/a/argentum-demo
+cd /ruta/a/calima-online
 php -S localhost:9000
 ```
 

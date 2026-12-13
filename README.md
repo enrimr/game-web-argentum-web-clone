@@ -1,6 +1,6 @@
-# 🗡️ Argentum Demo - MMORPG 2D
+# 🗡️ Calima Online - MMORPG 2D
 
-Una pequeña demo inspirada en el clásico juego argentino **Argentum Online**, un MMORPG 2D de rol.
+**Calima Online** es un MMORPG 2D de rol.
 
 ## 🎮 Características
 
@@ -105,4 +105,4 @@ El proyecto incluye documentación técnica detallada sobre su arquitectura y si
 
 ---
 
-¡Disfruta de esta pequeña aventura inspirada en el legendario Argentum Online! 🎮✨
+¡Disfruta de esta pequeña aventura! 🎮✨

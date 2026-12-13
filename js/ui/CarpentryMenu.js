@@ -1,5 +1,5 @@
 /**
- * Ventana de Carpintería (estilo Argentum Online): al usar el serrucho aparece la lista de
+ * Ventana de Carpintería: al usar el serrucho aparece la lista de
  * objetos que tu nivel de Carpintería permite construir, con sus materiales y una cantidad.
  */
 import { gameState } from '../state.js';

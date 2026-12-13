@@ -1,4 +1,4 @@
-// Enemy types and stats (inspirado en NPCs.dat de AO)
+// Enemy types and stats
 export const ENEMY_STATS = {
     // Animales de ambiente en modo local (mismos datos que el servidor, onlineSpawns.js):
     // no persiguen ni atacan; dan poca experiencia y nada de oro.

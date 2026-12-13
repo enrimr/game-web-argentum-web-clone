@@ -1,7 +1,7 @@
 /**
  * ResourceGathering.js
  * Sistema reutilizable de recolección de recursos
- * Inspirado en Argentum Online: talar, minar, pescar, etc.
+ * Profesiones: talar, minar, pescar, etc.
  */
 
 import { gameState } from '../state.js';
@@ -297,7 +297,7 @@ function performGatheringAttempt() {
         return;
     }
 
-    // Calcular probabilidad de éxito usando fórmula de AO
+    // Calcular probabilidad de éxito usando la fórmula de suerte
     const successChance = calculateSuccessChance(skillLevel);
     const randomRoll = Math.floor(Math.random() * successChance) + 1;
     const succeeded = randomRoll <= 3;

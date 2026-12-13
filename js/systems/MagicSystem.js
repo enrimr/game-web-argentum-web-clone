@@ -1,7 +1,7 @@
 /**
  * MagicSystem.js
  * Sistema de magia y hechizos
- * Basado en el sistema de hechizos de Argentum Online
+ * Sistema de hechizos
  */
 
 import { canAttackSyncedNPC } from '../entities/MonsterLook.js';

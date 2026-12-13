@@ -1,8 +1,8 @@
-# Arquitectura Multijugador para Argentum Online Web
+# Arquitectura Multijugador para Calima Online
 
 ## Introducción
 
-Este documento presenta un análisis y propuesta para transformar el actual juego Argentum Online Web de un juego single-player a un juego multijugador online. La implementación permitirá que múltiples jugadores interactúen en el mismo mundo, vean a otros jugadores, combatan, comercien e interactúen de manera similar al Argentum Online original.
+Este documento presenta un análisis y propuesta para transformar el actual juego Calima Online de un juego single-player a un juego multijugador online. La implementación permitirá que múltiples jugadores interactúen en el mismo mundo, vean a otros jugadores, combatan, comercien e interactúen en tiempo real.
 
 ## Estado Actual (Juego Single-Player)
 
@@ -254,4 +254,4 @@ La transformación a un juego multijugador es factible, pero requiere cambios si
 
 Antes de comenzar con la implementación del servidor, es crucial realizar las refactorizaciones mencionadas en el cliente para facilitar la transición. Con una base sólida, podremos desarrollar incrementalmente las funcionalidades multijugador.
 
-Esta arquitectura no solo permitirá una experiencia multijugador similar a Argentum Online, sino que también sentará las bases para futuras expansiones y características del juego.
+Esta arquitectura no solo permitirá una experiencia multijugador clásica de los MMORPG 2D, sino que también sentará las bases para futuras expansiones y características del juego.

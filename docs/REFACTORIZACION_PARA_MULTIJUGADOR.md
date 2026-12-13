@@ -722,7 +722,7 @@ Las principales adiciones necesarias a la interfaz de usuario incluyen:
 <!-- login.html -->
 <div id="login-screen" class="fullscreen-overlay">
   <div class="login-panel">
-    <h2>Argentum Online Web</h2>
+    <h2>Calima Online</h2>
     
     <div class="tabs">
       <button id="tab-login" class="tab active">Iniciar Sesión</button>

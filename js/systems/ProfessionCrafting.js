@@ -20,7 +20,7 @@ export function professionLevel(profKey, player = gameState.player) {
     return Math.max(1, Number(sk[skill]) || 0, Number(sk[SERVER_SKILL_KEYS[skill]]) || 0);
 }
 
-// ==================== HERRERÍA (como en AO: solo junto a la fragua) ====================
+// ==================== HERRERÍA (solo junto a la fragua) ====================
 
 /** Casillas máximas al herrero (su fragua y yunque) para poder fundir y forjar */
 export const FORGE_RANGE = 4;
