@@ -268,7 +268,7 @@ function updateInventorySection(selector) {
 
         // Clear previous content and classes
         slotEl.textContent = '';
-        slotEl.classList.remove('empty', 'equipped');
+        slotEl.classList.remove('empty', 'equipped', 'rarity-magic', 'rarity-rare', 'rarity-legendary');
 
         if (item) {
             // Get item definition from ITEM_TYPES
@@ -282,6 +282,7 @@ function updateInventorySection(selector) {
             }
 
             const iconImg = createItemIconImg(item.type);
+            if (itemDef.rarity) slotEl.classList.add(`rarity-${itemDef.rarity}`);
             if (iconImg) slotEl.appendChild(iconImg);
             else slotEl.textContent = itemDef.icon;
 
@@ -304,7 +305,8 @@ function updateInventorySection(selector) {
 
             // Update title for tooltips
             const equipStatus = (isWeaponEquipped || isShieldEquipped || isBodyEquipped || isHeadEquipped) ? ' [EQUIPADO]' : '';
-            slotEl.title = `${itemDef.name} ×${item.quantity}${equipStatus}\nSlot: ${actualIndex + 1}`;
+            const rarityText = itemDef.rarity ? `\n${itemDef.rarityName}: ${itemDef.affixLines.join(', ')}` : '';
+            slotEl.title = `${itemDef.name} ×${item.quantity}${equipStatus}${rarityText}\nSlot: ${actualIndex + 1}`;
         } else {
             slotEl.textContent = '-';
             slotEl.classList.add('empty');
@@ -650,6 +652,7 @@ let lastTouchAt = 0;
  */
 export function getItemInfoLines(itemDef) {
     const lines = [];
+    if (itemDef.rarity) lines.push(`Rareza: ${itemDef.rarityName}`, ...itemDef.affixLines);
     if (itemDef.damage) lines.push(`Daño: +${itemDef.damage}`);
     if (itemDef.defense) lines.push(`Defensa: +${itemDef.defense}`);
     if (itemDef.range) lines.push(`Alcance: ${itemDef.range}`);
@@ -726,6 +729,9 @@ export function showItemInfo(item, slotIndex) {
     overlay.querySelector('.item-info-name').textContent =
         itemDef.name + (item.quantity > 1 ? ` ×${item.quantity}` : '') + (equipped ? ' [equipado]' : '');
     overlay.querySelector('.item-info-desc').textContent = itemDef.description || 'Sin descripción.';
+    overlay.querySelector('.item-info-name').style.color = itemDef.rarityColor || '';
+    // La descripción del objeto base (las propiedades ya salen en la lista)
+    if (itemDef.rarity) overlay.querySelector('.item-info-desc').textContent = ITEM_TYPES[itemDef.baseId]?.description || itemDef.rarityName;
 
     const statsEl = overlay.querySelector('.item-info-stats');
     statsEl.textContent = '';

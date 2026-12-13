@@ -6,6 +6,7 @@
 import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
+import { equipmentAffixes } from './ItemRarity.js';
 import { TILES } from '../world/TileTypes.js';
 import { isVessel, getVesselBonus, boardVessel, leaveVessel } from './Boat.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
@@ -351,7 +352,8 @@ export function getEquippedWeaponDamage() {
     const weaponDef = weapon ? ITEM_TYPES[weapon] : null;
     const weaponBonus = weaponDef && weaponDef.damage ? Math.floor(weaponDef.damage / 2.5) : 0;
     // ⛵ Ataque extra de la embarcación equipada (Carabela, Nao, Barco pirata)
-    return weaponBonus + getVesselBonus().attack;
+    // + Fuerza de los objetos con rareza (ItemRarity.js), igual que el servidor
+    return weaponBonus + getVesselBonus().attack + equipmentAffixes(gameState.player.equipped).str;
 }
 
 /**
@@ -365,6 +367,8 @@ export function getEquippedArmorDefense() {
         const def = id ? ITEM_TYPES[id] : null;
         if (def && def.defense) total += Math.round(def.defense / 2);
     }
+    // Defensa de los objetos con rareza: dentro del mismo tope (como el servidor)
+    total += equipmentAffixes(gameState.player.equipped).def;
     // ⛵ La defensa de la embarcación se suma aparte (no cuenta en el tope de la armadura)
     return Math.min(45, total) + getVesselBonus().defense;
 }

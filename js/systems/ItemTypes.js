@@ -1,5 +1,7 @@
 // Item types (inspirado en Argentum Online)
-export const ITEM_TYPES = {
+import { deriveItemDef, isRarityId } from './ItemRarity.js';
+
+export const BASE_ITEM_TYPES = {
     // Hechizos (libros y pergaminos)
     SPELLBOOK_MAGIC_ARROW: { 
         name: 'Libro: Flecha Mágica', 
@@ -643,3 +645,27 @@ export const ITEM_TYPES = {
         description: 'Diadema de plata élfica (+5 defensa, +10 mana máximo)'
     }
 };
+
+/**
+ * ITEM_TYPES[id] funciona también con los objetos con rareza (SWORD_IRON~R~str4.def2, ver
+ * ItemRarity.js): devuelve la definición del objeto base con nombre, rareza y propiedades.
+ * Object.keys sigue listando solo los objetos base.
+ */
+const derivedCache = new Map();
+function resolveItem(id) {
+    if (!isRarityId(id)) return undefined;
+    if (!derivedCache.has(id)) derivedCache.set(id, deriveItemDef(id, BASE_ITEM_TYPES));
+    return derivedCache.get(id);
+}
+export const ITEM_TYPES = new Proxy(BASE_ITEM_TYPES, {
+    get(target, prop, receiver) {
+        if (typeof prop === 'string' && !(prop in target)) {
+            const d = resolveItem(prop);
+            if (d) return d;
+        }
+        return Reflect.get(target, prop, receiver);
+    },
+    has(target, prop) {
+        return prop in target || (typeof prop === 'string' && !!resolveItem(prop));
+    }
+});

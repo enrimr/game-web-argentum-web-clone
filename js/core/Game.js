@@ -973,6 +973,14 @@ function setupMultiplayerListeners() {
             (def && addItemToInventory(it.itemId, it.amount) ? got : lost).push(label);
         }
         if (got.length) addChatMessage('system', `🎒 Botín de ${data.npcName || 'el monstruo'}: ${got.join(', ')}`);
+        // Objetos con rareza (los genera el servidor): aviso aparte para que se note
+        for (const it of data.items || []) {
+            const def = ITEM_TYPES[it.itemId];
+            if (def?.rarity && got.length) {
+                addChatMessage('system',
+                    `${def.rarity === 'legendary' ? '🌟' : '✨'} ¡${def.rarityName}! ${def.name}: ${def.affixLines.join(', ')}`);
+            }
+        }
         if (lost.length) addChatMessage('error', `🎒 No te cabe en el inventario: ${lost.join(', ')}`);
         updateUI();
     });
