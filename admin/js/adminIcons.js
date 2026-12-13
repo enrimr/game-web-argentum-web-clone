@@ -97,6 +97,7 @@ const UI = {
     priest: (s, c) => npcSprite('npc_healer', s, c),
     top: (s, c) => itemIcon('HELMET_GOLD', s, c),
     game: (s, c) => itemIcon('SWORD', s, c),
+    pvpEvent: (s, c) => itemIcon('SWORD_IRON', s, c),
 };
 
 export function uiIcon(name, size = 20, cls = '') {

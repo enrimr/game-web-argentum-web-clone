@@ -679,6 +679,19 @@ function setupMultiplayerListeners() {
         });
     });
 
+    // Evento «todos contra todos»: mientras dure se puede pelear en las ciudades del evento
+    socketClient.on('pvp_event', (data) => {
+        const wasActive = !!gameState.pvpEvent?.active;
+        gameState.pvpEvent = data && data.active ? data : null;
+        if (gameState.pvpEvent) {
+            const mins = Math.max(1, Math.round((data.endsAt - Date.now()) / 60000));
+            const where = data.maps ? data.maps.map(m => getStaticMap(m)?.name || m).join(', ') : 'todas las ciudades';
+            addChatMessage('system', `⚔️ ¡Evento todos contra todos! Se puede pelear en ${where} durante ${mins} min, sin ganar criminalidad.`);
+        } else if (wasActive) {
+            addChatMessage('system', '🛡️ Fin del evento todos contra todos: las ciudades vuelven a ser zona segura.');
+        }
+    });
+
     // Cuando observamos un combate entre otros jugadores
     socketClient.on('combat_action', (data) => {
         console.log('👁️ EVENTO combat_action recibido:', data);

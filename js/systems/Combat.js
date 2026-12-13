@@ -758,7 +758,31 @@ export function canAttackTarget(attacker, target, range) {
  * @param {string} targetSocketId - Socket ID of target player
  * @param {Object} targetPlayer - Target player object from connectedPlayers
  */
+/**
+ * ¿Hay un evento «todos contra todos» activo que cubra este mapa? (lo activa admin/moderador)
+ * gameState.pvpEvent llega del servidor con 'pvp_event' {active, maps, endsAt}
+ */
+export function pvpEventCoversMap(mapId, event = gameState.pvpEvent, now = Date.now()) {
+    if (!event || !event.active || !(event.endsAt > now)) return false;
+    return !event.maps || event.maps.includes(mapId);
+}
+
+/** Las ciudades son zona segura: no se pega a jugadores salvo durante el evento */
+export function canAttackPlayersHere(mapId = gameState.currentMap) {
+    if (!getStaticMap(mapId)?.safeZone) return true;
+    return pvpEventCoversMap(mapId);
+}
+
 export function attackPlayer(targetSocketId, targetPlayer) {
+    if (!canAttackPlayersHere()) {
+        // Evitar repetir el aviso en cada tick del ataque automático
+        const now = Date.now();
+        if (!gameState._safeZoneWarnAt || now - gameState._safeZoneWarnAt > 3000) {
+            gameState._safeZoneWarnAt = now;
+            addChatMessage('system', '🛡️ Estás en una ciudad: aquí no se puede atacar a otros jugadores');
+        }
+        return;
+    }
     // Import socketClient
     import('../api/SocketClient.js').then(({ default: socketClient }) => {
         // Determine weapon type and range

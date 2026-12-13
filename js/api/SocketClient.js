@@ -153,6 +153,9 @@ class SocketClient {
             this.emit('player_attack_result', data);
         });
 
+        // Evento «todos contra todos» en las ciudades (activado/terminado por admin o moderador)
+        this.socket.on('pvp_event', (data) => this.emit('pvp_event', data));
+
         // Evento: Acción de combate visible (para espectadores)
         this.socket.on('combat_action', (data) => {
             console.log('👁️ Acción de combate observada:', data);
