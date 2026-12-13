@@ -513,6 +513,7 @@ const BY_SPRITE = {
 
 /** [forma, paleta] de un tipo de objeto, o null si no tiene icono cozy */
 export function resolveItemIcon(itemType) {
+    itemType = String(itemType ?? '').split('~')[0]; // objetos con rareza: icono del objeto base
     if (ITEM_ICONS[itemType]) return ITEM_ICONS[itemType];
     const alias = BY_SPRITE[ITEM_TYPES[itemType]?.sprite];
     return alias ? ITEM_ICONS[alias] : null;
