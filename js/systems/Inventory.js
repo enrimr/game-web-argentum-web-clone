@@ -12,7 +12,7 @@ import { isVessel, getVesselBonus, boardVessel, leaveVessel } from './Boat.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { addSpellToPlayer, castSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
-import { SMELTED_ITEMS, requestGroundDrop } from './GroundSmelted.js';
+import { requestGroundDrop } from './GroundSmelted.js';
 
 const { MAX_INVENTORY_SLOTS } = CONFIG;
 
@@ -272,8 +272,8 @@ export function dropItem(slotIndex, quantity = null) {
     quantity = Math.min(quantity, item.quantity);
     if (quantity <= 0) return false;
 
-    // Lingotes en el modo online: los tira el servidor para poder devolverlos al recogerlos
-    if (SMELTED_ITEMS.includes(item.type) && requestGroundDrop(item.type, quantity)) return true;
+    // Modo online: lo tira el servidor para poder devolverlo al recogerlo (no acepta objetos sin origen)
+    if (requestGroundDrop(item.type, quantity)) return true;
 
     // Create object on ground at player position
     gameState.objects.push({
