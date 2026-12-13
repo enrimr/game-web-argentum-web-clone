@@ -207,7 +207,7 @@ class SocketClient {
 
         // Grupos, comercio entre jugadores y banco (ui/Social.js)
         ['party_invite', 'party_update', 'party_message', 'trade_request', 'trade_pending', 'trade_error',
-            'trade_state', 'trade_closed', 'bank_state', 'bank_error', 'inventory_sync'
+            'trade_state', 'trade_closed', 'bank_state', 'bank_error', 'inventory_sync', 'spells_sync'
         ].forEach(ev => this.socket.on(ev, (data) => this.emit(ev, data)));
 
         // Evento: Recompensa de NPC recibida

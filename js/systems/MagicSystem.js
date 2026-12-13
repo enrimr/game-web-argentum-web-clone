@@ -57,6 +57,20 @@ export function addSpellToPlayer(spellKey) {
 }
 
 /**
+ * Online: el servidor manda la lista real de hechizos aprendidos (los que el cliente añada sin
+ * gastar su libro se descartan). Se conservan los iniciales, que tiene todo personaje.
+ * @param {Array} serverSpells [{spellId, slot}]
+ */
+export function setPlayerSpellsFromServer(serverSpells) {
+    const keep = new Set(['MAGIC_ARROW', 'HEAL_WOUNDS', 'ANTIDOTE']);
+    (Array.isArray(serverSpells) ? serverSpells : []).forEach(s => keep.add(String(s?.spellId ?? s)));
+    for (let i = playerSpells.length - 1; i >= 0; i--) {
+        if (!keep.has(playerSpells[i].key)) playerSpells.splice(i, 1);
+    }
+    keep.forEach(key => addSpellToPlayer(key));
+}
+
+/**
  * Lanzar un hechizo
  * @param {string} spellKey - Clave del hechizo en el objeto SPELLS
  * @param {Object} target - Objetivo del hechizo (personaje, enemigo, coordenadas, etc.)
