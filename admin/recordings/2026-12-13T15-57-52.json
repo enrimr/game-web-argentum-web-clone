@@ -1,0 +1,247 @@
+{
+  "id": "2026-12-13T15-57-52",
+  "date": "2026-12-13T16:02:59.193Z",
+  "seconds": 120,
+  "players": 10,
+  "title": "Partida online con 10 jugadores",
+  "description": "10 jugadores en newbie_city: 2 en navegador (grabados) y 8 clientes Socket.IO. Fase 1 en ciudad segura (charla y caza); a los 42 s un admin abre el evento «todos contra todos».",
+  "roster": [
+    {
+      "name": "Aitana12c0",
+      "class": "guerrero",
+      "kind": "navegador (grabado)"
+    },
+    {
+      "name": "Bruno12c1",
+      "class": "mago",
+      "kind": "navegador (grabado)"
+    },
+    {
+      "name": "Carmela12c2",
+      "class": "arquero",
+      "kind": "socket"
+    },
+    {
+      "name": "Dario12c3",
+      "class": "clerigo",
+      "kind": "socket"
+    },
+    {
+      "name": "Elba12c4",
+      "class": "asesino",
+      "kind": "socket"
+    },
+    {
+      "name": "Fermin12c5",
+      "class": "paladin",
+      "kind": "socket"
+    },
+    {
+      "name": "Gara12c6",
+      "class": "bardo",
+      "kind": "socket"
+    },
+    {
+      "name": "Hector12c7",
+      "class": "ladron",
+      "kind": "socket"
+    },
+    {
+      "name": "Iratxe12c8",
+      "class": "cazador",
+      "kind": "socket"
+    },
+    {
+      "name": "Jonay12c9",
+      "class": "druida",
+      "kind": "socket"
+    }
+  ],
+  "videos": [
+    {
+      "file": "2026-12-13T15-57-52-Aitana12c0.webm",
+      "player": "Aitana12c0",
+      "finalHp": "120/120",
+      "consoleErrors": [],
+      "bytes": 69814142
+    },
+    {
+      "file": "2026-12-13T15-57-52-Bruno12c1.webm",
+      "player": "Bruno12c1",
+      "finalHp": "80/80",
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Error en petición API: Error: Este personaje ya está conectado\n    at ApiClient.request (http://localhost:8080/js/api/ApiClient.js:38:23)\n    at async ApiClient.selectCharacter (http://localhost:8080/js/api/ApiClient.js:180:26)\n    at async LoginScreen.playWithCharacter (http://localhost:8080/js/ui/LoginScreen.js:1439:30)",
+        "Error al seleccionar personaje: Error: Este personaje ya está conectado\n    at ApiClient.request (http://localhost:8080/js/api/ApiClient.js:38:23)\n    at async ApiClient.selectCharacter (http://localhost:8080/js/api/ApiClient.js:180:26)\n    at async LoginScreen.playWithCharacter (http://localhost:8080/js/ui/LoginScreen.js:1439:30)"
+      ],
+      "bytes": 88742955
+    }
+  ],
+  "stats": {
+    "joined": 10,
+    "rejected": 0,
+    "chatReceived": 496,
+    "chatSent": 11,
+    "hits": 88,
+    "npcHits": 0,
+    "deaths": 5,
+    "attacks": 12,
+    "attackRejections": {
+      "No puedes atacar a un fantasma": 59,
+      "Demasiado rápido": 62,
+      "No puedes atacar estando muerto": 19,
+      "Objetivo fuera de rango": 1
+    },
+    "errors": []
+  },
+  "health": [
+    {
+      "t": 61,
+      "onlinePlayers": 5
+    },
+    {
+      "t": 68,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 75.9,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 85,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 93.9,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 101.3,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 116.4,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 125.2,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 137.1,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 146.3,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 155.8,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 164.7,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 173.8,
+      "onlinePlayers": 11
+    },
+    {
+      "t": 183.3,
+      "onlinePlayers": 11
+    }
+  ],
+  "timeline": [
+    {
+      "t": 2.8,
+      "who": "sim",
+      "msg": "10 cuentas creadas"
+    },
+    {
+      "t": 17,
+      "who": "Aitana12c0",
+      "msg": "entra en el juego (navegador)"
+    },
+    {
+      "t": 51.3,
+      "who": "Bruno12c1",
+      "msg": "entra en el juego (navegador)"
+    },
+    {
+      "t": 60.4,
+      "who": "Elba12c4",
+      "msg": "entra en newbie_city (27,14)"
+    },
+    {
+      "t": 60.5,
+      "who": "Fermin12c5",
+      "msg": "entra en newbie_city (24,17)"
+    },
+    {
+      "t": 60.9,
+      "who": "Dario12c3",
+      "msg": "entra en newbie_city (24,18)"
+    },
+    {
+      "t": 61.8,
+      "who": "Iratxe12c8",
+      "msg": "entra en newbie_city (25,17)"
+    },
+    {
+      "t": 61.9,
+      "who": "Carmela12c2",
+      "msg": "entra en newbie_city (27,18)"
+    },
+    {
+      "t": 61.9,
+      "who": "Jonay12c9",
+      "msg": "entra en newbie_city (23,14)"
+    },
+    {
+      "t": 62,
+      "who": "Gara12c6",
+      "msg": "entra en newbie_city (28,18)"
+    },
+    {
+      "t": 62,
+      "who": "Hector12c7",
+      "msg": "entra en newbie_city (28,17)"
+    },
+    {
+      "t": 108.4,
+      "who": "admin",
+      "msg": "abre el evento «todos contra todos»"
+    },
+    {
+      "t": 151.2,
+      "who": "Elba12c4",
+      "msg": "muere a manos de Fermin12c5"
+    },
+    {
+      "t": 153.3,
+      "who": "Gara12c6",
+      "msg": "muere a manos de Hector12c7"
+    },
+    {
+      "t": 160.2,
+      "who": "Iratxe12c8",
+      "msg": "muere a manos de Dario12c3"
+    },
+    {
+      "t": 166.7,
+      "who": "Carmela12c2",
+      "msg": "muere a manos de Gara12c6"
+    },
+    {
+      "t": 170.9,
+      "who": "Fermin12c5",
+      "msg": "muere a manos de Carmela12c2"
+    },
+    {
+      "t": 194.6,
+      "who": "admin",
+      "msg": "cierra el evento"
+    }
+  ]
+}

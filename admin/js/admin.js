@@ -7,6 +7,7 @@ import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
 import { SPELLS } from '../../js/systems/SpellTypes.js';
 import { initBotsAdmin, loadBots } from './adminBots.js';
 import { initPvpEventAdmin, loadPvpEvent } from './adminPvpEvent.js';
+import { loadRecordings } from './adminRecordings.js';
 import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIcons, RACE_KEYS } from './adminIcons.js';
 
 // Configuración
@@ -208,6 +209,7 @@ function navigateToSection(section) {
         npcs: 'NPCs Activos',
         bots: 'Bots del Multijugador',
         pvpEvent: 'Evento Todos contra Todos',
+        recordings: 'Grabaciones de partidas',
         maintenance: 'Mantenimiento del Servidor',
     };
     document.getElementById('sectionTitle').innerHTML = `${uiIcon(section, 24)} ${titles[section]}`;
@@ -235,6 +237,9 @@ function navigateToSection(section) {
             break;
         case 'pvpEvent':
             loadPvpEvent();
+            break;
+        case 'recordings':
+            loadRecordings();
             break;
         case 'maintenance':
             loadMaintenanceStats();

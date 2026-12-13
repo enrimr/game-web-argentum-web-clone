@@ -1,0 +1,23 @@
+{
+  "recordings": [
+    {
+      "id": "2026-12-13T15-57-52",
+      "date": "2026-12-13T16:02:59.193Z",
+      "title": "Partida online con 10 jugadores",
+      "description": "10 jugadores en newbie_city: 2 en navegador (grabados) y 8 clientes Socket.IO. Fase 1 en ciudad segura (charla y caza); a los 42 s un admin abre el evento «todos contra todos».",
+      "players": 10,
+      "seconds": 120,
+      "report": "2026-12-13T15-57-52.json",
+      "videos": [
+        {
+          "file": "2026-12-13T15-57-52-Aitana12c0.webm",
+          "player": "Aitana12c0"
+        },
+        {
+          "file": "2026-12-13T15-57-52-Bruno12c1.webm",
+          "player": "Bruno12c1"
+        }
+      ]
+    }
+  ]
+}

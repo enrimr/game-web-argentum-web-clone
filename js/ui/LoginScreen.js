@@ -1439,6 +1439,10 @@ export class LoginScreen {
             const response = await apiClient.selectCharacter(character.id);
             
             if (response.success) {
+                // El servidor acaba de responder: está online aunque el último /health tardara o fallara
+                // (si no, startOnlineGame se cancela con el socket ya unido y el jugador queda atascado aquí)
+                this.isServerOnline = true;
+
                 // Conectar WebSocket con el token actual
                 socketClient.connect(apiClient.getToken());
                 

@@ -1359,3 +1359,19 @@ html { -webkit-text-size-adjust: 100%; }
 .pvp-cities { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
 .pvp-city { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-weight: 400; cursor: pointer; }
 .bot-form .pvp-city input { width: auto; }
+
+/* Grabaciones de partidas */
+.rec-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 16px; }
+.rec-card h3 { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.rec-card h3 small { color: #718096; font-weight: normal; font-size: .85em; }
+.rec-videos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.rec-video { margin: 0; }
+.rec-video video { width: 100%; border-radius: 8px; background: #000; aspect-ratio: 16 / 9; }
+.rec-video figcaption { color: #4a5568; font-size: .9em; margin-top: 4px; }
+.rec-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 12px 0; }
+.rec-stats div { background: #edf2f7; border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.rec-stats dt { color: #718096; font-size: .8em; }
+.rec-stats dd { margin: 2px 0 0; color: #2d3748; font-weight: 600; overflow-wrap: anywhere; }
+.rec-roster { color: #4a5568; font-size: .9em; line-height: 1.6; }
+.rec-timeline ul { margin: 8px 0 0; padding-left: 18px; font-size: .9em; color: #2d3748; max-height: 240px; overflow: auto; }
+.rec-stats div:last-child { grid-column: 1 / -1; }
