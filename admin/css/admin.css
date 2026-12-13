@@ -133,7 +133,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 .sidebar-nav {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(8, 1fr);
 }
 
 .nav-item {
@@ -1350,3 +1350,12 @@ html { -webkit-text-size-adjust: 100%; }
 .bot-form-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .bot-form .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .bot-form .muted, .bot-card .muted { color: #a0aec0; }
+
+/* Evento todos contra todos */
+.pvp-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); max-width: 640px; }
+.pvp-help { color: #4a5568; margin: 0 0 12px; line-height: 1.5; }
+.pvp-status { padding: 10px 12px; border-radius: 8px; background: #edf2f7; color: #2d3748; margin-bottom: 10px; line-height: 1.5; }
+.pvp-status.on { background: #fff5f5; color: #9b2c2c; border: 1px solid #feb2b2; }
+.pvp-cities { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.pvp-city { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-weight: 400; cursor: pointer; }
+.bot-form .pvp-city input { width: auto; }

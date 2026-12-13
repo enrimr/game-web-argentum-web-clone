@@ -6,6 +6,7 @@
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
 import { SPELLS } from '../../js/systems/SpellTypes.js';
 import { initBotsAdmin, loadBots } from './adminBots.js';
+import { initPvpEventAdmin, loadPvpEvent } from './adminPvpEvent.js';
 import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIcons, RACE_KEYS } from './adminIcons.js';
 
 // Configuración
@@ -35,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 function initAdminDashboard() {
     initBotsAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification, showModal });
+    initPvpEventAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification });
     // Verificar si ya hay sesión activa
     const token = localStorage.getItem('authToken');
     if (token) {
@@ -205,6 +207,7 @@ function navigateToSection(section) {
         online: 'Jugadores Online',
         npcs: 'NPCs Activos',
         bots: 'Bots del Multijugador',
+        pvpEvent: 'Evento Todos contra Todos',
         maintenance: 'Mantenimiento del Servidor',
     };
     document.getElementById('sectionTitle').innerHTML = `${uiIcon(section, 24)} ${titles[section]}`;
@@ -229,6 +232,9 @@ function navigateToSection(section) {
             break;
         case 'bots':
             loadBots();
+            break;
+        case 'pvpEvent':
+            loadPvpEvent();
             break;
         case 'maintenance':
             loadMaintenanceStats();
