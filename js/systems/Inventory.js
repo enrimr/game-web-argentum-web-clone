@@ -13,6 +13,7 @@ import { addChatMessage, updateUI } from '../ui/UI.js';
 import { addSpellToPlayer, castSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
 import { requestGroundDrop } from './GroundSmelted.js';
+import { inventoryToServer, equipmentToServer } from './CharacterFormat.js';
 
 const { MAX_INVENTORY_SLOTS } = CONFIG;
 
@@ -241,6 +242,13 @@ export function equipItem(slotIndex) {
             addChatMessage('system', `⚔️ Has equipado: ${itemDef.name}`);
         }
         gameState.player.equipped[equipSlot] = item.type;
+    }
+
+    // Online: el servidor decide si el ataque es a distancia según el arma que tiene guardada;
+    // se la mandamos ya (sin esperar al guardado de cada 5 s) para que el arco valga al instante
+    if (equipSlot === 'weapon' && gameState.isOnline) {
+        const inv = inventoryToServer(gameState.player.inventory), eq = equipmentToServer(gameState.player.equipped);
+        import('../api/SocketClient.js').then(({ default: socketClient }) => socketClient.updateStats(null, inv, eq));
     }
 
     // Update UI after equipping/unequipping
