@@ -1,4 +1,4 @@
-# 🏗️ Arquitectura del Motor de Juego - Argentum Demo
+# 🏗️ Arquitectura del Motor de Juego - Calima Online
 
 ## 📋 Índice
 1. [Visión General](#visión-general)
@@ -24,7 +24,7 @@ El motor del juego está organizado en una arquitectura modular basada en compon
 ## 📁 Estructura de Archivos
 
 ```
-argentum-demo/
+calima-online/
 ├── index.html              # Punto de entrada HTML
 ├── styles.css              # Estilos globales
 ├── README.md              # Documentación del proyecto

@@ -1,7 +1,7 @@
 /**
  * NPCTypes.js
  * Definiciones de NPCs y sus tipos
- * Inspirado en NPCs.dat de Argentum Online
+ * Catálogo de tipos de NPC
  */
 
 // Tipos de NPCs

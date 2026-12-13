@@ -2,7 +2,7 @@
 
 ## Introducción
 
-Este documento detalla la implementación técnica del nuevo sistema de mapas de las Islas Canarias en el proyecto Argentum Demo. Esta expansión representa una mejora significativa en la arquitectura del juego, introduciendo nuevas regiones, mecánicas y optimizaciones en el sistema de carga de mapas.
+Este documento detalla la implementación técnica del nuevo sistema de mapas de las Islas Canarias en el proyecto Calima Online. Esta expansión representa una mejora significativa en la arquitectura del juego, introduciendo nuevas regiones, mecánicas y optimizaciones en el sistema de carga de mapas.
 
 ## Arquitectura del Sistema
 

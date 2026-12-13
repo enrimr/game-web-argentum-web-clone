@@ -1,6 +1,6 @@
-# Documentación Técnica - Argentum Demo
+# Documentación Técnica - Calima Online
 
-Este directorio contiene la documentación técnica del proyecto Argentum Demo, un juego 2D inspirado en Argentum Online desarrollado con HTML5 Canvas y JavaScript.
+Este directorio contiene la documentación técnica del proyecto Calima Online, un juego 2D desarrollado con HTML5 Canvas y JavaScript.
 
 ## Índice de Documentación
 

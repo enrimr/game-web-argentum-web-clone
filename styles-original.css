@@ -240,7 +240,7 @@ body {
     font-size: 14px;
 }
 
-/* Item quantity display (AO style) */
+/* Item quantity display */
 .item-quantity {
     position: absolute;
     bottom: 2px;

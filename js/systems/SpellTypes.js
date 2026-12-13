@@ -1,7 +1,7 @@
 /**
  * SpellTypes.js
  * Sistema de hechizos y magias
- * Basado en el sistema de hechizos de Argentum Online
+ * Sistema de hechizos
  */
 
 // Tipos de hechizos

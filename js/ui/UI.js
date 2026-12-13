@@ -219,7 +219,7 @@ function updateMobileHUD() {
 }
 
 /**
- * Update inventory UI (AO style) - Show total quantity per item type
+ * Update inventory UI - Show total quantity per item type
  */
 function updateInventory() {
     // Update slots per page based on current screen size

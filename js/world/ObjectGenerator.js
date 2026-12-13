@@ -25,7 +25,7 @@ export function generateObjects(mapType) {
 
     if (mapType === 'field') {
         // Field map - outdoor exploration
-        // Add chests (AO style)
+        // Add chests
         for (let i = 0; i < 15; i++) {
             let x, y;
             do {

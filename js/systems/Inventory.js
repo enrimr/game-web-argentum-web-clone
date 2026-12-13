@@ -1,6 +1,6 @@
 /**
  * Inventory.js
- * Sistema de gestión de inventario (estilo Argentum Online)
+ * Sistema de gestión de inventario
  */
 
 import { CONFIG } from '../config.js';
@@ -59,7 +59,7 @@ export function addItemToInventory(itemType, quantity = 1) {
 }
 
 /**
- * Use or equip item (AO style)
+ * Use or equip item
  * @param {number} slotIndex - Index of the item in inventory
  */
 export function toggleEquipItem(slotIndex) {
@@ -83,7 +83,7 @@ export function toggleEquipItem(slotIndex) {
         return;
     }
 
-    // Herramientas de construcción (serrucho): abren la lista de lo que se puede construir (estilo AO)
+    // Herramientas de construcción (serrucho): abren la lista de lo que se puede construir
     if (itemDef.use === 'carpentry') {
         Promise.all([
             import('../ui/CarpentryMenu.js'), import('./Skills.js'), import('./WorkState.js'), import('../api/SocketClient.js')

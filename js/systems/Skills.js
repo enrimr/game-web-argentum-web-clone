@@ -1,13 +1,13 @@
 /**
  * Skills.js
  * Sistema de habilidades y profesiones
- * Inspirado en el sistema de skills de Argentum Online
+ * Sistema de skills
  */
 
 import { getSkillModifier } from './Classes.js';
 import { addExp } from './Experience.js';
 
-// Definición de habilidades (como en AO)
+// Definición de habilidades
 export const SKILLS = {
     // Habilidades de combate
     COMBAT: {
@@ -223,7 +223,7 @@ export const SKILLS = {
     }
 };
 
-// Profesiones (trabajos) como en AO
+// Profesiones (trabajos)
 export const PROFESSIONS = {
     MINER: {
         id: 'minero',
@@ -433,7 +433,7 @@ export function getPlayerProfessions(player) {
 
 /**
  * Calcula la experiencia necesaria para el siguiente nivel de skill
- * Fórmula similar a AO - progresión exponencial
+ * Fórmula clásica - progresión exponencial
  */
 export function calculateSkillExpRequired(currentLevel) {
     // Formula exponencial: cada nivel requiere más exp
@@ -442,12 +442,12 @@ export function calculateSkillExpRequired(currentLevel) {
 
 /**
  * Calcula la probabilidad de éxito basada en el nivel de skill
- * Usa la fórmula cuadrática de Argentum Online
+ * Usa la fórmula cuadrática
  * @param {number} skillLevel - Nivel actual de la skill (1-100)
  * @returns {number} Probabilidad de éxito (menor número = más fácil)
  */
 export function calculateSuccessChance(skillLevel) {
-    // Formula cuadrática de AO: -0.00125*x^2 - 0.3*x + 49
+    // Fórmula cuadrática: -0.00125*x^2 - 0.3*x + 49
     // Skill 1: ~48 (difícil, 1/48 = 2% chance)
     // Skill 50: ~19 (medio, 1/19 = 5% chance)
     // Skill 100: ~5 (fácil, 1/5 = 20% chance)
@@ -486,7 +486,7 @@ export function gainSkillExperience(player, skillName, success, baseExpOverride 
         player.skills[skillName] = Math.min(100, currentLevel + 1);
         player.skillExp[skillName] = 0; // Resetear experiencia de skill
         
-        // Ganar experiencia de personaje (como en Argentum Online)
+        // Ganar experiencia de personaje
         const EXP_POR_SKILL = 50;
         addExp(EXP_POR_SKILL);
         

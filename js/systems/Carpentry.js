@@ -1,5 +1,5 @@
 /**
- * Carpintería estilo Argentum Online: al usar el serrucho se abre una lista con los objetos
+ * Carpintería: al usar el serrucho se abre una lista con los objetos
  * que tu nivel de Carpintería permite construir. Cada objeto gasta madera, entrena la skill
  * y se añade al inventario. La barca sigue su propio flujo (js/systems/Boat.js).
  */
@@ -37,7 +37,7 @@ export function countItem(type, inventory = gameState.player?.inventory) {
     return (inventory || []).reduce((n, it) => n + (it?.type === type ? Number(it.quantity) || 0 : 0), 0);
 }
 
-/** Recetas que el nivel actual permite construir (como en AO, las demás no se listan) */
+/** Recetas que el nivel actual permite construir (las demás no se listan) */
 export function getAvailableRecipes(player = gameState.player) {
     const lvl = getCarpentryLevel(player);
     return CARPENTRY_RECIPES.filter(r => r.level <= lvl && !(isVessel(r.item) && ownsVessel(r.item, player)));

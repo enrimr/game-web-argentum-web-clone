@@ -1,6 +1,6 @@
 /**
  * MapEditor.js
- * Visual Map Editor - Creator for Argentum Online
+ * Visual Map Editor - Creator for Calima Online
  * Allows viewing, editing, and creating maps with multiple layers
  */
 
@@ -297,7 +297,7 @@ function createMapEditorUI() {
     `;
 
     const title = document.createElement('h2');
-    title.textContent = '🗺️ Editor de Mapas - Argentum Online';
+    title.textContent = '🗺️ Editor de Mapas - Calima Online';
     title.style.margin = '0';
 
     const controls = document.createElement('div');

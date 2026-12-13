@@ -1,7 +1,7 @@
 /**
  * Character.js
  * Base class for all characters (Player, Enemy, NPC)
- * Similar to AO's character structure
+ * Character structure
  */
 
 export class Character {

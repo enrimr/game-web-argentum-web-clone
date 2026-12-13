@@ -1,8 +1,8 @@
-# Estado Actual del Proyecto Argentum Demo
+# Estado Actual del Proyecto Calima Online
 
 ## Descripción General
 
-Argentum Demo es un juego web 2D inspirado en Argentum Online, desarrollado utilizando tecnologías web modernas (JavaScript, HTML5 Canvas, CSS3). El juego se encuentra en fase de desarrollo y actualmente implementa varios sistemas fundamentales de un MMORPG 2D, incluyendo navegación por mapas, combate básico, interacción con NPCs, inventario y más.
+Calima Online es un juego web 2D, desarrollado utilizando tecnologías web modernas (JavaScript, HTML5 Canvas, CSS3). El juego se encuentra en fase de desarrollo y actualmente implementa varios sistemas fundamentales de un MMORPG 2D, incluyendo navegación por mapas, combate básico, interacción con NPCs, inventario y más.
 
 ## Arquitectura del Sistema
 
@@ -121,4 +121,4 @@ El desarrollo continuará en las siguientes áreas:
 
 ## Créditos
 
-Este proyecto es una reimplementación educativa inspirada en Argentum Online, con fines de aprendizaje y experimentación con tecnologías web modernas.
+Este proyecto es una reimplementación educativa, con fines de aprendizaje y experimentación con tecnologías web modernas.

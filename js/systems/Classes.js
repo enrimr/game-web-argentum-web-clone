@@ -1,7 +1,7 @@
 /**
  * Classes.js
  * Sistema de clases de personajes
- * Basado en Argentum Online y RPGs clásicos
+ * Basado en RPGs clásicos
  */
 
 /**

@@ -373,7 +373,7 @@ function handleInteractions() {
                 gameState.objects.splice(i, 1);
                 interacted = true;
             } else if (obj.type === 'item') {
-                // Pick up item (AO style)
+                // Pick up item
                 const success = addItemToInventory(obj.itemType, obj.quantity);
                 if (success) {
                     const itemName = ITEM_TYPES[obj.itemType].name;
