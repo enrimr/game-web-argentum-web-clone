@@ -15,6 +15,7 @@ import {
 import socketClient from '../api/SocketClient.js';
 import { inventoryToServer, inventoryFromServer } from '../systems/CharacterFormat.js';
 import { addChatMessage, updateUI } from './UI.js';
+import { addExp } from '../systems/Experience.js';
 
 let overlay = null;
 let current = null;
@@ -83,7 +84,7 @@ function refreshAfterSmith() {
 }
 
 function onSmithCrafted(data) {
-    applySmithCrafted(data, { gainSkill: gainSkillExperience, inventoryFromServer, notify });
+    applySmithCrafted(data, { gainSkill: gainSkillExperience, inventoryFromServer, notify, addExp });
     refreshAfterSmith();
 }
 

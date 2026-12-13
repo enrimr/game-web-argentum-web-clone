@@ -130,7 +130,7 @@ assert.ok(gameState.player.skillExp.BLACKSMITHING > 0 || gameState.player.skills
     assert.strictEqual(sent[0][0], 'smith_craft');
     assert.strictEqual(sent[0][1].recipe, 'IRON_INGOT');
     assert.strictEqual(sent[0][1].qty, 5);
-    assert.ok(sent[0][1].skill >= 10);
+    assert.strictEqual(sent[0][1].skill, undefined, 'el nivel de Herrería no lo manda el cliente');
     assert.strictEqual(sent[0][1].inventory[0].itemId, 'IRON_ORE');
     assert.strictEqual(JSON.stringify(gameState.player.inventory), before, 'no se gasta nada hasta la respuesta');
     // Lejos del herrero ni se pide
@@ -145,6 +145,14 @@ assert.ok(gameState.player.skillExp.BLACKSMITHING > 0 || gameState.player.skills
     assert.notStrictEqual(JSON.stringify(gameState.player.skillExp), exp0, 'Herrería entrena con lo que hizo el servidor');
     assert.ok(msgs.at(-1).includes('Lingote') || msgs.some(m => m.includes('2 ×')));
     assert.ok(pc.smithFailMessage({ reason: 'no_forge', recipe: 'SWORD' }).includes('herrería'));
+    // Servidor nuevo: el nivel y la exp de Herrería son los suyos
+    let charExp = 0;
+    pc.applySmithCrafted({ recipe: 'IRON_INGOT', made: 1, skill: 15, skillExp: 12, levelsGained: 2, inventory: [{ slot: 1, itemId: 'IRON_INGOT', quantity: 3 }] },
+        { gainSkill: () => assert.fail('no sube en local'), inventoryFromServer, notify: m => msgs.push(m), addExp: n => { charExp += n; } });
+    assert.strictEqual(gameState.player.skills.BLACKSMITHING, 15);
+    assert.strictEqual(gameState.player.skillExp.BLACKSMITHING, 12);
+    assert.strictEqual(charExp, 100);
+    assert.ok(msgs.at(-1).includes('nivel 15'));
 }
 gameState.player.inventory = [{ type: 'PELT', quantity: 4 }];
 gameState.player.skills.TAILORING = 1;
