@@ -10,6 +10,7 @@ import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { gainSkillExperience } from '../systems/Skills.js';
 import { tradingExp } from '../systems/ProfessionCrafting.js';
 import { getItemIconURL } from '../graphics/sprites/CozyItems.js';
+import { onlineSocket, requestServer, serverFailMessage } from '../systems/ServerEconomy.js';
 
 function itemIconHTML(type, def) {
     const url = getItemIconURL(type);
@@ -377,6 +378,28 @@ function executeTrade() {
             return;
         }
         
+        const socket = onlineSocket();
+        if (socket) {
+            // Online compra el servidor: mercader a su lado, precio y oro del servidor
+            const merchant = currentMerchant;
+            requestServer(socket, 'shop_buy', 'shop_bought', { itemId: itemType, qty: quantity }).then(({ ok, data }) => {
+                if (ok) {
+                    merchantItem.quantity = Math.max(0, merchantItem.quantity - quantity);
+                    if (merchantItem.quantity <= 0) merchant.inventory = merchant.inventory.filter(i => i !== merchantItem);
+                    trainTrading(Number(data.cost) || totalCost);
+                    addChatMessage('system', `✅ Has comprado ${quantity}x ${itemDef.name} por ${Number(data.cost) || totalCost} oro.`);
+                } else {
+                    addChatMessage('error', serverFailMessage(data));
+                }
+                if (tradeContainer && currentMerchant === merchant) {
+                    tradeContainer.querySelector('.player-gold').textContent = gameState.player.gold;
+                    updateTradeItems();
+                }
+                updateUI();
+            });
+            return;
+        }
+
         // El jugador compra al NPC
         result = currentMerchant.sellItem(itemType, quantity, gameState.player);
         

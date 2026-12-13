@@ -13,6 +13,7 @@ import {
     craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
+import { onlineSocket, serverCraft } from '../systems/ServerEconomy.js';
 import { inventoryToServer, inventoryFromServer } from '../systems/CharacterFormat.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { addExp } from '../systems/Experience.js';
@@ -69,6 +70,16 @@ function craft(index) {
             smithListener = true;
         }
         requestSmithCraft(socket, index, qty, { notify, inventoryToServer });
+        return;
+    }
+    const online = onlineSocket();
+    const recipe = getProfessionRecipes(current)[index];
+    if (online && recipe) {
+        // Online lo fabrica el servidor (nivel y materiales de su inventario)
+        serverCraft(online, {
+            profession: current, recipe: recipe.result, qty, skill: PROFESSIONS[current].mainSkill, exp: recipe.expGained,
+            gainSkill: gainSkillExperience, notify, onDone: refreshAfterSmith
+        });
         return;
     }
     craftProfession(current, index, qty, { gainSkill: gainSkillExperience, addItem: addItemToInventory, notify });

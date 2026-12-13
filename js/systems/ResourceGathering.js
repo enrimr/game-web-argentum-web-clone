@@ -12,6 +12,7 @@ import { SKILLS, calculateSuccessChance, gainSkillExperience, calculateSkillExpR
 import { getSkillModifier } from './Classes.js';
 import { audioManager } from './AudioManager.js';
 import { startWork, stopWork, markWorkSuccess } from './WorkState.js';
+import { onlineSocket, requestServer, serverFailMessage } from './ServerEconomy.js';
 
 /**
  * Configuración de tipos de recursos recolectables
@@ -290,6 +291,12 @@ function performGatheringAttempt() {
         return;
     }
 
+    const socket = onlineSocket();
+    if (socket) {
+        serverGatheringAttempt(socket, resourceType, resourceObject);
+        return;
+    }
+
     // Calcular probabilidad de éxito usando fórmula de AO
     const successChance = calculateSuccessChance(skillLevel);
     const randomRoll = Math.floor(Math.random() * successChance) + 1;
@@ -345,6 +352,46 @@ function performGatheringAttempt() {
     // Actualizar UI
     import('../ui/UI.js').then(({ updateUI }) => {
         updateUI();
+    });
+}
+
+/**
+ * Intento online: el servidor comprueba herramienta, distancia y ritmo, tira los dados y da los recursos.
+ */
+function serverGatheringAttempt(socket, resourceType, resourceObject) {
+    if (gatheringState.pending) return;
+    gatheringState.pending = true;
+    const resourceKey = Object.keys(RESOURCE_TYPES).find(k => RESOURCE_TYPES[k] === resourceType);
+    requestServer(socket, 'gather_attempt', 'gathered', {
+        resourceType: resourceKey, x: resourceObject.x, y: resourceObject.y,
+        weapon: gameState.player.equipped?.weapon || null
+    }).then(({ ok, data }) => {
+        gatheringState.pending = false;
+        if (!gatheringState.isGathering || gatheringState.targetObject !== resourceObject) return;
+        if (!ok) {
+            if (data.reason === 'too_fast') return;
+            if (data.reason === 'depleted') { resourceObject.remainingResources = 0; return; }
+            addChatMessage('system', serverFailMessage(data));
+            cancelGathering();
+            return;
+        }
+        if (Number.isFinite(Number(data.total))) resourceObject.totalResources = Number(data.total);
+        if (Number.isFinite(Number(data.remaining))) resourceObject.remainingResources = Number(data.remaining);
+        if (data.succeeded) {
+            playGatheringSound(resourceType);
+            for (const it of data.items || []) {
+                addChatMessage('system', `✅ ¡Obtuviste ${it.amount}x ${ITEM_TYPES[it.itemId]?.name || it.itemId}!`);
+            }
+            markWorkSuccess();
+            const total = resourceObject.totalResources || resourceType.minTotalResources;
+            addChatMessage('system', `📊 Recurso restante: ${resourceObject.remainingResources}/${total} (${Math.floor(resourceObject.remainingResources / total * 100)}%)`);
+        } else {
+            addChatMessage('system', `❌ No has conseguido extraer nada del ${resourceType.name}.`);
+        }
+        if (gainSkillExperience(gameState.player, resourceType.requiredSkill, !!data.succeeded)) {
+            addChatMessage('system', `⭐ ¡Tu habilidad de ${SKILLS[resourceType.requiredSkill].name} ha mejorado a nivel ${gameState.player.skills[resourceType.requiredSkill]}!`);
+        }
+        import('../ui/UI.js').then(({ updateUI }) => updateUI());
     });
 }
 
