@@ -10,7 +10,7 @@ import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { countItem } from '../systems/Carpentry.js';
 import {
     getProfessionRecipes, professionLevel, maxCraftableRecipe, recipeMaterialsText, itemName,
-    craftProfession, findTameTarget, tameAttemptExp, petCombatTamingExp
+    craftProfession, needsForge, findNearbyForge, NO_FORGE_MSG, findTameTarget, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
 import { addChatMessage, updateUI } from './UI.js';
@@ -40,6 +40,7 @@ function ensureOverlay() {
             <label class="carpentry-qty">Cantidad
                 <input type="number" min="1" max="999" value="1" inputmode="numeric">
             </label>
+            <p class="carpentry-forge" role="status" hidden></p>
             <ul class="carpentry-list"></ul>
             <p class="carpentry-next"></p>
             <div class="item-info-actions">
@@ -71,6 +72,10 @@ function render() {
     overlay.querySelector('.carpentry-level').textContent = `${skillName} ${lvl}`;
     const list = overlay.querySelector('.carpentry-list');
     list.textContent = '';
+    const noForge = needsForge(current) && !findNearbyForge(p);
+    const forgeMsg = overlay.querySelector('.carpentry-forge');
+    forgeMsg.hidden = !noForge;
+    forgeMsg.textContent = noForge ? NO_FORGE_MSG : '';
     const recipes = getProfessionRecipes(current);
     recipes.forEach((recipe, i) => {
         const li = el('li', 'carpentry-item');
@@ -89,7 +94,7 @@ function render() {
         const btn = el('button', 'carpentry-build', 'Hacer');
         btn.type = 'button';
         btn.dataset.index = String(i);
-        btn.disabled = low || maxCraftableRecipe(recipe) < 1;
+        btn.disabled = noForge || low || maxCraftableRecipe(recipe) < 1;
         li.appendChild(btn);
         list.appendChild(li);
     });

@@ -6,6 +6,7 @@ import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { PROFESSIONS, SKILLS, SERVER_SKILL_KEYS } from './Skills.js';
 import { countItem } from './Carpentry.js';
+import { NPC_TYPE } from '../entities/NPCTypes.js';
 
 /** Profesiones que se practican fabricando desde el panel de habilidades */
 export const CRAFT_PROFESSIONS = ['BLACKSMITH', 'TAILOR', 'COOK', 'ALCHEMIST'];
@@ -18,6 +19,30 @@ export function professionLevel(profKey, player = gameState.player) {
     const sk = player?.skills || {};
     return Math.max(1, Number(sk[skill]) || 0, Number(sk[SERVER_SKILL_KEYS[skill]]) || 0);
 }
+
+// ==================== HERRERÍA (como en AO: solo junto a la fragua) ====================
+
+/** Casillas máximas al herrero (su fragua y yunque) para poder fundir y forjar */
+export const FORGE_RANGE = 4;
+
+/** Profesiones que solo se practican en una herrería */
+export const needsForge = profKey => profKey === 'BLACKSMITH';
+
+/** Herrero (fragua y yunque) a FORGE_RANGE casillas del jugador en su mapa, o null */
+export function findNearbyForge(player = gameState.player, npcs = gameState.npcs) {
+    if (!player) return null;
+    let best = null;
+    let bestDist = Infinity;
+    for (const npc of (npcs || [])) {
+        if (!npc || npc.type !== NPC_TYPE.BLACKSMITH) continue;
+        if (npc.currentMap != null && gameState.currentMap != null && npc.currentMap !== gameState.currentMap) continue;
+        const d = Math.max(Math.abs(npc.x - player.x), Math.abs(npc.y - player.y));
+        if (d <= FORGE_RANGE && d < bestDist) { best = npc; bestDist = d; }
+    }
+    return best;
+}
+
+export const NO_FORGE_MSG = `🔨 Para fundir y forjar necesitas la fragua y el yunque de una herrería: acércate a un herrero (${FORGE_RANGE} casillas).`;
 
 export function getProfessionRecipes(profKey) {
     return (PROFESSIONS[profKey]?.craftingRecipes || []).slice().sort((a, b) => a.minLevel - b.minLevel);
@@ -51,7 +76,7 @@ function consume(type, amount) {
 /**
  * Fabrica `qty` unidades de la receta `index` de la profesión.
  * @param {{ gainSkill: Function, addItem: (type, qty)=>boolean, notify: (msg:string)=>void }} deps
- * @returns {{ result: 'unknown'|'low_skill'|'no_materials'|'full'|'crafted'|'level_up', made: number }}
+ * @returns {{ result: 'unknown'|'no_forge'|'low_skill'|'no_materials'|'full'|'crafted'|'level_up', made: number }}
  */
 export function craftProfession(profKey, index, qty, { gainSkill, addItem, notify }) {
     const p = gameState.player;
@@ -61,6 +86,10 @@ export function craftProfession(profKey, index, qty, { gainSkill, addItem, notif
     const skill = prof.mainSkill;
     const skillName = SKILLS[skill]?.name || skill;
     const name = itemName(recipe.result);
+    if (needsForge(profKey) && !findNearbyForge(p)) {
+        notify(NO_FORGE_MSG);
+        return { result: 'no_forge', made: 0 };
+    }
     const startLevel = professionLevel(profKey, p);
     if (startLevel < recipe.minLevel) {
         notify(`${prof.icon} Necesitas ${skillName} nivel ${recipe.minLevel} para hacer ${name} (tienes ${startLevel}).`);
