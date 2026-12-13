@@ -119,6 +119,33 @@ r = pc.craftProfession('BLACKSMITH', swordIdx, 1, deps);
 assert.strictEqual(r.made, 1);
 assert.deepStrictEqual(gameState.player.inventory.map(i => [i.type, i.quantity]), [['IRON_ORE', 1], ['SWORD', 1]]);
 assert.ok(gameState.player.skillExp.BLACKSMITHING > 0 || gameState.player.skills.BLACKSMITHING > 10, 'Herrería entrena');
+// Online: la herrería la decide el servidor (smith_craft); el inventario no cambia hasta que responde
+{
+    const { inventoryToServer, inventoryFromServer } = await import('../js/systems/CharacterFormat.js');
+    const sent = [];
+    const sock = { emit: (ev, d) => sent.push([ev, d]) };
+    gameState.player.inventory = [{ type: 'IRON_ORE', quantity: 7 }];
+    const before = JSON.stringify(gameState.player.inventory);
+    assert.strictEqual(pc.requestSmithCraft(sock, 0, 5, { notify: m => msgs.push(m), inventoryToServer }), 'pending');
+    assert.strictEqual(sent[0][0], 'smith_craft');
+    assert.strictEqual(sent[0][1].recipe, 'IRON_INGOT');
+    assert.strictEqual(sent[0][1].qty, 5);
+    assert.ok(sent[0][1].skill >= 10);
+    assert.strictEqual(sent[0][1].inventory[0].itemId, 'IRON_ORE');
+    assert.strictEqual(JSON.stringify(gameState.player.inventory), before, 'no se gasta nada hasta la respuesta');
+    // Lejos del herrero ni se pide
+    const npcs = gameState.npcs; gameState.npcs = [];
+    assert.strictEqual(pc.requestSmithCraft(sock, 0, 1, { notify: m => msgs.push(m), inventoryToServer }), 'no_forge');
+    assert.strictEqual(sent.length, 1);
+    gameState.npcs = npcs;
+    const exp0 = JSON.stringify(gameState.player.skillExp);
+    pc.applySmithCrafted({ recipe: 'IRON_INGOT', made: 2, inventory: [{ slot: 1, itemId: 'IRON_ORE', quantity: 1 }, { slot: 2, itemId: 'IRON_INGOT', quantity: 2 }] },
+        { gainSkill: gainSkillExperience, inventoryFromServer, notify: m => msgs.push(m) });
+    assert.deepStrictEqual(gameState.player.inventory.map(i => [i.type, i.quantity]), [['IRON_ORE', 1], ['IRON_INGOT', 2]]);
+    assert.notStrictEqual(JSON.stringify(gameState.player.skillExp), exp0, 'Herrería entrena con lo que hizo el servidor');
+    assert.ok(msgs.at(-1).includes('Lingote') || msgs.some(m => m.includes('2 ×')));
+    assert.ok(pc.smithFailMessage({ reason: 'no_forge', recipe: 'SWORD' }).includes('herrería'));
+}
 gameState.player.inventory = [{ type: 'PELT', quantity: 4 }];
 gameState.player.skills.TAILORING = 1;
 gameState.npcs = []; // el sastre cose en cualquier sitio

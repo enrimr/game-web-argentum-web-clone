@@ -128,6 +128,73 @@ export function craftProfession(profKey, index, qty, { gainSkill, addItem, notif
     return { result: 'crafted', made };
 }
 
+// ==================== HERRERÍA ONLINE (la valida el servidor) ====================
+
+/** Mensaje para un smith_craft_failed del servidor */
+export function smithFailMessage(data) {
+    const name = itemName(data?.recipe);
+    switch (data?.reason) {
+        case 'no_forge': return `${NO_FORGE_MSG} (el servidor no te ve junto a una herrería)`;
+        case 'low_skill': return `🔨 El servidor no lo acepta: necesitas Herrería nivel ${data.need} para hacer ${name} (tienes ${data.have}).`;
+        case 'no_materials': return `🔨 El servidor no lo acepta: no tienes materiales para ${name}.`;
+        case 'full': return '🎒 No tienes sitio en el inventario.';
+        case 'ghost': return '👻 Los fantasmas no pueden forjar.';
+        default: return `🔨 El servidor no ha aceptado la receta ${name}.`;
+    }
+}
+
+/**
+ * Herrería en el modo online: comprueba en local (para avisar rápido) y pide al servidor que funda o forje.
+ * El inventario no se toca hasta que responde (smith_crafted / smith_craft_failed).
+ * @returns {'unknown'|'no_forge'|'low_skill'|'no_materials'|'pending'}
+ */
+export function requestSmithCraft(socket, index, qty, { notify, inventoryToServer }) {
+    const p = gameState.player;
+    const recipe = getProfessionRecipes('BLACKSMITH')[index];
+    if (!recipe || !ITEM_TYPES[recipe.result]) return 'unknown';
+    if (!findNearbyForge(p)) { notify(NO_FORGE_MSG); return 'no_forge'; }
+    const level = professionLevel('BLACKSMITH', p);
+    if (level < recipe.minLevel) {
+        notify(`🔨 Necesitas Herrería nivel ${recipe.minLevel} para hacer ${itemName(recipe.result)} (tienes ${level}).`);
+        return 'low_skill';
+    }
+    if (maxCraftableRecipe(recipe) < 1) {
+        notify(`🔨 No tienes materiales para ${itemName(recipe.result)}: ${recipeMaterialsText(recipe)}.`);
+        return 'no_materials';
+    }
+    socket.emit('smith_craft', {
+        recipe: recipe.result,
+        qty: Math.max(1, Math.floor(Number(qty) || 1)),
+        skill: level,
+        inventory: inventoryToServer(p.inventory)
+    });
+    return 'pending';
+}
+
+/**
+ * Respuesta smith_crafted: el inventario es el del servidor; la Herrería sube en local por cada unidad hecha.
+ * @param {{ gainSkill: Function, inventoryFromServer: Function, notify: Function }} deps
+ */
+export function applySmithCrafted(data, { gainSkill, inventoryFromServer, notify }) {
+    const p = gameState.player;
+    if (!p || !data) return;
+    const recipe = getProfessionRecipes('BLACKSMITH').find(r => r.result === data.recipe);
+    if (Array.isArray(data.inventory)) p.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
+    const made = Math.max(0, Number(data.made) || 0);
+    if (!recipe || !made) return;
+    const skill = PROFESSIONS.BLACKSMITH.mainSkill;
+    const startLevel = professionLevel('BLACKSMITH', p);
+    if (!p.skills) p.skills = {};
+    p.skills[skill] = startLevel;
+    for (let i = 0; i < made; i++) gainSkill(p, skill, true, recipe.expGained);
+    notify(`🔨 Has hecho ${made > 1 ? made + ' × ' : ''}${itemName(recipe.result)}.`);
+    const lvl = p.skills[skill];
+    if (lvl > startLevel) {
+        const unlocked = getProfessionRecipes('BLACKSMITH').filter(r => r.minLevel > startLevel && r.minLevel <= lvl).map(r => itemName(r.result));
+        notify(`⭐ ¡Tu ${SKILLS[skill]?.name || skill} ha subido a nivel ${lvl}!` + (unlocked.length ? ` Ya puedes hacer: ${unlocked.join(', ')}.` : ''));
+    }
+}
+
 // ==================== MERCADER ====================
 
 /** Exp de Comercio por operación: crece con el oro movido (mín. 2, máx. 60) */

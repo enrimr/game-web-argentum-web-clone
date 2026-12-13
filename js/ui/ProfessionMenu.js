@@ -10,9 +10,10 @@ import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { countItem } from '../systems/Carpentry.js';
 import {
     getProfessionRecipes, professionLevel, maxCraftableRecipe, recipeMaterialsText, itemName,
-    craftProfession, needsForge, findNearbyForge, NO_FORGE_MSG, findTameTarget, tameAttemptExp, petCombatTamingExp
+    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
+import { inventoryToServer, inventoryFromServer } from '../systems/CharacterFormat.js';
 import { addChatMessage, updateUI } from './UI.js';
 
 let overlay = null;
@@ -58,9 +59,38 @@ function ensureOverlay() {
 
 function craft(index) {
     const qty = parseInt(overlay.querySelector('.carpentry-qty input').value, 10) || 1;
+    const socket = socketClient?.socket;
+    if (current === 'BLACKSMITH' && socket && socket.connected && gameState.isOnline) {
+        // Online la herrería la valida el servidor (distancia al herrero, nivel y materiales)
+        if (!smithListener) {
+            socket.on('smith_crafted', onSmithCrafted);
+            socket.on('smith_craft_failed', onSmithFailed);
+            smithListener = true;
+        }
+        requestSmithCraft(socket, index, qty, { notify, inventoryToServer });
+        return;
+    }
     craftProfession(current, index, qty, { gainSkill: gainSkillExperience, addItem: addItemToInventory, notify });
     updateUI();
     render();
+}
+
+let smithListener = false;
+
+function refreshAfterSmith() {
+    updateUI();
+    if (overlay && current && overlay.style.display === 'flex') render();
+}
+
+function onSmithCrafted(data) {
+    applySmithCrafted(data, { gainSkill: gainSkillExperience, inventoryFromServer, notify });
+    refreshAfterSmith();
+}
+
+function onSmithFailed(data) {
+    notify(smithFailMessage(data));
+    if (Array.isArray(data?.inventory)) gameState.player.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
+    refreshAfterSmith();
 }
 
 function render() {
