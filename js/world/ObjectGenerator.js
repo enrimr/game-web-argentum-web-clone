@@ -154,10 +154,15 @@ export function generateObjects(mapType) {
     }
 
     // Add resource gathering objects (trees, veins, etc.)
-    addResourceObjects(objects, mapType);
-    
-    // Convert prop tiles to harvestable resources
-    convertPropTilesToResources(objects);
+    // Online los árboles y vetas los decide el servidor (los mismos para todos; gather_attempt solo acepta esos)
+    if (gameState.isOnline) {
+        requestServerResources(mapType);
+    } else {
+        addResourceObjects(objects, mapType);
+
+        // Convert prop tiles to harvestable resources
+        convertPropTilesToResources(objects);
+    }
 
     // Add items on ground (different amounts per map)
     const itemTypes = Object.keys(ITEM_TYPES);
@@ -940,6 +945,30 @@ function addResourceObjects(objects, mapType) {
 
         console.log(`Added ${added} ${resourceDef.type} resources to ${mapType}`);
     }
+}
+
+/**
+ * Online: pide al servidor los árboles y vetas del mapa y los añade a gameState.objects
+ * cuando llegan (si el jugador sigue en ese mapa).
+ */
+async function requestServerResources(mapId) {
+    // Import dinámico: ServerEconomy arrastra el socket y el audio (no cargan en los tests de Node)
+    const { onlineSocket } = await import('../systems/ServerEconomy.js');
+    const socket = onlineSocket();
+    if (!socket) return;
+    const onNodes = data => {
+        if (data?.map !== mapId) return;
+        socket.off('resource_nodes', onNodes);
+        if (gameState.currentMap !== mapId || !Array.isArray(gameState.objects)) return;
+        gameState.objects = gameState.objects.filter(o => o.type !== 'resource');
+        for (const n of data.nodes || []) {
+            if (typeof n?.type !== 'string') continue;
+            gameState.objects.push({ type: 'resource', resourceType: n.type, x: n.x, y: n.y, depleted: false, sprite: getResourceSprite(n.type) });
+        }
+    };
+    socket.on('resource_nodes', onNodes);
+    setTimeout(() => socket.off('resource_nodes', onNodes), 15000);
+    socket.emit('get_resource_nodes', { map: mapId });
 }
 
 /**
