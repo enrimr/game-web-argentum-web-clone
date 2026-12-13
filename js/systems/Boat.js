@@ -396,6 +396,8 @@ export function carveWood({ gainSkill, addItem, notify }) {
 export function trainNavigation({ gainSkill, notify }) {
     const p = gameState.player;
     if (!p || !canSail(p) || !isWaterAt(p.x, p.y)) return false;
+    // En el modo online la sube el servidor al moverte por el agua (skill_training)
+    if (gameState.isOnline) return false;
     if (!p.skills) p.skills = {};
     const before = getNavigationLevel(p);
     p.skills.NAVIGATION = Math.max(1, before);

@@ -704,6 +704,8 @@ function setupMultiplayerListeners() {
             
             // Actualizar nivel
             gameState.player.level = data.newLevel;
+            // Puntos de habilidad: los da el servidor (10 por nivel)
+            if (Number.isFinite(Number(data.skillPoints))) gameState.player.skillPoints = Math.max(0, Math.floor(Number(data.skillPoints)));
             
             // Actualizar HP (máximo y actual - curado completamente)
             gameState.player.maxHp = data.newMaxHp;
@@ -1164,6 +1166,12 @@ function setupMultiplayerListeners() {
     // Cambio de facción confirmado (o rechazado) por el servidor
     // Misión de bienvenida «Primeros pasos» (progreso y recompensas en el servidor)
     socketClient.on('quest_update', (data) => handleQuestUpdate(data, addChatMessage));
+    // Skills: en el modo online las sube el servidor (puntos, Navegación, Domar…); la web copia lo que manda
+    import('../systems/ServerEconomy.js').then(({ applySkillsSync, applySkillTrainings }) => {
+        socketClient.on('skills_sync', (data) => { applySkillsSync(data); updateUI(); });
+        socketClient.on('skill_training', (data) => { if (applySkillTrainings(data, addChatMessage)) updateUI(); });
+        if (socketClient.lastSkillsSync) { applySkillsSync(socketClient.lastSkillsSync); updateUI(); }
+    });
     if (socketClient.lastQuestUpdate) {
         const { completed, finished, ...last } = socketClient.lastQuestUpdate;
         handleQuestUpdate(last, addChatMessage);

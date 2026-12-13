@@ -25,8 +25,9 @@ export function levelUp() {
     gameState.player.mana = gameState.player.maxMana;
     
     // Otorgar 10 puntos de habilidad por nivel
+    // (En el modo online los puntos los da el servidor con level_up)
     const skillPointsGained = 10;
-    gameState.player.skillPoints = (gameState.player.skillPoints || 0) + skillPointsGained;
+    if (!gameState.isOnline) gameState.player.skillPoints = (gameState.player.skillPoints || 0) + skillPointsGained;
 
     addChatMessage('system', `🎉 ¡NIVEL ${gameState.player.level}! +${hpIncrease} HP máx, +${manaIncrease} Maná máx, +${skillPointsGained} puntos de habilidad`);
     updateUI(); // Update UI after leveling up

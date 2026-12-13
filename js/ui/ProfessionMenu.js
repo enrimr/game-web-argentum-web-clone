@@ -13,7 +13,7 @@ import {
     craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
-import { onlineSocket, serverCraft } from '../systems/ServerEconomy.js';
+import { onlineSocket, serverCraft, applyServerTraining } from '../systems/ServerEconomy.js';
 import { inventoryToServer, inventoryFromServer } from '../systems/CharacterFormat.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { addExp } from '../systems/Experience.js';
@@ -171,15 +171,15 @@ function onTameResult(data) {
     if (data.reason === 'is_pet') { notify(`🐾 ${name} ya es la mascota de ${data.owner || 'otro jugador'}.`); return; }
     if (data.reason === 'has_pet') {
         notify(`🐾 Ya tienes una mascota (${data.pet || 'tu animal'}). Libérala en el panel de habilidades para domar otra.`);
-        // El intento cuenta como práctica aunque no puedas quedártelo
-        if (gainSkillExperience(p, 'TAMING', false, tameAttemptExp(data))) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
+        // El intento cuenta como práctica aunque no puedas quedártelo (la exp la da el servidor)
+        if (applyServerTraining(data.training)) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
         return;
     }
     if (data.reason === 'not_tameable') { notify(`🐺 ${name} no se puede domar.`); return; }
     if (data.reason === 'too_far') { notify('🐺 Acércate más al animal (2 casillas).'); return; }
     if (data.reason && data.reason !== 'failed') { notify('🐺 No hay ningún animal que domar ahí.'); return; }
-    // Domar entrena aunque falle (menos experiencia)
-    const up = gainSkillExperience(p, 'TAMING', !!data.success, tameAttemptExp(data));
+    // Domar entrena aunque falle (menos experiencia): la sube el servidor y manda el resultado
+    const up = applyServerTraining(data.training);
     notify(data.success ? `🐾 ¡Has domado a ${name}! Ahora es tu mascota: te sigue y lucha a tu lado.` : `🐺 ${name} se resiste y se revuelve contra ti.`);
     if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
 }
@@ -198,8 +198,7 @@ export function tryTame() {
     }
     if (!tameListener) { socket.on('tame_result', onTameResult); tameListener = true; }
     pendingTame = target.instanceId;
-    const sk = gameState.player.skills || {};
-    socket.emit('tame_npc', { instanceId: target.instanceId, taming: Math.max(Number(sk.TAMING) || 0, Number(sk.taming) || 0) });
+    socket.emit('tame_npc', { instanceId: target.instanceId });
     notify(`🐺 Intentas domar a ${target.name}…`);
     return 'sent';
 }
@@ -223,6 +222,8 @@ export function onPetUpdate(data) {
 export function onPetCombat(data) {
     const exp = petCombatTamingExp(data, gameState.pet);
     if (!exp) return false;
+    // En el modo online la exp la da el servidor (skill_training)
+    if (onlineSocket()) return true;
     const p = gameState.player;
     if (gainSkillExperience(p, 'TAMING', true, exp)) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
     return true;

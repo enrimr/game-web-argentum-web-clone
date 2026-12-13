@@ -4,8 +4,9 @@
  */
 
 import { gameState } from '../state.js';
-import { SKILLS, calculateSkillExpRequired, getPlayerProfessions } from '../systems/Skills.js';
+import { SKILLS, SERVER_SKILL_KEYS, calculateSkillExpRequired, getPlayerProfessions } from '../systems/Skills.js';
 import { getSkillModifier } from '../systems/Classes.js';
+import { onlineSocket, requestSpendSkillPoint } from '../systems/ServerEconomy.js';
 
 let isPanelVisible = false;
 
@@ -335,6 +336,27 @@ function spendSkillPoint(skillKey) {
         return;
     }
     
+    // Modo online: el punto lo gasta el servidor (con SUS puntos) y la web copia el resultado
+    if (onlineSocket()) {
+        requestSpendSkillPoint(skillKey).then(data => {
+            if (!data) return;
+            const p = gameState.player;
+            if (Number.isFinite(Number(data.skillPoints))) p.skillPoints = Math.max(0, Math.floor(Number(data.skillPoints)));
+            if (data.success && Number.isFinite(Number(data.level))) {
+                p.skills[skillKey] = Number(data.level);
+                if (SERVER_SKILL_KEYS[skillKey]) p.skills[SERVER_SKILL_KEYS[skillKey]] = Number(data.level);
+            }
+            updateSkillsPanel();
+            import('../ui/UI.js').then(({ addChatMessage }) => {
+                if (data.success) addChatMessage('system', `✨ ¡${skill.name} subió a nivel ${data.level}!`);
+                else addChatMessage('system', data.reason === 'no_points' ? '❌ No te quedan puntos de habilidad.'
+                    : data.reason === 'max_level' ? `❌ ${skill.name} ya está al máximo.`
+                    : '❌ El servidor no ha aceptado el punto de habilidad.');
+            });
+        });
+        return;
+    }
+
     // Gastar punto y subir habilidad
     gameState.player.skillPoints--;
     gameState.player.skills[skillKey] = currentLevel + 1;

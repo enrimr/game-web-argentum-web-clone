@@ -96,6 +96,45 @@ export function applyServerTraining(training, notify) {
     return up;
 }
 
+/**
+ * Skills guardadas que manda el servidor al entrar (skills_sync): en el modo online todas las sube
+ * el servidor, así que se copian tal cual (también los puntos de habilidad sin gastar).
+ */
+export function applySkillsSync(data) {
+    const p = gameState.player;
+    if (!p || !data) return;
+    p.skills = p.skills || {};
+    p.skillExp = p.skillExp || {};
+    const saved = data.skills || {};
+    for (const [local, server] of Object.entries(SERVER_SKILL_KEYS)) {
+        const v = Math.max(1, Math.min(100, Math.floor(Number(saved[server]) || 0)));
+        p.skills[local] = v;
+        p.skills[server] = v;
+        const xp = Number(data.skillExp?.[server]);
+        p.skillExp[local] = Number.isFinite(xp) ? Math.max(0, Math.floor(xp)) : 0;
+    }
+    if (Number.isFinite(Number(data.skillPoints))) p.skillPoints = Math.max(0, Math.floor(Number(data.skillPoints)));
+}
+
+/** Exp de skills que manda el servidor por su cuenta (skill_training: navegar, golpes de la mascota) */
+export function applySkillTrainings(data, notify) {
+    let up = false;
+    for (const t of Array.isArray(data?.trainings) ? data.trainings : []) up = applyServerTraining(t, notify) || up;
+    return up;
+}
+
+/** Gasta un punto de habilidad en el servidor; resuelve con skill_point_result */
+export function requestSpendSkillPoint(skill) {
+    const socket = onlineSocket();
+    if (!socket) return Promise.resolve(null);
+    return new Promise(resolve => {
+        const done = data => { clearTimeout(timer); socket.off('skill_point_result', done); resolve(data); };
+        const timer = setTimeout(() => { socket.off('skill_point_result', done); resolve({ success: false, reason: 'timeout' }); }, SERVER_TIMEOUT_MS);
+        socket.on('skill_point_result', done);
+        socket.emit('spend_skill_point', { skill });
+    });
+}
+
 /** Existencias del mercader que manda el servidor ({ itemId: cantidad }) */
 export function applyMerchantStock(merchant, stock) {
     if (!merchant || !Array.isArray(merchant.inventory) || !stock) return;
