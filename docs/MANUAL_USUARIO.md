@@ -445,6 +445,7 @@ Las **habilidades (skills)** son capacidades que mejoran con la práctica. Cada 
 **🔨 Herrería**
 - Forja armas y armaduras de metal
 - Requiere lingotes y carbón
+- Solo junto a la fragua y el yunque de una herrería (a 4 casillas de un herrero)
 - Se sube: Forjando items
 
 **🪚 Carpintería**
