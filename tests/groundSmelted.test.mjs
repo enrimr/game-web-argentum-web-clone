@@ -35,8 +35,8 @@ assert.strictEqual(sent[0][0], 'ground_drop');
 assert.deepStrictEqual([sent[0][1].itemId, sent[0][1].qty], ['IRON_INGOT', 3]);
 assert.strictEqual(gameState.player.inventory[0].quantity, 4, 'espera al servidor');
 assert.strictEqual(gameState.objects.length, 0);
-// La madera sigue tirándose en local
-assert.strictEqual(gs.isServerGroundItem('WOOD'), false);
+// Online todo se tira por el servidor (no acepta objetos sin origen), también la madera
+assert.strictEqual(gs.isServerGroundItem('WOOD'), true);
 
 // Respuesta: inventario del servidor y montón en el suelo con su id
 gs.applyGroundDropped({ dropId: 'g1', itemId: 'IRON_INGOT', qty: 3, x: 10, y: 10,

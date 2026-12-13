@@ -1,7 +1,8 @@
 /**
  * Lingotes en el suelo en el modo online.
  *
- * Los lingotes solo salen de la fundición del servidor, que no acepta más de los que tiene guardados.
+ * En el modo online todo lo que se tira pasa por el servidor: no acepta objetos que aparezcan sin origen
+ * (ItemLedger), así que solo devuelve lo que él mismo apuntó en el suelo.
  * Como el suelo solo existe en el navegador, al tirarlos se lo decimos al servidor (ground_drop): los quita
  * del inventario guardado y apunta el montón. Al recogerlos (ground_pickup) los devuelve si estás al lado.
  */
@@ -15,11 +16,11 @@ import { addChatMessage, updateUI } from '../ui/UI.js';
 export const SMELTED_ITEMS = ['IRON_INGOT', 'SILVER_INGOT', 'GOLD_INGOT'];
 
 const FAIL_MSG = {
-    too_far: '📦 Acércate más para recoger los lingotes.',
-    full: '❌ ¡Inventario lleno! No puedes recoger los lingotes.',
-    unknown: '📦 Esos lingotes ya no están.',
+    too_far: '📦 Acércate más para recogerlo.',
+    full: '❌ ¡Inventario lleno! No puedes recogerlo.',
+    unknown: '📦 Eso ya no está en el suelo.',
     too_many: '🗑️ Has tirado demasiados montones; recoge alguno antes.',
-    no_items: '🗑️ El servidor dice que no tienes esos lingotes.'
+    no_items: '🗑️ El servidor dice que no tienes eso.'
 };
 
 const itemName = id => ITEM_TYPES[id]?.name || id;
@@ -31,7 +32,7 @@ function onlineSocket() {
 
 /** ¿Tirar/recoger este objeto pasa por el servidor? */
 export function isServerGroundItem(itemType) {
-    return SMELTED_ITEMS.includes(itemType) && !!onlineSocket();
+    return !!itemType && !!onlineSocket();
 }
 
 function setInventory(list) {
@@ -43,7 +44,7 @@ function listen(socket) {
     if (listening) return;
     listening = true;
     socket.on('ground_dropped', applyGroundDropped);
-    socket.on('ground_drop_failed', d => { setInventory(d?.inventory); addChatMessage('system', FAIL_MSG[d?.reason] || '🗑️ No se han podido tirar los lingotes.'); updateUI(); });
+    socket.on('ground_drop_failed', d => { setInventory(d?.inventory); addChatMessage('system', FAIL_MSG[d?.reason] || '🗑️ No se ha podido tirar.'); updateUI(); });
     socket.on('ground_picked', applyGroundPicked);
     socket.on('ground_pickup_failed', applyGroundPickupFailed);
 }
@@ -90,6 +91,6 @@ export function applyGroundPickupFailed(d) {
     setInventory(d?.inventory);
     // El servidor ya no lo tiene apuntado (p. ej. tras reconectar): se quita del suelo
     if (d?.reason === 'unknown') removeObject(d.dropId);
-    addChatMessage('system', FAIL_MSG[d?.reason] || '📦 No se han podido recoger los lingotes.');
+    addChatMessage('system', FAIL_MSG[d?.reason] || '📦 No se ha podido recoger.');
     updateUI();
 }
