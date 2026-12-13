@@ -98,6 +98,7 @@ const UI = {
     top: (s, c) => itemIcon('HELMET_GOLD', s, c),
     game: (s, c) => itemIcon('SWORD', s, c),
     pvpEvent: (s, c) => itemIcon('SWORD_IRON', s, c),
+    recordings: (s, c) => spellIcon('LIGHTNING', s, c),
 };
 
 export function uiIcon(name, size = 20, cls = '') {
