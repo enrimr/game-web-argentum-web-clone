@@ -29,7 +29,7 @@ import { initTrading } from '../ui/Trading.js';
 import { initChat } from '../ui/Chat.js';
 import { initSocial } from '../ui/Social.js';
 import { initSpellsUI, updateSpellsList, handleTargetSelection } from '../ui/SpellsUI.js';
-import { initMagicSystem, updateSpellEffects, recoverMana, toggleMeditation } from '../systems/MagicSystem.js';
+import { initMagicSystem, updateSpellEffects, recoverMana, toggleMeditation, setPlayerSpellsFromServer } from '../systems/MagicSystem.js';
 import { isPlayerAlive } from '../systems/Combat.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
@@ -672,6 +672,7 @@ function setupMultiplayerListeners() {
     // Cuando atacamos a otro jugador (resultado del ataque)
     socketClient.on('player_attack_result', (data) => {
         console.log('⚔️ EVENTO player_attack_result recibido:', data);
+        applyServerManaCorrection(data);
         
         // Importar y llamar handler de Combat.js
         import('../systems/Combat.js').then(({ handlePlayerAttackResult }) => {
@@ -753,6 +754,13 @@ function setupMultiplayerListeners() {
     });
 
     // Cuando el servidor actualiza stats (exp, oro, nivel) - se emite tras matar un NPC
+    // Lista de hechizos que acepta el servidor (descarta los aprendidos sin gastar el libro)
+    socketClient.on('spells_sync', (data) => {
+        setPlayerSpellsFromServer(data && data.spells);
+        updateSpellsList();
+        addChatMessage('system', '📖 El servidor ha corregido tu lista de hechizos.');
+    });
+
     socketClient.on('stats_update', (data) => {
         console.log('📊 EVENTO stats_update recibido:', data);
         
@@ -1230,6 +1238,7 @@ function setupMultiplayerListeners() {
                 addChatMessage('system', `⚖️ Maltratar animales en la ciudad: +${data.criminalityGained} puntos criminales`);
             }
         } else {
+            applyServerManaCorrection(data);
             addChatMessage('combat', `❌ ${data.reason || data.message || 'No puedes atacar'}`);
             // El servidor dice que ese NPC ya no existe o está muerto: quitar el "cadáver" que se quedó visible
             if (data.npcGone && data.instanceId !== undefined) {
@@ -1237,6 +1246,15 @@ function setupMultiplayerListeners() {
             }
         }
     });
+}
+
+/**
+ * El servidor rechazó un hechizo por falta de maná: usar su valor (el cliente ya lo había gastado)
+ */
+function applyServerManaCorrection(data) {
+    if (!data || data.success || typeof data.mana !== 'number' || !gameState.player) return;
+    gameState.player.mana = Math.max(0, Math.min(gameState.player.maxMana ?? data.mana, data.mana));
+    updateUI();
 }
 
 /**
