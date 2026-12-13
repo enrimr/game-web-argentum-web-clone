@@ -246,13 +246,15 @@ class SocketClient {
         // Guardias gestionados por el servidor
         for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed',
                            'player_status_changed', 'player_poison_tick', 'faction_changed', 'player_faction_changed', 'quest_update',
-                           'doors_state', 'door_state', 'door_rejected']) {
+                           'doors_state', 'door_state', 'door_rejected', 'skills_sync', 'skill_training']) {
             this.socket.on(ev, (data) => this.emit(ev, data));
         }
 
         // Misión de bienvenida: se guarda la última porque llega justo tras game_joined,
         // antes de que Game.js registre sus listeners (ver setupMultiplayerListeners)
         this.socket.on('quest_update', (data) => { this.lastQuestUpdate = data; });
+        // Skills guardadas (también llegan justo tras game_joined)
+        this.socket.on('skills_sync', (data) => { this.lastSkillsSync = data; });
 
         // Evento: Resultado de ataque a NPC
         this.socket.on('attack_npc_result', (data) => {

@@ -523,7 +523,9 @@ export const SERVER_SKILL_KEYS = {
     MEDITATE: 'meditation', SURVIVAL: 'survival', TAMING: 'taming', MINING: 'mining',
     WOODCUTTING: 'woodcutting', FISHING: 'fishing', BLACKSMITHING: 'blacksmithing',
     CARPENTRY: 'carpentry', NAVIGATION: 'navigation', TAILORING: 'tailoring', COOKING: 'cooking',
-    ALCHEMY: 'alchemy', TRADING: 'trading', LOCKPICKING: 'lockpicking', HIDING: 'stealth', MAGIC: 'magic'
+    ALCHEMY: 'alchemy', TRADING: 'trading', LOCKPICKING: 'lockpicking', HIDING: 'stealth', MAGIC: 'magic',
+    COMBAT: 'combat', DEFENSE: 'defense', RANGED: 'ranged', WRESTLING: 'wrestling', TACTICS: 'tactics',
+    LEADERSHIP: 'leadership', STEALING: 'stealing', STABBING: 'stabbing'
 };
 
 /** Skills para update_stats: todas las que el servidor guarda (el servidor nunca las baja) */

@@ -87,7 +87,7 @@ assert.ok(tamer.skills.TAMING > 1, 'pelear con la mascota sube Domar');
 
 // Guardado: se envían todas las skills que entiende el servidor y se cargan de vuelta
 const sent = skillsToServer({ skills: { TAILORING: 7, COOKING: 3, ALCHEMY: 2, TAMING: 4, TRADING: 9, CARPENTRY: 12, NAVIGATION: 5, COMBAT: 40, HIDING: 3 } });
-assert.deepStrictEqual(sent, { taming: 4, carpentry: 12, navigation: 5, tailoring: 7, cooking: 3, alchemy: 2, trading: 9, stealth: 3 });
+assert.deepStrictEqual(sent, { taming: 4, carpentry: 12, navigation: 5, tailoring: 7, cooking: 3, alchemy: 2, trading: 9, stealth: 3, combat: 40 });
 const loaded = { skills: { TAILORING: 1, COOKING: 20 } };
 applyServerSkills(loaded, { tailoring: 15, cooking: 4, taming: 6 });
 assert.strictEqual(loaded.skills.TAILORING, 15);

@@ -19,7 +19,8 @@ assert.ok(src.includes('data.unequipped'), 'avisa de lo desequipado al quitarlo 
 // Skills: editor con las 24 claves del modelo Character del servidor, enviadas al guardar
 assert.ok(src.includes('id="adminSkillsEditor"') && /skills: collectSkills\(\)/.test(src));
 const SERVER_SKILLS = ['sword', 'axe', 'mace', 'dagger', 'staff', 'bow', 'projectile', 'shield', 'meditation',
-    'survival', 'taming', 'mining', 'woodcutting', 'fishing', 'blacksmithing', 'carpentry', 'navigation', 'tailoring', 'cooking', 'alchemy', 'trading', 'lockpicking', 'stealth', 'magic'];
+    'survival', 'taming', 'mining', 'woodcutting', 'fishing', 'blacksmithing', 'carpentry', 'navigation', 'tailoring', 'cooking', 'alchemy', 'trading', 'lockpicking', 'stealth', 'magic',
+    'combat', 'defense', 'ranged', 'wrestling', 'tactics', 'leadership', 'stealing', 'stabbing'];
 const groups = src.slice(src.indexOf('const SKILL_GROUPS'), src.indexOf('const MAX_SKILL ='));
 const keys = [...groups.matchAll(/\['([a-z]+)', '/g)].map(m => m[1]);
 assert.deepStrictEqual([...keys].sort(), [...SERVER_SKILLS].sort());

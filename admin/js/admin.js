@@ -1427,13 +1427,14 @@ function renderSpellsEditor() {
 /* ---------- Editor de skills (0-100, modelo Character del servidor) ---------- */
 const SKILL_GROUPS = [
     ['Combate', [['sword', 'Espada'], ['axe', 'Hacha'], ['mace', 'Maza'], ['dagger', 'Daga'], ['staff', 'Báculo'],
-        ['bow', 'Arco'], ['projectile', 'Arrojadizas'], ['shield', 'Escudo']]],
+        ['bow', 'Arco'], ['projectile', 'Arrojadizas'], ['shield', 'Escudo'], ['combat', 'Combate con armas'],
+        ['defense', 'Defensa con escudos'], ['ranged', 'Combate a distancia'], ['wrestling', 'Cuerpo a cuerpo'], ['tactics', 'Evasión']]],
     ['Magia', [['magic', 'Magia'], ['meditation', 'Meditación']]],
     ['Oficios', [['mining', 'Minería'], ['woodcutting', 'Talar'], ['fishing', 'Pesca'], ['blacksmithing', 'Herrería'],
         ['carpentry', 'Carpintería'], ['tailoring', 'Sastrería'], ['cooking', 'Cocina'], ['alchemy', 'Alquimia'],
         ['navigation', 'Navegación'], ['trading', 'Comercio']]],
     ['Supervivencia', [['survival', 'Supervivencia'], ['taming', 'Domar'], ['lockpicking', 'Abrir cerraduras'],
-        ['stealth', 'Sigilo']]]
+        ['stealth', 'Sigilo'], ['stealing', 'Robar'], ['stabbing', 'Apuñalar'], ['leadership', 'Liderazgo']]]
 ];
 const MAX_SKILL = 100;
 
