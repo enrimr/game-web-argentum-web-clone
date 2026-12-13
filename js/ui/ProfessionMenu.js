@@ -14,6 +14,7 @@ import {
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
 import { onlineSocket, serverCraft, applyServerTraining } from '../systems/ServerEconomy.js';
+import { predictSkillExp } from '../systems/SkillPrediction.js';
 import { inventoryToServer, inventoryFromServer } from '../systems/CharacterFormat.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { addExp } from '../systems/Experience.js';
@@ -222,9 +223,13 @@ export function onPetUpdate(data) {
 export function onPetCombat(data) {
     const exp = petCombatTamingExp(data, gameState.pet);
     if (!exp) return false;
-    // En el modo online la exp la da el servidor (skill_training)
-    if (onlineSocket()) return true;
     const p = gameState.player;
+    // En el modo online la exp la da el servidor (skill_training, cada 3 s): aquí solo se estima
+    // para verla al momento; el servidor la confirma o la corrige
+    if (onlineSocket()) {
+        if (predictSkillExp('TAMING', exp)) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
+        return true;
+    }
     if (gainSkillExperience(p, 'TAMING', true, exp)) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
     return true;
 }

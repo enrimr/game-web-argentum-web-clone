@@ -35,10 +35,46 @@ assert.strictEqual(applySkillTrainings({}), false);
 
 // La web ya no sube estas skills en local en el modo online
 const src = f => fs.readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8');
-assert.ok(/if \(gameState\.isOnline\) return false;/.test(src('systems/Boat.js')), 'Navegación online: la sube el servidor');
+assert.ok(/if \(gameState\.isOnline\) \{\s*if \(!predictSkill\?\.\('NAVIGATION'/.test(src('systems/Boat.js')) && /predictSkill: predictSkillExp/.test(src('core/GameLoop.js')), 'Navegación online: solo se estima, la sube el servidor');
+assert.ok(/predictSkillExp\('TAMING', exp\)/.test(src('ui/ProfessionMenu.js')), 'Domar online por la mascota: solo se estima');
 assert.ok(/requestSpendSkillPoint\(skillKey\)/.test(src('ui/SkillsPanel.js')), 'puntos online: los gasta el servidor');
 const tame = src('ui/ProfessionMenu.js');
 assert.ok(!/gainSkillExperience\(p, 'TAMING', (false|!!data\.success)/.test(tame), 'Domar: la exp del intento la da el servidor');
 assert.ok(!/taming: Math\.max/.test(tame), 'tame_npc no manda la skill');
 assert.ok(/if \(!gameState\.isOnline\) gameState\.player\.skillPoints/.test(src('systems/Experience.js')));
+
+// Predicción: la web estima navegar/mascota al momento y el servidor confirma o corrige
+const { predictSkillExp, pendingPredictions, expirePredictions, PREDICTION_TTL_MS } = await import('../js/systems/SkillPrediction.js');
+const { getSkillModifier } = await import('../js/systems/Classes.js');
+const { calculateSkillExpRequired } = await import('../js/systems/Skills.js');
+applySkillsSync({ skills: { navigation: 5, taming: 3 }, skillExp: { navigation: 0, taming: 0 }, skillPoints: 0 });
+const navGain = Math.max(1, Math.floor(25 / getSkillModifier('warrior', 'NAVIGATION')));
+const t0 = Date.now();
+predictSkillExp('NAVIGATION', 25, t0); predictSkillExp('NAVIGATION', 25, t0); predictSkillExp('NAVIGATION', 25, t0);
+assert.strictEqual(p.skillExp.NAVIGATION, navGain * 3, 'se ve al momento');
+assert.strictEqual(pendingPredictions('NAVIGATION'), 3);
+// El servidor cuenta 2: su valor + la 3ª estimada
+applySkillTrainings({ trainings: [{ skill: 'NAVIGATION', level: 5, exp: navGain * 2, times: 2 }] });
+assert.strictEqual(pendingPredictions('NAVIGATION'), 1);
+assert.strictEqual(p.skillExp.NAVIGATION, navGain * 3, 'no retrocede al confirmar');
+// El servidor corrige (p. ej. una casilla no era agua): manda su valor
+applySkillTrainings({ trainings: [{ skill: 'NAVIGATION', level: 5, exp: navGain * 2, times: 1 }] });
+assert.strictEqual(pendingPredictions('NAVIGATION'), 0);
+assert.strictEqual(p.skillExp.NAVIGATION, navGain * 2, 'manda el servidor');
+// Lo no confirmado caduca
+predictSkillExp('TAMING', 4, t0);
+assert.ok(p.skillExp.TAMING > 0);
+expirePredictions(t0 + PREDICTION_TTL_MS + 1);
+assert.strictEqual(p.skillExp.TAMING, 0, 'estimación caducada: vuelve al valor del servidor');
+assert.strictEqual(pendingPredictions('TAMING'), 0);
+// Subida de nivel estimada
+const mod = getSkillModifier('warrior', 'TAMING');
+p.skillExp.TAMING = Math.floor(calculateSkillExpRequired(3) * mod) - 1;
+assert.strictEqual(predictSkillExp('TAMING', 4, t0), true, 'sube de nivel al momento');
+assert.strictEqual(p.skills.TAMING, 4);
+assert.strictEqual(p.skills.taming, 4);
+// Un valor del servidor sin times (intento de domar) no borra lo estimado
+const up = applySkillTrainings({ trainings: [{ skill: 'TAMING', level: 3, exp: 0, times: 0 }] });
+assert.strictEqual(pendingPredictions('TAMING'), 1);
+assert.strictEqual(up, false);
 console.log('✅ serverSkills OK');

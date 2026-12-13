@@ -390,18 +390,23 @@ export function carveWood({ gainSkill, addItem, notify }) {
 
 /**
  * Cada casilla de agua recorrida navegando entrena Navegación.
- * @param {{ gainSkill: (player, skill, success, baseExp)=>boolean, notify: (msg:string)=>void }} deps
+ * @param {{ gainSkill: (player, skill, success, baseExp)=>boolean, notify: (msg:string)=>void, predictSkill?: (skill, baseExp)=>boolean }} deps
+ *   predictSkill: estimación online (SkillPrediction.predictSkillExp)
  * @returns {boolean} true si ha subido de nivel
  */
-export function trainNavigation({ gainSkill, notify }) {
+export function trainNavigation({ gainSkill, notify, predictSkill }) {
     const p = gameState.player;
     if (!p || !canSail(p) || !isWaterAt(p.x, p.y)) return false;
-    // En el modo online la sube el servidor al moverte por el agua (skill_training)
-    if (gameState.isOnline) return false;
     if (!p.skills) p.skills = {};
-    const before = getNavigationLevel(p);
-    p.skills.NAVIGATION = Math.max(1, before);
-    if (!gainSkill(p, 'NAVIGATION', true, SAIL_SKILL_EXP)) return false;
+    // En el modo online la sube el servidor al moverte por el agua (skill_training, cada 3 s):
+    // aquí solo se estima para verla al momento; el servidor la confirma o la corrige
+    if (gameState.isOnline) {
+        if (!predictSkill?.('NAVIGATION', SAIL_SKILL_EXP)) return false;
+    } else {
+        const before = getNavigationLevel(p);
+        p.skills.NAVIGATION = Math.max(1, before);
+        if (!gainSkill(p, 'NAVIGATION', true, SAIL_SKILL_EXP)) return false;
+    }
     const lvl = p.skills.NAVIGATION;
     const unlocked = VESSEL_IDS.filter(t => VESSELS[t].navigation === lvl).map(t => VESSELS[t].name);
     notify(`⭐ ¡Tu Navegación ha subido a nivel ${lvl}!` + (unlocked.length ? ` Ya puedes usar: ${unlocked.join(', ')}.` : ''));
