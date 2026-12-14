@@ -9,12 +9,13 @@ import { canopyHidesEntity } from '../js/graphics/renderers/CanopyReveal.js';
 
 const json = (id) => JSON.parse(fs.readFileSync(new URL(`../js/world/maps/${id}.json`, import.meta.url)));
 
-// 1) Las conexiones antiguas coinciden con los JSON (Sendero del Norte -> Bosque Oscuro Sur)
-assert.strictEqual(json('forest_outskirts_1').adjacentMaps.north, 'dark_forest_south');
-assert.ok(MAP_DEFINITIONS.forest_outskirts_1.portals.some(p => p.targetMap === 'dark_forest_south'));
+// 1) Las conexiones antiguas coinciden con los JSON (Sendero del Norte -> Pinar de Tamadaba -> Bosque Oscuro Sur)
+assert.strictEqual(json('forest_outskirts_1').adjacentMaps.north, 'tamadaba_pines');
+assert.strictEqual(json('tamadaba_pines').adjacentMaps.north, 'dark_forest_south');
+assert.ok(MAP_DEFINITIONS.forest_outskirts_1.portals.some(p => p.targetMap === 'tamadaba_pines'));
 assert.ok(!MAP_DEFINITIONS.forest_outskirts_1.portals.some(p => p.targetMap === 'dark_forest_north'));
 const has = (a, b) => WORLD_CONNECTIONS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
-for (const [id, adj] of Object.entries({ forest_outskirts_1: 1, dark_forest_south: 1, dark_forest_center: 1, dark_forest_north: 1 })) {
+for (const [id, adj] of Object.entries({ forest_outskirts_1: 1, tamadaba_pines: 1, dark_forest_south: 1, dark_forest_center: 1, dark_forest_north: 1, roque_nublo: 1, masca_ravine: 1 })) {
     for (const target of Object.values(json(id).adjacentMaps)) assert.ok(has(id, target), `${id} <-> ${target}`);
 }
 

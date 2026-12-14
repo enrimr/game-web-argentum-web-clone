@@ -78,6 +78,13 @@ export function preloadAllMaps() {
         { id: 'desert_city', path: 'js/world/maps/desert_city.json' }, // al oeste de desert_ruins
         { id: 'elf_village', path: 'js/world/maps/elf_village.json' }, // al norte de dark_forest_east
 
+        // ===== MAPAS INTERMEDIOS (CANARIAS) =====
+        { id: 'tamadaba_pines', path: 'js/world/maps/tamadaba_pines.json' },
+        { id: 'garajonay_forest', path: 'js/world/maps/garajonay_forest.json' },
+        { id: 'roque_nublo', path: 'js/world/maps/roque_nublo.json' },
+        { id: 'masca_ravine', path: 'js/world/maps/masca_ravine.json' },
+        { id: 'maspalomas_dunes', path: 'js/world/maps/maspalomas_dunes.json' },
+
         // ===== MAZMORRAS =====
         { id: 'forest_cave', path: 'js/world/maps/forest_cave.json' },
         { id: 'mountain_dungeon', path: 'js/world/maps/mountain_dungeon.json' },

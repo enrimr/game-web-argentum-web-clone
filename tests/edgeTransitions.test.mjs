@@ -58,7 +58,10 @@ for (const [id, m] of Object.entries(maps)) {
 }
 assert(checked > 10, 'should check many edges');
 
-// The reported case: from the desert ruins you walk west into Arenaria and back
-const ruinsWest = edgeTiles(maps.desert_ruins, 'west').filter(([x, y]) => walk(maps.desert_ruins, x, y));
-assert(ruinsWest.length >= 1 && ruinsWest.every(([x, y]) => walk(maps.desert_city, ...landing(maps.desert_city, 'west', x, y))));
+// The reported case: from the desert ruins you walk west (through the Maspalomas dunes) into Arenaria and back
+for (const [from, to] of [['desert_ruins', 'maspalomas_dunes'], ['maspalomas_dunes', 'desert_city']]) {
+  assert.strictEqual(maps[from].adjacentMaps.west, to);
+  const west = edgeTiles(maps[from], 'west').filter(([x, y]) => walk(maps[from], x, y));
+  assert(west.length >= 1 && west.every(([x, y]) => walk(maps[to], ...landing(maps[to], 'west', x, y))));
+}
 console.log(`✅ edgeTransitions: ${checked} edge crossings OK`);
