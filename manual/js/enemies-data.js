@@ -49,7 +49,8 @@ export const enemiesData = [
    "🌲 Sendero del Norte",
    "🌲 Bosque de los Bandidos",
    "🏖️ Playa de las Caracolas",
-   "🏜️ Ruinas del Desierto"
+   "🏜️ Ruinas del Desierto",
+   "🌲 Pinar de Tamadaba"
   ]
  },
  {
@@ -72,7 +73,9 @@ export const enemiesData = [
    "🏞️ Campos de Entrenamiento",
    "🌲 Linde del Bosque",
    "🌲 Sendero del Norte",
-   "🏖️ Playa de las Caracolas"
+   "🏖️ Playa de las Caracolas",
+   "🌲 Pinar de Tamadaba",
+   "🏝️ Dunas de Maspalomas"
   ]
  },
  {
@@ -95,7 +98,9 @@ export const enemiesData = [
    "🌲 Sendero del Norte",
    "🕳️ Cueva de los Bandidos",
    "🌲🌑 Bosque Oscuro (Sur)",
-   "🏜️ Ruinas del Desierto"
+   "🏜️ Ruinas del Desierto",
+   "🌲 Pinar de Tamadaba",
+   "🏝️ Dunas de Maspalomas"
   ]
  },
  {
@@ -117,7 +122,9 @@ export const enemiesData = [
   "zones": [
    "🌲 Bosque de los Bandidos",
    "🕳️ Cueva de los Bandidos",
-   "🏜️ Ruinas del Desierto"
+   "🏜️ Ruinas del Desierto",
+   "🌲 Pinar de Tamadaba",
+   "🏝️ Dunas de Maspalomas"
   ]
  },
  {
@@ -163,7 +170,9 @@ export const enemiesData = [
    "🌲🌑 Claro del Ermitaño",
    "🌲🌑 Bosque Oscuro (Este)",
    "🕳️ Cueva de las Arañas",
-   "🌲🌑 Bosque Oscuro (Norte)"
+   "🌲🌑 Bosque Oscuro (Norte)",
+   "🌿 Laurisilva de Garajonay",
+   "🗿 Cumbres del Roque Nublo"
   ]
  },
  {
@@ -184,7 +193,9 @@ export const enemiesData = [
   "poison": 0,
   "zones": [
    "🌲🌑 Claro del Ermitaño",
-   "🌲🌑 Bosque Oscuro (Norte)"
+   "🌲🌑 Bosque Oscuro (Norte)",
+   "🌿 Laurisilva de Garajonay",
+   "🗿 Cumbres del Roque Nublo"
   ]
  },
  {
@@ -208,7 +219,8 @@ export const enemiesData = [
    "🌲🌑 Bosque Oscuro (Este)",
    "🕳️ Cueva de las Arañas",
    "🌲🌑 Bosque Oscuro (Norte)",
-   "⚰️ Cripta Olvidada"
+   "⚰️ Cripta Olvidada",
+   "🌿 Laurisilva de Garajonay"
   ]
  },
  {
@@ -228,7 +240,8 @@ export const enemiesData = [
   "boss": false,
   "poison": 0,
   "zones": [
-   "🌲🌑 Bosque Oscuro (Este)"
+   "🌲🌑 Bosque Oscuro (Este)",
+   "🌿 Laurisilva de Garajonay"
   ]
  },
  {
@@ -274,7 +287,9 @@ export const enemiesData = [
    "⛰️ Paso de Montaña Inferior",
    "⛰️ Paso de Montaña Medio",
    "⛰️ Paso de Montaña Alto",
-   "🌋 Cráter Ardiente"
+   "🌋 Cráter Ardiente",
+   "🗿 Cumbres del Roque Nublo",
+   "🏞️ Barranco de Masca"
   ]
  },
  {
@@ -295,7 +310,9 @@ export const enemiesData = [
   "poison": 0,
   "zones": [
    "⛰️ Paso de Montaña Inferior",
-   "⛰️ Paso de Montaña Medio"
+   "⛰️ Paso de Montaña Medio",
+   "🗿 Cumbres del Roque Nublo",
+   "🏞️ Barranco de Masca"
   ]
  },
  {
@@ -318,7 +335,8 @@ export const enemiesData = [
    "⛰️ Paso de Montaña Inferior",
    "⛰️ Paso de Montaña Medio",
    "⛰️ Paso de Montaña Alto",
-   "🌋 Cráter Ardiente"
+   "🌋 Cráter Ardiente",
+   "🏞️ Barranco de Masca"
   ]
  },
  {

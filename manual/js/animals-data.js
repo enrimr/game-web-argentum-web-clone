@@ -23,7 +23,8 @@ export const animalsData = [
    "🏘️ Ciudad de Ullathorpe",
    "⛰️🏘️ Ciudad de Piedra Alta",
    "🌲 Linde del Bosque",
-   "🏖️ Playa de las Caracolas"
+   "🏖️ Playa de las Caracolas",
+   "🏞️ Barranco de Masca"
   ]
  },
  {
@@ -50,7 +51,10 @@ export const animalsData = [
    "🌲 Bosque de los Bandidos",
    "🌲🌑 Bosque Oscuro (Sur)",
    "🏖️ Playa de las Caracolas",
-   "⛰️ Paso de Montaña Inferior"
+   "⛰️ Paso de Montaña Inferior",
+   "🌲 Pinar de Tamadaba",
+   "🌿 Laurisilva de Garajonay",
+   "🗿 Cumbres del Roque Nublo"
   ]
  },
  {
@@ -72,7 +76,9 @@ export const animalsData = [
    "🌲 Sendero del Norte",
    "🌲 Bosque de los Bandidos",
    "🌲🌑 Bosque Oscuro (Sur)",
-   "🏜️ Ruinas del Desierto"
+   "🏜️ Ruinas del Desierto",
+   "🌲 Pinar de Tamadaba",
+   "🌿 Laurisilva de Garajonay"
   ]
  },
  {
@@ -114,7 +120,9 @@ export const animalsData = [
    "🏞️ Campos de Entrenamiento",
    "🌲 Sendero del Norte",
    "⛰️ Paso de Montaña Inferior",
-   "⛰️ Paso de Montaña Medio"
+   "⛰️ Paso de Montaña Medio",
+   "🗿 Cumbres del Roque Nublo",
+   "🏞️ Barranco de Masca"
   ]
  },
  {

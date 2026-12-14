@@ -342,6 +342,53 @@ export const MAP_CONFIG = {
         fileSource: 'elf_village.json'
     },
 
+    // Mapas intermedios inspirados en Canarias
+    tamadaba_pines: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Pinar canario sobre los acantilados del oeste, camino del Bosque Oscuro.',
+        worldPosition: null,
+        fileSource: 'tamadaba_pines.json'
+    },
+    garajonay_forest: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Laurisilva envuelta en niebla entre el Bosque Oscuro y Sylvaran.',
+        worldPosition: null,
+        fileSource: 'garajonay_forest.json'
+    },
+    roque_nublo: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Meseta de pinos y roca bajo el gran monolito, antes de los pasos de montaña.',
+        worldPosition: null,
+        fileSource: 'roque_nublo.json'
+    },
+    masca_ravine: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Barranco profundo con caserío, arroyo y palmeras entre Piedra Alta y el paso.',
+        worldPosition: null,
+        fileSource: 'masca_ravine.json'
+    },
+    maspalomas_dunes: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Mar de dunas junto al océano, con charca de palmeras y faro.',
+        worldPosition: null,
+        fileSource: 'maspalomas_dunes.json'
+    },
+
     // Mazmorras
     forest_cave: {
         type: 'static',
