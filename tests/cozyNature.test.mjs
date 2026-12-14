@@ -42,3 +42,18 @@ assert.strictEqual(mountainElevation(big, 6, 6), 2);
 const cave = Array.from({ length: 10 }, (_, y) => Array.from({ length: 10 }, (_, x) => (y === 5 ? U : M)));
 assert.strictEqual(mountainElevation(cave, 1, 1), -1);
 console.log('✅ mountainElevation OK');
+
+// Muros de piedra: muralla perimetral = intacta (0); tramos sueltos = ruinas (1)
+import { ruinedness, duneMask } from '../js/graphics/sprites/CozyNature.js';
+const RW = TILES.RUINS_WALL, SA = TILES.SAND, DU = TILES.DUNE, CA = TILES.CACTUS;
+const walled = Array.from({ length: 6 }, (_, y) => Array.from({ length: 8 }, (_, x) => (x === 0 || y === 0 || x === 7 || y === 5 ? RW : SA)));
+assert.strictEqual(ruinedness(walled), 0);
+const ruins = Array.from({ length: 6 }, (_, y) => Array.from({ length: 8 }, (_, x) => (y === 2 && x > 1 && x < 5 ? RW : SA)));
+assert.strictEqual(ruinedness(ruins), 1);
+
+// Dunas: un cactus en mitad de la duna no abre un hueco en ella
+const dn = [[SA, SA, SA, SA], [DU, DU, CA, DU], [DU, DU, DU, DU], [SA, SA, SA, SA]];
+assert.strictEqual(duneMask(dn, 1, 1) & E, E);
+assert.strictEqual(duneMask(dn, 1, 1) & N, 0);
+assert.strictEqual(duneMask(dn, 1, 2) & S, 0);
+console.log('✅ ruinas y dunas OK');
