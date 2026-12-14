@@ -1,20 +1,20 @@
 // Generado por tools/renderWorldMap.mjs a partir de js/world/maps/*.json. No editar a mano.
 export const WORLD_MAP_LAYOUT = {
  "image": "img/world_map.png",
- "width": 972,
- "height": 1632,
+ "width": 1332,
+ "height": 1872,
  "maps": {
   "bandit_cave": {
    "name": "🕳️ Cueva de los Bandidos",
    "description": "Primera cueva: goblins, murciélagos y el botín de los bandidos. Niveles 6-9.",
    "type": "dungeon",
-   "x": 756,
+   "x": 1116,
    "y": 1356,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 780,
+     "x": 1140,
      "y": 1461,
      "to": "forest_outskirts_3",
      "name": "🌲 Salida al bosque"
@@ -25,25 +25,25 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲🌑 Claro del Ermitaño",
    "description": "Campamento seguro en el corazón del Bosque Oscuro, con piedra de viaje. Niveles 9-12.",
    "type": "forest",
-   "x": 396,
+   "x": 756,
    "y": 756,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 477,
+     "x": 837,
      "y": 825,
      "to": "newbie_city",
      "name": "🌀 Piedra de viaje: Ullathorpe"
     },
     {
-     "x": 492,
+     "x": 852,
      "y": 825,
      "to": "mountain_city",
      "name": "🌀 Piedra de viaje: Piedra Alta"
     },
     {
-     "x": 420,
+     "x": 780,
      "y": 780,
      "to": "forest_crypt",
      "name": "⚰️ Cripta Olvidada"
@@ -54,13 +54,13 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲🌑 Bosque Oscuro (Este)",
    "description": "Telarañas por todas partes; al fondo, la entrada a una cueva. Niveles 10-13.",
    "type": "forest",
-   "x": 576,
+   "x": 936,
    "y": 756,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 726,
+     "x": 1086,
      "y": 846,
      "to": "forest_cave",
      "name": "🕳️ Cueva de las Arañas"
@@ -71,7 +71,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲🌑 Bosque Oscuro (Norte)",
    "description": "El bosque se abre hacia las montañas. Niveles 12-15.",
    "type": "forest",
-   "x": 396,
+   "x": 756,
    "y": 636,
    "w": 180,
    "h": 120,
@@ -81,7 +81,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲🌑 Bosque Oscuro (Sur)",
    "description": "La luz apenas atraviesa las copas. Niveles 7-10.",
    "type": "forest",
-   "x": 396,
+   "x": 756,
    "y": 876,
    "w": 180,
    "h": 120,
@@ -91,14 +91,14 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏜️🏘️ Ciudad de Arenaria",
    "description": "Ciudad amurallada junto a un oasis, al oeste de las ruinas. Cimitarras, bronce y el bazar de los mineros.",
    "type": "city",
-   "x": 36,
-   "y": 1356,
+   "x": 396,
+   "y": 1596,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 117,
-     "y": 1434,
+     "x": 477,
+     "y": 1674,
      "to": "newbie_city",
      "name": "🌀 Piedra de viaje: Ullathorpe"
     }
@@ -108,8 +108,8 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏜️ Ruinas del Desierto",
    "description": "Dunas, cactus y los muros caídos de una ciudad antigua. Niveles 5-8.",
    "type": "desert",
-   "x": 396,
-   "y": 1356,
+   "x": 756,
+   "y": 1596,
    "w": 180,
    "h": 120,
    "portals": []
@@ -118,8 +118,8 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🐉 Isla del Dragón",
    "description": "Isla salvaje al sur del mar: solo se llega en barca. Leones fieros y un dragón enorme. Niveles 30-40.",
    "type": "island",
-   "x": 576,
-   "y": 1476,
+   "x": 936,
+   "y": 1716,
    "w": 180,
    "h": 120,
    "portals": []
@@ -128,30 +128,210 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌳🏘️ Aldea Élfica de Sylvaran",
    "description": "Aldea élfica oculta al norte del Bosque Oscuro. Arcos largos, capas élficas y madera noble.",
    "type": "city",
-   "x": 576,
+   "x": 936,
    "y": 516,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 657,
+     "x": 1017,
      "y": 594,
      "to": "dark_forest_center",
      "name": "🌀 Piedra de viaje: Claro del Ermitaño"
     }
    ]
   },
+  "fields_arenaria": {
+   "name": "🌾 Llanos de Arenaria",
+   "description": "Llanos de labor que bajan hacia la Ciudad de Arenaria. Niveles 3-6.",
+   "type": "field",
+   "x": 396,
+   "y": 1476,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_brook": {
+   "name": "🌾 Praderas del Arroyo",
+   "description": "Praderas regadas por un arroyo, al sur de los Campos de Entrenamiento. Niveles 1-3.",
+   "type": "field",
+   "x": 756,
+   "y": 1356,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_coast_road": {
+   "name": "🌾 Prados de la Costa",
+   "description": "Prados salados que bajan hasta la Playa de las Caracolas. Niveles 3-6.",
+   "type": "field",
+   "x": 936,
+   "y": 1476,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_dryland": {
+   "name": "🌾 Tierras de Secano",
+   "description": "Secanos de cereal donde la tierra empieza a volverse arena. Niveles 3-6.",
+   "type": "field",
+   "x": 216,
+   "y": 1476,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_east_pasture": {
+   "name": "🌾 Pastizales del Este",
+   "description": "Pastizales entre la Linde del Bosque y la costa. Niveles 2-5.",
+   "type": "field",
+   "x": 936,
+   "y": 1356,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_far_west": {
+   "name": "🌾 Vega del Oeste",
+   "description": "Vega fértil con acequias y huertos. Niveles 2-5.",
+   "type": "field",
+   "x": 216,
+   "y": 1236,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_farms": {
+   "name": "🌾 Granjas del Sur",
+   "description": "Granjas con corrales y campos de labranza. Niveles 1-3.",
+   "type": "field",
+   "x": 396,
+   "y": 1356,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_heath": {
+   "name": "🌾 Colinas de Brezo",
+   "description": "Lomas suaves cubiertas de brezo y piedras. Niveles 2-5.",
+   "type": "field",
+   "x": 396,
+   "y": 996,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_high_pasture": {
+   "name": "🌾 Pastos Altos",
+   "description": "Pastos de altura bajo el Pinar de Tamadaba. Niveles 2-5.",
+   "type": "field",
+   "x": 576,
+   "y": 996,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_mill": {
+   "name": "🌾 Lomas del Molino",
+   "description": "Lomas con parcelas de cebada junto al viejo molino. Niveles 2-5.",
+   "type": "field",
+   "x": 216,
+   "y": 996,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_north": {
+   "name": "🌾 Prados del Norte",
+   "description": "Prados al norte de Ullathorpe, junto al Sendero del Norte. Niveles 1-3.",
+   "type": "field",
+   "x": 576,
+   "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_northwest": {
+   "name": "🌾 Huertas del Noroeste",
+   "description": "Huertas y setos entre Ullathorpe y las colinas. Niveles 1-3.",
+   "type": "field",
+   "x": 396,
+   "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_ruins_road": {
+   "name": "🌾 Eras del Camino Viejo",
+   "description": "Eras de trilla junto al camino a las Ruinas del Desierto. Niveles 3-6.",
+   "type": "field",
+   "x": 756,
+   "y": 1476,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_south": {
+   "name": "🌾 Campos del Sur",
+   "description": "Campos de cultivo a las puertas sur de Ullathorpe. Niveles 1-3.",
+   "type": "field",
+   "x": 576,
+   "y": 1356,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_tuneras": {
+   "name": "🌵 Campos de Tuneras",
+   "description": "Campos de tuneras y millo antes de las Dunas de Maspalomas. Niveles 3-6.",
+   "type": "field",
+   "x": 576,
+   "y": 1476,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_vineyard": {
+   "name": "🍇 Viñedos del Suroeste",
+   "description": "Viñas y bancales al suroeste de la ciudad. Niveles 2-5.",
+   "type": "field",
+   "x": 216,
+   "y": 1356,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_west": {
+   "name": "🌾 Prados de Poniente",
+   "description": "Prados abiertos a las puertas oeste de Ullathorpe. Niveles 1-3.",
+   "type": "field",
+   "x": 396,
+   "y": 1236,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
+  "fields_wheat": {
+   "name": "🌾 Campos de Trigo",
+   "description": "Trigales dorados que se pierden en el horizonte. Niveles 2-5.",
+   "type": "field",
+   "x": 216,
+   "y": 1116,
+   "w": 180,
+   "h": 120,
+   "portals": []
+  },
   "forest_cave": {
    "name": "🕳️ Cueva de las Arañas",
    "description": "Cueva húmeda llena de arañas gigantes. Niveles 11-14.",
    "type": "dungeon",
-   "x": 756,
+   "x": 1116,
    "y": 756,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 846,
+     "x": 1206,
      "y": 864,
      "to": "dark_forest_east",
      "name": "🌲 Salida al bosque"
@@ -162,13 +342,13 @@ export const WORLD_MAP_LAYOUT = {
    "name": "⚰️ Cripta Olvidada",
    "description": "Mazmorra bajo el bosque: pasillos de piedra y no muertos. Niveles 12-16.",
    "type": "dungeon",
-   "x": 216,
+   "x": 576,
    "y": 756,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 240,
+     "x": 600,
      "y": 861,
      "to": "dark_forest_center",
      "name": "🌲 Subir al bosque"
@@ -179,7 +359,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲 Sendero del Norte",
    "description": "Camino forestal hacia el Bosque Oscuro. Niveles 3-6.",
    "type": "forest",
-   "x": 396,
+   "x": 756,
    "y": 1116,
    "w": 180,
    "h": 120,
@@ -189,7 +369,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲 Linde del Bosque",
    "description": "Bosque claro con limos y lobos jóvenes. Niveles 2-5.",
    "type": "forest",
-   "x": 576,
+   "x": 936,
    "y": 1236,
    "w": 180,
    "h": 120,
@@ -199,13 +379,13 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲 Bosque de los Bandidos",
    "description": "El bosque se cierra; los bandidos se esconden en una cueva. Niveles 4-7.",
    "type": "forest",
-   "x": 756,
+   "x": 1116,
    "y": 1236,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 900,
+     "x": 1260,
      "y": 1266,
      "to": "bandit_cave",
      "name": "🕳️ Cueva de los Bandidos"
@@ -216,7 +396,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌿 Laurisilva de Garajonay",
    "description": "Bosque de laureles envuelto en niebla, entre el Bosque Oscuro y Sylvaran. Niveles 11-14.",
    "type": "forest",
-   "x": 576,
+   "x": 936,
    "y": 636,
    "w": 180,
    "h": 120,
@@ -226,7 +406,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏞️ Barranco de Masca",
    "description": "Barranco profundo con un caserío, un arroyo y palmeras; une Piedra Alta con el paso. Niveles 15-18.",
    "type": "mountain",
-   "x": 216,
+   "x": 576,
    "y": 396,
    "w": 180,
    "h": 120,
@@ -236,8 +416,8 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏝️ Dunas de Maspalomas",
    "description": "Mar de dunas junto al océano, con la charca de las palmeras y el faro. Niveles 6-9.",
    "type": "desert",
-   "x": 216,
-   "y": 1356,
+   "x": 576,
+   "y": 1596,
    "w": 180,
    "h": 120,
    "portals": []
@@ -246,19 +426,19 @@ export const WORLD_MAP_LAYOUT = {
    "name": "⛰️🏘️ Ciudad de Piedra Alta",
    "description": "Ciudad fortificada y refugio antes de la cumbre, con piedra de viaje.",
    "type": "city",
-   "x": 36,
+   "x": 396,
    "y": 396,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 117,
+     "x": 477,
      "y": 474,
      "to": "newbie_city",
      "name": "🌀 Piedra de viaje: Ullathorpe"
     },
     {
-     "x": 135,
+     "x": 495,
      "y": 474,
      "to": "dark_forest_center",
      "name": "🌀 Piedra de viaje: Claro del Ermitaño"
@@ -269,19 +449,19 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏰 Mazmorra de la Montaña",
    "description": "Fortaleza excavada en la roca. Niveles 21-25.",
    "type": "dungeon",
-   "x": 576,
+   "x": 936,
    "y": 156,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 600,
+     "x": 960,
      "y": 261,
      "to": "mountain_pass_upper",
      "name": "⛰️ Salida al paso"
     },
     {
-     "x": 735,
+     "x": 1095,
      "y": 252,
      "to": "mountain_dungeon_deep",
      "name": "⬇️ Escaleras a las profundidades"
@@ -292,19 +472,19 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🔥 Profundidades de la Montaña",
    "description": "El nivel más profundo, guardado por el Guardián Ancestral. Niveles 24-28.",
    "type": "dungeon",
-   "x": 576,
+   "x": 936,
    "y": 276,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 732,
+     "x": 1092,
      "y": 291,
      "to": "mountain_dungeon",
      "name": "⬆️ Subir a la mazmorra"
     },
     {
-     "x": 696,
+     "x": 1056,
      "y": 369,
      "to": "mountain_peak",
      "name": "✨ Portal a la Cumbre"
@@ -315,7 +495,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "⛰️ Paso de Montaña Inferior",
    "description": "Inicio del ascenso; al oeste, el Barranco de Masca baja hacia Piedra Alta. Niveles 15-18.",
    "type": "mountain",
-   "x": 396,
+   "x": 756,
    "y": 396,
    "w": 180,
    "h": 120,
@@ -325,7 +505,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "⛰️ Paso de Montaña Medio",
    "description": "Desfiladeros entre crestas de roca. Niveles 17-20.",
    "type": "mountain",
-   "x": 396,
+   "x": 756,
    "y": 276,
    "w": 180,
    "h": 120,
@@ -335,13 +515,13 @@ export const WORLD_MAP_LAYOUT = {
    "name": "⛰️ Paso de Montaña Alto",
    "description": "Nieve, gigantes y la entrada a la mazmorra. Niveles 19-22.",
    "type": "mountain",
-   "x": 396,
+   "x": 756,
    "y": 156,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 540,
+     "x": 900,
      "y": 192,
      "to": "mountain_dungeon",
      "name": "🏰 Mazmorra de la Montaña"
@@ -352,13 +532,13 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏔️ Cima de la Montaña",
    "description": "El final del viaje: la guarida del dragón. Niveles 26-30.",
    "type": "mountain",
-   "x": 396,
+   "x": 756,
    "y": 36,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 498,
+     "x": 858,
      "y": 135,
      "to": "newbie_city",
      "name": "🌀 Piedra de viaje: Ullathorpe"
@@ -369,19 +549,19 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏘️ Ciudad de Ullathorpe",
    "description": "Ciudad inicial. Al este, los Campos de Entrenamiento; en la plaza, las piedras de viaje.",
    "type": "city",
-   "x": 216,
+   "x": 576,
    "y": 1236,
    "w": 180,
    "h": 120,
    "portals": [
     {
-     "x": 294,
+     "x": 654,
      "y": 1311,
      "to": "dark_forest_center",
      "name": "🌀 Piedra de viaje: Claro del Ermitaño"
     },
     {
-     "x": 318,
+     "x": 678,
      "y": 1311,
      "to": "mountain_city",
      "name": "🌀 Piedra de viaje: Piedra Alta"
@@ -392,7 +572,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🗿 Cumbres del Roque Nublo",
    "description": "Meseta de pinos y roca bajo el gran monolito, antes de los pasos de montaña. Niveles 13-16.",
    "type": "mountain",
-   "x": 396,
+   "x": 756,
    "y": 516,
    "w": 180,
    "h": 120,
@@ -402,8 +582,8 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏖️ Playa de las Caracolas",
    "description": "Arena, palmeras y arrecifes de coral al sur del bosque. Niveles 3-6.",
    "type": "beach",
-   "x": 576,
-   "y": 1356,
+   "x": 936,
+   "y": 1596,
    "w": 180,
    "h": 120,
    "portals": []
@@ -412,7 +592,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌲 Pinar de Tamadaba",
    "description": "Pinar canario sobre los acantilados del oeste, camino del Bosque Oscuro. Niveles 5-8.",
    "type": "forest",
-   "x": 396,
+   "x": 756,
    "y": 996,
    "w": 180,
    "h": 120,
@@ -422,7 +602,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🏞️ Campos de Entrenamiento",
    "description": "Praderas al este de Ullathorpe. Niveles 1-4.",
    "type": "field",
-   "x": 396,
+   "x": 756,
    "y": 1236,
    "w": 180,
    "h": 120,
@@ -432,7 +612,7 @@ export const WORLD_MAP_LAYOUT = {
    "name": "🌋 Cráter Ardiente",
    "description": "Ríos de lava, géiseres y obsidiana junto al paso de montaña. Niveles 19-22.",
    "type": "volcanic",
-   "x": 216,
+   "x": 576,
    "y": 276,
    "w": 180,
    "h": 120,
@@ -502,6 +682,11 @@ export const WORLD_MAP_LAYOUT = {
   ],
   [
    "desert_city",
+   "fields_arenaria",
+   "road"
+  ],
+  [
+   "desert_city",
    "newbie_city",
    "waystone"
   ],
@@ -513,6 +698,11 @@ export const WORLD_MAP_LAYOUT = {
   [
    "desert_ruins",
    "maspalomas_dunes",
+   "road"
+  ],
+  [
+   "desert_ruins",
+   "fields_ruins_road",
    "road"
   ],
   [
@@ -529,6 +719,171 @@ export const WORLD_MAP_LAYOUT = {
    "elf_village",
    "dark_forest_center",
    "waystone"
+  ],
+  [
+   "fields_arenaria",
+   "fields_farms",
+   "road"
+  ],
+  [
+   "fields_arenaria",
+   "fields_tuneras",
+   "road"
+  ],
+  [
+   "fields_arenaria",
+   "fields_dryland",
+   "road"
+  ],
+  [
+   "fields_brook",
+   "training_fields",
+   "road"
+  ],
+  [
+   "fields_brook",
+   "fields_ruins_road",
+   "road"
+  ],
+  [
+   "fields_brook",
+   "fields_east_pasture",
+   "road"
+  ],
+  [
+   "fields_brook",
+   "fields_south",
+   "road"
+  ],
+  [
+   "fields_coast_road",
+   "fields_east_pasture",
+   "road"
+  ],
+  [
+   "fields_coast_road",
+   "sunny_coast",
+   "road"
+  ],
+  [
+   "fields_coast_road",
+   "fields_ruins_road",
+   "road"
+  ],
+  [
+   "fields_dryland",
+   "fields_vineyard",
+   "road"
+  ],
+  [
+   "fields_east_pasture",
+   "forest_outskirts_2",
+   "road"
+  ],
+  [
+   "fields_far_west",
+   "fields_wheat",
+   "road"
+  ],
+  [
+   "fields_far_west",
+   "fields_vineyard",
+   "road"
+  ],
+  [
+   "fields_far_west",
+   "fields_west",
+   "road"
+  ],
+  [
+   "fields_farms",
+   "fields_west",
+   "road"
+  ],
+  [
+   "fields_farms",
+   "fields_south",
+   "road"
+  ],
+  [
+   "fields_farms",
+   "fields_vineyard",
+   "road"
+  ],
+  [
+   "fields_heath",
+   "fields_northwest",
+   "road"
+  ],
+  [
+   "fields_heath",
+   "fields_high_pasture",
+   "road"
+  ],
+  [
+   "fields_heath",
+   "fields_mill",
+   "road"
+  ],
+  [
+   "fields_high_pasture",
+   "fields_north",
+   "road"
+  ],
+  [
+   "fields_mill",
+   "fields_wheat",
+   "road"
+  ],
+  [
+   "fields_north",
+   "newbie_city",
+   "road"
+  ],
+  [
+   "fields_north",
+   "forest_outskirts_1",
+   "road"
+  ],
+  [
+   "fields_north",
+   "fields_northwest",
+   "road"
+  ],
+  [
+   "fields_northwest",
+   "fields_west",
+   "road"
+  ],
+  [
+   "fields_northwest",
+   "fields_wheat",
+   "road"
+  ],
+  [
+   "fields_ruins_road",
+   "fields_tuneras",
+   "road"
+  ],
+  [
+   "fields_south",
+   "newbie_city",
+   "road"
+  ],
+  [
+   "fields_south",
+   "fields_tuneras",
+   "road"
+  ],
+  [
+   "fields_tuneras",
+   "maspalomas_dunes",
+   "road"
+  ],
+  [
+   "fields_west",
+   "newbie_city",
+   "road"
   ],
   [
    "forest_outskirts_1",
@@ -548,11 +903,6 @@ export const WORLD_MAP_LAYOUT = {
   [
    "forest_outskirts_2",
    "forest_outskirts_3",
-   "road"
-  ],
-  [
-   "forest_outskirts_2",
-   "sunny_coast",
    "road"
   ],
   [

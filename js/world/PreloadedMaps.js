@@ -78,6 +78,26 @@ export function preloadAllMaps() {
         { id: 'desert_city', path: 'js/world/maps/desert_city.json' }, // al oeste de desert_ruins
         { id: 'elf_village', path: 'js/world/maps/elf_village.json' }, // al norte de dark_forest_east
 
+        // ===== CAMPOS ALREDEDOR DE ULLATHORPE (dos anillos al oeste, norte y sur) =====
+        { id: 'fields_west', path: 'js/world/maps/fields_west.json' },
+        { id: 'fields_far_west', path: 'js/world/maps/fields_far_west.json' },
+        { id: 'fields_northwest', path: 'js/world/maps/fields_northwest.json' },
+        { id: 'fields_wheat', path: 'js/world/maps/fields_wheat.json' },
+        { id: 'fields_heath', path: 'js/world/maps/fields_heath.json' },
+        { id: 'fields_mill', path: 'js/world/maps/fields_mill.json' },
+        { id: 'fields_north', path: 'js/world/maps/fields_north.json' },
+        { id: 'fields_high_pasture', path: 'js/world/maps/fields_high_pasture.json' },
+        { id: 'fields_vineyard', path: 'js/world/maps/fields_vineyard.json' },
+        { id: 'fields_farms', path: 'js/world/maps/fields_farms.json' },
+        { id: 'fields_south', path: 'js/world/maps/fields_south.json' },
+        { id: 'fields_brook', path: 'js/world/maps/fields_brook.json' },
+        { id: 'fields_east_pasture', path: 'js/world/maps/fields_east_pasture.json' },
+        { id: 'fields_dryland', path: 'js/world/maps/fields_dryland.json' },
+        { id: 'fields_arenaria', path: 'js/world/maps/fields_arenaria.json' },
+        { id: 'fields_tuneras', path: 'js/world/maps/fields_tuneras.json' },
+        { id: 'fields_ruins_road', path: 'js/world/maps/fields_ruins_road.json' },
+        { id: 'fields_coast_road', path: 'js/world/maps/fields_coast_road.json' },
+
         // ===== MAPAS INTERMEDIOS (CANARIAS) =====
         { id: 'tamadaba_pines', path: 'js/world/maps/tamadaba_pines.json' },
         { id: 'garajonay_forest', path: 'js/world/maps/garajonay_forest.json' },
