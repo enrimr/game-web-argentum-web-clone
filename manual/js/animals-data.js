@@ -24,7 +24,11 @@ export const animalsData = [
    "⛰️🏘️ Ciudad de Piedra Alta",
    "🌲 Linde del Bosque",
    "🏖️ Playa de las Caracolas",
-   "🏞️ Barranco de Masca"
+   "🏞️ Barranco de Masca",
+   "🌾 Prados del Norte",
+   "🌾 Vega del Oeste",
+   "🌾 Pastos Altos",
+   "🌾 Llanos de Arenaria"
   ]
  },
  {
@@ -54,7 +58,16 @@ export const animalsData = [
    "⛰️ Paso de Montaña Inferior",
    "🌲 Pinar de Tamadaba",
    "🌿 Laurisilva de Garajonay",
-   "🗿 Cumbres del Roque Nublo"
+   "🗿 Cumbres del Roque Nublo",
+   "🌾 Prados de Poniente",
+   "🌾 Prados del Norte",
+   "🌾 Campos del Sur",
+   "🌾 Vega del Oeste",
+   "🌾 Colinas de Brezo",
+   "🌾 Pastos Altos",
+   "🌾 Pastizales del Este",
+   "🌾 Llanos de Arenaria",
+   "🌾 Eras del Camino Viejo"
   ]
  },
  {
@@ -78,7 +91,16 @@ export const animalsData = [
    "🌲🌑 Bosque Oscuro (Sur)",
    "🏜️ Ruinas del Desierto",
    "🌲 Pinar de Tamadaba",
-   "🌿 Laurisilva de Garajonay"
+   "🌿 Laurisilva de Garajonay",
+   "🌾 Huertas del Noroeste",
+   "🌾 Granjas del Sur",
+   "🌾 Praderas del Arroyo",
+   "🌾 Campos de Trigo",
+   "🌾 Lomas del Molino",
+   "🍇 Viñedos del Suroeste",
+   "🌾 Tierras de Secano",
+   "🌵 Campos de Tuneras",
+   "🌾 Prados de la Costa"
   ]
  },
  {
@@ -97,7 +119,16 @@ export const animalsData = [
   "flies": false,
   "zones": [
    "🏞️ Campos de Entrenamiento",
-   "🌲 Linde del Bosque"
+   "🌲 Linde del Bosque",
+   "🌾 Prados de Poniente",
+   "🌾 Prados del Norte",
+   "🌾 Campos del Sur",
+   "🌾 Vega del Oeste",
+   "🌾 Colinas de Brezo",
+   "🌾 Pastos Altos",
+   "🌾 Pastizales del Este",
+   "🌾 Llanos de Arenaria",
+   "🌾 Eras del Camino Viejo"
   ]
  },
  {
@@ -122,7 +153,21 @@ export const animalsData = [
    "⛰️ Paso de Montaña Inferior",
    "⛰️ Paso de Montaña Medio",
    "🗿 Cumbres del Roque Nublo",
-   "🏞️ Barranco de Masca"
+   "🏞️ Barranco de Masca",
+   "🌾 Prados de Poniente",
+   "🌾 Huertas del Noroeste",
+   "🌾 Granjas del Sur",
+   "🌾 Campos del Sur",
+   "🌾 Praderas del Arroyo",
+   "🌾 Campos de Trigo",
+   "🌾 Colinas de Brezo",
+   "🌾 Lomas del Molino",
+   "🍇 Viñedos del Suroeste",
+   "🌾 Pastizales del Este",
+   "🌾 Tierras de Secano",
+   "🌵 Campos de Tuneras",
+   "🌾 Eras del Camino Viejo",
+   "🌾 Prados de la Costa"
   ]
  },
  {
@@ -145,7 +190,16 @@ export const animalsData = [
    "🏞️ Campos de Entrenamiento",
    "🌲 Linde del Bosque",
    "🏖️ Playa de las Caracolas",
-   "🏜️ Ruinas del Desierto"
+   "🏜️ Ruinas del Desierto",
+   "🌾 Huertas del Noroeste",
+   "🌾 Granjas del Sur",
+   "🌾 Praderas del Arroyo",
+   "🌾 Campos de Trigo",
+   "🌾 Lomas del Molino",
+   "🍇 Viñedos del Suroeste",
+   "🌾 Tierras de Secano",
+   "🌵 Campos de Tuneras",
+   "🌾 Prados de la Costa"
   ]
  }
 ];

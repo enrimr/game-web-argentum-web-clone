@@ -268,5 +268,19 @@ export const WORLD_CONNECTIONS = [
 
     // ===== MAZMORRAS =====
     ['dark_forest_center', 'forest_cave'],
-    ['mountain_pass_upper', 'mountain_dungeon']
+    ['mountain_pass_upper', 'mountain_dungeon'],
+
+    // ===== CAMPOS ALREDEDOR DE ULLATHORPE =====
+    ['fields_arenaria', 'fields_farms'], ['desert_city', 'fields_arenaria'], ['fields_arenaria', 'fields_tuneras'],
+    ['fields_arenaria', 'fields_dryland'], ['training_fields', 'fields_brook'], ['fields_brook', 'fields_ruins_road'],
+    ['fields_brook', 'fields_east_pasture'], ['fields_brook', 'fields_south'], ['fields_coast_road', 'fields_east_pasture'],
+    ['sunny_coast', 'fields_coast_road'], ['fields_coast_road', 'fields_ruins_road'], ['fields_dryland', 'fields_vineyard'],
+    ['forest_outskirts_2', 'fields_east_pasture'], ['fields_far_west', 'fields_wheat'], ['fields_far_west', 'fields_vineyard'],
+    ['fields_far_west', 'fields_west'], ['fields_farms', 'fields_west'], ['fields_farms', 'fields_south'],
+    ['fields_farms', 'fields_vineyard'], ['fields_heath', 'fields_northwest'], ['fields_heath', 'fields_high_pasture'],
+    ['fields_heath', 'fields_mill'], ['fields_high_pasture', 'fields_north'], ['fields_mill', 'fields_wheat'],
+    ['newbie_city', 'fields_north'], ['forest_outskirts_1', 'fields_north'], ['fields_north', 'fields_northwest'],
+    ['fields_northwest', 'fields_west'], ['fields_northwest', 'fields_wheat'], ['desert_ruins', 'fields_ruins_road'],
+    ['fields_ruins_road', 'fields_tuneras'], ['newbie_city', 'fields_south'], ['fields_south', 'fields_tuneras'],
+    ['maspalomas_dunes', 'fields_tuneras'], ['newbie_city', 'fields_west']
 ];
