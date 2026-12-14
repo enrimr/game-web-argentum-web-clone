@@ -72,7 +72,7 @@ export function toggleEquipItem(slotIndex) {
 
     // Los fantasmas no pueden usar consumibles ni equiparse items
     if (gameState.player.isGhost) {
-        if (itemDef.type === 'consumable' || itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool') {
+        if (itemDef.type === 'consumable' || itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition') {
             addChatMessage('system', '👻 Los fantasmas no pueden usar items ni equiparse objetos.');
             return;
         }
@@ -103,7 +103,7 @@ export function toggleEquipItem(slotIndex) {
     }
 
     // Handle equipment (weapons, armor, tools)
-    if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool') {
+    if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition') {
         equipItem(slotIndex);
         return;
     }
@@ -242,6 +242,12 @@ export function equipItem(slotIndex) {
             addChatMessage('system', `⚔️ Has equipado: ${itemDef.name}`);
         }
         gameState.player.equipped[equipSlot] = item.type;
+        // Al empuñar un arco, si llevas flechas y no tienes munición equipada, se equipan solas
+        if (equipSlot === 'weapon' && itemDef.ranged && !gameState.player.equipped.ammunition &&
+            gameState.player.inventory.some(i => i.type === 'ARROW' && i.quantity > 0)) {
+            gameState.player.equipped.ammunition = 'ARROW';
+            addChatMessage('system', `🏹 Has equipado: ${ITEM_TYPES.ARROW.name}`);
+        }
     }
 
     // Online: el servidor decide si el ataque es a distancia según el arma que tiene guardada;

@@ -297,7 +297,8 @@ function updateInventorySection(selector) {
             const isShieldEquipped = gameState.player.equipped.shield === item.type;
             const isBodyEquipped = gameState.player.equipped.body === item.type;
             const isHeadEquipped = gameState.player.equipped.head === item.type ||
-                gameState.player.equipped.boat === item.type;
+                gameState.player.equipped.boat === item.type ||
+                gameState.player.equipped.ammunition === item.type;
 
             if (isWeaponEquipped || isShieldEquipped || isBodyEquipped || isHeadEquipped) {
                 slotEl.classList.add('equipped');
@@ -591,8 +592,9 @@ function showContextMenu(e, slotIndex, item) {
     if (itemDef.use === 'carpentry') {
         // El serrucho no se equipa: se usa para trabajar la madera
         useOption.innerHTML = '<span class="icon">🪚</span> Usar';
-    } else if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool') {
-        const isEquipped = gameState.player.equipped.weapon === item.type || 
+    } else if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition') {
+        const isEquipped = gameState.player.equipped.ammunition === item.type ||
+                          gameState.player.equipped.weapon === item.type ||
                           gameState.player.equipped.shield === item.type ||
                           gameState.player.equipped.body === item.type ||
                           gameState.player.equipped.head === item.type ||
