@@ -280,6 +280,9 @@ body {
     image-rendering: crisp-edges;
     width: 100%;
     flex: 1;
+    /* Sin esto el canvas no encoge por debajo de su alto intrínseco y en
+       pantallas de escritorio bajas el mapa y los controles se salen */
+    min-height: 0;
     object-fit: contain;
 }
 
@@ -1564,7 +1567,8 @@ body {
 
 /* Hide mobile-specific elements on desktop */
 @media (min-width: 769px) {
-    .inventory-bottom {
+    .inventory-bottom,
+    .mobile-bottom-bars {
         display: none;
     }
 
