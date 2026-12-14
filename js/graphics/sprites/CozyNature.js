@@ -189,7 +189,8 @@ export function generateCozyNatureSprites(TILE_SIZE) {
         flagVariants: v3((g, i) => paintFlagstones(g, 740 + i)),
         cozyColumn: gridSprite(TILE_SIZE, paintColumn),
         // Costa, desierto y volcán
-        duneVariants: v3((g, i) => paintDune(g, 760 + i)),
+        // Interior de duna (también suelo bajo cactus/palmeras rodeados de duna)
+        duneVariants: [0, 1, 2].map(i => getDuneSprite(N | E | S | W, i, i * 7, TILE_SIZE)),
         lavaVariants: v3((g, i) => paintLava(g, 770 + i)),
         cozyShells: v3((g, i) => paintShell(g, 780 + i)),
         cozyCorals: v3((g, i) => paintCoral(g, 790 + i)),
@@ -262,20 +263,6 @@ function outlineWhere(g, pred, color) {
         if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => inGrid(x + dx, y + dy) && pred(x + dx, y + dy))) add.push([x, y]);
     }
     for (const [x, y] of add) g[y][x] = color;
-}
-
-/** Duna: arena con ondas de viento (cresta clara, sombra debajo) */
-function paintDune(g, seed) {
-    speckled(g, seed, PALETTE.sand, PALETTE.sandDark, PALETTE.sandLight, 0);
-    // Una o dos ondas suaves por casilla, rotas a trozos para que no formen rejilla
-    for (let k = 0; k < 2; k++) {
-        const y0 = 4 + k * 7 + Math.floor(hash2(k, 0, seed) * 3);
-        for (let x = 0; x < ART; x++) {
-            if (hash2(x >> 2, k, seed + 2) < 0.3) continue;
-            const y = y0 + Math.round(Math.sin((x + hash2(k, 1, seed) * 8) / 3) * 1.2);
-            put(g, x, y, PALETTE.sandLight); put(g, x, y + 1, PALETTE.sandDark);
-        }
-    }
 }
 
 /** Lava: placas de costra oscura flotando sobre roca fundida con brillos */
@@ -474,7 +461,7 @@ function paintRuins(g, seed) {
 const GROUND_OF = {
     [TILES.GRASS]: 'grass', [TILES.TREE]: 'grass', [TILES.DEAD_TREE]: 'grass', [TILES.DOOR_SHADOW]: 'grass',
     [TILES.PATH]: 'path', [TILES.BRIDGE]: 'path',
-    [TILES.SAND]: 'sand', [TILES.DUNE]: 'sand', [TILES.SEASHELL]: 'sand',
+    [TILES.SAND]: 'sand', [TILES.DUNE]: 'dune', [TILES.SEASHELL]: 'sand',
     [TILES.PUMICE]: 'pumice', [TILES.ASH]: 'ash',
     [TILES.FLOOR]: 'flag', [TILES.FLOOR_INTERIOR]: 'flag',
 };
@@ -709,6 +696,179 @@ export function getDungeonWallSprite(mask, v, TILE_SIZE) {
     }));
 }
 
+// ── Muro de piedra (autotile) ───────────────────────────────────────────────
+
+/**
+ * Grado de ruina de los muros del mapa: 0 = muralla entera (ciudad), 1 = muro derruido
+ * (ruinas). Una muralla cerrada que rodea el mapa casi entero se considera intacta.
+ */
+const ruinCache = new WeakMap();
+export function ruinedness(map) {
+    if (!map || typeof map !== 'object') return 1;
+    let r = ruinCache.get(map);
+    if (r === undefined) {
+        const h = map.length, w = (map[0] || []).length;
+        let border = 0, walls = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (map[y][x] !== TILES.RUINS_WALL) continue;
+            if (x === 0 || y === 0 || x === w - 1 || y === h - 1) border++;
+            walls++;
+        }
+        r = walls > 0 && border / Math.max(1, 2 * (w + h) - 4) > 0.6 ? 0 : 1;
+        ruinCache.set(map, r);
+    }
+    return r;
+}
+
+/**
+ * Muro de piedra visto en 3/4: albardilla de losas encima y cara de sillares hacia el
+ * sur, conectando con los muros vecinos (tramos rectos, esquinas, cruces y remates).
+ * border: lados que dan al borde del mapa. Con ruined = 1 la albardilla está mellada, faltan sillares y hay cascotes al pie.
+ */
+export function getRuinsWallSprite(mask, v, ruined, TILE_SIZE, border = 0) {
+    return cached(`rwallTop:${mask}:${v}:${ruined}:${border}`, () => gridSprite(TILE_SIZE, g => {
+        const [outline, dark, mid, light, shine] = NP.stone;
+        const seed = 830 + v * 13 + ruined * 7;
+        const FACE = 5;
+        // Junto al borde del mapa la albardilla llega hasta el borde
+        const X0 = border & W ? 0 : 3, X1 = border & E ? ART - 1 : 12;
+        const Y0 = border & N ? 0 : 2, Y1 = border & S ? ART - 1 : 8;
+        // Albardilla: bloque central más brazos hacia los vecinos
+        const cap = (x, y) => {
+            const inX = x >= X0 && x <= X1, inY = y >= Y0 && y <= Y1;
+            if (inX && inY) return true;
+            if (inX && (mask & N) && y < Y0) return true;
+            if (inX && (mask & S) && y > Y1) return true;
+            if (inY && (mask & W) && x < X0) return true;
+            if (inY && (mask & E) && x > X1) return true;
+            return false;
+        };
+        // Melladuras del borde superior (solo en ruinas; continúan entre casillas por x)
+        const bite = (x, y) => ruined && !cap(x, y - 1) && hash2(x >> 1, v, seed) < 0.3;
+        const inCap = (x, y) => x >= 0 && y >= 0 && x < ART && y < ART && cap(x, y) && !bite(x, y);
+        // Fondo de cada columna de albardilla → la cara del muro va debajo
+        for (let x = 0; x < ART; x++) {
+            let bottom = -1;
+            for (let y = 0; y < ART; y++) if (inCap(x, y)) bottom = y;
+            if (bottom < 0 || bottom >= ART - 1) continue;
+            for (let d = 1; d <= FACE && bottom + d < ART; d++) {
+                const y = bottom + d;
+                const course = Math.floor((d - 1) / 2.5), off = (course % 2) * 3;
+                const block = Math.floor((x + off + (mask & W ? 0 : 1)) / 5);
+                const shade = hash2(block, course, seed + 1);
+                let c = shade < 0.25 ? dark : shade > 0.8 ? light : mid;
+                if ((x + off + (mask & W ? 0 : 1)) % 5 === 4 || d === 3) c = dark; // juntas
+                if (d === 1) c = light; // arista iluminada bajo la albardilla
+                if (d === FACE) c = outline; // pie del muro
+                // Sillares caídos en las ruinas
+                if (ruined && d >= 2 && d <= 3 && hash2(block, 9, seed) < 0.18) c = outline;
+                g[y][x] = c;
+            }
+            if (bottom + FACE + 1 < ART) g[bottom + FACE + 1][x] = 'rgba(0,0,0,0.22)';
+        }
+        // Losas de la albardilla: juntas cada 4 px (alineadas en coordenadas absolutas)
+        for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+            if (!inCap(x, y)) continue;
+            const r = hash2(x, y, seed + 2);
+            let c = r < 0.1 ? mid : r > 0.92 ? shine : light;
+            const vertical = (mask & (N | S)) && !(mask & (E | W));
+            if (vertical ? y % 4 === 3 : x % 4 === 3) c = mid;
+            g[y][x] = c;
+        }
+        // Brillo en el borde norte y oeste de la albardilla, contorno alrededor de todo
+        for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+            if (inCap(x, y) && (!inCap(x, y - 1) && y > 0 || !inCap(x - 1, y) && x > 0)) g[y][x] = shine;
+        }
+        const solid = (x, y) => x >= 0 && y >= 0 && x < ART && y < ART && g[y][x] && !String(g[y][x]).startsWith('rgba');
+        const edge = [];
+        for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+            if (solid(x, y)) continue;
+            const n = [[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => solid(x + dx, y + dy));
+            if (n && !(g[y][x] && String(g[y][x]).startsWith('rgba'))) edge.push([x, y]);
+        }
+        // El contorno solo hacia los lados abiertos (los brazos siguen en la casilla vecina)
+        for (const [x, y] of edge) {
+            if (x < 0 || x >= ART) continue;
+            g[y][x] = outline;
+        }
+        // Musgo y arena acumulada
+        for (let k = 0; k < 3; k++) {
+            const x = Math.floor(hash2(k, 3, seed) * ART), y = Math.floor(hash2(3, k, seed) * ART);
+            if (inCap(x, y) && inCap(x + 1, y)) { g[y][x] = NP.moss; g[y][x + 1] = NP.mossDark; }
+        }
+        if (ruined) {
+            // Cascotes al pie del muro
+            for (let k = 0; k < 2; k++) {
+                const x = 1 + Math.floor(hash2(k, 7, seed) * 13);
+                let y = -1;
+                for (let yy = ART - 1; yy >= 0; yy--) if (solid(x, yy)) { y = yy; break; }
+                if (y < 0 || y + 2 >= ART) continue;
+                put(g, x, y + 1, light); put(g, x + 1, y + 1, mid); put(g, x, y + 2, outline); put(g, x + 1, y + 2, outline);
+            }
+        }
+    }));
+}
+
+// ── Dunas (autotile con cresta, ladera iluminada y sombra a sotavento) ─────
+
+const ON_DUNE = new Set([TILES.CACTUS, TILES.PALM_TREE, TILES.STONE, TILES.ROCK]);
+/** Vecinas duna: también los cactus/palmeras/piedras plantados en mitad de una duna */
+export function duneMask(map, x, y) {
+    return solidMask(map, x, y, t => t === TILES.DUNE) |
+        solidMask(map, x, y, () => false) | // fuera del mapa cuenta como duna
+        [[0, -1, N], [1, 0, E], [0, 1, S], [-1, 0, W]].reduce((m, [dx, dy, bit]) => {
+            const row = map[y + dy], t = row ? row[x + dx] : undefined;
+            return ON_DUNE.has(t) && groundKind(map, x + dx, y + dy, 'sand') === 'dune' ? m | bit : m;
+        }, 0);
+}
+
+const DUNE = { body: '#efdaa6', lit: '#f7eac4', crest: '#fff4d4', shade: '#d8bb7e', lee: '#c9a76a', ripple: '#dcc28a' };
+
+/**
+ * Casilla de duna según sus vecinas duna (mask N/E/S/W). Las ondas de viento usan
+ * coordenadas absolutas para continuar sin cortes de una casilla a la siguiente.
+ */
+export function getDuneSprite(mask, wx, wy, TILE_SIZE) {
+    const px = ((wx % 2) + 2) % 2;
+    const v = Math.floor(hash2(wx, wy, 761) * 3);
+    return cached(`dune2:${mask}:${px}:${v}`, () => gridSprite(TILE_SIZE, g => {
+        speckled(g, 760 + v, PALETTE.sand, PALETTE.sandDark, PALETTE.sandLight, 0);
+        const ax = x => px * ART + x; // x absoluta dentro del periodo de 2 casillas
+        const wave = x => Math.round(Math.sin(ax(x) * Math.PI / 16) * 1.5);
+        for (let y = 0; y < ART; y++) for (let x = 0; x < ART; x++) {
+            // Distancias a los lados abiertos (bordes ondulados en sintonía con la cresta)
+            const dn = mask & N ? 99 : y + 0.5 - wave(x) * 0.5;
+            const ds = mask & S ? 99 : ART - 0.5 - y + wave(x);
+            const dw = mask & W ? 99 : x + 0.5;
+            const de = mask & E ? 99 : ART - 0.5 - x;
+            let d = Math.min(dn, dw, de);
+            // Esquinas redondeadas entre dos lados abiertos
+            const cr = 7;
+            if (!(mask & N) && !(mask & W) && dn < cr && dw < cr) d = Math.min(d, cr - Math.hypot(cr - dn, cr - dw));
+            if (!(mask & N) && !(mask & E) && dn < cr && de < cr) d = Math.min(d, cr - Math.hypot(cr - dn, cr - de));
+            let dS = ds;
+            if (!(mask & S) && !(mask & W) && ds < cr + 2 && dw < cr) dS = Math.min(dS, cr + 2 - Math.hypot(cr + 2 - ds, cr - dw));
+            if (!(mask & S) && !(mask & E) && ds < cr + 2 && de < cr) dS = Math.min(dS, cr + 2 - Math.hypot(cr + 2 - ds, cr - de));
+            if (d < 1.2 || dS < 1.2) continue; // pie de la duna: arena normal
+            let c;
+            if (dS < 6) {
+                // Ladera de sotavento (sur): cresta brillante, sombra y pie suave
+                c = dS < 2.2 ? PALETTE.sandDark : dS < 5 ? DUNE.lee : DUNE.crest;
+                if (dS >= 2.2 && dS < 3.2) c = DUNE.shade;
+            } else if (d < 3) {
+                c = (dw < 3 || dn < 3) ? DUNE.lit : DUNE.shade; // ladera al sol (NO) o a la sombra (E)
+            } else {
+                c = DUNE.body;
+                // Ondas de viento continuas entre casillas
+                const ry = (y + wave(x) + 64) % 5;
+                if (ry === 0 && hash2(ax(x) >> 2, y, 770) > 0.25) c = DUNE.ripple;
+                else if (ry === 1 && hash2(ax(x) >> 2, y - 1, 770) > 0.25) c = DUNE.lit;
+            }
+            g[y][x] = c;
+        }
+    }));
+}
+
 // ── Puente ──────────────────────────────────────────────────────────────────
 
 /** ¿El puente en (x, y) se cruza en horizontal? (tramo más largo en X que en Y) */
@@ -809,6 +969,17 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
             const ground = groundSprite(sprites, groundKind(map, x, y, 'pumice'), x, y);
             return stack(`mtn:${mask}:${mask === 0 ? v3(44) : v}:${ground.key}`, [ground.sprite, top]);
         }
+        case TILES.RUINS_WALL: {
+            if (!sprites.cozyRuins) return null;
+            const ground = groundSprite(sprites, groundKind(map, x, y, 'sand'), x, y);
+            // Fuera del mapa no hay muro con el que enlazar, pero el muro se pega al borde
+            const border = solidMask(map, x, y, () => false);
+            const mask = solidMask(map, x, y, t => t === TILES.RUINS_WALL) & ~border;
+            const v = hash2(x, y, 46) < 0.5 ? 0 : 1;
+            const ruined = ruinedness(map);
+            return stack(`rwall:${mask}:${border}:${v}:${ruined}:${ground.key}`,
+                [ground.sprite, getRuinsWallSprite(mask, v, ruined, TILE_SIZE, border)]);
+        }
         case TILES.DUNGEON_WALL: {
             const mask = solidMask(map, x, y, t => t === TILES.DUNGEON_WALL);
             return getDungeonWallSprite(mask, hash2(x, y, 43) < 0.5 ? 0 : 1, TILE_SIZE);
@@ -818,7 +989,10 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
             const open = ~solidMask(map, x, y, t => t === TILES.BRIDGE) & (N | E | S | W);
             return getBridgeSprite(h, open & (h ? (N | S) : (E | W)), TILE_SIZE);
         }
-        case TILES.DUNE: return pickVariant(sprites.duneVariants, x, y);
+        case TILES.DUNE: {
+            if (!sprites.duneVariants) return null;
+            return getDuneSprite(duneMask(map, x, y), x, y, TILE_SIZE);
+        }
         case TILES.LAVA: return pickVariant(sprites.lavaVariants, x, y);
         case TILES.SEASHELL:
         case TILES.PALM_TREE:
@@ -827,13 +1001,11 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
         case TILES.OBSIDIAN:
         case TILES.GEYSER:
         case TILES.VOLCANO:
-        case TILES.RUINS_WALL:
         case TILES.CORAL: {
             if (!sprites.cozyShells) return null;
             const FALLBACK = {
                 [TILES.SEASHELL]: 'sand', [TILES.PALM_TREE]: 'sand', [TILES.CACTUS]: 'sand', [TILES.CORAL]: 'water',
                 [TILES.VOLCANIC_ROCK]: 'ash', [TILES.OBSIDIAN]: 'ash', [TILES.GEYSER]: 'ash', [TILES.VOLCANO]: 'ash',
-                [TILES.RUINS_WALL]: 'grass',
             };
             // El coral y las conchas van siempre sobre su medio; el resto, sobre el suelo vecino
             const gk = tile === TILES.CORAL ? 'water' : tile === TILES.SEASHELL ? 'sand' : groundKind(map, x, y, FALLBACK[tile]);
@@ -844,7 +1016,6 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
                 [TILES.PALM_TREE]: [sprites.cozyPalms[i2], i2], [TILES.CACTUS]: [sprites.cozyCacti[i2], i2],
                 [TILES.VOLCANIC_ROCK]: [sprites.cozyBasalt[i3], i3], [TILES.OBSIDIAN]: [sprites.cozyObsidian[i3], i3],
                 [TILES.GEYSER]: [sprites.cozyGeyser, 0], [TILES.VOLCANO]: [sprites.cozyVolcano, 0],
-                [TILES.RUINS_WALL]: [sprites.cozyRuins[i2], i2],
             };
             const [top, k] = TOP[tile];
             return stack(`${tile}:${ground.key}:${k}`, [ground.sprite, top]);

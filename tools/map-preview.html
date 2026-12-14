@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0;background:#111">
+<canvas id="c"></canvas>
+<script type="module">
+// Vista previa de un mapa con el pipeline cozy: /tools/map-preview.html?map=maspalomas_dunes&x=0&y=0&w=30&h=20
+import { generateAllSprites } from '../js/graphics/SpriteGenerator.js';
+import { getCozyBaseSprite, getTransitionOverlay } from '../js/graphics/sprites/CozyTerrain.js';
+import { getCozyNatureSprite } from '../js/graphics/sprites/CozyNature.js';
+const q = new URLSearchParams(location.search);
+const T = 32, name = q.get('map') || 'maspalomas_dunes';
+const m = await (await fetch(`../js/world/maps/${name}.json`)).json();
+const map = m.layers.base, x0 = +(q.get('x') || 0), y0 = +(q.get('y') || 0);
+const w = +(q.get('w') || map[0].length), h = +(q.get('h') || map.length);
+const sprites = generateAllSprites(T);
+const c = document.getElementById('c'); c.width = w * T; c.height = h * T;
+const ctx = c.getContext('2d');
+for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+  const t = map[y][x];
+  const s = getCozyNatureSprite(sprites, map, t, x, y, T) || getCozyBaseSprite(sprites, t, x, y);
+  if (s) ctx.drawImage(s, (x - x0) * T, (y - y0) * T);
+  const o = getTransitionOverlay(map, t, x, y, T);
+  if (o) ctx.drawImage(o, (x - x0) * T, (y - y0) * T);
+}
+document.title = 'ok';
+</script></body></html>
