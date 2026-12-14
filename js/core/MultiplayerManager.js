@@ -244,6 +244,10 @@ class MultiplayerManager {
                     player.equipped[slot] = null;
                 }
             }
+            // El servidor no guarda la munición: si llevas flechas, quedan equipadas al entrar
+            if (!player.equipped.ammunition && player.inventory.some(i => i.type === 'ARROW' && i.quantity > 0)) {
+                player.equipped.ammunition = 'ARROW';
+            }
             console.log(`✅ Equipamiento cargado`);
         }
 

@@ -118,6 +118,7 @@ export const BASE_ITEM_TYPES = {
         maxStack: 500, 
         sprite: 'arrow',
         type: 'ammunition',
+        slot: 'ammunition',
         description: 'Munición para arcos'
     },
     
