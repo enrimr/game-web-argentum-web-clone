@@ -19,16 +19,16 @@ export const animalsData = [
   "respawn": 30,
   "flies": false,
   "zones": [
-   "🏜️🏘️ Ciudad de Arenaria",
    "🏘️ Ciudad de Ullathorpe",
    "⛰️🏘️ Ciudad de Piedra Alta",
+   "🏜️🏘️ Ciudad de Arenaria",
    "🌲 Linde del Bosque",
    "🏖️ Playa de las Caracolas",
    "🏞️ Barranco de Masca",
    "🌾 Prados del Norte",
-   "🌾 Vega del Oeste",
-   "🌾 Pastos Altos",
-   "🌾 Llanos de Arenaria"
+   "🏖️ Calas de Poniente",
+   "🌾 Llanos de Arenaria",
+   "🏖️ Prados de la Costa"
   ]
  },
  {
@@ -46,9 +46,9 @@ export const animalsData = [
   "respawn": 30,
   "flies": true,
   "zones": [
-   "🌳🏘️ Aldea Élfica de Sylvaran",
    "🏘️ Ciudad de Ullathorpe",
    "⛰️🏘️ Ciudad de Piedra Alta",
+   "🌳🏘️ Aldea Élfica de Sylvaran",
    "🏞️ Campos de Entrenamiento",
    "🌲 Sendero del Norte",
    "🌲 Linde del Bosque",
@@ -62,12 +62,14 @@ export const animalsData = [
    "🌾 Prados de Poniente",
    "🌾 Prados del Norte",
    "🌾 Campos del Sur",
-   "🌾 Vega del Oeste",
-   "🌾 Colinas de Brezo",
-   "🌾 Pastos Altos",
-   "🌾 Pastizales del Este",
+   "🏖️ Calas de Poniente",
+   "🌳 Sotos del Brezo",
+   "🌊 Acantilados del Molino",
+   "🌲 Linde del Pinar",
+   "🌳 Robledal del Este",
    "🌾 Llanos de Arenaria",
-   "🌾 Eras del Camino Viejo"
+   "🌾 Eras del Camino Viejo",
+   "🏖️ Prados de la Costa"
   ]
  },
  {
@@ -96,11 +98,12 @@ export const animalsData = [
    "🌾 Granjas del Sur",
    "🌾 Praderas del Arroyo",
    "🌾 Campos de Trigo",
-   "🌾 Lomas del Molino",
+   "🌳 Sotos del Brezo",
+   "🌲 Linde del Pinar",
    "🍇 Viñedos del Suroeste",
+   "🌳 Robledal del Este",
    "🌾 Tierras de Secano",
-   "🌵 Campos de Tuneras",
-   "🌾 Prados de la Costa"
+   "🌵 Campos de Tuneras"
   ]
  },
  {
@@ -123,12 +126,9 @@ export const animalsData = [
    "🌾 Prados de Poniente",
    "🌾 Prados del Norte",
    "🌾 Campos del Sur",
-   "🌾 Vega del Oeste",
-   "🌾 Colinas de Brezo",
-   "🌾 Pastos Altos",
-   "🌾 Pastizales del Este",
    "🌾 Llanos de Arenaria",
-   "🌾 Eras del Camino Viejo"
+   "🌾 Eras del Camino Viejo",
+   "🏖️ Prados de la Costa"
   ]
  },
  {
@@ -146,8 +146,8 @@ export const animalsData = [
   "respawn": 30,
   "flies": false,
   "zones": [
-   "🌳🏘️ Aldea Élfica de Sylvaran",
    "⛰️🏘️ Ciudad de Piedra Alta",
+   "🌳🏘️ Aldea Élfica de Sylvaran",
    "🏞️ Campos de Entrenamiento",
    "🌲 Sendero del Norte",
    "⛰️ Paso de Montaña Inferior",
@@ -159,15 +159,14 @@ export const animalsData = [
    "🌾 Granjas del Sur",
    "🌾 Campos del Sur",
    "🌾 Praderas del Arroyo",
+   "🏖️ Calas de Poniente",
    "🌾 Campos de Trigo",
-   "🌾 Colinas de Brezo",
-   "🌾 Lomas del Molino",
+   "🌳 Sotos del Brezo",
+   "🌊 Acantilados del Molino",
    "🍇 Viñedos del Suroeste",
-   "🌾 Pastizales del Este",
    "🌾 Tierras de Secano",
    "🌵 Campos de Tuneras",
-   "🌾 Eras del Camino Viejo",
-   "🌾 Prados de la Costa"
+   "🌾 Eras del Camino Viejo"
   ]
  },
  {
@@ -185,8 +184,8 @@ export const animalsData = [
   "respawn": 30,
   "flies": false,
   "zones": [
-   "🏜️🏘️ Ciudad de Arenaria",
    "🏘️ Ciudad de Ullathorpe",
+   "🏜️🏘️ Ciudad de Arenaria",
    "🏞️ Campos de Entrenamiento",
    "🌲 Linde del Bosque",
    "🏖️ Playa de las Caracolas",
@@ -195,11 +194,12 @@ export const animalsData = [
    "🌾 Granjas del Sur",
    "🌾 Praderas del Arroyo",
    "🌾 Campos de Trigo",
-   "🌾 Lomas del Molino",
+   "🌊 Acantilados del Molino",
+   "🌲 Linde del Pinar",
    "🍇 Viñedos del Suroeste",
+   "🌳 Robledal del Este",
    "🌾 Tierras de Secano",
-   "🌵 Campos de Tuneras",
-   "🌾 Prados de la Costa"
+   "🌵 Campos de Tuneras"
   ]
  }
 ];
