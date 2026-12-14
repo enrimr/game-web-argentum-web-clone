@@ -100,6 +100,10 @@ class SocketClient {
             this.emit('player_working', data);
         });
 
+        // 🥷 Alguien (también tú) se oculta o vuelve a ser visible; respuesta a 'hide'
+        this.socket.on('player_hidden', (data) => this.emit('player_hidden', data));
+        this.socket.on('hide_result', (data) => this.emit('hide_result', data));
+
         // Evento: Jugador salió
         this.socket.on('player_left', (data) => {
             console.log('👋 Jugador salió:', data.socketId);
@@ -395,6 +399,11 @@ class SocketClient {
      * Avisar al servidor de que empezamos/dejamos de trabajar en una profesión
      * @param {Object|null} work - { tool, resource, dirX, dirY } o null al parar
      */
+    requestHide() {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('hide');
+    }
+
     sendWorkState(work) {
         if (!this.socket || !this.socket.connected) return;
         this.socket.emit('work_state', work ? { active: true, ...work } : { active: false });

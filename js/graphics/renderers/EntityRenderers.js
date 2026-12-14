@@ -26,6 +26,7 @@ import { drawWorkAnimation } from './WorkAnimation.js';
 import { getCanopyRevealTiles } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
+import { isPlayerHidden } from '../../systems/Hiding.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -74,6 +75,10 @@ export function renderPlayer(camera, ctx) {
     // Get animated player sprite based on direction and animation state
     const playerSprite = getAnimatedPlayerSprite();
 
+    // 🥷 Oculto: te ves translúcido (los demás no te ven)
+    const hidden = isPlayerHidden();
+    if (hidden) { ctx.save(); ctx.globalAlpha = 0.4; }
+
     // ⛵ Navegando: el jugador va dentro de una barca (casco delante de las piernas)
     const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
@@ -88,6 +93,7 @@ export function renderPlayer(camera, ctx) {
     const work = getLocalWork();
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
+    if (hidden) ctx.restore();
     
     // Si el jugador está meditando, mostrar el efecto de DBZ
     if (gameState.player.meditating) {

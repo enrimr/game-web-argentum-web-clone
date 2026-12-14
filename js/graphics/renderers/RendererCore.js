@@ -253,6 +253,8 @@ function renderOnlinePlayers(camera, ctx) {
         if (player.map !== gameState.currentMap) {
             continue;
         }
+        // 🥷 Oculto: no se ve
+        if (player.isHidden) continue;
 
         // Solo renderizar si está en el viewport
         if (!isInViewport(player.x, player.y, camera)) {
