@@ -153,7 +153,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "fields_brook": {
    "name": "🌾 Praderas del Arroyo",
-   "description": "Praderas regadas por un arroyo, al sur de los Campos de Entrenamiento. Niveles 1-3.",
+   "description": "Praderas cruzadas por un arroyo, al sur de los Campos de Entrenamiento. Niveles 1-3.",
    "type": "field",
    "x": 756,
    "y": 1356,
@@ -162,8 +162,8 @@ export const WORLD_MAP_LAYOUT = {
    "portals": []
   },
   "fields_coast_road": {
-   "name": "🌾 Prados de la Costa",
-   "description": "Prados salados que bajan hasta la Playa de las Caracolas. Niveles 3-6.",
+   "name": "🏖️ Prados de la Costa",
+   "description": "Prados salados que asoman a una bahía, sobre la Playa de las Caracolas. Niveles 3-6.",
    "type": "field",
    "x": 936,
    "y": 1476,
@@ -182,8 +182,8 @@ export const WORLD_MAP_LAYOUT = {
    "portals": []
   },
   "fields_east_pasture": {
-   "name": "🌾 Pastizales del Este",
-   "description": "Pastizales entre la Linde del Bosque y la costa. Niveles 2-5.",
+   "name": "🌳 Robledal del Este",
+   "description": "Bosquete de robles entre la Linde del Bosque y la costa. Niveles 2-5.",
    "type": "field",
    "x": 936,
    "y": 1356,
@@ -192,8 +192,8 @@ export const WORLD_MAP_LAYOUT = {
    "portals": []
   },
   "fields_far_west": {
-   "name": "🌾 Vega del Oeste",
-   "description": "Vega fértil con acequias y huertos. Niveles 2-5.",
+   "name": "🏖️ Calas de Poniente",
+   "description": "Prados que bajan a una cala de arena en la costa oeste. Niveles 2-5.",
    "type": "field",
    "x": 216,
    "y": 1236,
@@ -212,8 +212,8 @@ export const WORLD_MAP_LAYOUT = {
    "portals": []
   },
   "fields_heath": {
-   "name": "🌾 Colinas de Brezo",
-   "description": "Lomas suaves cubiertas de brezo y piedras. Niveles 2-5.",
+   "name": "🌳 Sotos del Brezo",
+   "description": "Lomas de brezo con sotos de árboles al norte. Niveles 2-5.",
    "type": "field",
    "x": 396,
    "y": 996,
@@ -222,8 +222,8 @@ export const WORLD_MAP_LAYOUT = {
    "portals": []
   },
   "fields_high_pasture": {
-   "name": "🌾 Pastos Altos",
-   "description": "Pastos de altura bajo el Pinar de Tamadaba. Niveles 2-5.",
+   "name": "🌲 Linde del Pinar",
+   "description": "Claros de pasto entre los pinos, bajo el Pinar de Tamadaba. Niveles 2-5.",
    "type": "field",
    "x": 576,
    "y": 996,
@@ -232,8 +232,8 @@ export const WORLD_MAP_LAYOUT = {
    "portals": []
   },
   "fields_mill": {
-   "name": "🌾 Lomas del Molino",
-   "description": "Lomas con parcelas de cebada junto al viejo molino. Niveles 2-5.",
+   "name": "🌊 Acantilados del Molino",
+   "description": "Lomas del viejo molino que terminan en acantilados sobre el mar. Niveles 2-5.",
    "type": "field",
    "x": 216,
    "y": 996,
@@ -243,7 +243,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "fields_north": {
    "name": "🌾 Prados del Norte",
-   "description": "Prados al norte de Ullathorpe, junto al Sendero del Norte. Niveles 1-3.",
+   "description": "Prados al norte de Ullathorpe que se adentran en el bosque del Sendero del Norte. Niveles 1-3.",
    "type": "field",
    "x": 576,
    "y": 1116,
