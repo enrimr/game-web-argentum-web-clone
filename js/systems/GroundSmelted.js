@@ -1,10 +1,9 @@
 /**
- * Lingotes en el suelo en el modo online.
+ * Objetos en el suelo en el modo online, compartidos por todos los jugadores del mapa.
  *
- * En el modo online todo lo que se tira pasa por el servidor: no acepta objetos que aparezcan sin origen
- * (ItemLedger), así que solo devuelve lo que él mismo apuntó en el suelo.
- * Como el suelo solo existe en el navegador, al tirarlos se lo decimos al servidor (ground_drop): los quita
- * del inventario guardado y apunta el montón. Al recogerlos (ground_pickup) los devuelve si estás al lado.
+ * Al tirar algo se lo decimos al servidor (ground_drop): lo quita del inventario guardado, apunta el montón
+ * y avisa al resto del mapa (ground_item_added). Al entrar o cambiar de mapa manda la lista (ground_items).
+ * Lo recoge el primero que esté al lado (ground_pickup); los demás lo ven desaparecer (ground_item_removed).
  */
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
@@ -19,6 +18,7 @@ const FAIL_MSG = {
     too_far: '📦 Acércate más para recogerlo.',
     full: '❌ ¡Inventario lleno! No puedes recogerlo.',
     unknown: '📦 Eso ya no está en el suelo.',
+    ghost: '👻 Como fantasma no puedes recoger objetos.',
     too_many: '🗑️ Has tirado demasiados montones; recoge alguno antes.',
     no_items: '🗑️ El servidor dice que no tienes eso.'
 };
@@ -39,6 +39,46 @@ function setInventory(list) {
     if (Array.isArray(list)) gameState.player.inventory = inventoryFromServer(list, id => !!ITEM_TYPES[id]);
 }
 
+// Montones conocidos de cada mapa (dropId -> montón): sobreviven a que se regeneren los objetos del mapa
+const groundByMap = new Map();
+const mapDrops = map => {
+    if (!groundByMap.has(map)) groundByMap.set(map, new Map());
+    return groundByMap.get(map);
+};
+const toObject = d => ({ type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, groundDropId: d.dropId });
+
+/** Pone en gameState.objects los montones del mapa actual (llamar tras regenerar los objetos) */
+export function syncGroundObjects() {
+    if (!Array.isArray(gameState.objects)) return;
+    gameState.objects = gameState.objects.filter(o => !o.groundDropId);
+    for (const d of mapDrops(gameState.currentMap).values()) {
+        if (ITEM_TYPES[d.itemId]) gameState.objects.push(toObject(d));
+    }
+}
+
+/** Lista completa de un mapa (al entrar o cambiar de mapa) */
+export function applyGroundItems(data) {
+    if (!data || !Array.isArray(data.items)) return;
+    const drops = new Map();
+    for (const d of data.items) if (d?.dropId) drops.set(d.dropId, d);
+    groundByMap.set(data.map, drops);
+    if (data.map === gameState.currentMap) syncGroundObjects();
+}
+
+/** Otro jugador ha tirado algo en este mapa */
+export function applyGroundItemAdded(d) {
+    if (!d?.dropId) return;
+    mapDrops(d.map).set(d.dropId, d);
+    if (d.map === gameState.currentMap) syncGroundObjects();
+}
+
+/** Alguien lo ha recogido (o ha caducado) */
+export function applyGroundItemRemoved(d) {
+    if (!d?.dropId) return;
+    for (const drops of groundByMap.values()) drops.delete(d.dropId);
+    removeObject(d.dropId);
+}
+
 let listening = false;
 function listen(socket) {
     if (listening) return;
@@ -47,6 +87,15 @@ function listen(socket) {
     socket.on('ground_drop_failed', d => { setInventory(d?.inventory); addChatMessage('system', FAIL_MSG[d?.reason] || '🗑️ No se ha podido tirar.'); updateUI(); });
     socket.on('ground_picked', applyGroundPicked);
     socket.on('ground_pickup_failed', applyGroundPickupFailed);
+}
+
+/** Escucha los objetos del suelo del mapa (al conectar, antes de game_joined) */
+export function listenGroundItems(socket) {
+    if (!socket) return;
+    socket.on('ground_items', applyGroundItems);
+    socket.on('ground_item_added', applyGroundItemAdded);
+    socket.on('ground_item_removed', applyGroundItemRemoved);
+    listen(socket);
 }
 
 /** Pide al servidor tirar `quantity` lingotes; el inventario no cambia hasta que responde */
@@ -69,12 +118,14 @@ export function requestGroundPickup(obj) {
 export function applyGroundDropped(d) {
     if (!d?.dropId) return;
     setInventory(d.inventory);
-    gameState.objects.push({ type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, groundDropId: d.dropId });
+    mapDrops(d.map ?? gameState.currentMap).set(d.dropId, d);
+    syncGroundObjects();
     addChatMessage('system', `🗑️ Has tirado ${d.qty}x ${itemName(d.itemId)} al suelo`);
     updateUI();
 }
 
 const removeObject = dropId => {
+    for (const drops of groundByMap.values()) drops.delete(dropId);
     const i = gameState.objects.findIndex(o => o.groundDropId === dropId);
     if (i !== -1) gameState.objects.splice(i, 1);
 };

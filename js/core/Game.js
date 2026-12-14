@@ -30,7 +30,8 @@ import { initChat } from '../ui/Chat.js';
 import { initSocial } from '../ui/Social.js';
 import { initSpellsUI, updateSpellsList, handleTargetSelection } from '../ui/SpellsUI.js';
 import { initMagicSystem, updateSpellEffects, recoverMana, toggleMeditation, setPlayerSpellsFromServer } from '../systems/MagicSystem.js';
-import { isPlayerAlive } from '../systems/Combat.js';
+import { isPlayerAlive, handleServerDeath } from '../systems/Combat.js';
+import { inventoryFromServer } from '../systems/CharacterFormat.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { showZoneBanner } from '../ui/ZoneBanner.js';
@@ -44,6 +45,7 @@ import { updatePlayerAppearance } from '../graphics/renderers/RendererCore.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
+import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -218,6 +220,7 @@ function setupLoginEvents() {
             
             // Regenerar contenido del mapa
             gameState.objects = generateObjects(gameState.currentMap);
+            syncGroundObjects();
             gameState.enemies = generateEnemies(gameState.currentMap);
             gameState.npcs = generateNPCs(gameState.currentMap);
         }
@@ -567,6 +570,7 @@ function setupMultiplayerListeners() {
         
         // Regenerar contenido del mapa (objetos locales, enemigos locales)
         gameState.objects = generateObjects(data.newMap);
+        syncGroundObjects();
         gameState.enemies = generateEnemies(data.newMap);
         gameState.npcs = generateNPCs(data.newMap);
         console.log('✅ Contenido del mapa regenerado');
@@ -1193,6 +1197,13 @@ function setupMultiplayerListeners() {
         socketClient.on('skill_training', (data) => { if (applySkillTrainings(data, addChatMessage)) updateUI(); });
         if (socketClient.lastSkillsSync) { applySkillsSync(socketClient.lastSkillsSync); updateUI(); }
     });
+    // Objetos tirados al suelo: compartidos por todos los jugadores del mapa
+    socketClient.on('ground_items', (data) => applyGroundItems(data));
+    socketClient.on('ground_item_added', (data) => applyGroundItemAdded(data));
+    socketClient.on('ground_item_removed', (data) => applyGroundItemRemoved(data));
+    // Muerte decidida por el servidor (vida 0 allí): fantasma y objetos al suelo compartido
+    socketClient.on('player_died', (data) => handleServerDeath(data, list => inventoryFromServer(list, id => !!ITEM_TYPES[id])));
+    if (socketClient.lastGroundItems) applyGroundItems(socketClient.lastGroundItems);
     if (socketClient.lastQuestUpdate) {
         const { completed, finished, ...last } = socketClient.lastQuestUpdate;
         handleQuestUpdate(last, addChatMessage);
@@ -1374,6 +1385,7 @@ async function initGame() {
 
     // Generate content
     gameState.objects = generateObjects(gameState.currentMap);
+    syncGroundObjects();
     gameState.enemies = generateEnemies(gameState.currentMap);
     gameState.npcs = generateNPCs(gameState.currentMap);
 
@@ -1595,6 +1607,7 @@ export function changeMap(targetMap, targetX, targetY) {
     // AHORA que tenemos el mapa, generamos los objetos (que necesitan gameState.map)
     console.log(`🎮 Generando contenido para mapa ${targetMap}`);
     gameState.objects = generateObjects(targetMap);
+    syncGroundObjects();
     gameState.enemies = generateEnemies(targetMap);
     gameState.npcs = generateNPCs(targetMap);
 
