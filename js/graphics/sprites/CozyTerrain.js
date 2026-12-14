@@ -95,6 +95,23 @@ const isWaterLike = t => t === TILES.WATER || t === TILES.BRIDGE || t === TILES.
 const isDirt = t => t === TILES.PATH;
 const isSandy = t => t === TILES.SAND || t === TILES.DUNE || t === TILES.SEASHELL;
 
+/**
+ * Qué suelo se derrama sobre cuáles, de abajo arriba: [tipo, es origen, receptores, contorno a ambos lados].
+ * Con contorno a ambos lados el borde serpentea a través de la arista (el receptor
+ * también se come el borde del origen); si no, el origen solo avanza.
+ */
+// Bajo los árboles grandes hay hierba (el árbol se pinta después, en su propia capa)
+const GRASSY = [TILES.GRASS, TILES.TREE, TILES.DEAD_TREE];
+const SPILLS = [
+    ['pumice', t => t === TILES.PUMICE, GRASSY, false],
+    ['sand', isSandy, [...GRASSY, TILES.FLOOR], false],
+    ['ash', t => t === TILES.ASH, [TILES.PUMICE, TILES.SAND], true],
+    ['dirt', isDirt, [TILES.GRASS, TILES.SAND, TILES.DUNE, TILES.PUMICE, TILES.ASH], true],
+    ['dirt', isDirt, [TILES.TREE, TILES.DEAD_TREE, TILES.FLOOR], false],
+];
+/** Colores con los que un suelo receptor se come el borde del origen */
+const GROUND_KIND = { [TILES.GRASS]: 'grass', [TILES.SAND]: 'sand', [TILES.DUNE]: 'sand', [TILES.PUMICE]: 'pumice', [TILES.ASH]: 'ash' };
+
 function px(ctx, cx, cy, color) {
     ctx.fillStyle = color;
     ctx.fillRect(cx * PX, cy * PX, PX, PX);
@@ -317,20 +334,100 @@ function getShoreOverlay(mask, TILE_SIZE) {
     });
 }
 
-function getFringeOverlay(kind, mask, TILE_SIZE) {
-    const colors = kind === 'dirt'
-        ? [PALETTE.dirt, PALETTE.dirtDark, PALETTE.dirtLight]
-        : [PALETTE.sand, PALETTE.sandDark, PALETTE.sandLight];
-    return cachedOverlay(`fringe:${kind}:${mask}`, TILE_SIZE, (ctx, w) => {
-        const n = w / PX;
-        for (let cy = 0; cy < n; cy++) {
-            for (let cx = 0; cx < n; cx++) {
-                const d = edgeDistance(mask, cx, cy, n);
-                if (!isFinite(d)) continue;
-                if (hash2(cx, cy, mask * 3 + 1) < fringeProbability(d)) {
-                    const r = hash2(cx, cy, mask * 5 + 2);
-                    px(ctx, cx, cy, r < 0.75 ? colors[0] : r < 0.9 ? colors[1] : colors[2]);
+const FRINGE_COLORS = {
+    dirt: [PALETTE.dirt, PALETTE.dirtDark, PALETTE.dirtLight],
+    sand: [PALETTE.sand, PALETTE.sandDark, PALETTE.sandLight],
+    // Suelos que "se comen" el borde de los caminos (mismos tonos que sus sprites)
+    grass: [PALETTE.grass, PALETTE.grassDark, PALETTE.grassLight],
+    pumice: ['#b9ad97', '#a39780', '#cfc4ae'],
+    ash: ['#6d665e', '#5c554e', '#80786f'],
+};
+
+// ── Bordes entre suelos (tierra/arena/hierba/piedra pómez/ceniza) ──────────
+//
+// Cada arista entre dos casillas tiene un perfil ondulado propio, calculado a
+// partir de sus coordenadas en el mundo. Las DOS casillas que comparten la arista
+// usan el mismo perfil, así el contorno serpentea a través de la línea de la
+// rejilla sin cortes: el camino invade la arena en unos tramos y la arena se
+// come el camino en otros. Fuera del contorno quedan motas sueltas.
+
+/** Perfiles de arista: [ondulaciones, amplitud en píxeles artísticos] */
+const EDGE_PROFILES = [[1, 2.2], [1, -1.8], [2, 1.8], [2, -1.6], [3, 1.5], [3, 2.0], [2, 2.4], [3, -1.2]];
+export const EDGE_PROFILE_COUNT = EDGE_PROFILES.length;
+
+/** Desplazamiento del contorno (px artísticos, + = hacia la casilla receptora) en la posición t de la arista */
+export function edgeOffset(profile, t, n = 16) {
+    const [k, amp] = EDGE_PROFILES[profile];
+    const jitter = (hash2(t >> 1, profile, 950) - 0.5) * 1.2;
+    return amp * Math.sin(Math.PI * k * (t + 0.5) / n) + jitter;
+}
+
+/** Perfil de la arista horizontal sobre la fila y (entre y-1 e y) y de la vertical a la izquierda de la columna x */
+const hEdge = (x, y) => Math.floor(hash2(x, y, 901) * EDGE_PROFILES.length);
+const vEdge = (x, y) => Math.floor(hash2(x, y, 902) * EDGE_PROFILES.length);
+/** Perfiles de las 4 aristas de la casilla [N, E, S, W] */
+const tileEdges = (x, y) => [hEdge(x, y), vEdge(x + 1, y), hEdge(x, y + 1), vEdge(x, y)];
+
+/**
+ * Posición del contorno medida desde la arista hacia la casilla receptora.
+ * `both`: el suelo de origen también puede retroceder (contorno a ambos lados).
+ */
+export function edgeReach(profile, t, both, n = 16) {
+    const o = edgeOffset(profile, t, n);
+    return both ? 1 + o : 1.2 + Math.abs(o);
+}
+
+const SIDES = [[N, 0], [E, 1], [S, 2], [W, 3]];
+/** (profundidad desde la arista, posición a lo largo) del píxel para el lado i (0=N,1=E,2=S,3=W) */
+function sideCoords(i, cx, cy, n) {
+    const far = n - 1;
+    return i === 0 ? [cy, cx] : i === 1 ? [far - cx, cy] : i === 2 ? [far - cy, cx] : [cx, cy];
+}
+
+/**
+ * Overlay de bordes entre suelos para una casilla.
+ * @param {Array<[string, string, number, boolean]>} layers [modo, tipo, máscara, ambos lados]:
+ *   - 'spill': el suelo vecino `tipo` se derrama sobre esta casilla
+ *   - 'erode': esta casilla es el origen y el suelo vecino `tipo` se come sus bordes
+ * @param {number[]} edges perfiles de las aristas [N, E, S, W]
+ */
+function getEdgeOverlay(layers, edges, TILE_SIZE) {
+    const key = layers.map(([mode, k, m, b]) => `${mode[0]}${k}${m}${b ? 'b' : ''}`).join(':');
+    return cachedOverlay(`edges:${key}:${edges.join('')}`, TILE_SIZE, (ctx, w) => {
+        const n = w / PX, far = n - 1, R = 4;
+        for (const [mode, kind, mask, both] of layers) {
+            const colors = FRINGE_COLORS[kind];
+            const erode = mode === 'erode';
+            const seed = mask * 13 + kind.length * 31 + (erode ? 7 : 0);
+            for (let cy = 0; cy < n; cy++) for (let cx = 0; cx < n; cx++) {
+                let inside = -Infinity; // > 0 dentro del suelo pintado (cuánto), < 0 fuera
+                for (const [bit, i] of SIDES) {
+                    if (!(mask & bit)) continue;
+                    const [d, t] = sideCoords(i, cx, cy, n);
+                    // La casilla de origen ve el mismo contorno desde el otro lado de la arista
+                    const reach = edgeReach(edges[i], t, erode || both, n);
+                    inside = Math.max(inside, (erode ? -reach : reach) - (d + 0.5));
                 }
+                if (erode) {
+                    // Esquinas convexas del origen redondeadas
+                    for (const [a, b2, sx, sy] of [[N, E, 1, -1], [S, E, 1, 1], [S, W, -1, 1], [N, W, -1, -1]]) {
+                        if (!((mask & a) && (mask & b2))) continue;
+                        const ox = sx > 0 ? far - R : R, oy = sy > 0 ? far - R : R;
+                        if ((cx - ox) * sx > 0 && (cy - oy) * sy > 0) inside = Math.max(inside, Math.hypot(cx - ox, cy - oy) - R);
+                    }
+                } else {
+                    // Esquinas sueltas (solo el vecino diagonal): pequeña mancha redondeada
+                    for (const [bit, a, b2, px0, py0] of [[NE, N, E, n, 0], [SE, S, E, n, n], [SW, S, W, 0, n], [NW, N, W, 0, 0]]) {
+                        if ((mask & bit) && !(mask & a) && !(mask & b2)) inside = Math.max(inside, 2.6 - Math.hypot(cx + 0.5 - px0, cy + 0.5 - py0));
+                    }
+                }
+                if (inside === -Infinity) continue;
+                const r = hash2(cx, cy, seed);
+                let c = null;
+                if (inside > 1 || (erode && inside > 0)) c = r < 0.8 ? colors[0] : r < 0.92 ? colors[2] : colors[1];
+                else if (inside > 0) c = colors[1]; // borde algo más oscuro: da definición al contorno
+                else if (!erode && inside > -3 && hash2(cx, cy, seed + 1) < 0.3 * (1 + inside / 3)) c = r < 0.6 ? colors[0] : colors[1];
+                if (c) px(ctx, cx, cy, c);
             }
         }
     });
@@ -422,15 +519,25 @@ export function getTransitionOverlay(map, tile, x, y, TILE_SIZE) {
         const mask = neighborMask(map, x, y, t => t === TILES.WALL) & (N | E | S | W);
         return getFenceOverlay(mask, TILE_SIZE);
     }
-    if (tile === TILES.PUMICE) {
-        const dirt = neighborMask(map, x, y, isDirt);
-        return dirt ? getFringeOverlay('dirt', dirt, TILE_SIZE) : null;
+    // Suelos blandos: cada suelo se derrama sobre los de menor prioridad (SPILLS)
+    const layers = [];
+    for (const [kind, pred, targets, both] of SPILLS) {
+        // Origen: el suelo receptor se come sus bordes donde el contorno retrocede
+        if (both && pred(tile)) {
+            for (const t of targets) {
+                const mask = neighborMask(map, x, y, n => n === t) & (N | E | S | W);
+                if (mask) layers.push(['erode', GROUND_KIND[t], mask, true]);
+            }
+        }
+        if (targets.includes(tile)) {
+            const mask = neighborMask(map, x, y, pred);
+            if (mask) layers.push(['spill', kind, mask, both]);
+        }
     }
-    if (tile === TILES.GRASS) {
-        const dirt = neighborMask(map, x, y, isDirt);
-        if (dirt) return getFringeOverlay('dirt', dirt, TILE_SIZE);
-        const sand = neighborMask(map, x, y, isSandy);
-        if (sand) return getFringeOverlay('sand', sand, TILE_SIZE);
+    if (layers.length) {
+        // Primero las erosiones (sobre el propio suelo), luego los derrames encima
+        layers.sort((a, b) => (a[0] === 'erode' ? 0 : 1) - (b[0] === 'erode' ? 0 : 1));
+        return getEdgeOverlay(layers, tileEdges(x, y), TILE_SIZE);
     }
     return null;
 }

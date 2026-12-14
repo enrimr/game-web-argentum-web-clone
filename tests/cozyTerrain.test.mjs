@@ -53,3 +53,38 @@ assert(plain / 2500 > 0.8, 'la mayoría de la hierba debe ser lisa');
 assert.strictEqual(pickVariant([], 0, 0), null);
 
 console.log('cozyTerrain OK');
+
+// Bordes ondulados entre suelos: el contorno de una arista es el mismo visto desde
+// las dos casillas (sin cortes) y se queda dentro de la casilla
+{
+    const { edgeOffset, edgeReach, EDGE_PROFILE_COUNT, getTransitionOverlay } = await import('../js/graphics/sprites/CozyTerrain.js');
+    for (let p = 0; p < EDGE_PROFILE_COUNT; p++) {
+        let min = Infinity, max = -Infinity;
+        for (let t = 0; t < 16; t++) {
+            const o = edgeOffset(p, t);
+            assert.strictEqual(o, edgeOffset(p, t)); // determinista
+            const r = edgeReach(p, t, true);
+            min = Math.min(min, r); max = Math.max(max, r);
+            assert(Math.abs(r) < 6, 'el contorno no cruza media casilla');
+            assert(edgeReach(p, t, false) > 1, 'sin contorno doble el origen siempre avanza');
+        }
+        assert(max - min >= 1.5, `perfil ${p} ondulado`);
+    }
+    // Canvas mínimo: cuenta los píxeles pintados de cada overlay
+    globalThis.document = { createElement: () => { const c = { painted: 0, getContext: () => ({ fillStyle: '', fillRect() { c.painted++; } }) }; return c; } };
+    const P = TILES.PATH, Sd = TILES.SAND, Pm = TILES.PUMICE, A = TILES.ASH, G = TILES.GRASS;
+    // Desierto y montaña: el camino se funde con la arena y la piedra pómez por ambos lados
+    const m2 = [[Sd, Sd, Sd], [P, P, P], [Pm, Pm, Pm]];
+    assert(getTransitionOverlay(m2, Sd, 1, 0, 32).painted > 0, 'tierra sobre la arena');
+    assert(getTransitionOverlay(m2, Pm, 1, 2, 32).painted > 0, 'tierra sobre la piedra pómez');
+    assert(getTransitionOverlay(m2, P, 1, 1, 32).painted > 0, 'arena/pómez comiéndose el camino');
+    // Ceniza volcánica ↔ piedra pómez, y matas de hierba en mitad de la piedra
+    const m3 = [[Pm, Pm, Pm], [Pm, G, A], [Pm, Pm, A]];
+    assert(getTransitionOverlay(m3, G, 1, 1, 32).painted > 0, 'pómez sobre la hierba');
+    assert(getTransitionOverlay(m3, Pm, 1, 2, 32).painted > 0, 'ceniza sobre la pómez');
+    assert(getTransitionOverlay(m3, A, 2, 1, 32).painted > 0, 'pómez comiéndose la ceniza');
+    // Suelo uniforme: sin overlay
+    assert.strictEqual(getTransitionOverlay([[Sd, Sd], [Sd, Sd]], Sd, 0, 0, 32), null);
+    delete globalThis.document;
+}
+console.log('edge contour ok');
