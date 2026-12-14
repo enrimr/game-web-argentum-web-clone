@@ -396,7 +396,20 @@ export const MAP_CONFIG = {
  * @returns {Object|null} Map configuration or null if not found
  */
 export function getMapConfig(mapType) {
-    return MAP_CONFIG[mapType] || null;
+    if (MAP_CONFIG[mapType]) return MAP_CONFIG[mapType];
+    // Cualquier mapa con JSON precargado/sincronizado del servidor es estático aunque no
+    // esté en la lista (mountain_city, bandit_cave, forest_crypt…): sin esto el portal fallaba
+    const json = typeof window !== 'undefined' ? window.__PRELOADED_MAPS__?.[mapType] : null;
+    if (!json?.layers?.base) return null;
+    return {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: !!json.safeZone,
+        description: json.description || '',
+        worldPosition: null,
+        fileSource: `${mapType}.json`
+    };
 }
 
 /**
