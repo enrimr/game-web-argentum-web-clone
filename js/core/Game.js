@@ -46,6 +46,7 @@ import { updatePlayerAppearance } from '../graphics/renderers/RendererCore.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
+import { addBreathFx } from '../graphics/renderers/DragonBreath.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
@@ -1036,6 +1037,14 @@ function setupMultiplayerListeners() {
             ? gameState.player
             : gameState.onlinePlayers?.get(data.targetSocketId);
         if (target && data.instanceId !== undefined) notifyEnemyAttack(data.instanceId, target.x, target.y);
+        // Llamarada de un dragón (también la ven los demás jugadores del mapa)
+        if (data.ability === 'fire_breath') {
+            const npc = gameState.syncedNPCs?.get(data.instanceId);
+            addBreathFx('fire', data.from || npc, data.to || target);
+            if (data.missed && data.targetSocketId === socketClient.socket?.id) {
+                addChatMessage('combat', `💨 Esquivas la llamarada de ${data.npcName}.`);
+            }
+        }
         // Combate de tu mascota: entrena Domar
         const petId = gameState.pet?.instanceId;
         if (petId != null && (data.instanceId === petId || data.targetInstanceId === petId)) {
@@ -1141,10 +1150,21 @@ function setupMultiplayerListeners() {
     });
 
     // Cuando somos atacados por un NPC
+    // Un dragón toma aire antes de escupir fuego: aviso para apartarse
+    socketClient.on('npc_breath_charge', (data) => {
+        const npc = gameState.syncedNPCs?.get(data.instanceId);
+        addBreathFx('charge', data.from || npc, data.to || npc, data.windupMs);
+        if (data.targetSocketId === socketClient.socket?.id) {
+            addChatMessage('combat', `🔥 ¡${data.npcName} toma aire para escupir fuego! Aléjate.`);
+        }
+    });
+
     socketClient.on('npc_attacked_player', (data) => {
         console.log('⚠️ EVENTO npc_attacked_player recibido:', data);
         
-        addChatMessage('combat', `⚠️ ${data.npcName} te ataca y te causa ${data.damage} de daño!`);
+        addChatMessage('combat', data.ability === 'fire_breath'
+            ? `🔥 ¡${data.npcName} te abrasa con su aliento y te causa ${data.damage} de daño!`
+            : `⚠️ ${data.npcName} te ataca y te causa ${data.damage} de daño!`);
         if (gameState.player && data.instanceId !== undefined) {
             notifyEnemyAttack(data.instanceId, gameState.player.x, gameState.player.y);
         }

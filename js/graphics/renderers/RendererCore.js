@@ -11,6 +11,7 @@ import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, ren
 import { drawBoat, isSailingAt } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
+import { renderBreathFx } from './DragonBreath.js';
 import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
@@ -109,6 +110,7 @@ export function render() {
 
     // Draw player at correct position in viewport
     renderPlayer(camera, ctx);
+    renderBreathFx(ctx, worldToScreen, TILE_SIZE); // Aliento de fuego de los dragones
 
     // Copas de los árboles por encima de quien camina por detrás de ellos
     renderTreeCanopyLayer(camera, ctx);
