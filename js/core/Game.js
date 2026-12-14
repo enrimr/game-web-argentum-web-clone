@@ -1236,7 +1236,12 @@ function setupMultiplayerListeners() {
             const npc = data.isGuard ? findGuardById(data.instanceId) : gameState.syncedNPCs.get(data.instanceId);
             const npcName = npc ? npc.name : (data.isGuard ? 'el guardia' : 'NPC');
             
-            addChatMessage('combat', `⚔️ Atacas a ${npcName} y causas ${data.damage} de daño!`);
+            // El servidor aplica la esquiva y la defensa del monstruo
+            if (data.missed) {
+                addChatMessage('combat', `💨 ${npcName} esquiva tu ataque`);
+            } else {
+                addChatMessage('combat', `⚔️ Atacas a ${npcName} y causas ${data.damage} de daño!`);
+            }
             
             if (data.npcDied) {
                 addChatMessage('combat', `💀 ¡Has matado a ${npcName}!`);
