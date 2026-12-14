@@ -31,9 +31,9 @@ const PERSON_SCALE = {
     mountain_giant: 1.3, ancient_guardian: 1.12, demon: 1.05,
 };
 export const ANIMAL_LOOKS = ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep'];
-export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton'];
+export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton', 'scorpion', 'crab', 'wyrmling', 'magma_dragon'];
 /** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
-export const BIG_LOOKS = { great_dragon: 2.4, lion: 1.4, horse: 1.15, cow: 1.1 };
+export const BIG_LOOKS = { great_dragon: 2.4, magma_dragon: 1.9, dragon: 1.5, lion: 1.4, horse: 1.15, cow: 1.1 };
 
 // En Godot las armas, colas y alas desbordan la casilla; aquí se mide el dibujo
 // y se encaje (anclado a los pies) para que quepa entero en el sprite.
@@ -238,15 +238,59 @@ export function drawCreature(ctx, lk) {
             break;
         case 'dragon':
         case 'great_dragon':
-            c = lk === 'great_dragon' ? '#6a1414' : '#b0302a';
+        case 'magma_dragon':
+        case 'wyrmling': {
+            // [cuerpo, alas, vientre]
+            const pal = {
+                dragon: ['#b0302a', '#7a1a18', '#e0a040'], great_dragon: ['#6a1414', '#7a1a18', '#e0a040'],
+                magma_dragon: ['#2e2628', '#4a1c12', '#ff7a18'], wyrmling: ['#d0682a', '#a03a1a', '#f0c060'],
+            }[lk];
+            c = pal[0];
             poly([[8, 14], [-6, 18], [-8, 12], [-4, 16]], darken(c, 0.2));
-            poly([[10, 12], [4, -8], [14, -2], [22, -10], [20, 12]], '#7a1a18');
-            r(4, 12, 22, 12, c); r(6, 20, 18, 4, '#e0a040');
+            if (lk === 'wyrmling') poly([[11, 13], [8, 3], [14, 6], [19, 1], [19, 13]], pal[1]);
+            else poly([[10, 12], [4, -8], [14, -2], [22, -10], [20, 12]], pal[1]);
+            r(4, 12, 22, 12, c); r(6, 20, 18, 4, pal[2]);
             for (const lx of [6, 11, 18, 22]) r(lx, 24, 4, 6, darken(c, 0.3));
             r(22, 4, 8, 10, c); r(28, 8, 8, 6, c);
             poly([[23, 4], [20, -3], [26, 4]], '#e8e0c8');
-            r(27, 6, 2, 2, '#ffd030'); r(35, 10, 1, 1, '#000');
+            if (lk === 'magma_dragon') {
+                // Grietas de lava por el lomo y pinchos
+                line(6, 15, 12, 18, '#ff8a20', 1.2); line(12, 18, 17, 15, '#ff8a20', 1.2); line(17, 15, 24, 18, '#ffb040', 1);
+                for (const sx of [7, 12, 17]) poly([[sx, 12], [sx + 2, 8], [sx + 4, 12]], '#1a1416');
+            }
+            r(27, 6, 2, 2, lk === 'magma_dragon' ? '#ff5010' : '#ffd030'); r(35, 10, 1, 1, '#000');
             poly([[36, 11], [42, 9], [41, 13]], '#ff9020');
+            break;
+        }
+        case 'scorpion':
+            c = '#a8742e';
+            for (let i = 0; i < 3; i++) {
+                line(10 + i * 4, 24, 7 + i * 4, 29, darken(c, 0.3), 1.5);
+                line(12 + i * 4, 24, 15 + i * 4, 29, darken(c, 0.3), 1.5);
+            }
+            r(6, 19, 18, 6, c); r(6, 23, 18, 2, darken(c, 0.25));
+            // Cola curvada sobre el lomo con el aguijón
+            line(7, 20, 3, 14, c, 3); line(3, 14, 5, 7, c, 3); line(5, 7, 11, 5, c, 2.5);
+            poly([[11, 3], [15, 6], [11, 7]], '#3a2010');
+            // Pinzas
+            line(23, 21, 27, 17, c, 2); line(23, 23, 28, 25, c, 2);
+            poly([[26, 14], [31, 15], [28, 18]], darken(c, 0.15)); poly([[27, 23], [32, 25], [28, 27]], darken(c, 0.15));
+            r(22, 19, 2, 2, '#000'); r(22, 22, 1.5, 1.5, '#000');
+            break;
+        case 'crab':
+            c = '#d8482a';
+            for (let i = 0; i < 3; i++) {
+                line(9 - i, 22 + i, 3 - i, 27 + i, darken(c, 0.25), 1.6);
+                line(23 + i, 22 + i, 29 + i, 27 + i, darken(c, 0.25), 1.6);
+            }
+            poly([[6, 22], [8, 15], [16, 13], [24, 15], [26, 22], [16, 25]], c);
+            r(8, 21, 16, 2, darken(c, 0.2));
+            line(9, 16, 5, 10, c, 2); line(23, 16, 27, 10, c, 2);
+            circle(4, 8, 4, lighten(c, 0.1)); circle(28, 8, 4, lighten(c, 0.1));
+            r(2, 6, 4, 1.5, darken(c, 0.4)); r(26, 6, 4, 1.5, darken(c, 0.4));
+            line(13, 14, 13, 10, darken(c, 0.3), 1); line(19, 14, 19, 10, darken(c, 0.3), 1);
+            circle(13, 9.5, 1.6, '#fff'); circle(19, 9.5, 1.6, '#fff');
+            r(12.5, 9, 1, 1, '#000'); r(18.5, 9, 1, 1, '#000');
             break;
         case 'elemental':
             circle(16, 16, 14, 'rgba(128,217,255,0.35)');
@@ -369,6 +413,7 @@ export const GODOT_ENEMY_TYPES = [
     'goblin', 'skeleton', 'bandit', 'orc', 'troll', 'dragon', 'elemental', 'slime', 'wolf', 'spider',
     'bear', 'mountain_goat', 'cave_golem', 'ancient_guardian', 'mountain_troll', 'bat', 'cave_troll',
     'mountain_giant', 'demon', 'lion', 'great_dragon', 'monoloco',
+    'scorpion', 'crab', 'wyrmling', 'magma_dragon',
     'horse', 'chicken', 'bird', 'worm', 'cow', 'sheep',
 ];
 

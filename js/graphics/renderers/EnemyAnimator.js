@@ -20,9 +20,9 @@ const STALE_MS = 10000;
 
 /** Estilo de movimiento por aspecto del monstruo */
 const MOTION_BY_LOOK = {
-    bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover',
+    bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover', magma_dragon: 'hover', wyrmling: 'hover',
     slime: 'blob',
-    spider: 'scuttle',
+    spider: 'scuttle', scorpion: 'scuttle', crab: 'scuttle',
     wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', monoloco: 'gallop',
     // Animales no hostiles
     horse: 'gallop', sheep: 'gallop', chicken: 'scuttle', worm: 'blob', bird: 'fly'

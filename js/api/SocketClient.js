@@ -244,6 +244,9 @@ class SocketClient {
             this.emit('npc_combat_action', data);
         });
 
+        // Evento: un dragón toma aire para escupir fuego
+        this.socket.on('npc_breath_charge', (data) => this.emit('npc_breath_charge', data));
+
         // Evento: NPC atacó a jugador
         this.socket.on('npc_attacked_player', (data) => {
             console.log('⚠️ Fuiste atacado por NPC:', data.npcName, `(${data.damage} daño)`);
