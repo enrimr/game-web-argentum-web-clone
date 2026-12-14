@@ -5,6 +5,7 @@
 import { generateAllSprites } from '../js/graphics/SpriteGenerator.js';
 import { getCozyBaseSprite, getTransitionOverlay } from '../js/graphics/sprites/CozyTerrain.js';
 import { getCozyNatureSprite } from '../js/graphics/sprites/CozyNature.js';
+import { drawWaterAnimation } from '../js/graphics/sprites/WaterAnimation.js';
 const q = new URLSearchParams(location.search);
 const T = 32, name = q.get('map') || 'maspalomas_dunes';
 const m = await (await fetch(`../js/world/maps/${name}.json`)).json();
@@ -13,12 +14,19 @@ const w = +(q.get('w') || map[0].length), h = +(q.get('h') || map.length);
 const sprites = generateAllSprites(T);
 const c = document.getElementById('c'); c.width = w * T; c.height = h * T;
 const ctx = c.getContext('2d');
-for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
-  const t = map[y][x];
-  const s = getCozyNatureSprite(sprites, map, t, x, y, T) || getCozyBaseSprite(sprites, t, x, y);
-  if (s) ctx.drawImage(s, (x - x0) * T, (y - y0) * T);
-  const o = getTransitionOverlay(map, t, x, y, T);
-  if (o) ctx.drawImage(o, (x - x0) * T, (y - y0) * T);
+// &t=ms fija el instante del agua animada; sin t, se anima en bucle
+const fixedT = q.get('t');
+function draw(now) {
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+    const t = map[y][x];
+    const s = getCozyNatureSprite(sprites, map, t, x, y, T) || getCozyBaseSprite(sprites, t, x, y);
+    if (s) ctx.drawImage(s, (x - x0) * T, (y - y0) * T);
+    if (t === 1) drawWaterAnimation(ctx, x, y, (x - x0) * T, (y - y0) * T, T, fixedT !== null ? +fixedT : now);
+    const o = getTransitionOverlay(map, t, x, y, T);
+    if (o) ctx.drawImage(o, (x - x0) * T, (y - y0) * T);
+  }
+  if (fixedT === null) requestAnimationFrame(draw);
 }
+draw(performance.now());
 document.title = 'ok';
 </script></body></html>

@@ -14,6 +14,7 @@ import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.js';
 import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/CozyObjects.js';
 import { getCozyNatureSprite } from '../sprites/CozyNature.js';
+import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite } from './ObjectSpriteResolver.js';
 
@@ -34,6 +35,7 @@ export function renderMap(camera, ctx) {
         return;
     }
 
+    const now = performance.now(); // agua animada: mismo instante para toda la pantalla
     for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
         for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
@@ -124,6 +126,7 @@ export function renderMap(camera, ctx) {
                             // Mostrar el exterior con menor opacidad
                             ctx.globalAlpha = 0.7; // Valor entre 0 y 1 (0 = invisible, 1 = totalmente visible)
                             ctx.drawImage(sprite, screenPos.x, screenPos.y);
+                            if (tile === TILES.WATER) drawWaterAnimation(ctx, worldX, worldY, screenPos.x, screenPos.y, TILE_SIZE, now);
                             if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
                             ctx.globalAlpha = 1.0; // Restaurar transparencia para el resto de elementos
                             continue;
@@ -132,6 +135,7 @@ export function renderMap(camera, ctx) {
 
                     // Dibujar normalmente si no hay restricciones
                     ctx.drawImage(sprite, screenPos.x, screenPos.y);
+                    if (tile === TILES.WATER) drawWaterAnimation(ctx, worldX, worldY, screenPos.x, screenPos.y, TILE_SIZE, now);
                     if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
                 }
             }
