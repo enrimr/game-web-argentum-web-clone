@@ -1456,3 +1456,55 @@ html { -webkit-text-size-adjust: 100%; }
     .world-thumb { align-self: center; }
     .world-table td.world-where { flex-direction: column; align-items: flex-start; text-align: left; }
 }
+
+/* ===== Ver: lo que ve un jugador, criatura o NPC (adminWatch.js) ===== */
+.watch-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.watch-side { background: white; border-radius: 12px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); min-width: 0; }
+.watch-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.watch-tabs button { flex: 1; border: 1px solid #e2e8f0; background: #f7fafc; border-radius: 8px; padding: 8px 4px; font-size: 13px; cursor: pointer; color: #4a5568; }
+.watch-tabs button span { display: inline-block; margin-left: 4px; background: #e2e8f0; border-radius: 10px; padding: 0 6px; font-size: 11px; }
+.watch-tabs button.active { background: #667eea; border-color: #667eea; color: white; }
+.watch-tabs button.active span { background: rgba(255,255,255,0.25); }
+.watch-search { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+.watch-targets { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.watch-target { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid transparent; background: none; border-radius: 8px; padding: 6px 8px; cursor: pointer; width: 100%; }
+.watch-target:hover { background: #f7fafc; }
+.watch-target.active { background: #ebf4ff; border-color: #667eea; }
+.watch-target span { display: flex; flex-direction: column; min-width: 0; }
+.watch-target b { font-size: 14px; color: #2d3748; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-target small { font-size: 12px; color: #718096; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-main { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.watch-screen { position: relative; width: 100%; aspect-ratio: 20 / 13; background: #1a202c; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+.watch-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.watch-screen > .watch-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cbd5e0; padding: 20px; text-align: center; }
+.watch-entities { position: absolute; inset: 0; pointer-events: none; }
+.watch-entity { position: absolute; display: flex; justify-content: center; pointer-events: auto; transition: left 0.35s linear, top 0.35s linear; }
+.watch-entity img { width: 100%; height: 100%; image-rendering: pixelated; }
+.watch-entity.is-subject::before { content: ''; position: absolute; inset: 6% 2% -4%; border: 2px solid #f6e05e; border-radius: 50%; box-shadow: 0 0 8px #f6e05e; }
+.watch-entity.is-hidden { opacity: 0.45; }
+.watch-entity.is-ghost img { filter: grayscale(1) brightness(1.4); opacity: 0.6; }
+.watch-name { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 1.2vw, 11px); font-weight: 600; color: white; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.watch-npc .watch-name { color: #feb2b2; }
+.watch-town .watch-name { color: #c6f6d5; }
+.watch-entity.is-subject .watch-name { color: #f6e05e; }
+.watch-hp { position: absolute; left: 10%; right: 10%; bottom: -3px; height: 3px; background: rgba(0,0,0,0.6); border-radius: 2px; overflow: hidden; }
+.watch-hp i { display: block; height: 100%; background: #48bb78; }
+.watch-npc .watch-hp i { background: #f56565; }
+.watch-live { position: absolute; top: 8px; right: 8px; background: rgba(229,62,62,0.9); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px; }
+.watch-info { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.watch-info:empty { display: none; }
+.watch-subject { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.watch-subject h3 { margin: 0; font-size: 18px; color: #2d3748; }
+.watch-subject small { color: #718096; }
+.watch-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; font-size: 14px; }
+.watch-facts dt { color: #718096; }
+.watch-facts dd { margin: 0; color: #2d3748; font-weight: 500; }
+.watch-empty { color: #718096; padding: 12px; text-align: center; font-size: 14px; }
+.btn-watch { margin-top: 8px; width: 100%; }
+@media (min-width: 1024px) {
+    .watch-layout { grid-template-columns: 280px 1fr; }
+    .watch-targets { max-height: 60vh; }
+    .watch-main { flex-direction: row; align-items: flex-start; }
+    .watch-screen { flex: 1; }
+    .watch-info { width: 240px; flex-shrink: 0; }
+}

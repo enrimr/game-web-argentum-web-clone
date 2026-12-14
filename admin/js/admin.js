@@ -10,6 +10,7 @@ import { initPvpEventAdmin, loadPvpEvent } from './adminPvpEvent.js';
 import { loadRecordings } from './adminRecordings.js';
 import { initBalanceAdmin, loadBalance } from './adminBalance.js';
 import { initWorldAdmin, loadWorld } from './adminWorld.js';
+import { initWatchAdmin, loadWatch } from './adminWatch.js';
 import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIcons, RACE_KEYS } from './adminIcons.js';
 
 // Configuración
@@ -42,6 +43,7 @@ function initAdminDashboard() {
     initPvpEventAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification });
     initBalanceAdmin({ apiUrl: () => API_URL, token: () => currentToken });
     initWorldAdmin({ apiUrl: () => API_URL, token: () => currentToken });
+    initWatchAdmin({ apiUrl: () => API_URL, token: () => currentToken });
     // Verificar si ya hay sesión activa
     const token = localStorage.getItem('authToken');
     if (token) {
@@ -212,6 +214,7 @@ function navigateToSection(section) {
         online: 'Jugadores Online',
         npcs: 'NPCs Activos',
         world: 'Mundo: mapas y criaturas',
+        watch: 'Ver: lo que ve un jugador, criatura o NPC',
         bots: 'Bots del Multijugador',
         pvpEvent: 'Evento Todos contra Todos',
         recordings: 'Grabaciones de partidas',
@@ -252,6 +255,9 @@ function navigateToSection(section) {
             break;
         case 'world':
             loadWorld();
+            break;
+        case 'watch':
+            loadWatch();
             break;
         case 'maintenance':
             loadMaintenanceStats();
@@ -582,6 +588,9 @@ function displayOnlinePlayers(players) {
                     <p><strong>Estado:</strong> ${player.isGhost ? 'Fantasma' : 'Vivo'}</p>
                 </div>
                 ${isClickable ? `
+                    <div style="text-align: center; margin-top: 10px;">
+                        <button type="button" class="btn btn-primary btn-watch" onclick="event.stopPropagation(); watchEntity('player', '${player.characterId}')">Ver lo que ve</button>
+                    </div>
                     <div style="text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
                         <small style="color: #667eea;">Click para ver detalles completos</small>
                     </div>
@@ -1698,6 +1707,7 @@ function displayNPCs(npcData) {
                             <div class="npc-id">
                                 <small>ID: ${npc.instanceId.substring(0, 20)}...</small>
                             </div>
+                            ${npc.isAlive ? `<button type="button" class="btn btn-primary btn-watch" onclick="watchEntity('npc', '${npc.instanceId}')">Ver lo que ve</button>` : ''}
                         </div>
                     `).join('')}
                 </div>

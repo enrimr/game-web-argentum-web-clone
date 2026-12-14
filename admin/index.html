@@ -75,6 +75,11 @@
                     <span class="nav-text">Mundo</span>
                     <span class="nav-short">Mundo</span>
                 </a>
+                <a href="#" class="nav-item" data-section="watch">
+                    <span class="nav-icon" data-icon="watch" data-icon-size="24"></span>
+                    <span class="nav-text">Ver</span>
+                    <span class="nav-short">Ver</span>
+                </a>
                 <a href="#" class="nav-item" data-section="bots">
                     <span class="nav-icon" data-icon="bots" data-icon-size="24"></span>
                     <span class="nav-text">Bots</span>
@@ -270,6 +275,11 @@
                 <!-- Mundo: catálogo de mapas y criaturas del servidor (GET /api/admin/world) -->
                 <div id="worldSection" class="content-section">
                     <div id="worldBox"><div class="loading-card">Cargando...</div></div>
+                </div>
+
+                <!-- Ver: lo que ve un jugador online, una criatura o un NPC (GET /api/admin/watch) -->
+                <div id="watchSection" class="content-section">
+                    <div id="watchBox"><div class="loading-card">Cargando...</div></div>
                 </div>
 
                 <!-- Balanceo: simulación de combates del servidor (GET /api/admin/balance) -->

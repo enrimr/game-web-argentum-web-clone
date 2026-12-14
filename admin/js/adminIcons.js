@@ -101,6 +101,7 @@ const UI = {
     recordings: (s, c) => spellIcon('LIGHTNING', s, c),
     balance: (s, c) => itemIcon('SHIELD', s, c),
     world: (s, c) => enemySprite('dragon', s, c),
+    watch: (s, c) => npcSprite('npc_mage', s, c),
 };
 
 export function uiIcon(name, size = 20, cls = '') {
