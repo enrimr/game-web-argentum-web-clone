@@ -56,7 +56,7 @@ export const CLASS_STARTING_KITS = {
   bardo:      { equipment: { armor: 'ROBE_MAGE' }, items: { POTION_BLUE: 5, POTION_RED: 3 } }
 };
 
-export const PLAYER_MELEE = { min: 10, max: 20, perLevel: 2 };
+export const PLAYER_MELEE = { min: 7, max: 13, perLevel: 2.4 };
 
 export const WEAPON_BONUS = {
   SWORD: 5, SWORD_IRON: 10, BOW: 4, BOW_ELVEN: 8,

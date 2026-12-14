@@ -61,7 +61,8 @@ function classCard(key) {
     const sprites = generateCustomCharacterSprites({ race: 'human', skinColor: 'light', tunicColor: info.tunic }, 48);
     const lv30 = classMaxStats(key, 30);
     const weapon = kit.equipment.weapon;
-    const melee = `${PLAYER_MELEE.min + PLAYER_MELEE.perLevel}-${PLAYER_MELEE.max + PLAYER_MELEE.perLevel}${weapon ? ` +${weaponBonus(weapon)}` : ''}`;
+    const lv1 = Math.round(PLAYER_MELEE.perLevel);
+    const melee = `${PLAYER_MELEE.min + lv1}-${PLAYER_MELEE.max + lv1}${weapon ? ` +${weaponBonus(weapon)}` : ''}`;
     const equip = Object.entries(kit.equipment).map(([slot, id]) =>
         `<span class="kit-item">${itemIcon(id)}<span>${esc(SLOT_NAMES[slot] || slot)}: ${esc(ITEM_TYPES[id]?.name || id)}</span></span>`).join('');
     const bag = Object.entries(kit.items).map(([id, n]) =>
