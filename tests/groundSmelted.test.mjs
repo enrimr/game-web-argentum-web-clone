@@ -59,5 +59,27 @@ gameState.objects.push({ type: 'item', x: 1, y: 1, itemType: 'GOLD_INGOT', quant
 gs.applyGroundPickupFailed({ dropId: 'g9', reason: 'unknown' });
 assert.strictEqual(gameState.objects.length, 0);
 
+// Suelo compartido: lo que tiran otros jugadores del mapa también se ve y se puede recoger
+gameState.currentMap = 'town';
+gameState.objects = [{ type: 'tree', x: 3, y: 3 }];
+gs.applyGroundItems({ map: 'town', items: [{ dropId: 'o1', itemId: 'WOOD', qty: 2, map: 'town', x: 5, y: 5 }] });
+assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId || o.type), ['tree', 'o1']);
+gs.applyGroundItemAdded({ dropId: 'o2', itemId: 'IRON_INGOT', qty: 1, map: 'town', x: 6, y: 5 });
+gs.applyGroundItemAdded({ dropId: 'x1', itemId: 'WOOD', qty: 1, map: 'forest', x: 6, y: 5 });
+assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId || o.type), ['tree', 'o1', 'o2']);
+assert.ok(gs.requestGroundPickup(gameState.objects[1]));
+assert.deepStrictEqual([sent.at(-1)[0], sent.at(-1)[1].dropId], ['ground_pickup', 'o1']);
+// Otro lo recoge antes: desaparece
+gs.applyGroundItemRemoved({ dropId: 'o2', map: 'town' });
+assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId || o.type), ['tree', 'o1']);
+// Al regenerar los objetos del mapa (cambio de mapa) se vuelven a poner los del suelo
+gameState.objects = [{ type: 'tree', x: 3, y: 3 }];
+gs.syncGroundObjects();
+assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId || o.type), ['tree', 'o1']);
+gameState.currentMap = 'forest';
+gameState.objects = [];
+gs.syncGroundObjects();
+assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId), ['x1']);
+
 socketClient.socket = prevSocket;
 console.log('✅ groundSmelted OK');

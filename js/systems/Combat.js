@@ -7,6 +7,7 @@ import { gameState } from '../state.js';
 import { ENEMY_STATS, rollEnemyLoot } from '../entities/EnemyTypes.js';
 import { addItemToInventory, getEquippedWeaponDamage, getEquippedArmorDefense, hasAmmunitionEquipped, hasRangedWeaponEquipped, getItemQuantity } from './Inventory.js';
 import { isVessel } from './Boat.js';
+import { isServerGroundItem } from './GroundSmelted.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { CONFIG } from '../config.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
@@ -80,7 +81,8 @@ export function enterGhostMode(killedBy = null) {
     gameState.player.isGhost = true;
 
     // Drop all items to the ground
-    dropAllPlayerItems();
+    // (online los tira el servidor al suelo compartido y manda player_died con lo que te queda)
+    if (!isServerGroundItem('any')) dropAllPlayerItems();
     
     // Si fue matado por un guardia, reducir criminalidad (justicia)
     if (killedBy && killedBy.type === 'guard' && gameState.player.criminalStatus > 0) {
@@ -105,6 +107,21 @@ export function enterGhostMode(killedBy = null) {
     addChatMessage('system', '💀 ¡Has muerto! Ahora eres un fantasma.');
     // addChatMessage('system', '👻 Como fantasma puedes caminar, usar teletransportadores y hablar con sacerdotes.');
     addChatMessage('system', '⛪ Busca un sacerdote para resucitarte y recuperar tus objetos.');
+}
+
+/**
+ * El servidor ha decidido la muerte (vida 0 en el servidor) y ha tirado tus objetos al suelo compartido.
+ * @param {{inventory: Array, dropped: number, x: number, y: number}} data
+ * @param {Function} fromServer convierte el inventario del servidor al del juego
+ */
+export function handleServerDeath(data, fromServer) {
+    if (!gameState.player.isGhost) enterGhostMode();
+    gameState.player.hp = 0;
+    if (Array.isArray(data?.inventory)) gameState.player.inventory = fromServer(data.inventory);
+    const boat = gameState.player.equipped?.boat || null;
+    gameState.player.equipped = { weapon: null, shield: null, ammunition: null, body: null, head: null, ...(boat ? { boat } : {}) };
+    if (data?.dropped > 0) addChatMessage('system', `📦 Tus objetos (${data.dropped}) han caído al suelo en (${data.x}, ${data.y}).`);
+    updateUI();
 }
 
 /**
