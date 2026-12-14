@@ -144,32 +144,90 @@ export function openBank() {
     send('bank_open');
 }
 
+let bankPick = null;       // { kind: 'dep'|'wd', slot?, itemId, max } objeto elegido para elegir cantidad
+
+function bankSend(kind, ref, quantity) {
+    if (kind === 'dep') { flushInventory(); send('bank_op', { action: 'deposit', slot: ref, quantity }); }
+    else send('bank_op', { action: 'withdraw', itemId: ref, quantity });
+}
+
+function bankPicker() {
+    if (!bankPick) return '';
+    const { kind, itemId, max } = bankPick;
+    return `<div class="bank-pick">
+        <div>${kind === 'dep' ? 'Guardar' : 'Sacar'} ${itemLabel(itemId)} <small>(máx. ${max})</small></div>
+        <div class="social-actions">
+            <button id="bank-q-minus" type="button">−</button>
+            <input id="bank-q" type="number" min="1" max="${max}" value="${max}" inputmode="numeric">
+            <button id="bank-q-plus" type="button">+</button>
+            <button id="bank-q-half" type="button">½</button>
+            <button id="bank-q-all" type="button">Todo</button>
+        </div>
+        <div class="social-actions"><button id="bank-q-ok">${kind === 'dep' ? 'Guardar' : 'Sacar'}</button><button id="bank-q-cancel" class="no">Cancelar</button></div>
+    </div>`;
+}
+
 function renderBank() {
-    if (!bank) return hide('bank-window');
+    if (!bank) { bankPick = null; return hide('bank-window'); }
     const inv = (gameState.player.inventory || []).map((it, i) => {
         const locked = Math.min(it.quantity, equippedUnits(it.type));
         const free = it.quantity - locked;
         return (free > 0 ? `<li data-dep="${i}">${itemLabel(it.type)} x${free}</li>` : '') + (locked ? lockedLi(it, locked) : '');
     }).join('');
     const stored = bank.items.map(it => `<li data-wd="${esc(it.itemId)}">${itemLabel(it.itemId)} x${it.quantity}</li>`).join('');
+    // Si lo elegido ya no está (o ha cambiado la cantidad), se ajusta o se cierra el selector
+    if (bankPick) {
+        const max = bankPick.kind === 'dep'
+            ? (() => { const it = gameState.player.inventory?.[bankPick.slot - 1]; return it && it.type === bankPick.itemId ? it.quantity - equippedUnits(it.type) : 0; })()
+            : (bank.items.find(b => b.itemId === bankPick.itemId)?.quantity || 0);
+        if (max > 0) bankPick.max = max; else bankPick = null;
+    }
     const n = el('bank-window', 'social-window', `
         <h3>🏦 Banco <small>(el mismo en todas las ciudades)</small></h3>
         <div class="bank-gold">En el banco: <b>${bank.gold}</b> oro · Llevas: <b>${gameState.player.gold || 0}</b> oro</div>
         <div class="social-actions"><input id="bank-amount" type="number" min="1" placeholder="Cantidad de oro"><button id="bank-dep-gold">Depositar</button><button id="bank-wd-gold">Retirar</button></div>
+        ${bankPicker()}
         <div class="trade-cols">
             <div><h4>Inventario <small>(toca para guardar)</small></h4><ul class="trade-list">${inv || '<li class="empty">Vacío</li>'}</ul></div>
             <div><h4>Banco <small>(toca para sacar)</small></h4><ul class="trade-list">${stored || '<li class="empty">Vacío</li>'}</ul></div>
         </div>
         <p class="social-hint">${EQUIP_HINT}</p>
         <div class="social-actions"><button id="bank-close" class="no">Cerrar</button></div>`);
+    const pick = (p) => {
+        if (p.max === 1) { bankPick = null; return bankSend(p.kind, p.kind === 'dep' ? p.slot : p.itemId, 1); }
+        bankPick = p; renderBank();
+        const q = n.querySelector('#bank-q'); q?.focus(); q?.select();
+    };
     n.querySelectorAll('[data-dep]').forEach(li => li.onclick = () => {
         const i = +li.dataset.dep, it = gameState.player.inventory[i];
         const free = it.quantity - equippedUnits(it.type);
         if (free <= 0) return sys('🏦 Llevas puesto ese objeto: quítatelo antes de guardarlo');
-        flushInventory();
-        send('bank_op', { action: 'deposit', slot: i + 1, quantity: free });
+        pick({ kind: 'dep', slot: i + 1, itemId: it.type, max: free });
     });
-    n.querySelectorAll('[data-wd]').forEach(li => li.onclick = () => send('bank_op', { action: 'withdraw', itemId: li.dataset.wd }));
+    n.querySelectorAll('[data-wd]').forEach(li => li.onclick = () => {
+        const b = bank.items.find(x => x.itemId === li.dataset.wd);
+        if (b) pick({ kind: 'wd', itemId: b.itemId, max: b.quantity });
+    });
+    if (bankPick) {
+        const q = n.querySelector('#bank-q');
+        const max = bankPick.max;
+        const clamp = (v) => Math.max(1, Math.min(max, Math.floor(+v || 1)));
+        const set = (v) => { q.value = clamp(v); };
+        n.querySelector('#bank-q-minus').onclick = () => set(+q.value - 1);
+        n.querySelector('#bank-q-plus').onclick = () => set(+q.value + 1);
+        n.querySelector('#bank-q-half').onclick = () => set(Math.ceil(max / 2));
+        n.querySelector('#bank-q-all').onclick = () => set(max);
+        q.onchange = () => set(q.value);
+        const ok = () => {
+            const p = bankPick, quantity = clamp(q.value);
+            bankPick = null;
+            bankSend(p.kind, p.kind === 'dep' ? p.slot : p.itemId, quantity);
+            renderBank();
+        };
+        n.querySelector('#bank-q-ok').onclick = ok;
+        q.onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+        n.querySelector('#bank-q-cancel').onclick = () => { bankPick = null; renderBank(); };
+    }
     const amount = () => Math.floor(+n.querySelector('#bank-amount').value || 0);
     n.querySelector('#bank-dep-gold').onclick = () => { flushInventory(); send('bank_op', { action: 'deposit_gold', amount: amount() }); };
     n.querySelector('#bank-wd-gold').onclick = () => send('bank_op', { action: 'withdraw_gold', amount: amount() });
@@ -294,6 +352,8 @@ function injectStyles() {
     .social-window button,.social-prompt button{padding:7px 14px;border-radius:5px;border:1px solid #8a6d3b;background:#3d6b2a;color:#fff;cursor:pointer;font-size:13px}
     .social-window button.no,.social-prompt button.no{background:#6b2a2a}
     .social-window button:disabled{opacity:.6}
-    .social-hint{font-size:11px;opacity:.7;margin:6px 0 0}.bank-gold{margin-bottom:4px}`;
+    .social-hint{font-size:11px;opacity:.7;margin:6px 0 0}.bank-gold{margin-bottom:4px}
+    .bank-pick{margin:8px 0;padding:8px;border:1px solid #c9a45c;border-radius:6px;background:rgba(201,164,92,.12);text-align:center}
+    .bank-pick #bank-q{width:64px;text-align:center}.bank-pick button{min-width:40px}`;
     document.head.appendChild(s);
 }
