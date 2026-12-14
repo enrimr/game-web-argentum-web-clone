@@ -80,7 +80,9 @@ export function toggleWorldMap() {
         } else {
             closeButton.style.display = 'flex';
         }
-        
+
+        resetWorldMapView();
+        ensureZoomControls(container);
         renderWorldMap();
     } else {
         closeWorldMap();
@@ -196,18 +198,26 @@ export function renderWorldMap() {
     canvas.style.height = 'auto';
     canvas.style.width = 'auto';
 
+    canvas.style.touchAction = 'none';
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#1b2a3a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Vista ampliada: el mapa (y lo que va sobre él) se escala; leyenda y panel no
+    ctx.setTransform(view.zoom, 0, 0, view.zoom, -view.x * view.zoom, -view.y * view.zoom);
     const img = getWorldMapImage();
     if (img.complete && img.naturalWidth) {
         ctx.drawImage(img, 0, 0, L.width, L.height);
     } else {
         ctx.fillStyle = '#c4b084';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, L.width, L.height);
     }
 
     drawConnections(ctx);
     drawMapLabels(ctx);
     drawPlayerIndicator(ctx);
-    drawLegend(ctx);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (view.zoom === 1) drawLegend(ctx);
     drawInfoPanel(ctx);
 }
 
@@ -360,15 +370,24 @@ function drawInfoPanel(ctx) {
         ctx.fillText(selectedMapId === gameState.currentMap ? '✅ Estás aquí' : 'Viaja por los bordes, portales o piedras de viaje', canvas.width / 2, y0 + 52);
     } else {
         ctx.font = '13px sans-serif';
-        ctx.fillText('Haz clic en una zona para ver su información · ✕ para cerrar', canvas.width / 2, y0 + 33);
+        ctx.fillText('Clic en una zona para ver su información · Rueda, pellizco o + / − para ampliar · Arrastra para moverte', canvas.width / 2, y0 + 33);
     }
     ctx.restore();
 }
 
-function mapAtEvent(event) {
+/** Punto del evento en píxeles del canvas (sin la vista aplicada) */
+function canvasPoint(event) {
     const rect = worldMapCanvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * (worldMapCanvas.width / rect.width);
-    const y = (event.clientY - rect.top) * (worldMapCanvas.height / rect.height);
+    return {
+        x: (event.clientX - rect.left) * (worldMapCanvas.width / rect.width),
+        y: (event.clientY - rect.top) * (worldMapCanvas.height / rect.height)
+    };
+}
+
+function mapAtEvent(event) {
+    const p = canvasPoint(event);
+    const x = view.x + p.x / view.zoom;
+    const y = view.y + p.y / view.zoom;
     for (const [id, m] of Object.entries(L.maps)) {
         if (x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h) return id;
     }
@@ -381,6 +400,7 @@ function mapAtEvent(event) {
 function handleWorldMapClick(event) {
     initWorldMapCanvas();
     if (!worldMapVisible || !worldMapCanvas || !worldMapCtx) return;
+    if (suppressClick) { suppressClick = false; return; } // fin de un arrastre/pellizco
     selectedMapId = mapAtEvent(event);
     renderWorldMap();
     const m = selectedMapId ? L.maps[selectedMapId] : null;
@@ -396,7 +416,179 @@ function handleWorldMapClick(event) {
 function handleWorldMapHover(event) {
     initWorldMapCanvas();
     if (!worldMapVisible || !worldMapCanvas) return;
-    worldMapCanvas.style.cursor = mapAtEvent(event) ? 'pointer' : 'default';
+    if (gesture?.moved) { worldMapCanvas.style.cursor = 'grabbing'; return; }
+    worldMapCanvas.style.cursor = view.zoom > 1 ? 'grab' : (mapAtEvent(event) ? 'pointer' : 'default');
+}
+
+// ---------------------------------------------------------------------------
+// Zoom y desplazamiento: rueda del ratón, pellizco, arrastre, doble clic y botones
+// ---------------------------------------------------------------------------
+export const MIN_ZOOM = 1;
+export const MAX_ZOOM = 5;
+const view = { zoom: 1, x: 0, y: 0 }; // x/y: esquina superior izquierda visible, en píxeles del mapa
+const pointers = new Map();           // pointerId → punto en píxeles del canvas
+let gesture = null;                   // arrastre/pellizco en curso
+let suppressClick = false;
+
+/** Ajusta la vista para que no se salga del mapa */
+export function clampView(v, width = L.width, height = L.height) {
+    v.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, v.zoom));
+    v.x = Math.min(width - width / v.zoom, Math.max(0, v.x));
+    v.y = Math.min(height - height / v.zoom, Math.max(0, v.y));
+    return v;
+}
+
+/** Cambia el zoom manteniendo fijo bajo el punto del canvas (cx, cy) lo que ya había */
+export function zoomViewAt(v, newZoom, cx, cy, width = L.width, height = L.height) {
+    const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom));
+    const wx = v.x + cx / v.zoom, wy = v.y + cy / v.zoom;
+    v.zoom = z;
+    v.x = wx - cx / z;
+    v.y = wy - cy / z;
+    return clampView(v, width, height);
+}
+
+function resetWorldMapView() {
+    view.zoom = 1; view.x = 0; view.y = 0;
+    pointers.clear();
+    gesture = null;
+}
+
+function refreshView() {
+    renderWorldMap();
+    updateZoomButtons();
+}
+
+function zoomBy(factor, cx = L.width / 2, cy = L.height / 2) {
+    zoomViewAt(view, view.zoom * factor, cx, cy);
+    refreshView();
+}
+
+/** Amplía y centra la vista en la posición del jugador */
+function zoomToPlayer() {
+    const m = L.maps[gameState.currentMap];
+    if (!m) return;
+    const tile = m.w / 60;
+    const px = Number.isFinite(gameState.player?.x) ? m.x + (gameState.player.x + 0.5) * tile : m.x + m.w / 2;
+    const py = Number.isFinite(gameState.player?.y) ? m.y + (gameState.player.y + 0.5) * tile : m.y + m.h / 2;
+    view.zoom = Math.max(view.zoom, 3);
+    view.x = px - L.width / view.zoom / 2;
+    view.y = py - L.height / view.zoom / 2;
+    clampView(view);
+    refreshView();
+}
+
+function ensureZoomControls(container) {
+    let bar = document.getElementById('worldMapZoomControls');
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'worldMapZoomControls';
+        bar.className = 'world-map-zoom';
+        const mk = (id, label, title, fn) => {
+            const b = document.createElement('button');
+            b.id = id; b.type = 'button'; b.textContent = label; b.title = title;
+            b.setAttribute('aria-label', title);
+            b.addEventListener('click', e => { e.stopPropagation(); fn(); });
+            bar.appendChild(b);
+        };
+        mk('worldMapZoomIn', '+', 'Ampliar', () => zoomBy(1.5));
+        mk('worldMapZoomOut', '−', 'Reducir', () => zoomBy(1 / 1.5));
+        mk('worldMapZoomMe', '📍', 'Ir a mi posición', zoomToPlayer);
+        mk('worldMapZoomReset', '⤢', 'Ver el mapa completo', () => { resetWorldMapView(); refreshView(); });
+    }
+    if (bar.parentNode !== container) container.appendChild(bar);
+    updateZoomButtons();
+}
+
+function updateZoomButtons() {
+    const set = (id, off) => { const b = document.getElementById(id); if (b) b.disabled = off; };
+    set('worldMapZoomIn', view.zoom >= MAX_ZOOM - 1e-6);
+    set('worldMapZoomOut', view.zoom <= MIN_ZOOM + 1e-6);
+    set('worldMapZoomReset', view.zoom <= MIN_ZOOM + 1e-6);
+}
+
+function handleWheel(event) {
+    if (!worldMapVisible) return;
+    event.preventDefault();
+    const p = canvasPoint(event);
+    zoomBy(Math.exp(-event.deltaY * 0.0015), p.x, p.y);
+}
+
+function startGesture(moved = false) {
+    const pts = [...pointers.values()];
+    if (pts.length === 1) {
+        gesture = { mode: 'pan', start: pts[0], vx: view.x, vy: view.y, moved };
+    } else if (pts.length >= 2) {
+        const [a, b] = pts;
+        gesture = {
+            mode: 'pinch', moved: true,
+            dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+            zoom: view.zoom,
+            // Punto del mapa bajo el centro del pellizco
+            wx: view.x + (a.x + b.x) / 2 / view.zoom,
+            wy: view.y + (a.y + b.y) / 2 / view.zoom
+        };
+    } else {
+        gesture = null;
+    }
+}
+
+function handlePointerDown(event) {
+    if (!worldMapVisible || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    pointers.set(event.pointerId, canvasPoint(event));
+    try { worldMapCanvas.setPointerCapture(event.pointerId); } catch { /* sin captura */ }
+    startGesture(!!gesture?.moved);
+}
+
+function handlePointerMove(event) {
+    if (!pointers.has(event.pointerId) || !gesture) return;
+    pointers.set(event.pointerId, canvasPoint(event));
+    const pts = [...pointers.values()];
+    if (gesture.mode === 'pan' && pts.length === 1) {
+        const dx = pts[0].x - gesture.start.x, dy = pts[0].y - gesture.start.y;
+        if (!gesture.moved && Math.hypot(dx, dy) < 12) return; // todavía es un clic
+        gesture.moved = true;
+        view.x = gesture.vx - dx / view.zoom;
+        view.y = gesture.vy - dy / view.zoom;
+        clampView(view);
+        renderWorldMap();
+    } else if (gesture.mode === 'pinch' && pts.length >= 2) {
+        const [a, b] = pts;
+        const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, gesture.zoom * Math.hypot(a.x - b.x, a.y - b.y) / gesture.dist));
+        const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+        view.zoom = z;
+        view.x = gesture.wx - cx / z;
+        view.y = gesture.wy - cy / z;
+        clampView(view);
+        refreshView();
+    }
+}
+
+function handlePointerUp(event) {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+    const moved = !!gesture?.moved;
+    if (pointers.size) {
+        startGesture(true); // queda un dedo tras un pellizco: sigue arrastrando
+    } else {
+        gesture = null;
+        if (moved) {
+            // El click llega justo tras el pointerup: ignorarlo, pero sin bloquear el siguiente
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 0);
+        }
+    }
+}
+
+function attachWorldMapListeners(canvas) {
+    canvas.addEventListener('click', handleWorldMapClick);
+    canvas.addEventListener('mousemove', handleWorldMapHover);
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerup', handlePointerUp);
+    canvas.addEventListener('pointercancel', handlePointerUp);
+    canvas.addEventListener('dblclick', e => { const p = canvasPoint(e); zoomBy(2, p.x, p.y); });
 }
 
 /**
@@ -411,17 +603,13 @@ export function initWorldMap() {
         // Try again when the DOM is fully loaded
         window.addEventListener('DOMContentLoaded', () => {
             initWorldMapCanvas();
-            if (worldMapCanvas) {
-                worldMapCanvas.addEventListener('click', handleWorldMapClick);
-                worldMapCanvas.addEventListener('mousemove', handleWorldMapHover);
-            }
+            if (worldMapCanvas) attachWorldMapListeners(worldMapCanvas);
         });
         return;
     }
     
     // If we already have the canvas, attach listeners now
-    worldMapCanvas.addEventListener('click', handleWorldMapClick);
-    worldMapCanvas.addEventListener('mousemove', handleWorldMapHover);
+    attachWorldMapListeners(worldMapCanvas);
 }
 
 /**

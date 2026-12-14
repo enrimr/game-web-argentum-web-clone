@@ -2949,3 +2949,34 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 .zone-banner.danger-medium .zone-banner-title { color: #ffc95a; }
 .zone-banner.danger-high .zone-banner-title { color: #ff7a66; }
 .zone-banner-hint { font-size: 13px; opacity: .85; margin-top: 2px; }
+
+/* Controles de zoom del mapa del mundo */
+.world-map-zoom {
+    position: absolute;
+    top: 34px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 1001;
+}
+.world-map-zoom button {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 2px solid #ffd700;
+    background: rgba(40, 26, 12, 0.9);
+    color: #fef3c7;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.world-map-zoom button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
