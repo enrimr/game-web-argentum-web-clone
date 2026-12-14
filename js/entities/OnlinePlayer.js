@@ -26,6 +26,7 @@ export class OnlinePlayer {
         // Estado del jugador (vivo/muerto/fantasma)
         this.isAlive = data.isAlive !== false;
         this.isGhost = data.isGhost || false;
+        this.isHidden = !!data.isHidden; // 🥷 oculto: no se dibuja ni se puede elegir como objetivo
         
         // Facción para determinar si es amigo/enemigo
         this.faction = data.faction || 'ciudadano';

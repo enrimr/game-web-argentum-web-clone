@@ -2347,7 +2347,7 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     .joy-base[data-dir="left"] .joy-left,
     .joy-base[data-dir="right"] .joy-right { border-bottom-color: #ffd700; }
 
-    /* Tres botones redondos en abanico (Atacar grande, Acción y Disparar) */
+    /* Cuatro botones redondos en abanico (Atacar grande, Acción, Disparar y Ocultarse) */
     .touch-actions {
         pointer-events: auto;
         display: grid;
@@ -2367,6 +2367,8 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     }
     .action-action { grid-area: 2 / 1; border-color: rgba(234, 179, 8, 0.95); background: radial-gradient(circle, rgba(66, 40, 4, 0.92) 0%, rgba(14, 10, 4, 0.94) 100%); color: #fcd34d; }
     .action-shoot { grid-area: 1 / 2; border-color: rgba(96, 165, 250, 0.95); background: radial-gradient(circle, rgba(16, 32, 84, 0.92) 0%, rgba(6, 10, 26, 0.94) 100%); color: #93c5fd; }
+    .action-hide { grid-area: 1 / 1; border-color: rgba(167, 139, 250, 0.95); background: radial-gradient(circle, rgba(46, 22, 84, 0.92) 0%, rgba(12, 6, 26, 0.94) 100%); color: #c4b5fd; }
+    .action-hide.active { border-color: #a78bfa; box-shadow: 0 0 12px rgba(167, 139, 250, 0.75); background: radial-gradient(circle, rgba(91, 33, 182, 0.95) 0%, rgba(30, 10, 60, 0.95) 100%); color: #ede9fe; }
     .action-attack {
         grid-area: 2 / 2;
         width: 74px;

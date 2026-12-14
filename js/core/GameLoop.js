@@ -9,6 +9,8 @@ import { gainSkillExperience } from '../systems/Skills.js';
 import { predictSkillExp } from '../systems/SkillPrediction.js';
 import { updateBoatButton } from '../ui/BoatButton.js';
 import { gameState } from '../state.js';
+import socketClient from '../api/SocketClient.js';
+import { requestHide } from '../systems/Hiding.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
@@ -293,6 +295,14 @@ function handleMovement(timestamp) {
         clearKey('X'); // Prevent repeated shooting
     }
     
+    // 🥷 Ocultarse con la tecla H (o el botón Ocultar del móvil)
+    if (isKeyPressed('h') || isKeyPressed('H')) {
+        const msg = requestHide({ socket: socketClient });
+        if (msg) addChatMessage('system', msg);
+        clearKey('h');
+        clearKey('H');
+    }
+
     // Toggle spells panel with M key
     if (isKeyPressed('m') || isKeyPressed('M')) {
         const { toggleSpellsPanel } = window;
@@ -473,6 +483,7 @@ function handleInteractions() {
         for (const [socketId, onlinePlayer] of gameState.onlinePlayers) {
             // Skip if player is not in current map
             if (onlinePlayer.map !== gameState.currentMap) continue;
+            if (onlinePlayer.isHidden) continue; // 🥷 no se ve
             
             // Calculate distance (usar posiciones redondeadas para comparación)
             const targetX = Math.round(onlinePlayer.x);

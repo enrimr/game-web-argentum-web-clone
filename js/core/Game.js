@@ -11,6 +11,7 @@ import { isTileWalkable, TILES } from '../world/TileTypes.js';
 import { applyBoatBuilt, applyBoatBuildFailed, canSail, BOAT_WOOD_COST } from '../systems/Boat.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
+import { applyHideResult, applyPlayerHidden, updateHideButton } from '../systems/Hiding.js';
 import multiplayerManager from './MultiplayerManager.js';
 import { initInput } from './Input.js';
 import { openPopout, closePopout, isPopoutOpen } from '../ui/Popout.js';
@@ -479,6 +480,18 @@ function setupMultiplayerListeners() {
         } else {
             console.warn('⚠️ player_moved recibido para jugador desconocido:', data.socketId);
         }
+    });
+
+    // 🥷 Ocultarse: respuesta del servidor y avisos de quién se oculta/aparece
+    socketClient.on('hide_result', (data) => {
+        const msg = applyHideResult(data);
+        if (msg) addChatMessage('system', msg);
+        updateHideButton();
+    });
+    socketClient.on('player_hidden', (data) => {
+        const msg = applyPlayerHidden(data, { mySocketId: socketClient.mySocketId });
+        if (msg) addChatMessage('system', msg);
+        updateHideButton();
     });
 
     // Otro jugador empieza/deja de trabajar (talar, pescar...)

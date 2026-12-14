@@ -34,7 +34,7 @@ export function getEntityAtPosition(x, y) {
     if (gameState.isOnline && gameState.onlinePlayers) {
         for (const [socketId, player] of gameState.onlinePlayers) {
             // Solo detectar jugadores en el mismo mapa
-            if (player.map === gameState.currentMap) {
+            if (player.map === gameState.currentMap && !player.isHidden) {
                 // Usar posiciones redondeadas para comparación
                 const playerX = Math.round(player.x);
                 const playerY = Math.round(player.y);
