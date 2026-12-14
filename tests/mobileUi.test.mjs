@@ -194,3 +194,13 @@ console.log('✓ botón Meditar móvil y descripción de objetos');
     assert.ok(/-webkit-touch-callout:\s*none/.test(block), 'sin menú de pulsación larga en iOS');
     assert.ok(/\.game-container input,[^{]*\{[^}]*user-select:\s*text/.test(css), 'los inputs siguen siendo seleccionables');
 }
+
+// --- Escritorio: el mapa encoge para caber y las barras móviles no ocupan sitio ---
+{
+    const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    const base = css.match(/\n#gameCanvas \{[^}]*\}/)[0];
+    assert.ok(/min-height:\s*0/.test(base), 'el canvas puede encoger por debajo de su alto intrínseco');
+    const desk = css.slice(css.indexOf('@media (min-width: 769px)')).slice(0, 200);
+    assert.ok(/\.mobile-bottom-bars\s*\{\s*display:\s*none/.test(desk), 'barras móviles ocultas en escritorio');
+}
+console.log('✓ layout de escritorio cabe en pantalla');
