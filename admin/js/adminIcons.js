@@ -100,6 +100,7 @@ const UI = {
     pvpEvent: (s, c) => itemIcon('SWORD_IRON', s, c),
     recordings: (s, c) => spellIcon('LIGHTNING', s, c),
     balance: (s, c) => itemIcon('SHIELD', s, c),
+    content: (s, c) => itemIcon('SPELLBOOK_FIREBALL', s, c),
     world: (s, c) => enemySprite('dragon', s, c),
     watch: (s, c) => npcSprite('npc_mage', s, c),
 };
