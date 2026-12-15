@@ -49,6 +49,17 @@
 4. Recoge todo el oro que puedas explorando el mapa
 5. Derrota a los goblins para obtener más recompensas
 
+## 🖥️ Montar tu propio servidor
+
+Con Docker, clonando este repo y `calima-online-server` uno junto al otro:
+
+```bash
+JWT_SECRET=$(openssl rand -hex 32) docker compose -f docker-compose.selfhost.yml up -d --build
+# Abre http://localhost:8080
+```
+
+Ver [docs/OPEN_SOURCE.md](docs/OPEN_SOURCE.md) para el plan de open source y mods.
+
 ## 🎨 Assets
 
 Los sprites están generados proceduralmente usando Canvas 2D, creando un estilo pixel art retro:
