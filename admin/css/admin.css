@@ -1508,3 +1508,29 @@ html { -webkit-text-size-adjust: 100%; }
     .watch-screen { flex: 1; }
     .watch-info { width: 240px; flex-shrink: 0; }
 }
+
+/* ===== Contenido (editor de la BD) ===== */
+.cnt-help { margin: 0 0 12px; color: #64748b; font-size: 14px; line-height: 1.4; }
+.cnt-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.cnt-toolbar select, .cnt-toolbar input { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 16px; }
+.cnt-layout { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 12px; align-items: start; }
+.cnt-list { max-height: 65vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.cnt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #1e293b; cursor: pointer; font-size: 14px; }
+.cnt-row.active { border-color: #667eea; background: #eef2ff; }
+.cnt-row-deleted .cnt-name { text-decoration: line-through; opacity: .7; }
+.cnt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cnt-badge { flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.cnt-file { background: #f1f5f9; color: #64748b; }
+.cnt-edited { background: #fef3c7; color: #92400e; }
+.cnt-added { background: #dcfce7; color: #166534; }
+.cnt-deleted { background: #fee2e2; color: #991b1b; }
+.cnt-title { margin: 0 0 8px; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+.cnt-label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 14px; }
+.cnt-label input { padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 16px; }
+.cnt-editor textarea { width: 100%; box-sizing: border-box; min-height: 50vh; font-family: ui-monospace, Menlo, monospace; font-size: 13px; padding: 10px; border-radius: 8px; border: 1px solid #3a4252; background: #12161d; color: #e6e9ef; resize: vertical; }
+.cnt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+@media (max-width: 768px) {
+    .cnt-layout { grid-template-columns: 1fr; }
+    .cnt-list { max-height: 35vh; }
+    .cnt-editor textarea { min-height: 45vh; }
+}

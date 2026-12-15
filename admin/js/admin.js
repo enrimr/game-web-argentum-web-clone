@@ -9,6 +9,7 @@ import { initBotsAdmin, loadBots } from './adminBots.js';
 import { initPvpEventAdmin, loadPvpEvent } from './adminPvpEvent.js';
 import { loadRecordings } from './adminRecordings.js';
 import { initBalanceAdmin, loadBalance } from './adminBalance.js';
+import { initContentAdmin, loadContent } from './adminContent.js';
 import { initWorldAdmin, loadWorld } from './adminWorld.js';
 import { initWatchAdmin, loadWatch } from './adminWatch.js';
 import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIcons, RACE_KEYS } from './adminIcons.js';
@@ -42,6 +43,7 @@ function initAdminDashboard() {
     initBotsAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification, showModal });
     initPvpEventAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification });
     initBalanceAdmin({ apiUrl: () => API_URL, token: () => currentToken });
+    initContentAdmin({ apiUrl: () => API_URL, token: () => currentToken, notify: showNotification });
     initWorldAdmin({ apiUrl: () => API_URL, token: () => currentToken });
     initWatchAdmin({ apiUrl: () => API_URL, token: () => currentToken });
     // Verificar si ya hay sesión activa
@@ -219,6 +221,7 @@ function navigateToSection(section) {
         pvpEvent: 'Evento Todos contra Todos',
         recordings: 'Grabaciones de partidas',
         balance: 'Balanceo de combate',
+        content: 'Contenido del juego (base de datos)',
         maintenance: 'Mantenimiento del Servidor',
     };
     document.getElementById('sectionTitle').innerHTML = `${uiIcon(section, 24)} ${titles[section]}`;
@@ -252,6 +255,9 @@ function navigateToSection(section) {
             break;
         case 'balance':
             loadBalance();
+            break;
+        case 'content':
+            loadContent();
             break;
         case 'world':
             loadWorld();
