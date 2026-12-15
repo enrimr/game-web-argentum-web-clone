@@ -1,6 +1,21 @@
 {
   "recordings": [
     {
+      "id": "2026-12-15T08-56-55",
+      "date": "2026-12-15T08:56:55.045Z",
+      "title": "Prueba en producción (calimaonline.enri.me): 7/8 OK",
+      "description": "Un jugador real en navegador contra calimaonline.enri.me: registro, login, entrada al mundo, paseo y chat. ✔ Servidor /health (BD connected, 0 en línea) · ✔ Registro de cuenta (smokeogvlbj) · ✔ Creación de personaje (Pruebaogvl) · ✔ Login y lista de personajes · ✔ Entrada al mundo online · ✔ Movimiento por el mapa · ✔ Chat · ✘ Sin errores JS en consola (1 distintos)",
+      "players": 1,
+      "seconds": 40,
+      "report": "2026-12-15T08-56-55.json",
+      "videos": [
+        {
+          "file": "2026-12-15T08-56-55-produccion.webm",
+          "player": "Pruebaogvl"
+        }
+      ]
+    },
+    {
       "id": "2026-12-13T15-57-52",
       "date": "2026-12-13T16:02:59.193Z",
       "title": "Partida online con 10 jugadores",
