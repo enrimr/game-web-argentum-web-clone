@@ -62,14 +62,18 @@ Probado: la web carga, marca «Servidor online», el registro funciona y Mongo q
 4. **Primer administrador** (✅ hecho): `npm run make-admin -- <usuario> [admin|moderator|player]`
    en el servidor (o `docker compose -f docker-compose.selfhost.yml exec server npm run make-admin -- <usuario>`).
 
-## 4. Marca configurable
+## 4. Marca configurable (✅ hecho)
+
+Hecho: `GAME_NAME`/`LOGO_URL` en `env.js` (web) y en el `.env` del servidor (servido en `/api/content`); web y Godot los aplican. Falta: landing, manual y textos legales.
 
 Hoy «Calima Online» aparece en `index.html`, `landing/`, `manual/`, `legal/`, el logo, los
 mensajes del servidor (`server.js`, `PureWebSocketBridge.js`) y en Godot (`GameConfig.gd`…).
 Propuesta: un `branding` en `window.ENV` y en el `.env` del servidor
 (`GAME_NAME`, `LOGO_URL`, `CONTACT_EMAIL`, `LEGAL_OWNER`) y que HTML y textos lo lean de ahí.
 
-## 5. Contenido como datos: la base de los mods
+## 5. Contenido como datos: la base de los mods (✅ hecho)
+
+Hecho: `content/base/*.json` en el servidor (exportado con `tools/exportContent.mjs`), `GET /api/content` con ETag; la web lo fusiona sobre su contenido. Falta: que Godot lo use y retirar `genServerEconomyData.mjs`.
 
 **El problema principal.** El contenido vive en módulos JS del cliente web y se copia a mano:
 
@@ -93,7 +97,9 @@ Hacer un mod hoy obliga a tocar tres repos y regenerar copias. Propuesta:
    llevarlo compilado. Desaparecen `genServerEconomyData.mjs` y `game_data.json`.
 3. Los JS actuales (`ItemTypes.js`…) se quedan como **contenido base** exportado una vez a JSON.
 
-## 6. Sistema de mods (sobre lo anterior)
+## 6. Sistema de mods (sobre lo anterior) (✅ datos y reglas)
+
+Hecho: mods de datos y de reglas (`onPlayerDeath`, `onKill`, `onEnterMap`, comandos de chat). Ver el README del servidor. Falta: recursos (sprites/audio) y aviso de versión de contenido al conectar.
 
 - **Mods de datos** (lo primero, cubre el 80 %): carpeta `mods/<nombre>/` con `mod.json`
   (`id`, `version`, `requires`) y JSON que **añaden o sobrescriben** entradas del contenido base

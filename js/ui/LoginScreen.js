@@ -165,7 +165,7 @@ export class LoginScreen {
             <div class="hero-banner">
                 <div class="hero-carousel">
                     <div class="hero-slide active">
-                        <img src="img/landing/hero_banner_image1_calimaonlineworld.png" alt="Calima Online World">
+                        <img src="img/landing/hero_banner_image1_calimaonlineworld.png" alt="Calima Online World" data-brand-alt>
                     </div>
                     <div class="hero-slide">
                         <img src="img/landing/hero_banner_image2_city.png" alt="City View">
@@ -176,7 +176,7 @@ export class LoginScreen {
                 </div>
                 <div class="hero-overlay">
                     <div class="hero-content">
-                        <img src="img/landing/calima_online_logo.png" alt="Calima Online Logo" class="hero-logo">
+                        <img src="img/landing/calima_online_logo.png" alt="Calima Online Logo" class="hero-logo" data-brand-logo>
                         <p class="hero-description">
                             ¡Explora un mundo fantástico inspirado en las Islas Canarias!
                         </p>
@@ -404,7 +404,7 @@ export class LoginScreen {
             </div>
             
             <div class="login-footer">
-                &copy; 2026 Calima Online - Versión Demo
+                &copy; 2026 <span data-brand-name>Calima Online</span> - Versión Demo
             </div>
         `;
     }

@@ -24,6 +24,10 @@ ls -la /usr/share/nginx/html/admin/ 2>/dev/null || echo "Warning: /admin directo
 echo "Checking manual directory..."
 ls -la /usr/share/nginx/html/manual/ 2>/dev/null || echo "Warning: /manual directory not found"
 
+# Marca configurable (sin comillas para no romper env.js)
+GAME_NAME="${GAME_NAME//[\"\\]/}"
+LOGO_URL="${LOGO_URL//[\"\\]/}"
+
 # Generar env.js con las variables de entorno
 echo "Generating env.js..."
 # Versión única por despliegue: cambia las URLs de los módulos JS (/v/<versión>/js/...)
@@ -33,7 +37,9 @@ cat > /usr/share/nginx/html/env.js <<EOF
 window.ENV = {
     API_URL: "${API_URL}",
     WS_URL: "${WS_URL}",
-    BUILD_VERSION: "${BUILD_VERSION}"
+    BUILD_VERSION: "${BUILD_VERSION}",
+    GAME_NAME: "${GAME_NAME:-}",
+    LOGO_URL: "${LOGO_URL:-}"
 };
 EOF
 
