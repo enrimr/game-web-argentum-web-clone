@@ -1,0 +1,148 @@
+{
+  "id": "2026-12-15T08-56-55",
+  "date": "2026-12-15T08:56:55.045Z",
+  "seconds": 40,
+  "players": 1,
+  "title": "Prueba en producción (calimaonline.enri.me): 7/8 OK",
+  "description": "Un jugador real en navegador contra calimaonline.enri.me: registro, login, entrada al mundo, paseo y chat. ✔ Servidor /health (BD connected, 0 en línea) · ✔ Registro de cuenta (smokeogvlbj) · ✔ Creación de personaje (Pruebaogvl) · ✔ Login y lista de personajes · ✔ Entrada al mundo online · ✔ Movimiento por el mapa · ✔ Chat · ✘ Sin errores JS en consola (1 distintos)",
+  "roster": [
+    {
+      "name": "Pruebaogvl",
+      "class": "guerrero",
+      "kind": "navegador (grabado)"
+    }
+  ],
+  "videos": [
+    {
+      "file": "2026-12-15T08-56-55-produccion.webm",
+      "player": "Pruebaogvl",
+      "consoleErrors": [
+        "Socket no conectado"
+      ],
+      "bytes": 25524594
+    }
+  ],
+  "checks": [
+    {
+      "name": "Servidor /health",
+      "ok": true,
+      "detail": "BD connected, 0 en línea"
+    },
+    {
+      "name": "Registro de cuenta",
+      "ok": true,
+      "detail": "smokeogvlbj"
+    },
+    {
+      "name": "Creación de personaje",
+      "ok": true,
+      "detail": "Pruebaogvl"
+    },
+    {
+      "name": "Login y lista de personajes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Entrada al mundo online",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Movimiento por el mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Chat",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin errores JS en consola",
+      "ok": false,
+      "detail": "1 distintos"
+    }
+  ],
+  "stats": {
+    "joined": 1
+  },
+  "health": [
+    {
+      "t": 0,
+      "onlinePlayers": 0
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0.4,
+      "who": "check",
+      "msg": "OK Servidor /health (BD connected, 0 en línea)"
+    },
+    {
+      "t": 0.7,
+      "who": "check",
+      "msg": "OK Registro de cuenta (smokeogvlbj)"
+    },
+    {
+      "t": 0.9,
+      "who": "check",
+      "msg": "OK Creación de personaje (Pruebaogvl)"
+    },
+    {
+      "t": 3.3,
+      "who": "navegador",
+      "msg": "abre https://calimaonline.enri.me"
+    },
+    {
+      "t": 8.2,
+      "who": "check",
+      "msg": "OK Login y lista de personajes"
+    },
+    {
+      "t": 10,
+      "who": "check",
+      "msg": "OK Entrada al mundo online"
+    },
+    {
+      "t": 10,
+      "who": "jugador",
+      "msg": "aparece en {\"x\":18,\"y\":15,\"map\":\"newbie_city\"}"
+    },
+    {
+      "t": 10.4,
+      "who": "red",
+      "msg": "POST /api/characters/6b2100a3d40ca5e41be01d92/select → 200"
+    },
+    {
+      "t": 10.4,
+      "who": "red",
+      "msg": "POST /api/characters/6b2100a3d40ca5e41be01d92/select → 200"
+    },
+    {
+      "t": 14.3,
+      "who": "jugador",
+      "msg": "escribe en el chat"
+    },
+    {
+      "t": 50.7,
+      "who": "check",
+      "msg": "OK Movimiento por el mapa"
+    },
+    {
+      "t": 50.7,
+      "who": "check",
+      "msg": "OK Chat"
+    },
+    {
+      "t": 50.7,
+      "who": "jugador",
+      "msg": "final {\"x\":34,\"y\":18,\"hp\":\"120/120\",\"others\":0,\"npcs\":16}"
+    },
+    {
+      "t": 51.7,
+      "who": "check",
+      "msg": "FALLO Sin errores JS en consola (1 distintos)"
+    }
+  ]
+}
