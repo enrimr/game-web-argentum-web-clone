@@ -3007,3 +3007,14 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     font-size: 10px;
     pointer-events: none;
 }
+
+/* Hoguera: cartel dorado al descansar / reavivar («HOGUERA ENCENDIDA») */
+.bonfire-banner {
+    position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.96);
+    z-index: 950; pointer-events: none; width: min(92vw, 560px); padding: 14px 0;
+    text-align: center; color: #ffd66b; font: 600 clamp(20px, 7vw, 38px) Georgia, 'Times New Roman', serif;
+    letter-spacing: .14em; text-shadow: 0 0 12px rgba(255, 150, 40, .9), 0 2px 3px #000;
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,.72) 20%, rgba(0,0,0,.72) 80%, transparent);
+    opacity: 0; transition: opacity .6s ease, transform .6s ease;
+}
+.bonfire-banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }

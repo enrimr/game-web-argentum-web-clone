@@ -164,6 +164,8 @@ class MultiplayerManager {
             player.level = characterData.stats.level || 1;
             player.experience = characterData.stats.experience || 0;
             player.gold = characterData.stats.gold || 0;
+            // Última hoguera en la que descansó (reavivar ahí de fantasma)
+            player.bonfire = characterData.bonfire || null;
             
             // Calcular experiencia necesaria para el siguiente nivel
             // Tabla sincronizada con calima-online-server/src/config/experienceTable.js

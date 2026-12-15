@@ -16,13 +16,28 @@ export const NPC_TYPE = {
     INNKEEPER: 'innkeeper',         // Posadero
     ALCHEMIST: 'alchemist',         // Alquimista
     HEALER: 'healer',               // Sacerdote/Curandero
-    MAGE: 'mage'                    // Mago/Vendedor de hechizos
+    MAGE: 'mage',                   // Mago/Vendedor de hechizos
+    BONFIRE: 'bonfire'              // Hoguera (descansar / reavivar)
 };
 
 // Definiciones de NPCs específicos
 // Precios ajustados con el simulador de equilibrio del servidor
 // (calima-online-server: npm run sim:balance; SHOP_REFERENCE en src/config/balance.js).
 export const NPC_DEFINITIONS = {
+    // Hoguera (idea de Dark Souls): los mapas del servidor la traen como NPC `bonfire`. Ver js/systems/Bonfire.js
+    bonfire: {
+        name: 'Hoguera',
+        type: NPC_TYPE.BONFIRE,
+        sprite: 'npc_bonfire',
+        dialogue: {
+            greeting: 'Las brasas crepitan. El calor te reconforta.',
+            rest: 'Te sientas junto al fuego. Tus heridas se cierran.',
+            rekindle: 'Tu alma reconoce este fuego y vuelve a tu cuerpo.',
+            farewell: 'Te alejas del fuego.'
+        },
+        services: {}
+    },
+
     // Comerciantes
     merchant_general: {
         name: 'Mercader Andrés',

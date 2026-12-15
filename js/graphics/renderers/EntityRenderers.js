@@ -4,6 +4,7 @@ import { TILES } from '../../world/TileTypes.js';
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
  */
 
+import { drawBonfire } from '../../systems/Bonfire.js';
 import { getMonsterLook, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { isGuardParalyzed } from '../../systems/GuardStatus.js';
 import { gameState } from '../../state.js';
@@ -211,6 +212,15 @@ export function renderNPCs(camera, ctx) {
         
         if (isInViewport(npc.x, npc.y, camera)) {
             const screenPos = worldToScreen(npc.x, npc.y);
+            if (npc.type === 'bonfire') {
+                drawBonfire(ctx, screenPos.x, screenPos.y, TILE_SIZE);
+                const mine = gameState.player?.bonfire?.id && gameState.player.bonfire.id === npc.bonfireId;
+                ctx.fillStyle = mine ? '#ffb02e' : '#fbbf24';
+                ctx.font = '10px monospace';
+                ctx.textAlign = 'center';
+                drawOutlinedText(ctx, mine ? `🔥 ${npc.name}` : npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                continue;
+            }
             const npcSprite = sprites[npc.sprite];
             if (npcSprite) {
                 drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE);
