@@ -59,8 +59,8 @@ Probado: la web carga, marca «Servidor online», el registro funciona y Mongo q
    - Textos legales (`legal/*.html`) son del titular actual: pasarlos a plantillas.
    - Revisar el historial de git en busca de secretos antes de abrir los repos
      (p. ej. con `gitleaks`); si aparece alguno, rotarlo o publicar con historial nuevo.
-4. **Primer administrador**: añadir un script `npm run make-admin -- <usuario>` en el servidor
-   (hoy solo se puede cambiando `role` en Mongo).
+4. **Primer administrador** (✅ hecho): `npm run make-admin -- <usuario> [admin|moderator|player]`
+   en el servidor (o `docker compose -f docker-compose.selfhost.yml exec server npm run make-admin -- <usuario>`).
 
 ## 4. Marca configurable
 
@@ -111,13 +111,12 @@ Hacer un mod hoy obliga a tocar tres repos y regenerar copias. Propuesta:
 - Hay ~30 `.md` sueltos en la raíz de los repos (`CHAT_*.md`, `SOLUCION_ERRORES_CHAT.md`…),
   muchos obsoletos: moverlos a `docs/` o borrarlos.
 - `CONTRIBUTING.md`, código de conducta, plantillas de issues y CI que ejecute los tests.
-- Avisos de Mongoose por índices duplicados (`username`, `email`, `steamId`…) al arrancar:
-  limpiar para que una instalación nueva arranque sin ruido.
+- ✅ Avisos de Mongoose por índices duplicados al arrancar: eliminados (eran índices declarados dos veces).
 
 ## Orden recomendado
 
 1. Licencia + origen del audio + limpiar `env.js`/grabaciones/legal (bloqueantes).
-2. `make-admin`, README en inglés, `docker-compose.selfhost.yml` (✅ hecho).
+2. `make-admin` y `docker-compose.selfhost.yml` (✅ hecho); README en inglés (pendiente).
 3. Marca configurable.
 4. Contenido en JSON servido por el servidor (`/api/content`).
 5. Mods de datos → mods de reglas → recursos de mods.
