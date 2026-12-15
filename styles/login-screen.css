@@ -1527,3 +1527,12 @@
     background: rgba(239, 68, 68, 0.2);
     transform: translateY(-1px);
 }
+
+.legal-links {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+.legal-links a { color: rgba(255, 255, 255, 0.75); text-decoration: none; }
+.legal-links a:hover { color: #fbbf24; text-decoration: underline; }

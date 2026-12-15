@@ -105,6 +105,14 @@ server {
         return 301 $scheme://$http_host/landing/;
     }
 
+    # Textos legales
+    location = /legal {
+        return 301 $scheme://$http_host/legal/aviso-legal.html;
+    }
+    location = /legal/ {
+        return 301 $scheme://$http_host/legal/aviso-legal.html;
+    }
+
     # Redirect /manual sin barra a /manual/ con barra
     location = /manual {
         return 301 $scheme://$http_host/manual/;

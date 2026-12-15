@@ -160,6 +160,7 @@ img { max-width: 100%; display: block; }
 .lightbox-close { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 18px; font-size: 1.6rem; background: none; border: 0; color: #fff; cursor: pointer; }
 
 .footer { text-align: center; padding: 30px 20px calc(30px + env(safe-area-inset-bottom)); color: var(--muted); font-size: .9rem; }
+.footer-legal { margin-top: 6px; font-size: .85rem; }
 
 /* ---------- Revelado al hacer scroll ---------- */
 .reveal { opacity: 0; translate: 0 30px; transition: opacity .7s ease, translate .7s ease; }
