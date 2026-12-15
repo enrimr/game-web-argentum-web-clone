@@ -223,6 +223,12 @@ export class LoginScreen {
                         <div id="statusIndicator" class="status-indicator status-online"></div>
                         <span id="serverStatusText">Comprobando servidor...</span>
                     </div>
+
+                    <div class="legal-links">
+                        <a href="/legal/aviso-legal.html" target="_blank" rel="noopener">Aviso legal</a> ·
+                        <a href="/legal/privacidad.html" target="_blank" rel="noopener">Privacidad</a> ·
+                        <a href="/legal/cookies.html" target="_blank" rel="noopener">Cookies</a>
+                    </div>
                 </div>
                 
                 <!-- Panel de Inicio de Sesión -->
@@ -278,7 +284,7 @@ export class LoginScreen {
                         
                         <div class="checkbox-group">
                             <input type="checkbox" id="registerTerms" required>
-                            <label for="registerTerms">Acepto los <a href="#" class="form-link">términos y condiciones</a></label>
+                            <label for="registerTerms">Acepto el <a href="/legal/aviso-legal.html" target="_blank" rel="noopener" class="form-link">aviso legal</a> y la <a href="/legal/privacidad.html" target="_blank" rel="noopener" class="form-link">política de privacidad</a></label>
                         </div>
                         
                         <button type="submit" id="registerSubmit" class="submit-button">
