@@ -779,6 +779,20 @@ function setupMultiplayerListeners() {
         addChatMessage('system', '📖 El servidor ha corregido tu lista de hechizos.');
     });
 
+    // Experiencia de descanso acumulada mientras estabas desconectado
+    const onRestUpdate = (data) => {
+        if (!gameState.player || !data) return;
+        gameState.player.restExp = Math.max(0, data.restExp || 0);
+        gameState.player.restCap = data.restCap || 0;
+        if (gameState.player.restExp > 0) {
+            const extra = data.gained > 0 ? ` (+${data.gained} desde tu última visita)` : '';
+            addChatMessage('system', `💤 Estás descansado: tus próximos ${gameState.player.restExp} de EXP cazando valen el doble${extra}.`);
+        }
+        updateUI();
+    };
+    socketClient.on('rest_update', onRestUpdate);
+    if (socketClient.lastRestUpdate) onRestUpdate(socketClient.lastRestUpdate);
+
     socketClient.on('stats_update', (data) => {
         console.log('📊 EVENTO stats_update recibido:', data);
         
@@ -803,6 +817,13 @@ function setupMultiplayerListeners() {
             if (data.maxHp !== undefined) gameState.player.maxHp = data.maxHp;
             if (data.mana !== undefined) gameState.player.mana = data.mana;
             if (data.maxMana !== undefined) gameState.player.maxMana = data.maxMana;
+            // Experiencia de descanso: aviso cuando se gasta la bolsa
+            if (data.restExp !== undefined) {
+                if (data.restBonus > 0 && data.restExp === 0) {
+                    addChatMessage('system', '💤 Se acabó tu descanso: la experiencia vuelve a ser normal.');
+                }
+                gameState.player.restExp = data.restExp;
+            }
             
             console.log(`  ✅ Stats actualizados: EXP=${gameState.player.experience}/${gameState.player.expToNextLevel}, Nivel=${gameState.player.level}, Oro=${gameState.player.gold}`);
         }
