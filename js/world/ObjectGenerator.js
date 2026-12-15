@@ -627,6 +627,10 @@ export function generateNPCs(mapType) {
             // Create NPC instance with currentMap
             const npc = new NPC(npcSpawn.type, x, y, mapType);
             npc.mapIndex = mapIndex; // índice en map.npcs (los guardias online se identifican así)
+            if (npc.type === 'bonfire') {
+                npc.name = npcSpawn.name || npc.name;
+                npc.bonfireId = npcSpawn.id;
+            }
             npcs.push(npc);
         }
     } else {

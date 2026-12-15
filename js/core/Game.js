@@ -48,6 +48,7 @@ import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 import { addBreathFx } from '../graphics/renderers/DragonBreath.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
+import { handleBonfireResult } from '../systems/Bonfire.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -837,6 +838,12 @@ function setupMultiplayerListeners() {
         gameState.player.isGhost = true;
         gameState.player.hp = 0;
         addChatMessage('system', `⛪ No se pudo resucitar: ${data.reason || 'error'}`);
+        updateUI();
+    });
+
+    // Hoguera: descanso o reavivado confirmado por el servidor
+    socketClient.on('bonfire_result', (data) => {
+        handleBonfireResult(gameState.player, data, { say: addChatMessage });
         updateUI();
     });
 

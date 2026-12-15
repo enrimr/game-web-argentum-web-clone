@@ -3,6 +3,7 @@
  * Sprites para NPCs (Non-Player Characters) del juego
  */
 
+import { drawBonfire } from '../../systems/Bonfire.js';
 import { createSprite } from './SpriteCore.js';
 
 export function generateNPCSprites(TILE_SIZE) {
@@ -61,6 +62,9 @@ export function generateNPCSprites(TILE_SIZE) {
             ctx.fillStyle = '#374151';
             ctx.fillRect(w/4-10, h/2-2, 8, 4);
         }),
+
+        // Hoguera (en el mapa se dibuja animada con drawBonfire; esta es la imagen fija)
+        npc_bonfire: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w) => drawBonfire(ctx, 0, 0, w, 0)),
 
         npc_healer: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             ctx.fillStyle = '#f3f4f6';

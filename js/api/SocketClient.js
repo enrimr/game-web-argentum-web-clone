@@ -178,6 +178,9 @@ class SocketClient {
             this.emit('resurrect_result', data);
         });
 
+        // Evento: Resultado de usar una hoguera (descansar / reavivar)
+        this.socket.on('bonfire_result', (data) => this.emit('bonfire_result', data));
+
         // ===== EVENTOS DE NPCs SINCRONIZADOS =====
 
         // Evento: NPC spawneado

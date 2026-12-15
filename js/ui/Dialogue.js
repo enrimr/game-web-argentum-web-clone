@@ -10,6 +10,7 @@ import { setPlayerAnimationState } from '../core/Renderer.js';
 import { openTrade } from './Trading.js';
 import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.js';
 import socketClient from '../api/SocketClient.js';
+import { useBonfire, bonfireGreeting } from '../systems/Bonfire.js';
 
 /**
  * En partida online decide el servidor (comprueba nivel, oro y criminalidad y cobra el oro):
@@ -282,6 +283,25 @@ function getNPCDialogue(npc) {
                 }] : []),
                 {
                     text: "Adiós",
+                    response: npc.dialogue.farewell
+                }
+            ]
+        },
+        bonfire: {
+            text: bonfireGreeting(npc, gameState.player),
+            options: [
+                {
+                    text: gameState.player.isGhost ? "🔥 Reavivar" : "🔥 Descansar",
+                    response: gameState.player.isGhost ? npc.dialogue.rekindle : npc.dialogue.rest,
+                    action: () => {
+                        if (!currentDialogue) return;
+                        useBonfire(currentDialogue, gameState, { socket: socketClient.socket, say: addChatMessage });
+                        updateUI();
+                        setTimeout(() => closeDialogue(), 800);
+                    }
+                },
+                {
+                    text: "Marcharse",
                     response: npc.dialogue.farewell
                 }
             ]
