@@ -30,6 +30,10 @@ services:
       MONGODB_URI: mongodb://mongo:27017/calima-online
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a random string of 32+ characters}
       CORS_ORIGIN: ${PUBLIC_WEB_URL:-http://localhost:8080}
+      # Branding and mods (see the server README): MODS=my-mod,other-mod
+      GAME_NAME: ${GAME_NAME:-Calima Online}
+      LOGO_URL: ${LOGO_URL:-}
+      MODS: ${MODS:-}
     ports:
       - "3000:3000"
 

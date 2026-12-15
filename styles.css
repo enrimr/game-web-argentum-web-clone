@@ -3018,3 +3018,7 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
     opacity: 0; transition: opacity .6s ease, transform .6s ease;
 }
 .bonfire-banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* Configurable logo (js/core/Branding.js) */
+.brand-logo-img { height: 1em; width: auto; vertical-align: middle; }
+.preloader-logo .brand-logo-img { height: 96px; }

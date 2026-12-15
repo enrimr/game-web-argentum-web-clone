@@ -51,8 +51,8 @@
     <!-- Preloader Screen -->
     <div id="preloaderOverlay" class="preloader-overlay" style="display: none;">
         <div class="preloader-content">
-            <div class="preloader-logo">🗡️</div>
-            <div class="preloader-title">Calima Online</div>
+            <div class="preloader-logo" data-brand-logo>🗡️</div>
+            <div class="preloader-title" data-brand-name>Calima Online</div>
             <div class="preloader-subtitle">Cargando recursos del juego...</div>
             
             <div class="preloader-spinner"></div>
@@ -80,7 +80,7 @@
         <!-- Header with title and stats -->
     <div class="header">
         <div class="header-top">
-            <h1>🗡️ Calima Online</h1>
+            <h1><span data-brand-logo>🗡️</span> <span data-brand-name>Calima Online</span></h1>
             <button id="exitGameButton" class="exit-button" style="margin-right: 10px; background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">🚪 Salir</button>
             <button id="menuButton" class="menu-button">☰</button>
         </div>
@@ -170,7 +170,7 @@
                 <div id="chatNotification" class="chat-notification" style="display: none;">●</div>
             </div>
             <div id="chatLog" class="chat-log">
-                <p><span class="system">Sistema:</span> ¡Bienvenido a Calima Online!</p>
+                <p><span class="system">Sistema:</span> ¡Bienvenido a <span data-brand-name>Calima Online</span>!</p>
                 <p class="hint-desktop"><span class="system">Sistema:</span> Usa las flechas o WASD para moverte por el mapa.</p>
                 <p class="hint-desktop"><span class="system">Sistema:</span> Presiona ESPACIO para interactuar con objetos o atacar enemigos.</p>
                 <p class="hint-desktop"><span class="system">Sistema:</span> Presiona E para abrir y cerrar puertas.</p>
@@ -375,6 +375,13 @@
         import { initMobileControls, notifyMobileChat, toggleMobileChat, toggleTouchControls } from './js/ui/MobileControls.js';
         window.toggleTouchControls = () => toggleTouchControls();
         import { toggleSkillsPanel } from './js/ui/SkillsPanel.js';
+        import { SERVER_CONFIG } from './js/config.js';
+        import { initBranding } from './js/core/Branding.js';
+        import { loadServerContent } from './js/core/ContentClient.js';
+
+        // Nombre/logo configurables y contenido del servidor (con sus mods); sin servidor sigue en local
+        initBranding({ apiUrl: SERVER_CONFIG.API_URL });
+        const serverContentReady = loadServerContent({ apiUrl: SERVER_CONFIG.API_URL }).catch(() => null);
 
         // Initialize preloader UI elements
         const preloaderOverlay = document.getElementById('preloaderOverlay');
@@ -526,7 +533,8 @@
         };
 
         // Start game application
-        function startGameApplication() {
+        async function startGameApplication() {
+            await serverContentReady;
             console.log("🚀 Iniciando aplicación del juego...");
 
             // Manejar cierre de página para desconectar

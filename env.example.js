@@ -13,4 +13,7 @@
 window.ENV = {
     API_URL: 'http://localhost:3000/api',
     WS_URL:  'http://localhost:3000',
+    // Optional branding (empty = use the server's GAME_NAME / LOGO_URL, then "Calima Online")
+    GAME_NAME: '',
+    LOGO_URL: '',
 };
