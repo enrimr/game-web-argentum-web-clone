@@ -125,6 +125,7 @@
             
             <!-- EXP con barra -->
             <div class="mini-stat exp-stat" title="Experiencia">
+                <div class="mini-stat-bar rest-bar" id="miniRestBar" style="width: 0%;"></div>
                 <div class="mini-stat-bar exp-bar" id="miniExpBar" style="width: 0%;"></div>
                 <span class="mini-stat-text"><span id="miniExp">0</span>/<span id="miniExpMax">100</span></span>
             </div>
@@ -153,8 +154,10 @@
         <div class="exp-container">
             <div class="exp-label">
                 <span>📊 EXP: <span id="exp">0/100</span></span>
+                <span class="rest-label" id="restLabel" hidden></span>
             </div>
             <div class="exp-bar-bg">
+                <div class="exp-bar rest-bar" id="restBar"></div>
                 <div class="exp-bar" id="expBar"></div>
             </div>
         </div>

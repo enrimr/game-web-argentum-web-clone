@@ -226,6 +226,10 @@ class SocketClient {
             this.emit('level_up', data);
         });
 
+        // Evento: Experiencia de descanso al entrar (bolsa acumulada desconectado)
+        // (llega justo tras game_joined: se guarda para Game.js, como quest_update)
+        this.socket.on('rest_update', (data) => { this.lastRestUpdate = data; this.emit('rest_update', data); });
+
         // Evento: Actualización de stats
         this.socket.on('stats_update', (data) => {
             console.log('📊 Stats actualizados:', data);

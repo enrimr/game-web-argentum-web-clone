@@ -197,6 +197,7 @@ function updateMobileHUD() {
     if (miniExpBar) {
         miniExpBar.style.width = barPercent(currentExp, expToNext) + '%';
     }
+    updateRestUI(currentExp, expToNext);
 
     // Update stats simples (Nivel, Oro, Mapa, Pos)
     const miniLevel = document.getElementById('miniLevel');
@@ -336,6 +337,33 @@ function updateCurrentMap() {
  * Nombre visible de un mapa: el de su JSON (js/world/maps) o, si no, el de las
  * definiciones antiguas. Con plain=true se quitan los emojis del principio.
  */
+/**
+ * Experiencia de descanso (idea de World of Warcraft): tramo azul en la barra de EXP hasta donde
+ * llega la bolsa (la experiencia de cazar vale el doble mientras dure) y 💤 junto a la EXP.
+ */
+function updateRestUI(currentExp, expToNext) {
+    const rest = Math.max(0, gameState.player?.restExp || 0);
+    const width = rest > 0 ? barPercent(currentExp + rest, expToNext) + '%' : '0%';
+    for (const id of ['miniRestBar', 'restBar']) {
+        const el = document.getElementById(id);
+        if (el) el.style.width = width;
+    }
+    const tip = rest > 0
+        ? `💤 Descansado: tus próximos ${rest} de EXP cazando valen el doble`
+        : 'Experiencia';
+    const stat = document.querySelector('.exp-stat');
+    if (stat) {
+        stat.classList.toggle('rested', rest > 0);
+        stat.title = tip;
+    }
+    const label = document.getElementById('restLabel');
+    if (label) {
+        label.hidden = rest <= 0;
+        label.textContent = rest > 0 ? `💤 x2 (${rest})` : '';
+        label.title = tip;
+    }
+}
+
 export function getMapDisplayName(mapId, { plain = false } = {}) {
     let name = null;
     try { name = getStaticMap(mapId)?.name; } catch { /* mapa no estático */ }

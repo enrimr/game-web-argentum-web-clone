@@ -173,6 +173,7 @@ body {
 }
 
 .exp-bar-bg {
+    position: relative;
     background: rgba(0, 0, 0, 0.5);
     border: 2px solid rgba(255, 215, 0, 0.3);
     border-radius: 10px;
@@ -2987,4 +2988,22 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 .world-map-zoom button:disabled {
     opacity: 0.4;
     cursor: default;
+}
+
+/* Experiencia de descanso: tramo azul hasta donde llega la bolsa (la EXP va encima) */
+.exp-bar-bg .exp-bar { position: absolute; top: 0; left: 0; }
+.exp-bar.rest-bar,
+.mini-stat-bar.rest-bar {
+    background: repeating-linear-gradient(135deg, rgba(96, 165, 250, 0.55) 0 6px, rgba(59, 130, 246, 0.35) 6px 12px);
+    box-shadow: none;
+}
+.rest-label { margin-left: 8px; color: #93c5fd; font-size: 0.9em; }
+.mini-stat.exp-stat.rested::after {
+    content: '💤';
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    pointer-events: none;
 }
