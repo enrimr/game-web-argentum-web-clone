@@ -36,6 +36,8 @@ export function parseLevelRange(description) {
 
 /** Diferencia de niveles a partir de la cual se avisa antes de cruzar un portal */
 export const PORTAL_DANGER_LEVEL_GAP = 3;
+/** Diferencia de niveles a partir de la cual la zona se considera letal (aviso más fuerte) */
+export const PORTAL_LETHAL_LEVEL_GAP = 6;
 
 /**
  * Aviso si el mapa destino es demasiado peligroso para el nivel del jugador, o null.
@@ -47,6 +49,9 @@ export function portalDangerWarning(targetMap, playerLevel) {
     const level = Number(playerLevel) || 1;
     if (!range || range.min - level < PORTAL_DANGER_LEVEL_GAP) return null;
     const name = (targetMap.name || 'ese mapa').replace(/^[^\p{L}\p{N}]+/u, '');
+    if (range.min - level >= PORTAL_LETHAL_LEVEL_GAP) {
+        return `💀 ZONA LETAL: ${name} tiene enemigos de nivel ${range.min}-${range.max} y tú eres nivel ${level}. Lo más probable es que mueras nada más llegar. Vuelve a pisar el portal (o pulsa ACCIÓN sobre él) si aun así quieres viajar.`;
+    }
     return `⚠️ Cuidado: ${name} tiene enemigos de nivel ${range.min}-${range.max} y tú eres nivel ${level}. Vuelve a pisar el portal (o pulsa ACCIÓN sobre él) si quieres viajar igualmente.`;
 }
 

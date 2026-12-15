@@ -1,9 +1,10 @@
 /**
  * ZoneBanner.js
  * Cartel grande al entrar en un mapa con rango de niveles («Zona nivel 9–12»).
- * Color según el peligro para tu nivel: verde (asequible), ámbar (exigente), rojo (peligrosa).
+ * Color según el peligro para tu nivel: verde (asequible), ámbar (exigente), rojo (peligrosa),
+ * rojo intermitente con calavera (letal).
  */
-import { parseLevelRange, PORTAL_DANGER_LEVEL_GAP } from '../world/PortalStep.js';
+import { parseLevelRange, PORTAL_DANGER_LEVEL_GAP, PORTAL_LETHAL_LEVEL_GAP } from '../world/PortalStep.js';
 
 export const ZONE_BANNER_MS = 4000;
 
@@ -17,9 +18,10 @@ export function zoneBannerInfo(mapInfo, playerLevel) {
     if (!range) return null;
     const level = Number(playerLevel) || 1;
     const gap = range.min - level;
-    const danger = gap >= PORTAL_DANGER_LEVEL_GAP ? 'high' : gap > 0 ? 'medium' : 'low';
+    const danger = gap >= PORTAL_LETHAL_LEVEL_GAP ? 'lethal' : gap >= PORTAL_DANGER_LEVEL_GAP ? 'high' : gap > 0 ? 'medium' : 'low';
     const name = (mapInfo.name || '').replace(/^[^\p{L}\p{N}]+/u, '');
-    const hint = danger === 'high' ? `Peligrosa para tu nivel (${level})`
+    const hint = danger === 'lethal' ? `💀 LETAL para tu nivel (${level})`
+        : danger === 'high' ? `Peligrosa para tu nivel (${level})`
         : danger === 'medium' ? `Exigente para tu nivel (${level})` : 'Adecuada para tu nivel';
     return { name, title: `Zona nivel ${range.min}–${range.max}`, hint, danger };
 }

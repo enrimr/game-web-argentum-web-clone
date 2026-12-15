@@ -23,6 +23,8 @@ for (const [id, adj] of Object.entries({ forest_outskirts_1: 1, tamadaba_pines: 
 const claro = json('dark_forest_center');
 assert.deepStrictEqual(parseLevelRange(claro.description), { min: 9, max: 12 });
 assert.match(portalDangerWarning(claro, 1), /nivel 9-12.*nivel 1/);
+assert.match(portalDangerWarning(claro, 1), /ZONA LETAL/);
+assert.match(portalDangerWarning(claro, 5), /^⚠️ Cuidado/);
 assert.strictEqual(portalDangerWarning(claro, 8), null);
 const warnings = [];
 const allow = createPortalDangerGate(id => json(id), m => warnings.push(m));
