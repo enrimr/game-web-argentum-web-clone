@@ -2948,6 +2948,14 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 .zone-banner-title { font-size: clamp(18px, 6vw, 26px); white-space: nowrap; font-weight: bold; letter-spacing: .5px; }
 .zone-banner.danger-medium .zone-banner-title { color: #ffc95a; }
 .zone-banner.danger-high .zone-banner-title { color: #ff7a66; }
+.zone-banner.danger-lethal { border-color: #ff2020; background: rgba(70, 0, 0, 0.9); }
+.zone-banner.danger-lethal.visible { animation: zone-lethal-pulse 0.8s ease-in-out infinite alternate; }
+.zone-banner.danger-lethal .zone-banner-title { color: #ff4a3a; }
+.zone-banner.danger-lethal .zone-banner-hint { color: #ffb0a8; font-weight: bold; opacity: 1; }
+@keyframes zone-lethal-pulse {
+    from { box-shadow: 0 0 6px rgba(255, 32, 32, 0.4); }
+    to { box-shadow: 0 0 22px rgba(255, 32, 32, 0.95); }
+}
 .zone-banner-hint { font-size: 13px; opacity: .85; margin-top: 2px; }
 
 /* Controles de zoom del mapa del mundo */

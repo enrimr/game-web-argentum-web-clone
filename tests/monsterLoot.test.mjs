@@ -33,7 +33,10 @@ const claro = JSON.parse(fs.readFileSync(new URL('../js/world/maps/dark_forest_s
 const info = zoneBannerInfo(claro, 1);
 assert.ok(info, 'el mapa tiene niveles');
 assert.match(info.title, /^Zona nivel \d+–\d+$/);
-assert.strictEqual(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 3).danger, 'high');
+assert.strictEqual(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 3).danger, 'lethal');
+assert.match(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 3).hint, /LETAL/);
+assert.strictEqual(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 4).danger, 'high');
+assert.strictEqual(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 6).danger, 'high');
 assert.strictEqual(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 8).danger, 'medium');
 assert.strictEqual(zoneBannerInfo({ name: 'X', description: 'Niveles 9-12.' }, 10).danger, 'low');
 assert.strictEqual(zoneBannerInfo({ name: 'Ciudad', description: 'Zona segura' }, 1), null);
