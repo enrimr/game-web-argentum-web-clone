@@ -8,6 +8,8 @@ import { CHARACTER_CLASSES } from '../systems/Classes.js';
 import { generateCustomCharacterSprites } from '../graphics/sprites/CustomCharacterSprites.js';
 import apiClient from '../api/ApiClient.js';
 import socketClient from '../api/SocketClient.js';
+import { SERVER_CONFIG } from '../config.js';
+import { listServers, getSelectedServer, selectServer, addCustomServer, removeCustomServer, normalizeServerUrl } from '../core/ServerList.js';
 
 // Mockup de respuestas del servidor para simular las llamadas API (DEPRECADO - Ahora usa el backend real)
 const AUTH_SERVER_RESPONSES_OLD = {
@@ -224,6 +226,18 @@ export class LoginScreen {
                         <span id="serverStatusText">Comprobando servidor...</span>
                     </div>
 
+                    <div class="server-picker">
+                        <label for="serverSelect">Servidor</label>
+                        <select id="serverSelect"></select>
+                        <button type="button" id="addServerButton" class="server-picker-btn" title="Añadir servidor">＋</button>
+                        <button type="button" id="removeServerButton" class="server-picker-btn" title="Quitar servidor" hidden>🗑</button>
+                    </div>
+                    <form id="addServerForm" class="server-add-form" hidden>
+                        <input id="customServerUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://mi-servidor.com">
+                        <button type="submit" class="server-picker-btn">Añadir</button>
+                        <div id="addServerError" class="server-add-error"></div>
+                    </form>
+
                     <div class="legal-links">
                         <a href="/legal/aviso-legal.html" target="_blank" rel="noopener">Aviso legal</a> ·
                         <a href="/legal/privacidad.html" target="_blank" rel="noopener">Privacidad</a> ·
@@ -424,6 +438,8 @@ export class LoginScreen {
         // Enlaces entre formularios
         document.getElementById('goToRegister').addEventListener('click', () => this.showPanel('register'));
         document.getElementById('goToLogin').addEventListener('click', () => this.showPanel('login'));
+
+        this.initServerPicker();
 
         // Botones principales
         document.getElementById('playLocalButton').addEventListener('click', () => this.startLocalGame());
@@ -1742,6 +1758,66 @@ export class LoginScreen {
         });
     }
     
+    /** Selector de servidor (oficiales de env.js + no oficiales añadidos por el jugador) */
+    initServerPicker() {
+        const env = window.ENV || {};
+        const t = (str) => window.I18N?.t?.(str) ?? str;
+        const select = document.getElementById('serverSelect');
+        const removeBtn = document.getElementById('removeServerButton');
+        const form = document.getElementById('addServerForm');
+        const input = document.getElementById('customServerUrl');
+        const errorEl = document.getElementById('addServerError');
+        if (!select) return;
+        const reload = () => window.location.replace(window.location.pathname);
+        const render = () => {
+            const current = getSelectedServer(env, localStorage);
+            select.innerHTML = '';
+            for (const s of listServers(env, localStorage)) {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                const region = s.region ? ` (${s.region})` : '';
+                opt.textContent = s.official ? `${s.name}${region}` : `${s.name} · ${t('no oficial')}`;
+                opt.selected = s.id === current.id;
+                select.appendChild(opt);
+            }
+            removeBtn.hidden = !!current.official;
+        };
+        render();
+        select.addEventListener('change', () => {
+            if (selectServer(select.value, env, localStorage)) reload();
+        });
+        removeBtn.addEventListener('click', () => {
+            const current = getSelectedServer(env, localStorage);
+            if (current.official) return;
+            if (removeCustomServer(current.id, env, localStorage)) reload();
+            else render();
+        });
+        document.getElementById('addServerButton').addEventListener('click', () => {
+            form.hidden = !form.hidden;
+            errorEl.textContent = '';
+            if (!form.hidden) input.focus();
+        });
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorEl.textContent = '';
+            const url = normalizeServerUrl(input.value);
+            if (!url) { errorEl.textContent = t('Dirección no válida'); return; }
+            let name = '';
+            try {
+                const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(5000) });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error('bad health');
+                name = data.name || '';
+            } catch {
+                errorEl.textContent = t('No se pudo conectar con ese servidor');
+                return;
+            }
+            const server = addCustomServer(url, name, env, localStorage);
+            if (server && selectServer(server.id, env, localStorage)) reload();
+            else { form.hidden = true; render(); }
+        });
+    }
+
     /**
      * Comprobar estado del servidor
      * @returns {Promise<void>}
@@ -1763,6 +1839,9 @@ export class LoginScreen {
                 statusText.textContent = n === null
                     ? 'Servidor online - Conectado'
                     : `Servidor online - ${n} ${n === 1 ? 'jugador conectado' : 'jugadores conectados'}`;
+                if (SERVER_CONFIG.SERVER && !SERVER_CONFIG.SERVER.official) {
+                    statusText.title = SERVER_CONFIG.SERVER.url;
+                }
             } else {
                 throw new Error('Servidor offline');
             }

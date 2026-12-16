@@ -16,4 +16,10 @@ window.ENV = {
     // Optional branding (empty = use the server's GAME_NAME / LOGO_URL, then "Calima Online")
     GAME_NAME: '',
     LOGO_URL: '',
+    // Optional: several official servers to choose from on the login screen.
+    // If set, it replaces API_URL/WS_URL (API = url + '/api', socket = url).
+    // SERVERS: [
+    //     { id: 'eu', name: 'Europa', region: 'EU', url: 'https://eu.calima.example' },
+    //     { id: 'us', name: 'América', region: 'US', url: 'https://us.calima.example' },
+    // ],
 };

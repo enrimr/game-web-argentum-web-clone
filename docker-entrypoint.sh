@@ -27,6 +27,11 @@ ls -la /usr/share/nginx/html/manual/ 2>/dev/null || echo "Warning: /manual direc
 # Marca configurable (sin comillas para no romper env.js)
 GAME_NAME="${GAME_NAME//[\"\\]/}"
 LOGO_URL="${LOGO_URL//[\"\\]/}"
+# Servidores oficiales (multi-servidor), JSON: [{"id":"eu","name":"Europa","region":"EU","url":"https://..."}]
+# Se inserta como cadena JS escapada; el cliente la parsea (js/core/ServerList.js).
+SERVERS_ESC="$(printf '%s' "${SERVERS:-}" | tr -d '\r\n')"
+SERVERS_ESC="${SERVERS_ESC//\\/\\\\}"
+SERVERS_ESC="${SERVERS_ESC//\"/\\\"}"
 
 # Generar env.js con las variables de entorno
 echo "Generating env.js..."
@@ -39,7 +44,8 @@ window.ENV = {
     WS_URL: "${WS_URL}",
     BUILD_VERSION: "${BUILD_VERSION}",
     GAME_NAME: "${GAME_NAME:-}",
-    LOGO_URL: "${LOGO_URL:-}"
+    LOGO_URL: "${LOGO_URL:-}",
+    SERVERS: "${SERVERS_ESC}"
 };
 EOF
 

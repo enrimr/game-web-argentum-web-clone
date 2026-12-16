@@ -3,20 +3,24 @@
  * Todas las constantes y valores de balance en un solo lugar
  */
 
+import { resolveServerConfig } from "./core/ServerList.js";
+
 // ==================== URLs DEL SERVIDOR ====================
 // Las URLs se leen de window.ENV (definido en env.js, ignorado por git).
 // Si env.js no existe, se usan los valores de fallback definidos aquí.
 //
 // Para cambiar de entorno, edita env.js (cópialo desde env.example.js).
 
-export const SERVER_CONFIG = {
-    API_URL: (typeof window !== 'undefined' && window.ENV?.API_URL)
-        ? window.ENV.API_URL
-        : 'http://localhost:3000/api',
-    WS_URL: (typeof window !== 'undefined' && window.ENV?.WS_URL)
-        ? window.ENV.WS_URL
-        : 'http://localhost:3000',
-};
+// Multi-servidor: window.ENV.SERVERS lista los servidores oficiales y el jugador puede
+// elegir uno o añadir uno no oficial desde la pantalla de inicio (ver js/core/ServerList.js).
+const hasWindow = typeof window !== 'undefined';
+let browserStorage = null;
+try { browserStorage = hasWindow ? window.localStorage : null; } catch { browserStorage = null; }
+export const SERVER_CONFIG = resolveServerConfig(
+    (hasWindow && window.ENV) || {},
+    browserStorage,
+    hasWindow ? window.location?.search : '',
+);
 
 // ==================== VISTA DEL MAPA EN MÓVIL ====================
 // En móvil (vertical u horizontal) el mapa ocupa toda la pantalla (los controles van encima).
