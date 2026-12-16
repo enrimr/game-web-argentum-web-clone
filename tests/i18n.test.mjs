@@ -20,3 +20,16 @@ for (const [es, en] of Object.entries(I18N.dictionary)) {
     assert.ok(typeof en === 'string' && en.length > 0, `traducción vacía: ${es}`);
 }
 console.log('i18n OK');
+
+// Mensajes del sistema en el chat (js/i18n-chat.js)
+require('../js/i18n-chat.js');
+assert.strictEqual(tr(' 👋 Ana se ha unido al juego'), ' 👋 Ana has joined the game');
+assert.strictEqual(tr('⚔️ ¡Atacas a Pepe causando 12 de daño!'), '⚔️ You hit Pepe for 12 damage!');
+assert.strictEqual(tr('💚 Has usado Poción! +30 HP'), '💚 You used Poción! +30 HP', 'elige la plantilla más específica');
+assert.strictEqual(tr('💀 Ana ha muerto a manos de Pepe'), '💀 Ana was killed by Pepe');
+assert.strictEqual(tr('🎒 Botín de el monstruo: 3 oro'), '🎒 Loot from the monster: 3 gold', 'traduce los valores conocidos');
+assert.strictEqual(tr('🔓 Has abierto la puerta.'), '🔓 You opened the door.');
+assert.strictEqual(tr('Sistema:'), 'System:');
+assert.strictEqual(tr('🎉 ¡HAS SUBIDO AL NIVEL 7!'), '🎉 YOU REACHED LEVEL 7!');
+assert.strictEqual(tr('❌ No tienes suficiente maná'), '❌ Not enough mana', 'motivo del servidor');
+console.log('i18n chat OK');
