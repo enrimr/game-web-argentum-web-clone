@@ -104,6 +104,26 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 33,
+  "name": "Cangrejo Gigante",
+  "description": "Un cangrejo de caparazón duro que pellizca a quien pisa su playa",
+  "look": "crab",
+  "level": 3,
+  "hp": 95,
+  "minHit": 5,
+  "maxHit": 8,
+  "defense": 5,
+  "evasion": 4,
+  "experience": 38,
+  "gold": 26,
+  "respawn": 18,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🏖️ Playa de las Caracolas"
+  ]
+ },
+ {
   "id": 4,
   "name": "Goblin Bandido",
   "description": "Un goblin armado que asalta caminos y cuevas",
@@ -124,6 +144,27 @@ export const enemiesData = [
    "🕳️ Cueva de los Bandidos",
    "🏜️ Ruinas del Desierto",
    "🌲 Pinar de Tamadaba",
+   "🏝️ Dunas de Maspalomas"
+  ]
+ },
+ {
+  "id": 32,
+  "name": "Escorpión Gigante",
+  "description": "Un escorpión del tamaño de un perro que acecha bajo la arena; su aguijón envenena",
+  "look": "scorpion",
+  "level": 6,
+  "hp": 140,
+  "minHit": 5,
+  "maxHit": 9,
+  "defense": 7,
+  "evasion": 6,
+  "experience": 75,
+  "gold": 40,
+  "respawn": 25,
+  "boss": false,
+  "poison": 3,
+  "zones": [
+   "🏜️ Ruinas del Desierto",
    "🏝️ Dunas de Maspalomas"
   ]
  },
@@ -266,6 +307,27 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 31,
+  "name": "Esqueleto",
+  "description": "Huesos animados que custodian criptas y mazmorras con una espada oxidada",
+  "look": "skeleton",
+  "level": 15,
+  "hp": 270,
+  "minHit": 9,
+  "maxHit": 15,
+  "defense": 12,
+  "evasion": 8,
+  "experience": 260,
+  "gold": 65,
+  "respawn": 30,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "⚰️ Cripta Olvidada",
+   "🏰 Mazmorra de la Montaña"
+  ]
+ },
+ {
   "id": 7,
   "name": "Orco Guerrero",
   "description": "Un orco curtido de las montañas",
@@ -366,6 +428,27 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 35,
+  "name": "Demonio de Lava",
+  "description": "Un demonio alado que surge de los ríos de lava del volcán",
+  "look": "demon",
+  "level": 21,
+  "hp": 360,
+  "minHit": 11,
+  "maxHit": 18,
+  "defense": 17,
+  "evasion": 12,
+  "experience": 470,
+  "gold": 90,
+  "respawn": 35,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🌋 Cráter Ardiente",
+   "🏞️ Barranco de Masca"
+  ]
+ },
+ {
   "id": 20,
   "name": "Troll de Montaña",
   "description": "Un troll de piel pétrea que habita las mazmorras de la montaña",
@@ -452,6 +535,49 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 36,
+  "name": "Dragoncillo",
+  "description": "Una cría de dragón, rápida y rabiosa, que ya escupe pequeñas llamaradas",
+  "look": "wyrmling",
+  "level": 25,
+  "hp": 420,
+  "minHit": 11,
+  "maxHit": 19,
+  "defense": 20,
+  "evasion": 16,
+  "experience": 640,
+  "gold": 110,
+  "respawn": 40,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🏔️ Cima de la Montaña",
+   "🌋 Cráter Ardiente",
+   "🐉 Isla del Dragón"
+  ]
+ },
+ {
+  "id": 34,
+  "name": "Elemental de Hielo",
+  "description": "Un espíritu de escarcha que flota por las cumbres heladas",
+  "look": "elemental",
+  "level": 26,
+  "hp": 470,
+  "minHit": 12,
+  "maxHit": 20,
+  "defense": 22,
+  "evasion": 14,
+  "experience": 700,
+  "gold": 120,
+  "respawn": 40,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "⛰️ Paso de Montaña Alto",
+   "🏔️ Cima de la Montaña"
+  ]
+ },
+ {
   "id": 10,
   "name": "Señor de la Guerra Orco",
   "description": "El caudillo que custodia la cima",
@@ -533,152 +659,6 @@ export const enemiesData = [
   ]
  },
  {
-  "id": 12,
-  "name": "Gran Dragón Ancestral",
-  "description": "Un dragón gigantesco que duerme en la guarida de ceniza de la isla; su aliento abrasa a distancia",
-  "look": "great_dragon",
-  "level": 40,
-  "hp": 5500,
-  "minHit": 34,
-  "maxHit": 56,
-  "defense": 36,
-  "evasion": 10,
-  "experience": 16000,
-  "gold": 3500,
-  "respawn": 300,
-  "boss": true,
-  "poison": 0,
-  "zones": [
-   "🐉 Isla del Dragón"
-  ]
- },
- {
-  "id": 31,
-  "name": "Esqueleto",
-  "description": "Huesos animados que custodian criptas y mazmorras con una espada oxidada",
-  "look": "skeleton",
-  "level": 15,
-  "hp": 270,
-  "minHit": 9,
-  "maxHit": 15,
-  "defense": 12,
-  "evasion": 8,
-  "experience": 260,
-  "gold": 65,
-  "respawn": 30,
-  "boss": false,
-  "poison": 0,
-  "zones": [
-   "⚰️ Cripta Olvidada",
-   "🏰 Mazmorra de la Montaña"
-  ]
- },
- {
-  "id": 32,
-  "name": "Escorpión Gigante",
-  "description": "Un escorpión del tamaño de un perro que acecha bajo la arena; su aguijón envenena",
-  "look": "scorpion",
-  "level": 6,
-  "hp": 140,
-  "minHit": 5,
-  "maxHit": 9,
-  "defense": 7,
-  "evasion": 6,
-  "experience": 75,
-  "gold": 40,
-  "respawn": 25,
-  "boss": false,
-  "poison": 3,
-  "zones": [
-   "🏜️ Ruinas del Desierto",
-   "🏝️ Dunas de Maspalomas"
-  ]
- },
- {
-  "id": 33,
-  "name": "Cangrejo Gigante",
-  "description": "Un cangrejo de caparazón duro que pellizca a quien pisa su playa",
-  "look": "crab",
-  "level": 3,
-  "hp": 95,
-  "minHit": 5,
-  "maxHit": 8,
-  "defense": 5,
-  "evasion": 4,
-  "experience": 38,
-  "gold": 26,
-  "respawn": 18,
-  "boss": false,
-  "poison": 0,
-  "zones": [
-   "🏖️ Playa de las Caracolas"
-  ]
- },
- {
-  "id": 34,
-  "name": "Elemental de Hielo",
-  "description": "Un espíritu de escarcha que flota por las cumbres heladas",
-  "look": "elemental",
-  "level": 26,
-  "hp": 470,
-  "minHit": 12,
-  "maxHit": 20,
-  "defense": 22,
-  "evasion": 14,
-  "experience": 700,
-  "gold": 120,
-  "respawn": 40,
-  "boss": false,
-  "poison": 0,
-  "zones": [
-   "⛰️ Paso de Montaña Alto",
-   "🏔️ Cima de la Montaña"
-  ]
- },
- {
-  "id": 35,
-  "name": "Demonio de Lava",
-  "description": "Un demonio alado que surge de los ríos de lava del volcán",
-  "look": "demon",
-  "level": 21,
-  "hp": 360,
-  "minHit": 11,
-  "maxHit": 18,
-  "defense": 17,
-  "evasion": 12,
-  "experience": 470,
-  "gold": 90,
-  "respawn": 35,
-  "boss": false,
-  "poison": 0,
-  "zones": [
-   "🌋 Cráter Ardiente",
-   "🏞️ Barranco de Masca"
-  ]
- },
- {
-  "id": 36,
-  "name": "Dragoncillo",
-  "description": "Una cría de dragón, rápida y rabiosa, que ya escupe pequeñas llamaradas",
-  "look": "wyrmling",
-  "level": 25,
-  "hp": 420,
-  "minHit": 11,
-  "maxHit": 19,
-  "defense": 20,
-  "evasion": 16,
-  "experience": 640,
-  "gold": 110,
-  "respawn": 40,
-  "boss": false,
-  "poison": 0,
-  "zones": [
-   "🏔️ Cima de la Montaña",
-   "🌋 Cráter Ardiente",
-   "🐉 Isla del Dragón"
-  ]
- },
- {
   "id": 37,
   "name": "Dragón de Magma",
   "description": "Un dragón de escamas negras y venas de lava que domina el cráter del volcán",
@@ -696,6 +676,26 @@ export const enemiesData = [
   "poison": 0,
   "zones": [
    "🌋 Cráter Ardiente"
+  ]
+ },
+ {
+  "id": 12,
+  "name": "Gran Dragón Ancestral",
+  "description": "Un dragón gigantesco que duerme en la guarida de ceniza de la isla; su aliento abrasa a distancia",
+  "look": "great_dragon",
+  "level": 40,
+  "hp": 5500,
+  "minHit": 34,
+  "maxHit": 56,
+  "defense": 36,
+  "evasion": 10,
+  "experience": 16000,
+  "gold": 3500,
+  "respawn": 300,
+  "boss": true,
+  "poison": 0,
+  "zones": [
+   "🐉 Isla del Dragón"
   ]
  }
 ];

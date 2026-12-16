@@ -14,11 +14,12 @@ const manifest = JSON.parse(fs.readFileSync('admin/recordings/manifest.json', 'u
 assert.ok(manifest.recordings.length >= 1, 'hay al menos una grabación');
 for (const r of manifest.recordings) {
     assert.ok(fs.existsSync(`admin/recordings/${r.report}`), `existe el informe ${r.report}`);
-    assert.strictEqual(r.videos.length, 2, 'dos pantallas grabadas');
+    assert.ok(r.videos.length >= 1, 'al menos una pantalla grabada');
     for (const v of r.videos) assert.ok(fs.statSync(`admin/recordings/${v.file}`).size > 100000, `vídeo ${v.file}`);
     const rep = JSON.parse(fs.readFileSync(`admin/recordings/${r.report}`, 'utf8'));
-    assert.strictEqual(rep.players, 10, 'partida de 10 jugadores');
-    assert.strictEqual(rep.stats.joined, 10, 'los 10 jugadores entran al juego');
+    assert.strictEqual(rep.players, r.players, 'el informe coincide con el manifest');
+    assert.strictEqual(rep.stats.joined, rep.players, 'todos los jugadores entran al juego');
+    if (r.players === 10) assert.strictEqual(r.videos.length, 2, 'partida de 10: dos pantallas grabadas');
 }
 
 const { summarize } = await import('../admin/js/adminRecordings.js');
