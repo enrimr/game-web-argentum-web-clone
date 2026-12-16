@@ -13,6 +13,13 @@
  * - shield: Escudo (Layer 5)
  */
 
+import { getEquippedItemSprite, resolveWornItem } from '../graphics/sprites/EquippedItemSprites.js';
+
+/** Prefijo de las capas que son un objeto real (se dibujan con su icono cozy) */
+export const ITEM_PREFIX = 'item:';
+/** Capa visual -> hueco de equipo */
+const LAYER_SLOT = { armor: 'body', helmet: 'head', weapon: 'weapon', shield: 'shield' };
+
 /**
  * Mapeo de clases a equipamiento por defecto
  */
@@ -121,27 +128,20 @@ export function getRandomEquipmentForClass(className) {
  * @param {object} equipment - Equipamiento del personaje
  * @param {object} sprites - Objeto con todos los sprites
  */
-export function renderEquipmentLayers(ctx, screenPos, equipment, sprites) {
+export function renderEquipmentLayers(ctx, screenPos, equipment, sprites, tileSize) {
     if (!equipment) return;
-    
-    // Layer 2: Armadura/Ropa (sobre cuerpo)
-    if (equipment.armor && sprites[equipment.armor]) {
-        ctx.drawImage(sprites[equipment.armor], screenPos.x, screenPos.y);
-    }
-    
-    // Layer 3: Casco (sobre cabeza)
-    if (equipment.helmet && sprites[equipment.helmet]) {
-        ctx.drawImage(sprites[equipment.helmet], screenPos.x, screenPos.y);
-    }
-    
-    // Layer 4: Arma (en mano)
-    if (equipment.weapon && sprites[equipment.weapon]) {
-        ctx.drawImage(sprites[equipment.weapon], screenPos.x, screenPos.y);
-    }
-    
-    // Layer 5: Escudo (mano opuesta)
-    if (equipment.shield && sprites[equipment.shield]) {
-        ctx.drawImage(sprites[equipment.shield], screenPos.x, screenPos.y);
+    const tile = tileSize || sprites?.player?.width || 32;
+    // Capas en orden: armadura (2), casco (3), arma (4), escudo (5)
+    for (const layer of ['armor', 'helmet', 'weapon', 'shield']) {
+        const key = equipment[layer];
+        if (!key) continue;
+        if (typeof key === 'string' && key.startsWith(ITEM_PREFIX)) {
+            // Objeto real equipado: mismo dibujo y paleta que su icono
+            const sprite = getEquippedItemSprite(key.slice(ITEM_PREFIX.length), LAYER_SLOT[layer], tile);
+            if (sprite) ctx.drawImage(sprite, screenPos.x - sprite.equipPad, screenPos.y - sprite.equipPad);
+        } else if (sprites[key]) {
+            ctx.drawImage(sprites[key], screenPos.x, screenPos.y);
+        }
     }
 }
 
@@ -151,7 +151,7 @@ export function renderEquipmentLayers(ctx, screenPos, equipment, sprites) {
  * @returns {object} Equipamiento visual para renderizar
  */
 export function getPlayerVisualEquipment(player) {
-    if (!player.equipped) {
+    if (!player?.equipped) {
         return {
             armor: null,
             helmet: null,
@@ -195,43 +195,11 @@ export function getPlayerVisualEquipment(player) {
  * Mapea un item del inventario a su sprite visual correspondiente
  * @param {string} itemType - Tipo de item del inventario
  * @param {string} category - Categoría (weapon, shield, armor, helmet)
- * @returns {string|null} Nombre del sprite visual
+ * @returns {string|null} Capa visual ('item:TIPO') o null si no se ve puesto
  */
 function mapItemToVisualSprite(itemType, category) {
-    // Mapeo de items del inventario a sprites visuales
-    const mappings = {
-        weapon: {
-            'SWORD': 'weaponSwordShort',
-            'SWORD_IRON': 'weaponSwordLong',
-            'BOW': 'weaponBow',
-            'BOW_ELVEN': 'weaponBow',
-            'BOW_LONG_ELVEN': 'weaponBow',
-            'SCIMITAR': 'weaponSwordLong'
-        },
-        shield: {
-            'SHIELD': 'shieldLarge',
-            'SHIELD_IRON': 'shieldLarge',
-            'SHIELD_BRONZE': 'shieldLarge'
-        },
-        armor: {
-            'ARMOR_LEATHER': 'armorLeather',
-            'ARMOR_PLATE': 'armorPlate',
-            'ARMOR_PLATE_GOLD': 'armorPlateGold',
-            'ROBE_MAGE': 'armorRobeLightBlue',
-            'ROBE_DESERT': 'armorRobeLightBlue',
-            'CLOAK_ELVEN': 'armorRobeLightBlue'
-        },
-        helmet: {
-            'HELMET_LEATHER': 'helmetLight',
-            'HELMET_FULL': 'helmetFull',
-            'HELMET_GOLD': 'helmetFullGold',
-            'HOOD_MAGE': 'helmetHood',
-            'TURBAN_DESERT': 'helmetHood',
-            'CIRCLET_ELVEN': 'helmetLight'
-        }
-    };
-    
-    return mappings[category]?.[itemType] || null;
+    const type = String(itemType?.type ?? itemType ?? '');
+    return resolveWornItem(type, LAYER_SLOT[category]) ? ITEM_PREFIX + type : null;
 }
 
 /**
