@@ -229,6 +229,9 @@ export class LoginScreen {
                         <a href="/legal/privacidad.html" target="_blank" rel="noopener">Privacidad</a> ·
                         <a href="/legal/cookies.html" target="_blank" rel="noopener">Cookies</a>
                     </div>
+                    <div class="lang-switch" style="text-align:center;margin-top:10px;">
+                        <button type="button" data-i18n-switcher style="background:transparent;border:1px solid rgba(255,255,255,0.35);color:inherit;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px;">🌐 English</button>
+                    </div>
                 </div>
                 
                 <!-- Panel de Inicio de Sesión -->
