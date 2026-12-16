@@ -22,6 +22,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/resources/images/favicon/apple-touch-icon.png">
     
     <!-- Variables de entorno (env.js no está en git, cópialo desde env.example.js) -->
+    <script src="./js/i18n.js"></script>
     <script src="./env.js" onerror="console.warn('env.js no encontrado, usando valores por defecto de config.js')"></script>
     <script>
         // Cache-busting: en Docker, env.js trae BUILD_VERSION y todos los módulos de
@@ -250,6 +251,7 @@
                     <a href="/manual" target="_blank" class="minimap-toggle" style="display: block; text-align: center; text-decoration: none; margin-bottom: 8px;">Ver Manual del Juego</a>
                     <button id="toggleMusicBtn" onclick="toggleMusic()" class="minimap-toggle" style="margin-bottom: 8px; background: #10b981;">🎵 Música: ON</button>
                     <button id="toggleSfxBtn" onclick="toggleSfx()" class="minimap-toggle" style="background: #10b981;">🔊 Efectos: ON</button>
+                    <button type="button" data-i18n-switcher class="minimap-toggle" style="margin-top: 8px;">🌐 English</button>
                 </div>
 
                 <div class="panel">
@@ -353,6 +355,10 @@
                     <button id="menuTouchControlsBtn" onclick="toggleTouchControls(); closeMobileMenu();" class="menu-item">
                         <span class="menu-icon">🎮</span>
                         <span class="menu-touch-label">Ocultar controles</span>
+                    </button>
+                    <button type="button" class="menu-item" onclick="window.I18N && I18N.toggle(); closeMobileMenu();">
+                        <span class="menu-icon">🌐</span>
+                        <span data-no-i18n>English / Español</span>
                     </button>
                     <button onclick="closeMobileMenu(); document.getElementById('exitGameButton')?.click();" class="menu-item menu-item-exit">
                         <span class="menu-icon">🚪</span>
