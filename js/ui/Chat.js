@@ -424,7 +424,14 @@ export function addMessageToChat(type, prefix, message, target) {
     if (type) prefixSpan.className = String(type);
     prefixSpan.textContent = prefix ?? '';
     messageElement.appendChild(prefixSpan);
-    messageElement.appendChild(document.createTextNode(` ${message ?? ''}`));
+    const i18n = typeof window !== 'undefined' ? window.I18N : null;
+    if ((type === 'system' || target === 'system') && i18n && i18n.renderChat) {
+        // System messages (also those sent by the server) follow the language switch
+        messageElement.appendChild(document.createTextNode(' '));
+        messageElement.appendChild(i18n.renderChat(document.createElement('span'), message ?? ''));
+    } else {
+        messageElement.appendChild(document.createTextNode(` ${message ?? ''}`));
+    }
     chatLog.appendChild(messageElement);
     chatLog.scrollTop = chatLog.scrollHeight;
 }

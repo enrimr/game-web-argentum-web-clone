@@ -888,7 +888,15 @@ export function addChatMessage(type, message) {
     else if (type === 'npc') prefix = 'NPC';
 
     const p = document.createElement('p');
-    p.innerHTML = `<span class="${type}">${prefix}:</span> ${message}`;
+    const i18n = typeof window !== 'undefined' ? window.I18N : null;
+    if (type === 'system' && i18n && i18n.renderChat && !/[<&]/.test(String(message))) {
+        // Plain-text system message: keep the Spanish original so it is
+        // re-translated whenever the language changes (js/i18n-chat.js)
+        p.innerHTML = `<span class="${type}">${prefix}:</span> `;
+        p.appendChild(i18n.renderChat(document.createElement('span'), message));
+    } else {
+        p.innerHTML = `<span class="${type}">${prefix}:</span> ${message}`;
+    }
     chatLog.appendChild(p);
     chatLog.scrollTop = chatLog.scrollHeight;
 }

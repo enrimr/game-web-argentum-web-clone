@@ -53,6 +53,10 @@
         'Desliza el joystick para moverte por el mapa.': 'Slide the joystick to move around the map.',
         'Presiona ESPACIO para interactuar con objetos o atacar enemigos.': 'Press SPACE to interact with objects or attack enemies.',
         'Presiona E para abrir y cerrar puertas.': 'Press E to open and close doors.',
+        'Toca ACCIÓN para hablar, recoger objetos o abrir y cerrar puertas, y ATACAR para luchar.':
+            'Tap ACTION to talk, pick up items or open and close doors, and ATTACK to fight.',
+        'También puedes desplazarte e interactuar con el mundo con el cursor del ratón.':
+            'You can also move around and interact with the world using the mouse cursor.',
         'Ya conoces lo básico. Explora el mundo, habla con los NPC y sube de nivel.':
             'You know the basics. Explore the world, talk to NPCs and level up.',
         'Profesiones': 'Professions', 'Idioma': 'Language',
