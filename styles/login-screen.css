@@ -1536,3 +1536,62 @@
 }
 .legal-links a { color: rgba(255, 255, 255, 0.75); text-decoration: none; }
 .legal-links a:hover { color: #fbbf24; text-decoration: underline; }
+
+/* Selector de servidor (multi-servidor / servidores no oficiales) */
+.server-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 13px;
+    flex-wrap: nowrap;
+}
+.server-picker select {
+    max-width: min(220px, 50vw);
+    min-width: 0;
+    flex: 0 1 auto;
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.35);
+    color: inherit;
+    font-size: 13px;
+    text-overflow: ellipsis;
+}
+.server-picker select option { color: #000; }
+.server-picker-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: inherit;
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.server-picker-btn[hidden], .server-add-form[hidden] { display: none; }
+.server-add-form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+.server-add-form input {
+    flex: 1 1 180px;
+    max-width: 260px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.35);
+    color: inherit;
+    font-size: 16px; /* evita el zoom automático de iOS */
+}
+.server-add-error {
+    flex-basis: 100%;
+    text-align: center;
+    color: #ff8a80;
+    font-size: 12px;
+    min-height: 0;
+}
