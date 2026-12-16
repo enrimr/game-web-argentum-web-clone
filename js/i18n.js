@@ -251,12 +251,46 @@
         for (const [re, rep] of PATTERNS) {
             if (re.test(s)) return s.replace(re, rep);
         }
+        for (const tpl of TEMPLATES) {
+            const m = tpl.re.exec(s);
+            if (m) return tpl.en.replace(/\{(\d+)\}/g, (_, i) => translateString(m[+i + 1] || ''));
+        }
         return null;
     }
 
+    // Message templates ("{0}", "{1}"... are placeholders; captured values are
+    // translated recursively). Used for chat/system messages built at runtime.
+    const TEMPLATES = [];
+    const escapeRe = (x) => x.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+    /** Register Spanish→English templates, e.g. {'¡Has matado a {0}!': 'You killed {0}!'}. */
+    function addTemplates(map) {
+        for (const [es, en] of Object.entries(map || {})) {
+            if (!/\{\d+\}/.test(es)) { EN[es] = en; continue; }
+            const order = [];
+            const src = es.split(/\{(\d+)\}/).map((part, i) => {
+                if (i % 2) { order.push(+part); return '([\\s\\S]+?)'; }
+                return escapeRe(part).replace(/\{/g, '\\{').replace(/\}/g, '\\}');
+            }).join('');
+            // Map capture group positions back to placeholder numbers
+            const enMapped = en.replace(/\{(\d+)\}/g, (_, n) => '{' + order.indexOf(+n) + '}');
+            TEMPLATES.push({ re: new RegExp('^' + src + '$'), en: enMapped, weight: es.replace(/\{\d+\}/g, '').length });
+        }
+        TEMPLATES.sort((a, b) => b.weight - a.weight);
+        cache.clear();
+    }
+
     /** Translate a Spanish string to English; returns the input unchanged if unknown. */
+    const cache = new Map();
     function translateString(str) {
         if (typeof str !== 'string' || !LETTER.test(str)) return str;
+        if (cache.has(str)) return cache.get(str);
+        const res = translateUncached(str);
+        if (cache.size > 3000) cache.clear();
+        cache.set(str, res);
+        return res;
+    }
+
+    function translateUncached(str) {
         const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/);
         const [, lead, body, trail] = m;
         let out = translateCore(body);
@@ -407,7 +441,7 @@
         startObserver();
     }
 
-    const api = { lang, setLang, toggle, t, translateString, apply, mountSwitcher, dictionary: EN };
+    const api = { lang, setLang, toggle, t, translateString, apply, mountSwitcher, addTemplates, dictionary: EN };
     global.I18N = api;
 
     if (typeof document !== 'undefined') {
