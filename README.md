@@ -57,6 +57,10 @@ node tools/exportContent.mjs ../calima-online-server
 for t in tests/*.test.mjs; do node "$t" || echo "FAIL $t"; done
 ```
 
+Load test (server capacity and static front throughput, run locally, never against production):
+`node tools/loadTest.mjs --mode all --serve-front 8080`. See
+[`docs/PRUEBA_RENDIMIENTO.md`](docs/PRUEBA_RENDIMIENTO.md) for setup and the latest results.
+
 ## License
 
 Not decided yet (see `docs/OPEN_SOURCE.md`).
