@@ -31,6 +31,10 @@ export function levelUp() {
 
     addChatMessage('system', `🎉 ¡NIVEL ${gameState.player.level}! +${hpIncrease} HP máx, +${manaIncrease} Maná máx, +${skillPointsGained} puntos de habilidad`);
     updateUI(); // Update UI after leveling up
+    // Online el sonido lo dispara el evento level_up del servidor (Game.js)
+    if (!gameState.isOnline && typeof window !== 'undefined') {
+        import('./AudioManager.js').then(({ audioManager }) => audioManager.playLevelUp()).catch(() => {});
+    }
 }
 
 /**

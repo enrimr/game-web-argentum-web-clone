@@ -113,6 +113,42 @@ class AudioManager {
         this.lastPlayed.set(soundKey, now);
     }
 
+    /**
+     * Fanfarria de subida de nivel. No hay archivo de audio para ello: se sintetiza
+     * con WebAudio (arpegio Do-Mi-Sol-Do). Respeta los ajustes de efectos de sonido.
+     */
+    playLevelUp() {
+        if (!this.enabled || !this.isSfxEnabled()) return;
+        const now = Date.now();
+        if (now - (this.lastPlayed.get('levelup') || 0) < this.cooldownMs) return;
+        const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+        if (!Ctx) return;
+        try {
+            this.synthCtx = this.synthCtx || new Ctx();
+            const ctx = this.synthCtx;
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            const volume = 0.25 * this.volumes.MASTER * (this.volumes.BATTLE ?? 1);
+            const start = ctx.currentTime + 0.02;
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                const t = start + i * 0.11;
+                const len = i === 3 ? 0.45 : 0.16;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+                osc.connect(gain).connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + len + 0.05);
+            });
+            this.lastPlayed.set('levelup', now);
+        } catch (err) {
+            console.warn('Failed to play level up sound:', err);
+        }
+    }
+
     setVolume(category, volume) {
         category = category.toUpperCase();
         if (this.volumes.hasOwnProperty(category)) {

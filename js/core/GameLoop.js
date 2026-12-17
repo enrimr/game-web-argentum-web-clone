@@ -536,8 +536,7 @@ function handleInteractions() {
                     } 
                     // Si no es hostil, interactuar (diálogo)
                     else {
-                        addChatMessage('system', `💬 Interactuando con ${npc.name}...`);
-                        // TODO: Implementar diálogo con NPCs no hostiles del servidor
+                        if (!isDialogueOpen()) showDialogue({ ...npc, serverNPC: true });
                     }
                     
                     return; // Exit after interaction

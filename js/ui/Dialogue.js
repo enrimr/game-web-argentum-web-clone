@@ -11,6 +11,7 @@ import { openTrade } from './Trading.js';
 import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.js';
 import socketClient from '../api/SocketClient.js';
 import { useBonfire, bonfireGreeting } from '../systems/Bonfire.js';
+import { getServerNPCDialogue } from './ServerNPCDialogue.js';
 
 /**
  * En partida online decide el servidor (comprueba nivel, oro y criminalidad y cobra el oro):
@@ -209,6 +210,11 @@ function closeDialogue() {
  * @returns {Object} Datos del diálogo
  */
 function getNPCDialogue(npc) {
+    // NPCs no hostiles del servidor (mascotas, animales...): diálogo de solo texto
+    if (npc.serverNPC) {
+        return getServerNPCDialogue(npc, gameState.player && (gameState.player.name || gameState.player.username));
+    }
+
     // Manejo especial para reclutadores de facciones
     // Verificar npcType en lugar de type
     if (npc.npcType === 'recruiter_kingdom' || npc.npcType === 'recruiter_armada' || 

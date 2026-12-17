@@ -206,6 +206,96 @@ export function generateNPCSprites(TILE_SIZE) {
             ctx.stroke();
         }),
 
+        // Comandante de la Legión Oscura: armadura negra, yelmo con cuernos, capa roja y hacha
+        npc_dark_commander: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            // Capa roja oscura (detrás del cuerpo)
+            ctx.fillStyle = '#7f1d1d';
+            ctx.fillRect(w/4-2, h/3+2, w/2+4, h/2);
+            // Armadura negra con hombreras
+            ctx.fillStyle = '#1f2937';
+            ctx.fillRect(w/4, h/3, w/2, h/2);
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(w/4-3, h/3, 6, 5);
+            ctx.fillRect(w*3/4-3, h/3, 6, 5);
+            // Calavera roja en el pecho
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(w/2-2, h/2-1, 4, 4);
+            // Yelmo cerrado
+            ctx.fillStyle = '#111827';
+            ctx.beginPath();
+            ctx.arc(w/2, h/4, w/4, 0, Math.PI * 2);
+            ctx.fill();
+            // Cuernos
+            ctx.fillStyle = '#d6d3d1';
+            ctx.beginPath();
+            ctx.moveTo(w/2-w/4+1, h/4-2); ctx.lineTo(w/2-w/4-3, h/4-9); ctx.lineTo(w/2-w/4+4, h/4-5);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(w/2+w/4-1, h/4-2); ctx.lineTo(w/2+w/4+3, h/4-9); ctx.lineTo(w/2+w/4-4, h/4-5);
+            ctx.closePath(); ctx.fill();
+            // Ojos rojos brillantes por la rendija del yelmo
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(w/2-4, h/4-1, 3, 2);
+            ctx.fillRect(w/2+1, h/4-1, 3, 2);
+            // Hacha de guerra
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(w/4-3, h/3, 2, h/2);
+            ctx.fillStyle = '#6b7280';
+            ctx.beginPath();
+            ctx.moveTo(w/4-2, h/3); ctx.lineTo(w/4-8, h/3-3); ctx.lineTo(w/4-8, h/3+7); ctx.closePath();
+            ctx.fill();
+        }),
+
+        // Heraldo del Caos: túnica a jirones verde/magenta, ojos dispares y orbe caótico
+        npc_chaos_herald: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            // Aura irregular (puntas alternas)
+            ctx.strokeStyle = '#d946ef';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i <= 12; i++) {
+                const a = (i / 12) * Math.PI * 2;
+                const r = (i % 2 ? w/2-2 : w/2-6);
+                const px = w/2 + Math.cos(a) * r, py = h/2 + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            // Túnica partida en dos colores
+            ctx.fillStyle = '#86198f';
+            ctx.fillRect(w/4, h/3, w/4, h/2);
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(w/2, h/3, w/4, h/2);
+            // Bajo a jirones
+            ctx.fillStyle = '#4a044e';
+            for (let i = 0; i < 4; i++) ctx.fillRect(w/4 + i * (w/8), h/3 + h/2, w/16, 3 + (i % 2) * 2);
+            // Cara pálida
+            ctx.fillStyle = '#e7e5e4';
+            ctx.beginPath();
+            ctx.arc(w/2, h/4, w/4, 0, Math.PI * 2);
+            ctx.fill();
+            // Ojos dispares (uno verde, otro magenta) y sonrisa torcida
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(w/2-5, h/4-3, 3, 3);
+            ctx.fillStyle = '#e879f9';
+            ctx.fillRect(w/2+2, h/4-1, 2, 2);
+            ctx.strokeStyle = '#000';
+            ctx.beginPath();
+            ctx.moveTo(w/2-4, h/4+3); ctx.lineTo(w/2, h/4+5); ctx.lineTo(w/2+4, h/4+2);
+            ctx.stroke();
+            // Cresta de pelo en punta
+            ctx.fillStyle = '#a21caf';
+            ctx.beginPath();
+            ctx.moveTo(w/2-6, h/4-4); ctx.lineTo(w/2-3, h/4-8); ctx.lineTo(w/2, h/4-5);
+            ctx.lineTo(w/2+3, h/4-8); ctx.lineTo(w/2+6, h/4-4);
+            ctx.closePath(); ctx.fill();
+            // Orbe del caos en la mano
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(w*3/4+3, h/2+2, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#7e22ce';
+            ctx.fillRect(w*3/4+2, h/2+1, 2, 2);
+        }),
+
         npc_carpenter: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             // Ropa de trabajo marrón
             ctx.fillStyle = '#92400e';
