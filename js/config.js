@@ -16,11 +16,41 @@ import { resolveServerConfig } from "./core/ServerList.js";
 const hasWindow = typeof window !== 'undefined';
 let browserStorage = null;
 try { browserStorage = hasWindow ? window.localStorage : null; } catch { browserStorage = null; }
+// Un enlace ?server=<url> nunca cambia de servidor sin que el jugador lo confirme.
+function confirmServerFromLink(server) {
+    if (!hasWindow || typeof window.confirm !== 'function') return false;
+    let lang = 'es';
+    try {
+        lang = window.localStorage?.getItem('calima_lang')
+            || (String(window.navigator?.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
+    } catch { /* ignore */ }
+    const msg = lang === 'en'
+        ? `A link wants to connect you to ${server.official ? 'the official server' : 'an UNOFFICIAL server'}:\n\n${server.url}\n\n`
+          + (server.official ? '' : 'Only accept if you trust it. Never use your official-server password there.\n\n')
+          + 'Switch to this server?'
+        : `Un enlace quiere conectarte ${server.official ? 'al servidor oficial' : 'a un servidor NO OFICIAL'}:\n\n${server.url}\n\n`
+          + (server.official ? '' : 'Acepta solo si confías en él. No uses ahí la contraseña del servidor oficial.\n\n')
+          + '¿Cambiar a este servidor?';
+    return window.confirm(msg) === true;
+}
+
 export const SERVER_CONFIG = resolveServerConfig(
     (hasWindow && window.ENV) || {},
     browserStorage,
     hasWindow ? window.location?.search : '',
+    confirmServerFromLink,
 );
+
+// Quita ?server= de la barra de direcciones para no volver a preguntar al recargar.
+try {
+    if (hasWindow && window.history?.replaceState && window.location?.search?.includes('server=')) {
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('server')) {
+            u.searchParams.delete('server');
+            window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+        }
+    }
+} catch { /* ignore */ }
 
 // ==================== VISTA DEL MAPA EN MÓVIL ====================
 // En móvil (vertical u horizontal) el mapa ocupa toda la pantalla (los controles van encima).

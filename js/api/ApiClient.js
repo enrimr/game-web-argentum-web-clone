@@ -7,7 +7,7 @@ class ApiClient {
     constructor() {
         // URL base del servidor — se configura en js/config.js (SERVER_CONFIG.API_URL)
         this.baseUrl = SERVER_CONFIG.API_URL;
-        this.token = localStorage.getItem('authToken');
+        this.token = localStorage.getItem(SERVER_CONFIG.AUTH_TOKEN_KEY);
     }
 
     /**
@@ -220,14 +220,14 @@ class ApiClient {
      */
     setToken(token) {
         this.token = token;
-        localStorage.setItem('authToken', token);
+        localStorage.setItem(SERVER_CONFIG.AUTH_TOKEN_KEY, token);
     }
 
     /**
      * Obtener token actual
      */
     getToken() {
-        return this.token || localStorage.getItem('authToken');
+        return this.token || localStorage.getItem(SERVER_CONFIG.AUTH_TOKEN_KEY);
     }
 
     /**
@@ -235,7 +235,7 @@ class ApiClient {
      */
     clearToken() {
         this.token = null;
-        localStorage.removeItem('authToken');
+        localStorage.removeItem(SERVER_CONFIG.AUTH_TOKEN_KEY);
     }
 
     /**

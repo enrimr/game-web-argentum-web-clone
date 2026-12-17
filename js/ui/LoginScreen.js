@@ -75,17 +75,17 @@ export class LoginScreen {
         this.isInitialized = false;
         this.serverUrl = "https://api.calima-online.com"; // URL mockup
         this.isServerOnline = true;
-        this.token = localStorage.getItem('authToken'); // Usar misma clave que ApiClient
+        this.token = localStorage.getItem(SERVER_CONFIG.AUTH_TOKEN_KEY); // Usar misma clave que ApiClient
         this.user = null;
         this.currentScreen = 'home'; // home, login, register, characters, createCharacter
         
         if (this.token) {
             try {
-                this.user = JSON.parse(localStorage.getItem('user_data'));
+                this.user = JSON.parse(localStorage.getItem(SERVER_CONFIG.USER_DATA_KEY));
             } catch (e) {
                 this.token = null;
-                localStorage.removeItem('authToken');
-                localStorage.removeItem('user_data');
+                localStorage.removeItem(SERVER_CONFIG.AUTH_TOKEN_KEY);
+                localStorage.removeItem(SERVER_CONFIG.USER_DATA_KEY);
             }
         }
     }
@@ -607,7 +607,7 @@ export class LoginScreen {
                 };
                 
                 // Guardar en localStorage (el token ya lo guarda apiClient)
-                localStorage.setItem('user_data', JSON.stringify(this.user));
+                localStorage.setItem(SERVER_CONFIG.USER_DATA_KEY, JSON.stringify(this.user));
                 
                 // Cargar personajes del servidor
                 await this.loadCharactersFromServer();
@@ -1941,8 +1941,8 @@ export class LoginScreen {
     logout() {
         this.token = null;
         this.user = null;
-        localStorage.removeItem('authToken'); // Usar misma clave que ApiClient
-        localStorage.removeItem('user_data');
+        localStorage.removeItem(SERVER_CONFIG.AUTH_TOKEN_KEY); // Usar misma clave que ApiClient
+        localStorage.removeItem(SERVER_CONFIG.USER_DATA_KEY);
         
         // Mostrar las tabs de login y registro de nuevo
         const loginTabs = document.querySelector('.login-tabs');
