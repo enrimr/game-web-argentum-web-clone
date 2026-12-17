@@ -20,13 +20,14 @@ RUN apk add --no-cache bash
 # Crear directorio de trabajo
 WORKDIR /usr/share/nginx/html
 
-# Copiar archivos del cliente
+# Copiar archivos del cliente (.dockerignore excluye tests, docs, .md, .git, configuración...)
 COPY . .
 
 # Copiar y hacer ejecutable el script de entrypoint
 # Este script generará nginx.conf dinámicamente con el puerto correcto
 COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh \
+    && rm -f /usr/share/nginx/html/docker-entrypoint.sh
 
 # Exponer puerto 80 (Railway lo remapea automáticamente)
 EXPOSE 80
