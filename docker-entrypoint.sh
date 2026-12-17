@@ -13,16 +13,9 @@ echo "  API_URL = ${API_URL}"
 echo "  WS_URL  = ${WS_URL}"
 echo "  PORT    = ${PORT}"
 
-# Verificar que los archivos existen
-echo "Checking files..."
-ls -la /usr/share/nginx/html/ | head -20
-
 # Verificar directorios importantes
-echo "Checking admin directory..."
-ls -la /usr/share/nginx/html/admin/ 2>/dev/null || echo "Warning: /admin directory not found"
-
-echo "Checking manual directory..."
-ls -la /usr/share/nginx/html/manual/ 2>/dev/null || echo "Warning: /manual directory not found"
+[ -d /usr/share/nginx/html/admin ] || echo "Warning: /admin directory not found"
+[ -d /usr/share/nginx/html/manual ] || echo "Warning: /manual directory not found"
 
 # Marca configurable (sin comillas para no romper env.js)
 GAME_NAME="${GAME_NAME//[\"\\]/}"
@@ -75,6 +68,13 @@ server {
     # Cabeceras de seguridad
     add_header X-Content-Type-Options nosniff;
     add_header X-Frame-Options SAMEORIGIN;
+
+    # Nunca servir archivos internos (defensa extra además de .dockerignore):
+    # ficheros ocultos (.git, .env...), tests, herramientas, documentación y configuración.
+    location ~ (^|/)\.(?!well-known/) { return 404; }
+    location ~ ^/(tests|tools|docs|node_modules)(/|$) { return 404; }
+    location ~* \.(md|ya?ml|sh|mjs|lock|log)$ { return 404; }
+    location ~ ^/(Dockerfile|nginx\.conf|railway\.json|vercel\.json|package(-lock)?\.json|env\.example\.js)$ { return 404; }
 
     # env.js sin cache (se genera dinámicamente)
     location = /env.js {
