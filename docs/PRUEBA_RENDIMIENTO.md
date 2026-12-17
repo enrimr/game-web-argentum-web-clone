@@ -1,0 +1,138 @@
+# Prueba de rendimiento (servidor y front)
+
+`tools/loadTest.mjs` mide cuánto aguantan el servidor (`calima-online-server`) y el front. Va subiendo
+la carga por escalones y para en el primero que no cumple los límites. La **capacidad** es el último
+escalón que aguantó. Los criterios están en `tools/loadTest/metrics.mjs` y se prueban en
+`tests/loadTestMetrics.test.mjs`.
+
+## Qué mide
+
+**Servidor** (`--mode server`)
+- Crea cuentas y personajes reales por la API. Conecta N jugadores por Socket.IO (`join_game`) y los
+  pone a caminar (`player_move` cada `--move-ms`, 450 ms por defecto, como una persona).
+- Todos están en el mismo mapa. Es el peor caso: cada paso se reenvía a todos los demás, así que el
+  tráfico crece con N².
+- Mide, en cada escalón:
+  - el tiempo de entrada al juego;
+  - la latencia de reparto de un paso (desde que se emite hasta que llega `player_moved` a otro
+    cliente: p50, p95 y p99);
+  - el % de pasos que llegan;
+  - la latencia de `/health`;
+  - las desconexiones;
+  - con `--pid`, la CPU y la RAM del proceso del servidor;
+  - el retraso del propio generador (si pasa de 100 ms avisa de que los números están inflados).
+- Con `--browser`, un Chromium headless entra en el juego con su propia cuenta y mide los FPS, el peor
+  fotograma y la memoria JS con todos esos jugadores en su mapa.
+
+**Front** (`--mode front`): peticiones concurrentes a `index.html` y a lo que carga, contra el
+servidor estático (la imagen nginx de producción). Mide peticiones/s, MB/s, latencia y errores.
+
+**Límites por defecto** (un escalón falla si no cumple alguno):
+
+| | Límite |
+|---|---|
+| Movimiento | p95 ≤ 250 ms (`--max-move-p95`) |
+| `/health` | p95 ≤ 1000 ms |
+| Pasos que llegan | ≥ 90 % |
+| Entradas al juego que fallan | ≤ 2 % |
+| Desconexiones | 0 |
+| Front | p95 ≤ 1000 ms y ≤ 1 % de errores |
+
+## Cómo lanzarla (en local, nunca contra producción)
+
+La prueba crea cuentas reales, y la carga afectaría a los jugadores de verdad.
+
+```bash
+# 1. MongoDB y servidor, con los límites de peticiones subidos (si no, el registro masivo los agota)
+docker run -d --name mongo mongo:7
+cd ../calima-online-server
+MONGODB_URI=mongodb://<ip-de-mongo>:27017/calima JWT_SECRET=<secreto> CORS_ORIGIN=http://localhost:8080 \
+  RATE_LIMIT_MAX_REQUESTS=100000 AUTH_RATE_LIMIT_MAX=100000 NODE_ENV=production node src/server.js &
+
+# 2. Front tal como se publica (imagen nginx)
+docker build -t calima-web . && docker run -d --name web calima-web
+
+# 3. Prueba (necesita socket.io-client y, con --browser, playwright: SIM_DEPS=/ruta/node_modules si no están aquí)
+node tools/loadTest.mjs --mode server --serve-front 8080 --pid <pid del servidor> --steps 25,50,100,200,400
+node tools/loadTest.mjs --mode front --front http://<ip-del-contenedor-web> --front-steps 10,50,100,200,500,1000
+node tools/loadTest.mjs --mode server --browser --keep-going --serve-front 8080 --steps 10,50,100,150
+```
+
+El informe completo, en JSON, se guarda en `--out` (por defecto `/tmp/load-report.json`).
+
+## Resultados (17/12/2026, sandbox de 2 núcleos)
+
+MongoDB, el servidor, el front y el generador de carga estaban en la misma máquina de 2 núcleos, así
+que los números son una **cota inferior**. Para tener cifras de producción, repite la prueba con el
+generador en otra máquina.
+
+### Servidor, todos en el mismo mapa
+
+| Jugadores | Movimiento p50 / p95 / p99 | Pasos que llegan | `/health` p95 | Entrada p95 | CPU del servidor | Resultado |
+|---|---|---|---|---|---|---|
+| 25 | 3 / 130 / 317 ms | 96 % | 98 ms | 288 ms | 47 % | ✓ |
+| 50 | 4 / 202 / 320 ms | 100 % | 266 ms | 951 ms | 44 % | ✓ |
+| 100 | 18 / 265 / 497 ms | 100 % (22 000 mensajes/s) | 338 ms | 595 ms | 65 % | ✓ por poco (p95 justo en el límite) |
+| 200 | 1055 / 2239 / 2519 ms | 79 % (82 000 mensajes/s) | 4498 ms | 7302 ms | 91 % | ✗ saturado |
+
+- **Capacidad: unos 100 jugadores a la vez en el mismo mapa.** Entre 100 y 200 el proceso llega a una
+  CPU entera (Node usa un solo hilo) y todo se retrasa a la vez: los movimientos, las entradas al
+  juego y la API.
+- El generador no era el cuello de botella: su retraso p99 fue de 21 a 41 ms.
+- La RAM se mantiene estable (~330 MB).
+- El coste sale del reparto a todo el mapa (N jugadores × N−1 destinatarios) y de que cada paso se
+  guarda en MongoDB. Si los jugadores se reparten entre varios mapas, caben bastantes más.
+- Para subir el límite, por orden de impacto:
+  1. repartir los movimientos solo a los jugadores cercanos (área de interés), no a todo el mapa;
+  2. agrupar las escrituras de posición en MongoDB (guardar cada pocos segundos, no en cada paso);
+  3. enviar los movimientos por lotes en cada tick;
+  4. varias instancias con el adaptador de Redis de Socket.IO.
+
+### Front estático (nginx, imagen de producción)
+
+| Concurrentes | Peticiones/s | MB/s | p50 / p95 / p99 | Errores | Resultado |
+|---|---|---|---|---|---|
+| 10 | 767 | 12,4 | 9 / 37 / 61 ms | 0 | ✓ |
+| 50 | 1064 | 17,3 | 39 / 112 / 172 ms | 0 | ✓ |
+| 100 | 962 | 15,6 | 90 / 232 / 333 ms | 0 | ✓ |
+| 200 | 897 | 14,5 | 203 / 463 / 569 ms | 0 | ✓ |
+| 500 | 888 | 14,4 | 532 / 1074 / 1396 ms | 0 | ✗ p95 > 1 s |
+
+- **Capacidad: unas 200 peticiones simultáneas, ~1000 peticiones/s, sin ningún error.** A partir de
+  ahí el caudal se queda plano y solo crece la espera.
+- Con 2 núcleos compartidos, el techo lo pone sobre todo el generador (`fetch` de Node). nginx con
+  más CPU y con CDN o caché delante aguanta más.
+- Un jugador que entra hace unas 13 peticiones de `index.html` más los módulos JS. Por eso
+  ~1000 peticiones/s equivalen a varias decenas de jugadores cargando el juego en el mismo segundo.
+
+### Cliente (navegador) con muchos jugadores en el mapa
+
+Medido con `--browser --keep-going`: un Chromium headless de 1280×720, sin GPU, en la misma máquina
+que todo lo demás.
+
+| Jugadores en el mapa | FPS | Peor fotograma | Memoria JS |
+|---|---|---|---|
+| 10 | 41 | 250 ms | 16 MB |
+| 50 | 20 | 367 ms | 16 MB |
+| 100 | 15 | 750 ms | 16 MB |
+
+- Los FPS caen a medida que hay más jugadores en el mapa. **Con unos 50 en pantalla baja de 30 FPS.**
+- La memoria no crece, así que no hay fugas: el coste está en pintar y en procesar los
+  `player_moved`, que con 50 jugadores son ~110 mensajes/s por cliente.
+- Las cifras absolutas son pesimistas, porque el navegador no tiene GPU y comparte 2 núcleos con el
+  servidor y MongoDB. En un equipo normal los FPS serán más altos, pero la tendencia se mantiene.
+- Las latencias del servidor de esa misma pasada no valen: el navegador le quitaba CPU. Las buenas
+  son las de la tabla del servidor de arriba.
+- Mejoras posibles en el cliente:
+  1. no pintar ni animar a los jugadores fuera de la vista;
+  2. aplicar las posiciones recibidas una vez por fotograma en lugar de una vez por mensaje.
+
+  Además, el área de interés del servidor reduciría los mensajes que recibe cada cliente.
+
+### Pendiente de investigar
+
+Incluso con 5 o 10 jugadores, el p95 del movimiento sale de 200 a 400 ms, aunque la mediana es de
+pocos milisegundos. Eso apunta a algo periódico del servidor que bloquea el bucle de eventos durante
+unos cientos de milisegundos (el ticker de NPCs, los guardados automáticos…). Conviene perfilarlo
+(`node --cpu-prof src/server.js` durante una prueba): los jugadores lo notan como tirones aunque haya
+poca gente.
