@@ -136,3 +136,16 @@ pocos milisegundos. Eso apunta a algo periódico del servidor que bloquea el buc
 unos cientos de milisegundos (el ticker de NPCs, los guardados automáticos…). Conviene perfilarlo
 (`node --cpu-prof src/server.js` durante una prueba): los jugadores lo notan como tirones aunque haya
 poca gente.
+
+### Cambios aplicados tras la prueba (pendiente de volver a medir)
+
+| Propuesta | Estado |
+|---|---|
+| Medir los tirones | Hecho: el servidor vigila el bucle de eventos. Si se bloquea 150 ms o más, lo apunta en el log cada minuto, y `/health` devuelve `loopLag` (`p50`, `p99` y `max` en ms) |
+| Tirones periódicos | Corregido en el código, sin medir todavía. Cada 5 s se guardaban todos los NPC con un `save()` por NPC a la vez; ahora se guardan en tandas de 25. Además, cada NPC empieza con un desfase aleatorio de hasta 400 ms, para que no se muevan todos en el mismo tick |
+| Enviar cada paso solo a los cercanos | Hecho: los jugadores a 18 casillas o menos reciben cada paso. El resto del mapa recibe la posición cada 2 s, y siempre la última (`socket.moveRadius` y `socket.farMoveIntervalMs` en `gameConfig.js`) |
+| Guardar la posición cada pocos segundos | Ya estaba hecho: se guarda en una sola operación cada 30 s, al desconectar y al cambiar de mapa |
+| Enviar los movimientos agrupados | No hecho. Con el envío por cercanía cada cliente recibe pocos pasos, y agruparlos añadiría retraso. Conviene medir antes de hacerlo |
+| Varias instancias con Redis | No hecho. Los jugadores, los NPC y las partidas viven en la memoria de un solo proceso, así que habría que rehacerlo bastante. Solo merece la pena si un solo proceso no basta tras los cambios anteriores |
+| Cliente: no pintar lo que está fuera de la vista | Ya estaba hecho (`isInViewport`) |
+| Cliente: actualizar las posiciones una vez por fotograma | Ya estaba hecho: `player_moved` solo cambia el destino, y el bucle de pintado mueve al jugador. Se ha quitado un `console.log` que se ejecutaba con cada movimiento recibido |

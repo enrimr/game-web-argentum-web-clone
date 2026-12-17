@@ -481,10 +481,8 @@ function setupMultiplayerListeners() {
     socketClient.on('player_moved', (data) => {
         const player = gameState.onlinePlayers.get(data.socketId);
         if (player) {
+            // Sin log: llega en cada paso de cada jugador cercano y frena el cliente con mucha gente
             player.updatePosition(data.position.x, data.position.y);
-            console.log(`🔄 Jugador ${player.username} movido a (${data.position.x}, ${data.position.y})`);
-        } else {
-            console.warn('⚠️ player_moved recibido para jugador desconocido:', data.socketId);
         }
     });
 
