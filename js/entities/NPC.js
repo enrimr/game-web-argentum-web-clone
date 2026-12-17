@@ -9,6 +9,37 @@ import { NPC_DEFINITIONS } from './NPCTypes.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 
+const STATUS_NAMES = { poisoned: 'veneno', paralyzed: 'parálisis', confused: 'confusión', blinded: 'ceguera', silenced: 'silencio' };
+
+/** ¿Tiene el jugador algún estado alterado (veneno, parálisis, confusión...)? */
+export function hasStatusEffects(player) {
+    if (!player) return false;
+    if (player.poisoned) return true;
+    return !!player.debuffs && Object.keys(player.debuffs).length > 0;
+}
+
+/**
+ * Limpia los estados alterados del jugador (sacerdote: curar / resucitar).
+ * Online el veneno lo lleva el servidor: se le pide que lo cure (cure_status).
+ * @returns {string[]} nombres de los estados curados
+ */
+export function clearStatusEffects(player) {
+    if (!player) return [];
+    const cured = new Set();
+    if (player.poisoned) cured.add('poisoned');
+    if (player.debuffs) {
+        for (const key of Object.keys(player.debuffs)) cured.add(key);
+        player.debuffs = {};
+    }
+    player.poisoned = false;
+    if (cured.has('poisoned') && gameState.isOnline) {
+        import('../api/SocketClient.js').then(({ default: socketClient }) => {
+            if (typeof socketClient.cureStatus === 'function') socketClient.cureStatus('poisoned');
+        }).catch(() => {});
+    }
+    return [...cured].map(k => STATUS_NAMES[k] || k);
+}
+
 export class NPC extends Character {
     constructor(npcType, x, y, currentMap = null) {
         super();
@@ -356,7 +387,7 @@ export class NPC extends Character {
         }
         
         // Check if player needs healing
-        if (player.hp >= player.maxHp) {
+        if (player.hp >= player.maxHp && !hasStatusEffects(player)) {
             return { success: false, message: 'No necesitas curación, ya estás en perfecto estado.' };
         }
         
@@ -378,13 +409,14 @@ export class NPC extends Character {
         const healedAmount = player.maxHp - player.hp;
         player.hp = player.maxHp; // HP al 100%
         
-        // TODO: Curar estados alterados (veneno, confusión, parálisis, etc.)
-        // Por ahora solo curamos HP
+        // Curar estados alterados (veneno, confusión, parálisis, etc.)
+        const cured = clearStatusEffects(player);
+        const curedMsg = cured.length ? ` Te has librado de: ${cured.join(', ')}.` : '';
         
         const costMsg = healCost > 0 ? ` (-${healCost} oro)` : ' (GRATIS por la gracia divina)';
         return {
             success: true,
-            message: `¡Curado! +${healedAmount} HP restaurado${costMsg}`
+            message: `¡Curado! +${healedAmount} HP restaurado${costMsg}${curedMsg}`
         };
     }
     
@@ -454,7 +486,8 @@ export class NPC extends Character {
             console.log('⛪ gameState:', gameState);
         }
         
-        // TODO: Limpiar estados alterados si los hay (veneno, confusión, parálisis)
+        // Limpiar estados alterados si los hay (veneno, confusión, parálisis)
+        clearStatusEffects(player);
         
         const costMsg = resurrectCost > 0 ? ` (-${resurrectCost} oro)` : ' (GRATIS por la gracia divina)';
         return {

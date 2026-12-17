@@ -300,7 +300,7 @@ export const NPC_DEFINITIONS = {
     recruiter_legion: {
         name: 'Comandante Oscuro',
         type: NPC_TYPE.QUEST_GIVER,
-        sprite: 'npc_guard', // TODO: sprite oscuro
+        sprite: 'npc_dark_commander',
         dialogue: {
             greeting: 'Hmm... veo potencial en ti. Soy el Comandante de la Legión Oscura.',
             recruit: 'La Legión ofrece poder a quienes no temen la oscuridad. ¿Te atreves?',
@@ -314,7 +314,7 @@ export const NPC_DEFINITIONS = {
     recruiter_chaos: {
         name: 'Heraldo del Caos',
         type: NPC_TYPE.QUEST_GIVER,
-        sprite: 'npc_mage', // TODO: sprite caótico
+        sprite: 'npc_chaos_herald',
         dialogue: {
             greeting: '¡JAJAJA! El caos te llama, mortal. Únete a nosotros.',
             recruit: 'El Caos no tiene reglas. Poder absoluto sin restricciones. ¿Aceptas?',

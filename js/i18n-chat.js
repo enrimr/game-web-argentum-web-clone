@@ -112,6 +112,21 @@
         'No puedes atacar estando muerto': 'You cannot attack while dead',
         'El jugador ya está muerto (fantasma).': 'The player is already dead (ghost).',
         '{0} es la mascota de {1}.': '{0} is the pet of {1}.',
+        // Diálogo de NPCs no hostiles del servidor (js/ui/ServerNPCDialogue.js)
+        '{0} es la mascota de {1}. Te observa con desconfianza.': '{0} is the pet of {1}. It watches you warily.',
+        '{0} te mira con lealtad, esperando tus órdenes.': '{0} looks at you loyally, awaiting your orders.',
+        '{0} te mira con curiosidad y sigue a lo suyo.': '{0} looks at you curiously and goes about its business.',
+        '{0} parece tranquilo... mientras no lo molestes.': '{0} seems calm... as long as you leave it alone.',
+        '{0} te saluda con un gesto.': '{0} greets you with a nod.',
+        'Observar': 'Observe',
+        'Hasta luego': 'Goodbye',
+        '¿A qué te dedicas?': 'What do you do?',
+        'Bienvenido, viajero. Ahora mismo no tengo género a la venta, pero los mercaderes de la ciudad sí.': 'Welcome, traveller. I have nothing for sale right now, but the city merchants do.',
+        'Que la luz te acompañe. Para curarte o resucitar, visita al sacerdote del templo.': 'May the light be with you. To be healed or resurrected, visit the temple priest.',
+        'Entrena duro y vuelve cuando seas más fuerte.': 'Train hard and come back when you are stronger.',
+        'Tu oro está a salvo en el banco de la ciudad.': 'Your gold is safe in the city bank.',
+        'Tengo mucho que contar, pero no es el momento.': 'I have much to tell, but now is not the time.',
+        'Te has librado de: {0}.': 'You are free of: {0}.',
         'otro jugador': 'another player',
 
         // Ghost

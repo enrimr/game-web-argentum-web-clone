@@ -282,6 +282,8 @@ function setupLoginEvents() {
                 const syncedNPC = {
                     instanceId: npcData.instanceId,
                     npcTypeId: npcData.npcTypeId,
+                    npcKind: npcData.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
+                    description: npcData.description || '',
                     look: npcData.look,
                     name: npcData.name,
                     x: npcData.position.x,
@@ -409,6 +411,8 @@ async function processMultiplayerInitData(data) {
             const syncedNPC = {
                 instanceId: npcData.instanceId,
                 npcTypeId: npcData.npcTypeId,
+                npcKind: npcData.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
+                description: npcData.description || '',
                 look: npcData.look,
                 name: npcData.name,
                 x: npcData.position.x,
@@ -621,6 +625,8 @@ function setupMultiplayerListeners() {
                 const syncedNPC = {
                     instanceId: npcData.instanceId,
                     npcTypeId: npcData.npcTypeId,
+                    npcKind: npcData.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
+                    description: npcData.description || '',
                     look: npcData.look,
                     name: npcData.name,
                     x: npcData.position.x,
@@ -768,8 +774,7 @@ function setupMultiplayerListeners() {
         
         console.log('  ✅ level_up procesado completamente\n');
         
-        // TODO: Reproducir sonido de level up cuando esté disponible
-        // audioManager.playSound('levelup');
+        audioManager.playLevelUp();
     });
 
     // Cuando el servidor actualiza stats (exp, oro, nivel) - se emite tras matar un NPC
@@ -888,6 +893,8 @@ function setupMultiplayerListeners() {
         const syncedNPC = {
             instanceId: data.instanceId,
             npcTypeId: data.npcTypeId,
+            npcKind: data.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
+            description: data.description || '',
             look: data.look,
             name: data.name,
             x: data.position.x,
@@ -958,6 +965,8 @@ function setupMultiplayerListeners() {
         const syncedNPC = {
             instanceId: data.instanceId,
             npcTypeId: data.npcTypeId,
+            npcKind: data.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
+            description: data.description || '',
             look: data.look,
             name: data.name,
             x: data.position.x,
