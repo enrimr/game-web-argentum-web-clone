@@ -4,6 +4,8 @@
 
 Bienvenido a **Calima Online**, un MMORPG 2D. Este manual te guiará a través de todas las funcionalidades del juego.
 
+> **Versión 1.** Este manual describe la versión 1 de Calima Online. Todo lo que aparece aquí forma parte de ella.
+
 ---
 
 ## 🕹️ Controles Básicos
@@ -719,8 +721,8 @@ El tiempo entre golpes mejora con el skill:
 - Recupera objetos caídos al resucitar
 
 ### **Banquero Martín**
-- Depósito de oro (próximamente)
-- Retiro de oro (próximamente)
+- Depósito de oro
+- Retiro de oro
 - Consulta de balance
 
 ### **Maestro Karim** (Trainer)
@@ -846,7 +848,7 @@ El tiempo entre golpes mejora con el skill:
 ### **Canales**
 - **Global**: Visible para todos
 - **Cercanos**: Solo jugadores cerca
-- **Grupo**: Tu party (próximamente)
+- **Grupo**: Tu party
 - **Jugador**: Mensaje privado
 
 ### **Usar el Chat**
@@ -960,7 +962,7 @@ El tiempo entre golpes mejora con el skill:
 - Bots simulan otros jugadores
 - Progreso no se guarda entre sesiones
 
-### **Modo Online** (Próximamente)
+### **Modo Online**
 - Multijugador real
 - Progreso guardado en servidor
 - Interacción con jugadores reales
@@ -1169,13 +1171,11 @@ No, los NPCs permanecen en posiciones fijas. Solo los bots y enemigos se mueven.
 
 Para reportar bugs o sugerir mejoras, contacta a través de:
 - GitHub Issues
-- Discord (próximamente)
-- Email (próximamente)
 
 ---
 
 ## 🎉 ¡Disfruta del Juego!
 
-Este es un proyecto en constante evolución. Nuevas características y mejoras se añaden regularmente. ¡Explora, lucha y conquista el mundo de Calima!
+Esta es la versión 1 de Calima Online. ¡Explora, lucha y conquista el mundo de Calima!
 
 **¡Buena suerte, aventurero!** ⚔️🛡️✨
