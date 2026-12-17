@@ -3,7 +3,7 @@
 import assert from 'assert';
 import {
     normalizeServerUrl, getOfficialServers, listServers, getSelectedServer, selectServer,
-    addCustomServer, removeCustomServer, resolveServerConfig, STORAGE_SELECTED,
+    addCustomServer, removeCustomServer, resolveServerConfig, STORAGE_SELECTED, sessionKeys,
 } from '../js/core/ServerList.js';
 
 const mem = (init = {}) => {
@@ -34,12 +34,19 @@ const env = { SERVERS: [
 assert.deepStrictEqual(getOfficialServers(env).map(s => s.id), ['eu', 'us']);
 let st = mem({ authToken: 'jwt', user_data: '{}' });
 assert.strictEqual(getSelectedServer(env, st).id, 'eu', 'por defecto el primero');
-assert.strictEqual(selectServer('eu', env, st), false, 'mismo servidor: no cambia');
-assert.strictEqual(st.getItem('authToken'), 'jwt');
-assert.strictEqual(selectServer('us', env, st), true);
-assert.strictEqual(st.getItem('authToken'), null, 'cambiar de servidor cierra sesión');
-assert.strictEqual(st.getItem('user_data'), null);
+// La sesión antigua (una sola para todos) se migra al servidor seleccionado
 cfg = resolveServerConfig(env, st);
+assert.strictEqual(cfg.AUTH_TOKEN_KEY, sessionKeys(cfg.SERVER).token);
+assert.strictEqual(st.getItem('authToken'), null, 'la clave global desaparece');
+assert.strictEqual(st.getItem(cfg.AUTH_TOKEN_KEY), 'jwt');
+assert.strictEqual(st.getItem(cfg.USER_DATA_KEY), '{}');
+const euKey = cfg.AUTH_TOKEN_KEY;
+assert.strictEqual(selectServer('eu', env, st), false, 'mismo servidor: no cambia');
+assert.strictEqual(selectServer('us', env, st), true);
+cfg = resolveServerConfig(env, st);
+assert.notStrictEqual(cfg.AUTH_TOKEN_KEY, euKey, 'cada servidor tiene su propia sesión');
+assert.strictEqual(st.getItem(cfg.AUTH_TOKEN_KEY), null, 'el token de eu no se usa en us');
+assert.strictEqual(st.getItem(euKey), 'jwt', 'la sesión de eu se conserva');
 assert.strictEqual(cfg.API_URL, 'https://us.calima.example/api');
 assert.strictEqual(cfg.WS_URL, 'https://us.calima.example');
 assert.strictEqual(selectServer('nope', env, st), false);
@@ -54,18 +61,38 @@ assert.strictEqual(listServers(env, st).filter(s => !s.official).length, 1, 'sin
 assert.strictEqual(addCustomServer('nota url ::', '', env, st), null);
 selectServer(custom.id, env, st);
 assert.strictEqual(resolveServerConfig(env, st).API_URL, 'https://mi-server.net/api');
-st.setItem('authToken', 'jwt2');
+st.setItem(sessionKeys(custom).token, 'jwt2');
 assert.strictEqual(removeCustomServer(custom.id, env, st), true);
 assert.strictEqual(st.getItem(STORAGE_SELECTED), null);
-assert.strictEqual(st.getItem('authToken'), null);
+assert.strictEqual(st.getItem(sessionKeys(custom).token), null, 'quitar un servidor borra su sesión');
+assert.strictEqual(st.getItem(euKey), 'jwt');
 assert.strictEqual(getSelectedServer(env, st).id, 'eu');
 
-// Enlace compartible ?server=
+// Enlace compartible ?server=: nunca cambia sin confirmación
+const link = '?server=https%3A%2F%2Fotro.example%2Fapi';
 st = mem();
-cfg = resolveServerConfig(env, st, '?server=https%3A%2F%2Fotro.example%2Fapi');
+cfg = resolveServerConfig(env, st, link);
+assert.strictEqual(cfg.SERVER.id, 'eu', 'sin confirm no cambia de servidor');
+assert.strictEqual(listServers(env, st).length, 2, 'ni lo añade');
+let asked = null;
+cfg = resolveServerConfig(env, st, link, (s) => { asked = s; return false; });
+assert.strictEqual(asked.url, 'https://otro.example');
+assert.strictEqual(asked.official, false);
+assert.strictEqual(cfg.SERVER.id, 'eu', 'rechazado: no cambia');
+assert.strictEqual(listServers(env, st).length, 2);
+cfg = resolveServerConfig(env, st, link, () => { throw new Error('x'); });
+assert.strictEqual(cfg.SERVER.id, 'eu');
+st.setItem(sessionKeys(getSelectedServer(env, st)).token, 'jwt-eu');
+cfg = resolveServerConfig(env, st, link, () => true);
 assert.strictEqual(cfg.API_URL, 'https://otro.example/api');
 assert.strictEqual(cfg.SERVER.official, false);
-cfg = resolveServerConfig(env, st, '?server=us');
+assert.strictEqual(st.getItem(cfg.AUTH_TOKEN_KEY), null, 'el servidor del enlace no recibe el token oficial');
+asked = null;
+cfg = resolveServerConfig(env, st, link, (s) => { asked = s; return true; });
+assert.strictEqual(asked, null, 'ya seleccionado: no vuelve a preguntar');
+cfg = resolveServerConfig(env, st, '?server=us', () => false);
+assert.strictEqual(cfg.SERVER.id, 'custom:https://otro.example', 'también los oficiales piden confirmación');
+cfg = resolveServerConfig(env, st, '?server=us', () => true);
 assert.strictEqual(cfg.SERVER.id, 'us');
 
 // SERVERS como cadena JSON (generado por docker-entrypoint.sh)

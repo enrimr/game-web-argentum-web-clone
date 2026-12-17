@@ -3,6 +3,7 @@
  * Panel de administración completo
  */
 
+import { sessionKeys } from '../../js/core/ServerList.js';
 import { ITEM_TYPES } from '../../js/systems/ItemTypes.js';
 import { SPELLS } from '../../js/systems/SpellTypes.js';
 import { initBotsAdmin, loadBots } from './adminBots.js';
@@ -17,6 +18,8 @@ import { itemIcon, spellIcon, uiIcon, characterIcon, npcInstanceIcon, hydrateIco
 // Configuración
 // Usar la URL de la API desde las variables de entorno
 const API_URL = window.ENV?.API_URL || 'http://localhost:3000/api';
+// Sesión guardada por servidor (misma clave que el juego para este servidor)
+const AUTH_TOKEN_KEY = sessionKeys(API_URL).token;
 let currentUser = null;
 
 // Log para debugging
@@ -47,7 +50,7 @@ function initAdminDashboard() {
     initWorldAdmin({ apiUrl: () => API_URL, token: () => currentToken });
     initWatchAdmin({ apiUrl: () => API_URL, token: () => currentToken });
     // Verificar si ya hay sesión activa
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
     if (token) {
         verifyTokenAndLoadDashboard(token);
     }
@@ -111,7 +114,7 @@ async function handleLogin(e) {
                 userId: data.data.userId
             };
 
-            localStorage.setItem('authToken', currentToken);
+            localStorage.setItem(AUTH_TOKEN_KEY, currentToken);
             localStorage.setItem('adminUser', JSON.stringify(currentUser));
 
             showDashboard();
@@ -147,12 +150,12 @@ async function verifyTokenAndLoadDashboard(token) {
             currentUser = data.data;
             showDashboard();
         } else {
-            localStorage.removeItem('authToken');
+            localStorage.removeItem(AUTH_TOKEN_KEY);
             localStorage.removeItem('adminUser');
         }
     } catch (error) {
         console.error('Error verificando token:', error);
-        localStorage.removeItem('authToken');
+        localStorage.removeItem(AUTH_TOKEN_KEY);
         localStorage.removeItem('adminUser');
     }
 }
@@ -175,7 +178,7 @@ function showDashboard() {
 function handleLogout() {
     currentToken = null;
     currentUser = null;
-    localStorage.removeItem('authToken');
+    localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem('adminUser');
 
     document.getElementById('dashboard').style.display = 'none';

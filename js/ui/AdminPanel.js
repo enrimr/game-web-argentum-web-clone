@@ -203,7 +203,7 @@ async function loadAdminStats() {
     try {
         console.log('📊 Cargando estadísticas del servidor...');
         
-        const token = localStorage.getItem('authToken'); // Usar la misma clave que ApiClient
+        const token = apiClient.getToken(); // Sesión del servidor seleccionado
         if (!token) {
             console.error('❌ No hay token de autenticación');
             console.error('❌ gameState.onlineUser:', gameState.onlineUser);

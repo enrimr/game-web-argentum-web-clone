@@ -5,14 +5,16 @@
  *   (url = server base, e.g. https://eu.calima.example; API = url + '/api', WS = url).
  *   Without SERVERS, a single "Oficial" server is built from API_URL / WS_URL (old behaviour).
  * - Players can add their own (unofficial) servers; they are stored in localStorage.
- * - A link like https://client/?server=https://my-server.example adds and selects that server.
- * - Changing server logs out (the JWT belongs to the previous server) and reloads the page,
- *   so API client, socket, branding and content are rebuilt against the new server.
+ * - A link like https://client/?server=https://my-server.example offers that server; it is only
+ *   added/selected after the player confirms (a link must never switch servers silently).
+ * - The session (JWT + user data) is stored per server (sessionKeys), so a token issued by one
+ *   server is never sent to another one. Changing server reloads the page, so API client,
+ *   socket, branding and content are rebuilt against the new server.
  */
 
 export const STORAGE_SELECTED = 'calima_server';
 export const STORAGE_CUSTOM = 'calima_custom_servers';
-const AUTH_KEYS = ['authToken', 'user_data'];
+export const LEGACY_AUTH_KEYS = ['authToken', 'user_data'];
 const FALLBACK = { API_URL: 'http://localhost:3000/api', WS_URL: 'http://localhost:3000' };
 
 /** "my-server.com/" → "https://my-server.com"; strips a trailing /api. null if invalid. */
@@ -104,19 +106,44 @@ export function serverUrls(server) {
     };
 }
 
-function clearAuth(storage) {
-    AUTH_KEYS.forEach(k => { try { storage?.removeItem(k); } catch { /* ignore */ } });
+/** localStorage keys holding the session of a given server (one session per server). */
+export function sessionKeys(serverOrUrl) {
+    const url = typeof serverOrUrl === 'string'
+        ? (normalizeServerUrl(serverOrUrl) || serverOrUrl)
+        : (serverOrUrl?.url || '');
+    return { token: `authToken@${url}`, user: `user_data@${url}` };
 }
 
-/** Selects a server. Returns true if it changed (session cleared → caller should reload). */
+function clearAuth(storage, server) {
+    const keys = server ? Object.values(sessionKeys(server)) : [];
+    [...keys, ...LEGACY_AUTH_KEYS].forEach(k => { try { storage?.removeItem(k); } catch { /* ignore */ } });
+}
+
+/**
+ * Old clients stored a single session (authToken/user_data) for whatever server was selected.
+ * Move it to that server's keys once, so it can never be sent to a different server.
+ */
+export function migrateLegacySession(server, storage) {
+    if (!storage) return;
+    const token = storage.getItem('authToken');
+    const user = storage.getItem('user_data');
+    if (server && token) {
+        const keys = sessionKeys(server);
+        if (!storage.getItem(keys.token)) {
+            storage.setItem(keys.token, token);
+            if (user) storage.setItem(keys.user, user);
+        }
+    }
+    LEGACY_AUTH_KEYS.forEach(k => storage.removeItem(k));
+}
+
+/** Selects a server. Returns true if it changed (caller should reload). */
 export function selectServer(id, env, storage) {
     const prev = getSelectedServer(env, storage);
     const next = listServers(env, storage).find(s => s.id === id);
     if (!next) return false;
     storage.setItem(STORAGE_SELECTED, next.id);
-    if (prev && prev.id === next.id) return false;
-    clearAuth(storage);
-    return true;
+    return !(prev && prev.id === next.id);
 }
 
 /** Adds (or updates the name of) an unofficial server. Returns the server or null if invalid. */
@@ -134,32 +161,53 @@ export function addCustomServer(url, name, env, storage) {
 
 export function removeCustomServer(id, env, storage) {
     const wasSelected = getSelectedServer(env, storage)?.id === id;
+    const removed = getCustomServers(storage).find(s => s.id === id);
+    if (removed) clearAuth(storage, removed);
     const list = getCustomServers(storage).filter(s => s.id !== id).map(s => ({ url: s.url, name: s.name }));
     storage.setItem(STORAGE_CUSTOM, JSON.stringify(list));
     if (wasSelected) {
         storage.removeItem(STORAGE_SELECTED);
-        clearAuth(storage);
     }
     return wasSelected;
 }
 
-/** Applies ?server=<url> (shareable link to an unofficial server). Returns true if it changed. */
-export function applyServerFromQuery(search, env, storage) {
+/**
+ * Applies ?server=<url|officialId> (shareable link). Returns true if the selection changed.
+ * Switching to a different server ALWAYS requires confirm(server) to return true; without a
+ * confirm callback (or if the player declines) nothing is added or selected.
+ */
+export function applyServerFromQuery(search, env, storage, confirm = null) {
     let param;
     try { param = new URLSearchParams(search || '').get('server'); } catch { return false; }
     if (!param) return false;
+    const current = getSelectedServer(env, storage);
     const official = getOfficialServers(env).find(s => s.id === param);
-    const server = official || addCustomServer(param, '', env, storage);
+    const url = official ? official.url : normalizeServerUrl(param);
+    if (!url || current?.url === url) return false;
+    const known = official || listServers(env, storage).find(s => s.url === url);
+    const candidate = known || { id: serverId(url), name: url, region: '', url, official: false };
+    if (typeof confirm !== 'function') return false;
+    let ok = false;
+    try { ok = confirm(candidate) === true; } catch { ok = false; }
+    if (!ok) return false;
+    const server = known || addCustomServer(url, '', env, storage);
     return server ? selectServer(server.id, env, storage) : false;
 }
 
 /** SERVER_CONFIG for the current page load. Never throws (falls back to env / localhost). */
-export function resolveServerConfig(env = {}, storage = null, search = '') {
+export function resolveServerConfig(env = {}, storage = null, search = '', confirm = null) {
     try {
-        if (storage) applyServerFromQuery(search, env, storage);
+        if (storage) applyServerFromQuery(search, env, storage, confirm);
         const server = getSelectedServer(env, storage);
-        return { ...serverUrls(server), SERVER: server };
+        if (storage) migrateLegacySession(server, storage);
+        const keys = sessionKeys(server);
+        return { ...serverUrls(server), SERVER: server, AUTH_TOKEN_KEY: keys.token, USER_DATA_KEY: keys.user };
     } catch {
-        return { API_URL: env.API_URL || FALLBACK.API_URL, WS_URL: env.WS_URL || FALLBACK.WS_URL, SERVER: null };
+        const url = normalizeServerUrl(env.WS_URL || env.API_URL || FALLBACK.WS_URL) || FALLBACK.WS_URL;
+        const keys = sessionKeys(url);
+        return {
+            API_URL: env.API_URL || FALLBACK.API_URL, WS_URL: env.WS_URL || FALLBACK.WS_URL, SERVER: null,
+            AUTH_TOKEN_KEY: keys.token, USER_DATA_KEY: keys.user,
+        };
     }
 }
