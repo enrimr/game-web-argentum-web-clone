@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calima · Propuesta 2: personajes con proporciones realistas</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #14161f; color: #e5e7eb;
+         padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 0 48px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fbbf24; }
+  p, li { color: #cbd5e1; }
+  a { color: #93c5fd; }
+  .card { background: #1d2030; border: 1px solid #2c3148; border-radius: 12px; padding: 14px; }
+  canvas { display: block; }
+  canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .cmp { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center; }
+  .cmp canvas { max-width: 100%; height: auto; }
+  .cmp b { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  button { background: #2c3148; color: #e5e7eb; border: 1px solid #3b4262; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.on { background: #fbbf24; color: #1b1b2a; border-color: #fbbf24; font-weight: 600; }
+  .mode { position: sticky; top: 0; z-index: 2; background: #14161fee; padding: 8px 0; margin: 8px 0 0; backdrop-filter: blur(4px); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .gallery figure { margin: 0; text-align: center; background: #262a3d; border-radius: 10px; padding: 8px 4px; overflow: hidden; }
+  .gallery canvas { margin: 0 auto; max-width: 100%; height: auto; }
+  figcaption { font-size: 13px; color: #cbd5e1; }
+  #scene { width: 100%; height: auto; border-radius: 10px; touch-action: manipulation; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; justify-content: center; margin-top: 10px; }
+  .dpad button { height: 44px; padding: 0; font-size: 18px; }
+  .sheet { overflow-x: auto; }
+  small { color: #94a3b8; }
+  #p1frame { position: absolute; width: 10px; height: 10px; left: -9999px; top: 0; border: 0; visibility: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Propuesta 2: personajes con proporciones más realistas</h1>
+  <p>Vista previa, el juego no ha cambiado. Aquí los cuerpos no están hechos con cajas: tienen cabeza ovalada, hombros, cintura, brazos con codo y piernas con rodilla. La cabeza mide 1/5 de la altura (en la <a href="propuesta-sprites.html">propuesta 1</a> medía casi la mitad). El personaje ocupa su casilla de 32 px y sobresale por arriba unos 12 px, como en la mayoría de los RPG.</p>
+
+  <div class="controls mode" id="modeBtns"></div>
+  <small><b>Píxel</b>: dibujado a 32 px por casilla con bordes nítidos, el mismo estilo que el juego ahora. <b>HD</b>: es el mismo personaje dibujado a más resolución, con bordes suaves.</small>
+
+  <h2>1. Ahora · Propuesta 1 · Propuesta 2</h2>
+  <div class="card cmp">
+    <b>Ahora</b><canvas id="before"></canvas>
+    <b>Propuesta 1</b><canvas id="p1"></canvas>
+    <b>Propuesta 2</b><canvas id="after"></canvas>
+  </div>
+  <small>El guerrero caminando en las cuatro direcciones, aumentado ×3. Los pies de los tres están a la misma altura.</small>
+  <iframe id="p1frame" src="propuesta-sprites.html" tabindex="-1" aria-hidden="true"></iframe>
+
+  <h2>2. Clases y animaciones</h2>
+  <div class="card">
+    <div class="controls" id="animBtns"></div>
+    <div class="controls" id="dirBtns"></div>
+    <div class="controls" id="zoomBtns"></div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+  <small>Cada clase tiene su ropa: el guerrero lleva túnica y hombreras, el mago y el clérigo túnica larga, el arquero capucha y carcaj, el asesino máscara y bufanda, y el paladín armadura con capa. Las piernas doblan la rodilla al andar y los brazos se balancean doblando el codo.</small>
+
+  <h2>3. Así se vería en el juego (tamaño real ×2)</h2>
+  <div class="card">
+    <canvas id="scene"></canvas>
+    <div class="dpad">
+      <span></span><button data-d="up">▲</button><span></span>
+      <button data-d="left">◀</button><button data-d="act">⚔</button><button data-d="right">▶</button>
+      <span></span><button data-d="down">▼</button><span></span>
+    </div>
+    <small>Mueve al guerrero con las flechas del teclado o los botones (⚔ = atacar). Los demás pasean solos, a la velocidad real del juego (150 ms por casilla).</small>
+  </div>
+
+  <h2>4. Todos los fotogramas</h2>
+  <div class="card sheet"><canvas id="sheet"></canvas></div>
+  <small>Hoja de sprites del guerrero: 4 direcciones × (6 en reposo + 6 caminando + 4 atacando + 2 lanzando hechizo).</small>
+
+  <h2>5. Diferencias con la propuesta 1</h2>
+  <div class="card">
+    <ul>
+      <li><b>Proporciones:</b> la cabeza mide 1/5 de la altura (antes casi 1/2). Hay hombros más anchos que la cintura, cuello, y brazos y piernas más largos.</li>
+      <li><b>Formas redondeadas:</b> la cabeza es ovalada y el torso es curvo. Brazos y piernas se estrechan hacia la mano y el pie, y cada uno tiene su codo o su rodilla.</li>
+      <li><b>Animación más natural:</b> el ciclo de caminar pasa de 4 a 6 fotogramas, con rodillas que se doblan y pies que apoyan en el suelo. El ataque tiene 4 fases (preparar, golpear, terminar el golpe y recuperarse).</li>
+      <li><b>Sigue siendo ligero:</b> igual que en la propuesta 1, los fotogramas se dibujan una vez al cargar y luego solo se copian, así que no cuesta más por fotograma. El sprite mide 56×64 en lugar de 48×48.</li>
+      <li><b>Píxel o HD:</b> en el juego se podría usar cualquiera de los dos. Para HD habría que dibujar los personajes según la densidad de pantalla del móvil; no cambia nada más.</li>
+      <li>Como en la propuesta 1, el servidor y Godot no se tocan.</li>
+    </ul>
+    <p>Dime qué prefieres (propuesta 1, propuesta 2, o algo entre medias; píxel o HD) y qué cambiarías, y lo integro en el juego.</p>
+  </div>
+</main>
+
+<script>
+'use strict';
+const T = 32, W = 56, H = 64, OX = 12, OY = 32;    // casilla 32px dentro de un lienzo 56×64 (sobresale por arriba y por los lados)
+const CX = OX + 16, FOOT = OY + 27.6, HY = 40.6;    // centro, altura de los tobillos y de la cadera
+const SH = 29, HEADY = 23;                          // hombros y centro de la cabeza
+const THIGH = 9.5, SHIN = 9.5, UA = 6.3, FA = 6.0;  // longitudes de muslo, espinilla, brazo y antebrazo
+const OL = '#1b1b2a';
+const DIRS = ['down', 'left', 'right', 'up'];
+const ANIMS = { idle: { n: 6, ms: 260 }, walk: { n: 6, ms: 55 }, attack: { n: 4, ms: 90 }, cast: { n: 2, ms: 220 } };
+const ANIM_LABEL = { idle: 'Reposo', walk: 'Caminar', attack: 'Atacar', cast: 'Hechizo' };
+const DIR_LABEL = { down: 'Abajo', left: 'Izquierda', right: 'Derecha', up: 'Arriba' };
+const HD_R = 3;
+
+const CLASSES = {
+  Guerrero: { skin: '#f1c27d', hair: '#6b3e1f', body: '#b91c1c', sleeve: '#991b1b', forearm: '#7c4a24', pants: '#4b3621', boots: '#2d1f14', belt: '#a16207',
+              head: 'helmet', pauldron: '#9ca3af', weapon: 'sword', shield: 'round', magic: '#fde68a' },
+  Mago:     { skin: '#f5d0b0', hair: '#e5e7eb', body: '#6d28d9', sleeve: '#5b21b6', pants: '#3b0764', boots: '#1e1b4b', trim: '#fbbf24',
+              robe: true, wide: true, head: 'wizard', hat: '#4c1d95', weapon: 'staff', orb: '#38bdf8', magic: '#7dd3fc', beard: '#e5e7eb' },
+  Arquero:  { skin: '#c68642', hair: '#2b1b10', body: '#15803d', sleeve: '#166534', forearm: '#78350f', pants: '#5b4636', boots: '#3a2a1c', belt: '#78350f',
+              head: 'hood', hood: '#14532d', weapon: 'bow', quiver: true, magic: '#bbf7d0' },
+  'Clérigo':{ skin: '#ffe0bd', hair: '#f59e0b', body: '#f3f4f6', sleeve: '#e5e7eb', pants: '#9ca3af', boots: '#6b4f2a', trim: '#eab308',
+              robe: true, wide: true, tabard: '#eab308', head: 'circlet', weapon: 'mace', magic: '#fef08a' },
+  Asesino:  { skin: '#e0ac69', hair: '#111827', body: '#1f2937', sleeve: '#111827', pants: '#1f2937', boots: '#0b0f17', belt: '#991b1b',
+              head: 'hood', hood: '#111827', mask: '#0f172a', scarf: '#991b1b', weapon: 'dagger', magic: '#fca5a5' },
+  'Paladín':{ skin: '#8d5524', hair: '#1c1917', body: '#cbd5e1', sleeve: '#94a3b8', pants: '#64748b', boots: '#334155', belt: '#eab308',
+              head: 'fullhelm', tabard: '#1d4ed8', pauldron: '#e2e8f0', cape: '#1d4ed8', weapon: 'sword', shield: 'kite', magic: '#bfdbfe' },
+};
+
+/* ---------- utilidades de dibujo ---------- */
+function shadeHex(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = c => Math.max(0, Math.min(255, Math.round(c + amt * 255)));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('');
+}
+const P = (x, y) => ({ x, y });
+const add = (a, b) => P(a.x + b.x, a.y + b.y);
+const fk = (o, len, ang) => P(o.x + len * Math.sin(ang), o.y + len * Math.cos(ang));   // ángulo desde la vertical hacia abajo
+const el = (c, x, y, rx, ry) => c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+let LW = 1;
+function grad(c, col, x0, x1) {
+  const g = c.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, shadeHex(col, 0.10)); g.addColorStop(0.5, col); g.addColorStop(1, shadeHex(col, -0.2)); return g;
+}
+// Rellena una forma con degradado (luz desde la izquierda), pinta detalles recortados dentro y la contornea
+function shape(c, build, col, x0, x1, inside, outline = true) {
+  c.beginPath(); build(); c.closePath();
+  c.fillStyle = x0 === undefined || x0 === null ? col : grad(c, col, x0, x1); c.fill();
+  if (inside) { c.save(); c.clip(); inside(); c.restore(); }
+  if (outline) { c.beginPath(); build(); c.closePath(); c.strokeStyle = OL; c.lineWidth = LW; c.stroke(); }
+}
+// Extremidad de varios segmentos que se estrechan, con un único contorno
+function limb(c, pts, widths, cols) {
+  c.lineCap = c.lineJoin = 'round';
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < pts.length - 1; i++) {
+    c.strokeStyle = pass ? cols[i] : OL; c.lineWidth = widths[i] + (pass ? 0 : LW * 2);
+    c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[i + 1].x, pts[i + 1].y); c.stroke();
+  }
+}
+// Cinemática inversa de dos huesos: devuelve codo y mano
+function ik(s, h, l1, l2, bend) {
+  let dx = h.x - s.x, dy = h.y - s.y, d = Math.hypot(dx, dy);
+  const max = l1 + l2 - 0.05;
+  if (d > max) { h = P(s.x + dx / d * max, s.y + dy / d * max); d = max; }
+  d = Math.max(d, 0.5);
+  const a = Math.atan2(dy, dx), A = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const ang = a + bend * A;
+  return { el: P(s.x + l1 * Math.cos(ang), s.y + l1 * Math.sin(ang)), hand: h };
+}
+function at(c, p, rot, sy, fn) { c.save(); c.translate(p.x, p.y); c.rotate(rot); c.scale(1, sy); fn(); c.restore(); }
+
+/* ---------- armas (empuñadura en 0,0; apuntando hacia arriba) ---------- */
+function weapon(c, kind, L, f, pull) {
+  switch (kind) {
+    case 'sword':
+      shape(c, () => { c.moveTo(-0.9, -1); c.lineTo(-0.9, -12.5); c.lineTo(0, -14.5); c.lineTo(0.9, -12.5); c.lineTo(0.9, -1); }, '#e5e7eb', -1, 1,
+            () => { c.fillStyle = '#ffffff'; c.fillRect(-0.9, -13, 0.7, 12); });
+      shape(c, () => c.rect(-2.9, -1.5, 5.8, 1.3), '#a16207', -3, 3);
+      shape(c, () => c.rect(-0.6, -0.2, 1.2, 2.6), '#5b3a1a');
+      shape(c, () => el(c, 0, 3, 0.9, 0.9), '#a16207'); break;
+    case 'staff':
+      shape(c, () => c.rect(-0.65, -15, 1.3, 24), '#92400e', -0.7, 0.7);
+      shape(c, () => { c.moveTo(-0.6, -15); c.quadraticCurveTo(-2.6, -17, -1.2, -20); c.lineTo(-0.4, -16.5); c.lineTo(0.4, -16.5); c.lineTo(1.2, -20); c.quadraticCurveTo(2.6, -17, 0.6, -15); }, '#78350f');
+      c.globalAlpha = 0.25 + 0.15 * (f % 2); c.fillStyle = L.orb; c.beginPath(); el(c, 0, -17.6, 4.5, 4.5); c.fill(); c.globalAlpha = 1;
+      shape(c, () => el(c, 0, -17.6, 1.9, 1.9), L.orb); c.fillStyle = '#ffffff'; c.fillRect(-0.9, -18.6, 0.9, 0.9); break;
+    case 'mace':
+      shape(c, () => c.rect(-0.55, -8, 1.1, 10.5), '#78350f');
+      for (const [sx, sy] of [[-3.2, -9.5], [3.2, -9.5], [0, -12.7]]) shape(c, () => { c.moveTo(sx * 0.6, sy + (sy < -10 ? 1.6 : -1)); c.lineTo(sx, sy); c.lineTo(sx * 0.6 + (sx ? 0 : 1), sy + (sy < -10 ? 1.6 : 1)); }, '#6b7280');
+      shape(c, () => el(c, 0, -9.6, 2.3, 2.6), '#9ca3af', -2.3, 2.3); break;
+    case 'dagger':
+      shape(c, () => { c.moveTo(-0.7, -1); c.lineTo(-0.7, -5.5); c.lineTo(0, -7.2); c.lineTo(0.7, -5.5); c.lineTo(0.7, -1); }, '#e5e7eb', -0.7, 0.7);
+      shape(c, () => c.rect(-1.9, -1.4, 3.8, 0.9), '#991b1b');
+      shape(c, () => c.rect(-0.5, -0.5, 1, 2.4), '#1f2937'); break;
+    case 'bow':
+      c.strokeStyle = '#e5e7eb'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(0.6, -9.2); c.lineTo(-pull, 0); c.lineTo(0.6, 9.2); c.stroke();
+      c.lineCap = 'round';
+      for (const [w, col] of [[1.6 + LW * 2, OL], [1.6, '#a16207']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0.6, -9.2); c.quadraticCurveTo(5, 0, 0.6, 9.2); c.stroke(); }
+      if (pull > 0) { c.fillStyle = '#d6d3d1'; c.fillRect(-pull, -0.35, pull + 5, 0.7); shape(c, () => { c.moveTo(5, -1); c.lineTo(7, 0); c.lineTo(5, 1); }, '#9ca3af'); }
+      break;
+  }
+}
+function shield(c, kind, view) {
+  const back = view === 'back';
+  if (view === 'side') c.scale(0.55, 1);
+  if (kind === 'round') {
+    shape(c, () => el(c, 0, 0, 4, 4.3), back ? '#6b3410' : '#92400e', -4, 4, () => {
+      c.strokeStyle = '#9ca3af'; c.lineWidth = 0.9; c.beginPath(); el(c, 0, 0, 3.5, 3.8); c.stroke();
+      if (!back) { c.fillStyle = shadeHex('#92400e', -0.1); c.fillRect(-4, -0.4, 8, 0.8); }
+    });
+    if (!back) shape(c, () => el(c, 0, 0, 1.2, 1.2), '#d1d5db');
+  } else {
+    const kite = () => { c.moveTo(-3.8, -4.4); c.quadraticCurveTo(0, -5.4, 3.8, -4.4); c.quadraticCurveTo(4, 1, 0, 6.2); c.quadraticCurveTo(-4, 1, -3.8, -4.4); };
+    shape(c, kite, back ? '#94a3b8' : '#e5e7eb', -4, 4, back ? null : () => { c.fillStyle = '#1d4ed8'; c.fillRect(-0.8, -5, 1.6, 12); c.fillRect(-4, -2.4, 8, 1.6); });
+  }
+}
+
+/* ---------- personaje ---------- */
+function drawChar(c, L, dir, anim, f, px) {
+  LW = px ? 0.6 : 0.7;
+  const side = dir === 'left' || dir === 'right', up = dir === 'up';
+  c.save();
+  if (dir === 'left') { c.translate(W, 0); c.scale(-1, 1); }
+  const walking = anim === 'walk', atk = anim === 'attack', cast = anim === 'cast';
+  const ph = walking ? f / ANIMS.walk.n * Math.PI * 2 : 0;
+  const s = walking ? Math.sin(ph) : 0, co = walking ? Math.cos(ph) : 0;
+  const breath = anim === 'idle' && f >= 2 && f <= 4 ? (px ? 1 : 0.5) : 0;
+  const blink = anim === 'idle' && f === 5;
+  const sleeve = L.sleeve || L.body, fore = L.forearm || sleeve;
+
+  // --- piernas (con los pies apoyados en el suelo)
+  let legs, by;
+  if (side) {
+    const st = walking ? [[0.42 * s, 0.12 + 0.8 * Math.max(0, co)], [-0.42 * s, 0.12 + 0.8 * Math.max(0, -co)]]
+             : atk ? [[0.3, 0.12], [-0.24, 0.05]] : [[0.05, 0.05], [-0.05, 0.05]];
+    legs = st.map(([a, k], i) => { const hip = P(CX + (i ? -0.6 : 0.6), HY), knee = fk(hip, THIGH, a); return { hip, knee, ankle: fk(knee, SHIN, a - k) }; });
+    by = FOOT - Math.max(...legs.map(l => l.ankle.y));
+    for (const l of legs) for (const k of ['hip', 'knee', 'ankle']) l[k].y += by;
+  } else {
+    by = walking ? -0.7 * Math.abs(s) : 0;
+    legs = [-1, 1].map(sg => {
+      const lift = walking ? 1.9 * Math.max(0, sg * s) : 0;
+      const hip = P(CX + sg * 2.1, HY + by), ankle = P(CX + sg * (2.3 + (atk ? 0.8 : 0)), FOOT - lift * 1.6);
+      return { hip, ankle, knee: P((hip.x + ankle.x) / 2 + sg * 0.25, (hip.y + ankle.y) / 2 - lift * 0.4) };
+    });
+  }
+  const U = by - breath, y0 = SH + U, hy = HEADY + U;
+
+  // --- brazos: hombros y objetivo de cada mano
+  const ws = up ? 1 : -1;                       // lado de la mano del arma en las vistas de frente y espalda
+  const bow = L.weapon === 'bow';
+  let shW, shO, hW, hO, rot = 0, fsy = 1, pull = 0;
+  if (side) {
+    shW = P(CX + 0.6, y0 + 0.7); shO = P(CX - 0.8, y0 + 0.7);
+    if (atk && bow) { hW = P(9.5, -1); hO = [P(3, -1), P(5, -0.5), P(4, 3), P(0, 10)][f]; pull = [6, 0, 0, 0][f]; rot = [0, 0, 0, 0.3][f]; if (f === 3) hW = P(6, 6); }
+    else if (atk) { hW = [P(-3.5, -10.5), P(10.5, -1.5), P(8, 7), P(4, 10)][f]; hO = [P(-2, 9.5), P(3, 9), P(3.5, 9.5), P(1, 11)][f]; rot = [-0.35, 1.5, 2.4, 1.1][f]; }
+    else if (cast) { hW = P(8.5, 1.5 - f); hO = P(8, -0.5 - f); rot = 0.25; }
+    else {
+      const aW = -0.55 * s, aO = 0.55 * s;
+      hW = P(12 * Math.sin(aW) + 1, 11.6 * Math.cos(aW)); hO = P(12 * Math.sin(aO) - 0.5, 11.6 * Math.cos(aO));
+      rot = ({ sword: 0.6, staff: 0.06, mace: 0.7, dagger: 0.8, bow: 0.12 })[L.weapon] + aW * 0.6;
+      if (L.weapon === 'staff') { hW = P(3.5 + aW * 3, 10); rot = 0.06 + aW * 0.3; }
+    }
+  } else {
+    shW = P(CX + ws * 4.9, y0 + 0.8); shO = P(CX - ws * 4.9, y0 + 0.8);
+    const fwd = sg => walking ? 1.8 * Math.max(0, -sg * s) : 0;
+    if (atk && bow) { hW = P(ws * 2, [2, 2, 2.5, 8][f]); hO = P(-ws * 2, [3, 3.5, 5, 10][f]); }
+    else if (atk) { hW = [P(ws * 3.5, -11), P(ws * 1.5, 2.5), P(-ws * 3.5, 8), P(ws * 1.5, 10)][f]; hO = P(-ws * 1.8, 9.5);
+                    rot = [ws * 0.25, Math.PI, Math.PI - ws * 0.75, ws * 0.6][f]; fsy = f === 1 ? 0.45 : 1; }
+    else if (cast) { hW = P(ws * 3.2, 3.5 - f); hO = P(-ws * 3.2, 3.5 - f); }
+    else { hW = P(ws * 1.6, 11.4 - fwd(ws)); hO = P(-ws * 1.6, 11.4 - fwd(-ws)); rot = L.weapon === 'staff' || bow ? 0 : ws * 0.3; }
+  }
+  const armW = ik(shW, add(shW, hW), UA, FA, side ? 1 : -ws), armO = ik(shO, add(shO, hO), UA, FA, side ? 1 : ws);
+  const aw = L.wide ? [3.1, 2.9] : [2.5, 2.1];
+  const drawArm = (a, sh, dark) => limb(c, [sh, a.el, a.hand], aw, dark ? [shadeHex(sleeve, -0.2), shadeHex(fore, -0.2)] : [sleeve, fore]);
+  const hand = (a, dark) => shape(c, () => el(c, a.hand.x, a.hand.y, 1.25, 1.25), dark ? shadeHex(L.skin, -0.15) : L.skin);
+  const drawWeapon = () => at(c, armW.hand, rot, fsy, () => weapon(c, L.weapon, L, f, pull));
+  const drawShield = view => { if (L.shield) at(c, add(armO.hand, P(side ? 1 : 0, -0.5)), 0, 1, () => shield(c, L.shield, view)); };
+  const pauldron = sh => L.pauldron && shape(c, () => el(c, sh.x, sh.y - 0.3, side ? 2.2 : 2.4, 1.9), L.pauldron, sh.x - 2.4, sh.x + 2.4);
+
+  const leg = (l, dark) => {
+    const pc = dark ? shadeHex(L.pants, -0.18) : L.pants, bc = dark ? shadeHex(L.boots, -0.15) : L.boots;
+    const mid = P(l.knee.x + (l.ankle.x - l.knee.x) * 0.4, l.knee.y + (l.ankle.y - l.knee.y) * 0.4);
+    const toe = side ? P(l.ankle.x + 2.3, l.ankle.y + 0.6) : P(l.ankle.x, l.ankle.y + 0.9);
+    limb(c, [l.hip, l.knee, mid, l.ankle, toe], [3.4, 2.8, 2.7, side ? 2.0 : 2.6], [pc, pc, bc, bc]);
+  };
+
+  // --- torso, falda de la túnica, capa y carcaj
+  const torsoPath = side ? () => {
+    c.moveTo(CX - 1.5, y0 - 1.2); c.quadraticCurveTo(CX - 3.4, y0 - 0.5, CX - 3.2, y0 + 3);
+    c.quadraticCurveTo(CX - 2.4, y0 + 7, CX - 3, y0 + 13); c.lineTo(CX + 2.8, y0 + 13);
+    c.quadraticCurveTo(CX + 2.2, y0 + 8, CX + 3.2, y0 + 4); c.quadraticCurveTo(CX + 3.4, y0, CX + 1.5, y0 - 1.2);
+  } : () => {
+    c.moveTo(CX - 2, y0 - 1.2); c.quadraticCurveTo(CX - 5.5, y0 - 0.8, CX - 6, y0 + 1.5);
+    c.quadraticCurveTo(CX - 4.6, y0 + 5, CX - 3.6, y0 + 8); c.lineTo(CX - 4.2, y0 + 13); c.lineTo(CX + 4.2, y0 + 13);
+    c.lineTo(CX + 3.6, y0 + 8); c.quadraticCurveTo(CX + 4.6, y0 + 5, CX + 6, y0 + 1.5); c.quadraticCurveTo(CX + 5.5, y0 - 0.8, CX + 2, y0 - 1.2);
+  };
+  const torso = () => shape(c, torsoPath, L.body, side ? CX - 3.4 : CX - 6, side ? CX + 3.4 : CX + 6, () => {
+    if (L.tabard) { c.fillStyle = L.tabard; side ? c.fillRect(CX + 1.6, y0, 2, 14) : c.fillRect(CX - 1.4, y0 - 1, 2.8, 15); }
+    if (L.robe && L.trim && dir === 'down') { c.fillStyle = L.trim; c.fillRect(CX - 0.5, y0 - 1, 1, 15); }
+    if (L.belt && !L.robe) { c.fillStyle = L.belt; c.fillRect(CX - 7, y0 + 9, 14, 1.5); c.fillStyle = '#fcd34d'; if (!up) c.fillRect(side ? CX + 1.8 : CX - 0.7, y0 + 9, 1.4, 1.5); }
+    if (L.robe) { c.fillStyle = shadeHex(L.body, -0.15); c.fillRect(CX - 7, y0 + 8.6, 14, 0.8); }
+    if (L.quiver && dir === 'down') { c.strokeStyle = '#78350f'; c.lineWidth = 1; c.beginPath(); c.moveTo(CX + 5, y0); c.lineTo(CX - 4, y0 + 9); c.stroke(); }
+    if (L.body === '#cbd5e1') { c.fillStyle = '#f8fafc'; c.fillRect(side ? CX - 2 : CX - 4.5, y0 + 0.5, 1, 6); }   // brillo de la armadura
+  });
+  const skirt = () => {
+    if (!L.robe) return;
+    const hem = FOOT - 1.6;
+    const build = side ? () => { c.moveTo(CX - 3, y0 + 8); c.quadraticCurveTo(CX - 4, y0 + 18, CX - 5 - s * 1.2, hem); c.lineTo(CX + 4.8 + s * 2, hem); c.quadraticCurveTo(CX + 3.5, y0 + 16, CX + 3, y0 + 8); }
+                       : () => { c.moveTo(CX - 3.7, y0 + 8); c.quadraticCurveTo(CX - 5, y0 + 18, CX - 6.2, hem + (s > 0 ? -0.6 : 0)); c.quadraticCurveTo(CX, hem + 1, CX + 6.2, hem + (s < 0 ? -0.6 : 0)); c.quadraticCurveTo(CX + 5, y0 + 18, CX + 3.7, y0 + 8); };
+    shape(c, build, L.body, side ? CX - 5 : CX - 6.5, side ? CX + 5 : CX + 6.5, () => {
+      c.fillStyle = shadeHex(L.body, -0.12); for (const fx of side ? [CX - 1, CX + 2] : [CX - 3, CX + 2.5]) c.fillRect(fx, y0 + 12, 0.7, 18);
+      if (L.tabard) { c.fillStyle = L.tabard; side ? c.fillRect(CX + 2.2, y0, 4, 30) : c.fillRect(CX - 1.4, y0, 2.8, 30); }
+      if (L.trim) { c.fillStyle = L.trim; c.fillRect(CX - 8, hem - 1.6, 16, 1.2); if (dir === 'down') c.fillRect(CX - 0.5, y0 + 8, 1, 30); }
+    });
+  };
+  const cape = () => {
+    if (!L.cape) return;
+    if (side) {
+      const fl = walking ? 1.4 + Math.abs(s) * 1.2 : 0.4;
+      shape(c, () => { c.moveTo(CX - 0.5, y0 - 0.8); c.quadraticCurveTo(CX - 3.6, y0, CX - 4.5 - fl, y0 + 21); c.quadraticCurveTo(CX - 2.5, y0 + 22.5, CX + 0.5, y0 + 21.5); }, L.cape, CX - 6, CX);
+    } else if (up) {
+      shape(c, () => { c.moveTo(CX - 5.4, y0 - 0.6); c.quadraticCurveTo(CX - 7, y0 + 10, CX - 7.4, y0 + 22); c.quadraticCurveTo(CX - 3.5, y0 + 23.2 + s, CX, y0 + 22.2);
+                       c.quadraticCurveTo(CX + 3.5, y0 + 23.2 - s, CX + 7.4, y0 + 22); c.quadraticCurveTo(CX + 7, y0 + 10, CX + 5.4, y0 - 0.6); }, L.cape, CX - 7, CX + 7,
+            () => { c.fillStyle = shadeHex(L.cape, -0.15); c.fillRect(CX - 3, y0 + 6, 0.8, 17); c.fillRect(CX + 2.5, y0 + 6, 0.8, 17); });
+    } else {
+      for (const sg of [-1, 1]) shape(c, () => { c.moveTo(CX + sg * 5, y0 - 0.5); c.quadraticCurveTo(CX + sg * 7.2, y0 + 10, CX + sg * 7.2, y0 + 21); c.lineTo(CX + sg * 4.5, y0 + 21); c.lineTo(CX + sg * 3.5, y0 + 2); }, shadeHex(L.cape, -0.15));
+    }
+  };
+  const quiver = () => {
+    if (!L.quiver || dir === 'down') return;
+    at(c, side ? P(CX - 3.4, y0 + 4) : P(CX + 1.5, y0 + 5), side ? -0.45 : 0.35, 1, () => {
+      for (const [x, col] of [[-0.9, '#f8fafc'], [0, '#dc2626'], [0.9, '#f8fafc']]) shape(c, () => c.rect(x - 0.4, -8.5, 0.8, 3), col);
+      shape(c, () => c.rect(-1.6, -6, 3.2, 10.5), '#78350f', -1.6, 1.6, () => { c.fillStyle = '#a16207'; c.fillRect(-2, -5.5, 4, 0.8); });
+    });
+  };
+
+  // --- cabeza
+  const head = () => {
+    const fx = side ? CX + 0.5 : CX;
+    shape(c, () => c.rect(CX - 1.3 + (side ? 0.3 : 0), hy + 2.6, 2.6, 3), shadeHex(L.skin, -0.12));
+    if (L.scarf) shape(c, () => side ? (c.moveTo(CX - 2.4, y0 - 2.4), c.lineTo(CX + 2.6, y0 - 2.4), c.lineTo(CX + 2.6, y0 - 0.6), c.lineTo(CX - 2, y0 - 0.6), c.lineTo(CX - 5 - (walking ? Math.abs(s) * 2 : 0), y0 + 3), c.lineTo(CX - 2.8, y0 - 0.4))
+                                     : c.rect(CX - 3, y0 - 2.4, 6, 1.9), L.scarf);
+    const hood = L.head === 'hood', helm = L.head === 'fullhelm';
+    const hairVol = () => side ? el(c, fx - 1, hy - 0.6, 3.8, 4.1) : el(c, CX, hy - 0.5, 3.9, 4.15);
+    if (!hood && !helm) shape(c, hairVol, L.hair, CX - 4, CX + 4);
+    if (hood) {
+      shape(c, () => { c.moveTo(CX - 4.8, y0 + 1.2); c.lineTo(CX - 4, hy + 1); c.lineTo(CX + 4, hy + 1); c.lineTo(CX + 4.8, y0 + 1.2); c.quadraticCurveTo(CX, y0 + 3, CX - 4.8, y0 + 1.2); }, L.hood, CX - 5, CX + 5);
+      if (side) shape(c, () => { c.moveTo(fx - 3, hy - 3); c.quadraticCurveTo(fx - 6, hy - 1, fx - 6.2, hy + 3.5); c.lineTo(fx - 2, hy + 2); }, L.hood);
+      shape(c, () => side ? el(c, fx - 0.4, hy - 0.3, 4.3, 4.6) : el(c, CX, hy - 0.3, 4.4, 4.6), L.hood, CX - 4.4, CX + 4.4);
+    }
+    const faceX = side ? fx + (hood ? 1.4 : 0) : CX;
+    const face = hood ? () => el(c, faceX, hy + 0.8, side ? 2.0 : 2.7, 3.0) : () => el(c, fx, hy + 0.3, 3.15, 3.85);
+    if (!up && !helm) {
+      if (side && !hood) shape(c, () => { c.moveTo(fx + 2.6, hy - 0.4); c.lineTo(fx + 4, hy + 1.3); c.lineTo(fx + 2.8, hy + 1.8); }, L.skin);   // nariz
+      shape(c, face, L.skin, faceX - 3, faceX + 3, () => {
+        if (hood) { c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(faceX - 4, hy - 3, 8, 2.4); }
+        if (L.mask) { c.fillStyle = L.mask; c.fillRect(faceX - 4, hy + 1.6, 8, 4); }
+        if (L.beard) { c.fillStyle = L.beard; c.beginPath(); el(c, faceX + (side ? 0.6 : 0), hy + 3.4, side ? 2.4 : 2.8, 1.8); c.fill(); }
+      });
+      if (!hood) {   // flequillo y patillas
+        c.save(); c.beginPath(); hairVol(); c.clip(); c.fillStyle = L.hair;
+        if (side) { c.fillRect(fx - 6, hy - 6, 12, 4.4); c.fillRect(fx - 6, hy - 2, 4.4, 5.2); }
+        else { c.fillRect(CX - 5, hy - 6, 10, 4.3); c.fillRect(CX - 4.2, hy - 2, 1.2, 3.2); c.fillRect(CX + 3, hy - 2, 1.2, 3.2); }
+        c.restore();
+        if (side) shape(c, () => el(c, fx - 1.3, hy + 0.6, 0.9, 1.2), shadeHex(L.skin, -0.08));
+      }
+      // ojos, cejas y boca
+      const eyes = side ? [faceX + (hood ? 0.9 : 1.9)] : (hood ? [CX - 1.2, CX + 1.2] : [CX - 1.5, CX + 1.5]);
+      const ey = hy + (hood ? 0.5 : 0.4);
+      for (const ex of eyes) {
+        if (px) { c.fillStyle = OL; c.fillRect(Math.round(ex - 0.5), Math.round(ey - 0.5) + (blink ? 1 : 0), 1, 1); continue; }
+        if (blink) { c.fillStyle = OL; c.fillRect(ex - 0.6, ey + 0.2, 1.2, 0.35); continue; }
+        c.fillStyle = '#f8fafc'; c.beginPath(); el(c, ex, ey, 0.75, 0.5); c.fill();
+        c.fillStyle = OL; c.beginPath(); el(c, ex + (side ? 0.25 : 0), ey, 0.42, 0.48); c.fill();
+        if (!L.mask && !hood) { c.fillStyle = shadeHex(L.hair, -0.1); c.fillRect(ex - 0.8, ey - 1.3, 1.6, 0.4); }
+      }
+      if (!L.mask && !L.beard && !px) { c.fillStyle = shadeHex(L.skin, -0.3); c.fillRect(side ? faceX + 1.6 : CX - 0.6, hy + 2.5, side ? 0.9 : 1.2, 0.35); }
+    }
+    // tocados
+    switch (L.head) {
+      case 'helmet': {
+        const hx = side ? fx - 0.5 : CX;
+        shape(c, () => { c.ellipse(hx, hy - 0.4, 4.1, 3.9, 0, Math.PI, 0); c.lineTo(hx + 4.1, hy - 0.4); }, '#9ca3af', hx - 4, hx + 4,
+              () => { c.fillStyle = '#e5e7eb'; c.fillRect(hx - 2.8, hy - 3.6, 1, 1.6); });
+        shape(c, () => c.rect(hx - 4.3, hy - 1.2, 8.6, 1.3), '#6b7280');
+        if (!up && !side) shape(c, () => c.rect(CX - 0.45, hy - 0.2, 0.9, 2.4), '#6b7280');
+        if (side) shape(c, () => c.rect(hx - 4.1, hy - 0.2, 2.4, 3.4), '#9ca3af');
+        break; }
+      case 'wizard': {
+        const tipX = side ? fx - 4.5 : up ? CX - 2.5 : CX + 2.5, cx0 = side ? fx - 0.5 : CX;
+        shape(c, () => { c.moveTo(cx0 - 3.5, hy - 2.4); c.quadraticCurveTo(cx0 - 1.5, hy - 8, tipX, hy - 12.5); c.quadraticCurveTo(cx0 + 1.2, hy - 7, cx0 + 3.5, hy - 2.4); }, L.hat, cx0 - 3.5, cx0 + 3.5,
+              () => { c.fillStyle = L.trim; c.fillRect(cx0 - 5, hy - 3.9, 10, 1.2); });
+        shape(c, () => el(c, cx0, hy - 2.1, side ? 5.8 : 6.4, 1.5), shadeHex(L.hat, -0.05), cx0 - 6, cx0 + 6);
+        break; }
+      case 'fullhelm': {
+        const hx = side ? fx - 0.3 : CX;
+        c.strokeStyle = OL; c.lineWidth = 2.2 + LW * 2; c.lineCap = 'round';
+        const plume = () => { c.beginPath(); c.moveTo(hx, hy - 4.3); c.quadraticCurveTo(hx - (side ? 4 : 0.5), hy - 6.5, hx - (side ? 6.5 : 0), hy - (side ? 1.5 : 5.5)); c.stroke(); };
+        plume(); c.strokeStyle = '#dc2626'; c.lineWidth = 2.2; plume();
+        shape(c, () => el(c, hx, hy - 0.2, 3.9, 4.4), '#cbd5e1', hx - 4, hx + 4, () => {
+          c.fillStyle = '#f8fafc'; c.fillRect(hx - 2.8, hy - 3.2, 1, 3);
+          if (!up) { c.fillStyle = OL; side ? c.fillRect(hx + 0.6, hy + 0.1, 3.6, 0.9) : c.fillRect(hx - 2.8, hy + 0.1, 5.6, 0.9);
+                     if (!side) { c.fillStyle = '#94a3b8'; c.fillRect(hx - 0.4, hy + 1.2, 0.8, 2.6); } }
+        });
+        break; }
+      case 'circlet':
+        if (!up) { c.strokeStyle = L.trim; c.lineWidth = 0.8; c.beginPath(); side ? (c.moveTo(fx - 3.2, hy - 1.8), c.lineTo(fx + 3.1, hy - 1.9)) : (c.moveTo(CX - 3.5, hy - 1.9), c.quadraticCurveTo(CX, hy - 2.6, CX + 3.5, hy - 1.9)); c.stroke();
+                   if (!side) shape(c, () => el(c, CX, hy - 2.3, 0.8, 0.8), '#38bdf8'); }
+        break;
+    }
+  };
+
+  // --- efectos
+  const castFx = () => {
+    if (!cast) return;
+    for (const a of side ? [armW] : [armW, armO]) {
+      const { x, y } = a.hand;
+      c.globalAlpha = 0.3 + 0.25 * f; c.fillStyle = L.magic; c.beginPath(); el(c, x, y, 3.5 + f, 3.5 + f); c.fill(); c.globalAlpha = 1;
+      c.fillStyle = '#ffffff'; c.fillRect(x - 0.5, y - 6 - f * 2, 1, 1); c.fillStyle = L.magic; c.fillRect(x + 3, y - 3 - f, 1, 1); c.fillRect(x - 3.5, y - 4 + f, 1, 1);
+    }
+  };
+  const slash = () => {
+    if (!atk || bow || (f !== 1 && f !== 2)) return;
+    c.strokeStyle = f === 1 ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.4)'; c.lineWidth = 1.6; c.beginPath();
+    if (side) c.arc(CX + 1, y0 + 2, 15, -1.5, 1.1);
+    else { c.moveTo(CX + ws * 8, y0 - 14); c.quadraticCurveTo(CX - ws * 9, y0 - 6, CX - ws * 9, y0 + 14); }
+    c.stroke();
+  };
+  const arrowFx = () => {
+    if (!(atk && bow && f === 1)) return;
+    if (side) { const { x, y } = armW.hand; c.fillStyle = '#d6d3d1'; c.fillRect(x + 6, y - 0.35, 9, 0.7); c.fillStyle = '#9ca3af'; c.fillRect(x + 15, y - 1, 1.8, 2); }
+    else { c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 0.8; c.beginPath(); el(c, armW.hand.x, armW.hand.y, 4, 4); c.stroke(); }
+  };
+
+  // --- orden de dibujo según la dirección
+  if (side) {
+    drawArm(armO, shO, true); hand(armO, true); drawShield('side');
+    leg(legs[1], true); cape(); quiver(); leg(legs[0], false);
+    torso(); skirt(); head();
+    drawArm(armW, shW, false); drawWeapon(); hand(armW); pauldron(shW);
+    slash(); arrowFx(); castFx();
+  } else if (up) {
+    if (!atk) drawWeapon();
+    drawShield('back');
+    legs.forEach(l => leg(l)); torso(); skirt(); quiver(); cape();
+    drawArm(armW, shW); drawArm(armO, shO); hand(armO); if (!atk) hand(armW);
+    pauldron(shW); pauldron(shO); head();
+    if (atk) { drawWeapon(); hand(armW); }
+    slash(); castFx();
+  } else {
+    cape(); legs.forEach(l => leg(l)); torso(); skirt();
+    drawArm(armW, shW); drawArm(armO, shO); pauldron(shW); pauldron(shO); head();
+    drawWeapon(); hand(armW); hand(armO); drawShield('front');
+    slash(); arrowFx(); castFx();
+  }
+  c.restore();
+}
+
+/* ---------- sprite actual (copia de CharacterSprites.js) ---------- */
+function drawOld(c, dir) {
+  const w = T, h = T;
+  c.save(); c.translate(OX, OY);
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(16, 29, 9, 3, 0, 0, 7); c.fill();
+  if (dir === 'up') { c.fillStyle = '#92400e'; c.fillRect(w/2-6, h/4-4, 12, 4); c.fillRect(w/2-4, h/4-2, 8, 2); }
+  c.fillStyle = '#3b82f6'; c.fillRect(w/4, h/3, w/2, h/2);
+  c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(w/2, h/4, w/4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#000';
+  const ex = { down: [-3, 1], right: [-1, 3], left: [-5, -1], up: [-3, 1] }[dir], ey = dir === 'up' ? -3 : -1;
+  c.fillRect(w/2 + ex[0], h/4 + ey, 2, 2); c.fillRect(w/2 + ex[1], h/4 + ey, 2, 2);
+  c.restore();
+}
+
+/* ---------- caché de fotogramas (como haría el juego) ---------- */
+const ui = { mode: 'pixel', anim: 'walk', dir: 'down', zoom: 3 };
+const cache = {};
+function frame(cls, dir, anim, f, mode = ui.mode) {
+  const k = `${mode}|${cls}|${dir}|${anim}|${f}`;
+  if (cache[k]) return cache[k];
+  const px = mode === 'pixel', R = px ? 1 : HD_R;
+  const cv = document.createElement('canvas'); cv.width = W * R; cv.height = H * R;
+  const c = cv.getContext('2d'); c.scale(R, R);
+  drawChar(c, CLASSES[cls], dir, anim, f, px);
+  if (px) {   // pixel art: cada píxel es opaco o transparente, sin bordes difuminados
+    const d = c.getImageData(0, 0, W, H), a = d.data;
+    for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 110 ? 255 : 0;
+    c.putImageData(d, 0, 0);
+  }
+  c.globalCompositeOperation = 'destination-over';   // sombra en el suelo, por detrás
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); el(c, CX, FOOT + 0.6, 8, 2.6); c.fill();
+  return (cache[k] = cv);
+}
+for (const cls in CLASSES) for (const d of DIRS) for (const an in ANIMS) for (let f = 0; f < ANIMS[an].n; f++) frame(cls, d, an, f, 'pixel');
+
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+function setup(cv, w, h, scale, fluid) {
+  cv.width = w * scale * DPR; cv.height = h * scale * DPR;
+  if (!fluid) cv.style.width = w * scale + 'px';
+  const c = cv.getContext('2d'); c.scale(scale * DPR, scale * DPR); return c;
+}
+const blit = (c, img, x, y) => { c.imageSmoothingEnabled = ui.mode === 'hd'; c.imageSmoothingQuality = 'high'; c.drawImage(img, x, y, W, H); };
+const frameAt = (anim, t) => Math.floor(t / ANIMS[anim].ms) % ANIMS[anim].n;
+
+function buttons(id, map, key, after) {
+  const el = document.getElementById(id);
+  for (const [v, label] of Object.entries(map)) {
+    const bt = document.createElement('button'); bt.textContent = label; bt.dataset.v = v;
+    bt.onclick = () => { ui[key] = isNaN(+v) ? v : +v; [...el.children].forEach(x => x.classList.toggle('on', x === bt)); after && after(); };
+    if (String(ui[key]) === v) bt.classList.add('on');
+    el.appendChild(bt);
+  }
+}
+const syncPx = () => document.querySelectorAll('canvas').forEach(cv => cv.classList.toggle('px', ui.mode === 'pixel'));
+buttons('modeBtns', { pixel: 'Píxel (como el juego)', hd: 'HD (alta resolución)' }, 'mode', () => { syncPx(); drawSheet(); });
+
+/* ---------- 1. comparación ---------- */
+const cB = setup(document.getElementById('before'), W * 4, H, 3);
+cB.imageSmoothingEnabled = false; DIRS.forEach((d, i) => { cB.save(); cB.translate(i * W, 0); drawOld(cB, d); cB.restore(); });
+const cP1 = setup(document.getElementById('p1'), W * 4, H, 3);
+const cA = setup(document.getElementById('after'), W * 4, H, 3);
+let p1 = null;
+document.getElementById('p1frame').addEventListener('load', e => {
+  try { const fw = e.target.contentWindow; if (typeof fw.frame === 'function') p1 = fw.frame; } catch (_) { /* file:// u otro origen */ }
+});
+
+/* ---------- 2. galería ---------- */
+const gal = document.getElementById('gallery'); let galCtx = [];
+function buildGallery() {
+  gal.innerHTML = ''; galCtx = [];
+  for (const cls in CLASSES) {
+    const fig = document.createElement('figure'); const cv = document.createElement('canvas');
+    const cap = document.createElement('figcaption'); cap.textContent = cls;
+    fig.append(cv, cap); gal.appendChild(fig); galCtx.push([cls, setup(cv, W, H, ui.zoom)]);
+  }
+  syncPx();
+}
+buttons('animBtns', ANIM_LABEL, 'anim'); buttons('dirBtns', DIR_LABEL, 'dir');
+buttons('zoomBtns', { 1: 'Tamaño real', 2: '×2', 3: '×3' }, 'zoom', buildGallery); buildGallery();
+
+/* ---------- 3. escena ---------- */
+const COLS = 15, ROWS = 9, MOVE_MS = 150;
+const scv = document.getElementById('scene'); const sc = setup(scv, COLS * T, ROWS * T, 2, true);
+const ground = document.createElement('canvas'); ground.width = COLS * T; ground.height = ROWS * T;
+(function paintGround() {
+  const g = ground.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const path = y === 4 || x === 7;
+    g.fillStyle = path ? ((x + y) % 2 ? '#c9a66b' : '#c29d62') : ((x + y) % 2 ? '#5fa84f' : '#58a049');
+    g.fillRect(x * T, y * T, T, T);
+    for (let i = 0; i < 6; i++) { g.fillStyle = path ? '#b08a52' : (rnd() < 0.5 ? '#4e8f40' : '#78c063'); g.fillRect(x * T + rnd() * 30 | 0, y * T + rnd() * 30 | 0, 2, path ? 2 : 3); }
+    if (!path && rnd() < 0.12) { g.fillStyle = rnd() < 0.5 ? '#fde047' : '#f9a8d4'; const fx = x * T + 6 + rnd() * 20 | 0, fy = y * T + 6 + rnd() * 20 | 0; g.fillRect(fx, fy, 2, 2); g.fillStyle = '#fff7'; g.fillRect(fx - 1, fy, 1, 1); }
+  }
+})();
+const blocked = new Set(['3,2', '11,6', '12,2']);
+function drawTree(c, x, y) {
+  const B = (bx, by, w, h, col) => { c.fillStyle = OL; c.fillRect(bx - 1, by, w + 2, h); c.fillRect(bx, by - 1, w, h + 2); c.fillStyle = col; c.fillRect(bx, by, w, h); };
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + 16, y + 29, 11, 4, 0, 0, 7); c.fill();
+  B(x + 13, y + 14, 6, 15, '#7c4a24'); B(x + 2, y - 8, 28, 22, '#2f7d32'); B(x + 7, y - 15, 18, 8, '#3c9640'); c.fillStyle = '#58b85c'; c.fillRect(x + 7, y - 5, 6, 3);
+}
+const names = ['Tú', 'Merlina', 'Robin', 'Sor Ana', 'Sombra', 'Ser Leo'];
+const actors = Object.keys(CLASSES).map((cls, i) => ({
+  cls, name: names[i], x: 2 + i * 2, y: i % 2 ? 4 : 5, px: 0, py: 0, fx: 0, fy: 0, dir: 'down',
+  moving: false, t0: 0, anim: 'idle', animT0: 0, next: 500 + i * 400, path: 0, player: i === 0,
+}));
+actors.forEach(a => { a.fx = a.px = a.x; a.fy = a.py = a.y; });
+const DV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+const free = (x, y, self) => x >= 0 && y >= 1 && x < COLS && y < ROWS && !blocked.has(x + ',' + y) && !actors.some(o => o !== self && ((o.x === x && o.y === y) || (Math.round(o.fx) === x && Math.round(o.fy) === y)));
+function step(a, dir, now) {
+  a.dir = dir; const [dx, dy] = DV[dir];
+  if (!free(a.x + dx, a.y + dy, a)) return false;
+  a.px = a.x; a.py = a.y; a.x += dx; a.y += dy; a.moving = true; a.t0 = now;
+  if (a.anim !== 'walk') { a.anim = 'walk'; a.animT0 = now; }
+  return true;
+}
+function act(a, now) { a.anim = (a.cls === 'Mago' || a.cls === 'Clérigo') && Math.random() < 0.6 ? 'cast' : 'attack'; a.animT0 = now; a.animEnd = now + (a.anim === 'cast' ? 900 : ANIMS.attack.n * ANIMS.attack.ms + 60); }
+const held = new Set(); let actQueued = false;
+const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+addEventListener('keydown', e => { const m = KEYS[e.key]; if (m) { held.add(m); e.preventDefault(); } if (e.key === ' ') { actQueued = true; e.preventDefault(); } });
+addEventListener('keyup', e => { const m = KEYS[e.key]; if (m) held.delete(m); });
+document.querySelectorAll('.dpad button').forEach(bt => {
+  const d = bt.dataset.d;
+  const on = e => { e.preventDefault(); if (d === 'act') actQueued = true; else held.add(d); };
+  const off = () => held.delete(d);
+  bt.addEventListener('pointerdown', on); bt.addEventListener('pointerup', off); bt.addEventListener('pointerleave', off); bt.addEventListener('pointercancel', off);
+});
+function updateActors(now) {
+  for (const a of actors) {
+    if (a.moving) {
+      const k = Math.min(1, (now - a.t0) / MOVE_MS);
+      a.fx = a.px + (a.x - a.px) * k; a.fy = a.py + (a.y - a.py) * k;
+      if (k < 1) continue;
+      a.moving = false;
+    }
+    if (a.animEnd && now < a.animEnd) continue;
+    if (a.animEnd) { a.animEnd = 0; a.anim = 'idle'; a.animT0 = now; }
+    if (a.player) {
+      if (actQueued) { actQueued = false; act(a, now); continue; }
+      const d = [...held].pop();
+      if (!(d && step(a, d, now)) && a.anim === 'walk') { if (d) a.dir = d; a.anim = 'idle'; a.animT0 = now; }
+      continue;
+    }
+    if (a.path > 0) { a.path--; if (step(a, a.dir, now)) continue; a.path = 0; }
+    if (a.anim === 'walk') { a.anim = 'idle'; a.animT0 = now; a.next = now + 600 + Math.random() * 1600; }
+    if (now >= a.next) {
+      if (Math.random() < 0.25) { act(a, now); a.next = now + 1500; }
+      else { a.dir = DIRS[Math.random() * 4 | 0]; a.path = 1 + (Math.random() * 4 | 0); }
+    }
+  }
+}
+function drawScene(now) {
+  sc.imageSmoothingEnabled = false; sc.drawImage(ground, 0, 0);
+  const items = actors.map(a => ({ y: a.fy, draw: () => {
+    const f = frameAt(a.anim, now - a.animT0);
+    const sx = Math.round(a.fx * T), sy = Math.round(a.fy * T);
+    blit(sc, frame(a.cls, a.dir, a.anim, f), sx - OX, sy - OY);
+    sc.font = 'bold 10px monospace'; sc.textAlign = 'center'; sc.lineWidth = 3; sc.strokeStyle = '#000';
+    sc.strokeText(a.name, sx + 16, sy + T + 9); sc.fillStyle = a.player ? '#60a5fa' : '#f8fafc'; sc.fillText(a.name, sx + 16, sy + T + 9);
+  } }));
+  for (const k of blocked) { const [x, y] = k.split(',').map(Number); items.push({ y, draw: () => drawTree(sc, x * T, y * T) }); }
+  items.sort((p, q) => p.y - q.y).forEach(i => i.draw());
+}
+
+/* ---------- 4. hoja de sprites ---------- */
+const order = Object.keys(ANIMS).flatMap(an => Array.from({ length: ANIMS[an].n }, (_, f) => [an, f]));
+const sheetCtx = setup(document.getElementById('sheet'), order.length * W, DIRS.length * H, 2);
+function drawSheet() {
+  sheetCtx.fillStyle = '#262a3d'; sheetCtx.fillRect(0, 0, order.length * W, DIRS.length * H);
+  DIRS.forEach((d, row) => order.forEach(([an, f], col) => blit(sheetCtx, frame('Guerrero', d, an, f), col * W, row * H)));
+}
+drawSheet(); syncPx();
+
+/* ---------- bucle ---------- */
+function loop(now) {
+  cA.clearRect(0, 0, W * 4, H); cP1.clearRect(0, 0, W * 4, H);
+  DIRS.forEach((d, i) => {
+    blit(cA, frame('Guerrero', d, 'walk', frameAt('walk', now * 0.5)), i * W, 0);
+    if (p1) { cP1.imageSmoothingEnabled = false; cP1.drawImage(p1('Guerrero', d, 'walk', Math.floor(now * 0.5 / 75) % 4), i * W + 4, 24); }
+  });
+  if (!p1) { cP1.fillStyle = '#94a3b8'; cP1.font = '6px system-ui'; cP1.fillText('Abre la página desde el servidor para ver la propuesta 1', 4, 34); }
+  for (const [cls, c] of galCtx) { c.clearRect(0, 0, W, H); blit(c, frame(cls, ui.dir, ui.anim, frameAt(ui.anim, now)), 0, 0); }
+  updateActors(now); drawScene(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
