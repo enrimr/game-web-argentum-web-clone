@@ -11,6 +11,7 @@ import { addChatMessage, updateUI } from '../ui/UI.js';
 import { setPlayerAnimationState } from '../core/Renderer.js';
 import { getSkillSuccessRate } from './Skills.js';
 import socketClient from '../api/SocketClient.js';
+import { spellKeysFromServer } from './CharacterFormat.js';
 
 // Tiempo mínimo entre lanzamiento de hechizos (ms)
 const MIN_CAST_INTERVAL = 1500;
@@ -22,15 +23,17 @@ let lastSpellCast = 0;
 // (en un juego real esto se cargaría/guardaría desde el personaje)
 export const playerSpells = [];
 
+// Hechizos con los que empieza todo personaje (= STARTER_SPELLS de SpellRules.js del servidor)
+export const STARTER_SPELLS = ['MAGIC_ARROW', 'HEAL_WOUNDS', 'ANTIDOTE'];
+
 /**
  * Inicializar sistema de magia
  */
 export function initMagicSystem() {
-    // En el futuro, este código cargaría los hechizos desde el guardado del personaje
-    // Por ahora simplemente agregamos algunos hechizos por defecto para pruebas
-    addSpellToPlayer('MAGIC_ARROW');
-    addSpellToPlayer('HEAL_WOUNDS');
-    addSpellToPlayer('ANTIDOTE');
+    // Online la lista es la del servidor (game_joined / spells_sync): no se añaden hechizos de demostración
+    if (gameState.isOnline) return;
+    // Modo local: los mismos hechizos iniciales que da el servidor
+    STARTER_SPELLS.forEach(key => addSpellToPlayer(key));
 }
 
 /**
@@ -57,17 +60,20 @@ export function addSpellToPlayer(spellKey) {
 }
 
 /**
- * Online: el servidor manda la lista real de hechizos aprendidos (los que el cliente añada sin
- * gastar su libro se descartan). Se conservan los iniciales, que tiene todo personaje.
- * @param {Array} serverSpells [{spellId, slot}]
+ * Online: el servidor manda la lista real de hechizos aprendidos y el cliente la adopta tal cual
+ * (en su orden de slots). Se descartan los que el cliente tuviera de antes (demostración, otro
+ * personaje o añadidos sin gastar su libro). Los iniciales del servidor (STARTER_SPELLS) los
+ * conoce todo personaje: si faltan se ponen delante, igual que withStarterSpells del servidor.
+ * Se conserva el enfriamiento de los que siguen.
+ * @param {Array} serverSpells [{spellId, slot}] o ['KEY']
  */
 export function setPlayerSpellsFromServer(serverSpells) {
-    const keep = new Set(['MAGIC_ARROW', 'HEAL_WOUNDS', 'ANTIDOTE']);
-    (Array.isArray(serverSpells) ? serverSpells : []).forEach(s => keep.add(String(s?.spellId ?? s)));
-    for (let i = playerSpells.length - 1; i >= 0; i--) {
-        if (!keep.has(playerSpells[i].key)) playerSpells.splice(i, 1);
-    }
-    keep.forEach(key => addSpellToPlayer(key));
+    const lastCast = new Map(playerSpells.map(s => [s.key, s.lastCast]));
+    const keys = spellKeysFromServer(serverSpells);
+    playerSpells.length = 0;
+    [...STARTER_SPELLS.filter(k => !keys.includes(k)), ...keys].forEach(key => {
+        if (addSpellToPlayer(key)) playerSpells[playerSpells.length - 1].lastCast = lastCast.get(key) || 0;
+    });
 }
 
 /**
