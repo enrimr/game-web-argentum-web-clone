@@ -7,11 +7,11 @@ import socketClient from '../api/SocketClient.js';
 import { updateOnlinePlayers } from './OnlinePlayerSync.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { getCarpentryLevel, getNavigationLevel, ensureBoatItem, equipBoat } from '../systems/Boat.js';
-import { playerSpells, addSpellToPlayer } from '../systems/MagicSystem.js';
+import { playerSpells, setPlayerSpellsFromServer } from '../systems/MagicSystem.js';
 import { skillsToServer, applyServerSkills } from '../systems/Skills.js';
 import {
     inventoryFromServer, inventoryToServer, equipmentFromServer, equipmentToServer,
-    spellKeysFromServer, spellsToServer
+    spellsToServer
 } from '../systems/CharacterFormat.js';
 
 class MultiplayerManager {
@@ -267,7 +267,8 @@ class MultiplayerManager {
 
         // Cargar hechizos
         if (Array.isArray(characterData.spells)) {
-            spellKeysFromServer(characterData.spells).forEach(key => addSpellToPlayer(key));
+            // La lista del servidor sustituye a la del cliente (sin hechizos de demostración ni de otro personaje)
+            setPlayerSpellsFromServer(characterData.spells);
             console.log(`✅ Hechizos cargados: ${characterData.spells.length} hechizos`);
         }
 
