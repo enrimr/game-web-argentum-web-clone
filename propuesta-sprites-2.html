@@ -85,6 +85,7 @@
       <li><b>Animación más natural:</b> el ciclo de caminar pasa de 4 a 6 fotogramas, con rodillas que se doblan y pies que apoyan en el suelo. El ataque tiene 6 fases (preparar, coger impulso, golpear, impacto, terminar el golpe y recuperarse).</li>
       <li><b>Girarse:</b> ya no cambia de golpe. Se agacha un poco, da media vuelta con un pequeño salto (con líneas de giro y la capa o la túnica que se abren) y aterriza levantando polvo. En los giros de 180° pasa por la vista de lado.</li>
       <li><b>Ataque:</b> el cuerpo se echa atrás al preparar y se lanza hacia delante al golpear, con estela del arma en forma de media luna, destello en el impacto y polvo en los pies. El arco tensa la cuerda poco a poco, la cuerda vibra al soltar y la flecha deja estela.</li>
+      <li><b>De espaldas:</b> el ataque y el hechizo ya no son los de frente. El arma se carga sobre la espalda, sale hacia el fondo por encima de la cabeza y barre por delante del cuerpo (tapada por él), con la estela por detrás. El arco se alza hacia el fondo y la cuerda se tensa hasta la nuca. En los hechizos las manos se alzan hacia delante y la esfera, el destello y la onda quedan detrás del personaje, que se ve a contraluz.</li>
       <li><b>Hechizos:</b> 8 fases. Aparece un círculo mágico que gira en el suelo, las partículas se juntan en las manos (o en la gema del bastón del mago), se forma una esfera con un anillo de runas, hay un destello al lanzarlo y después una onda que se expande y chispas que suben. El clérigo además crea una columna de luz con cruces, y el mago lanza un proyectil que explota (en la escena del apartado 3).</li>
       <li><b>Brillos de verdad:</b> los efectos se pintan en una capa aparte, así que son translúcidos también en el modo píxel.</li>
       <li><b>Sigue siendo ligero:</b> igual que en la propuesta 1, los fotogramas se dibujan una vez al cargar y luego solo se copian, así que no cuesta más por fotograma. El sprite mide 56×64 en lugar de 48×48.</li>
@@ -223,7 +224,8 @@ function drawChar(c, L, dir, anim, f, px) {
   if (turn && f === 1) { c.translate(CX, -1.3); c.scale(0.8, 1); c.translate(-CX, 0); }
   // ataque: el cuerpo se echa atrás al preparar y se lanza hacia delante al golpear (los pies no se mueven)
   const lean = atk ? (side ? (bow ? [0, -0.5, -0.7, 0.7, 0.3, 0] : [-0.6, -1.2, 1.6, 2, 1, 0])[f] : 0) : 0;
-  const leanY = atk ? (bow ? [0, 0.3, 0.3, 0, 0, 0] : [0.3, 0.6, 1.1, 1.2, 0.6, 0])[f] : cast ? [0, 0.3, 0, -0.4, -0.6, 0.8, 0.4, 0][f] : turn ? [1, 0, 0.6][f] : 0;
+  // de espaldas el golpe va hacia el fondo: el cuerpo se estira hacia arriba en vez de agacharse
+  const leanY = atk ? (bow ? [0, 0.3, 0.3, 0, 0, 0] : up ? [0.3, 0.7, -0.6, -0.8, -0.3, 0] : [0.3, 0.6, 1.1, 1.2, 0.6, 0])[f] : cast ? [0, 0.3, 0, -0.4, -0.6, 0.8, 0.4, 0][f] : turn ? [1, 0, 0.6][f] : 0;
   c.translate(lean, 0);
   const fxM = c.getTransform(), fxBack = [], fxFront = [];
   const inFx = fn => () => { c.save(); c.setTransform(fxM); fn(); c.restore(); };
@@ -275,10 +277,17 @@ function drawChar(c, L, dir, anim, f, px) {
     if (atk && bow) { hW = P(ws * 2, [2, 2, 2, 2.5, 5, 8][f]); hO = P(-ws * 2, [3, 3.2, 3.5, 5, 7, 10][f]); }
     else if (atk) { hW = [P(ws * 3.5, -11), P(ws * 4.2, -12), P(ws * 1.5, 2.5), P(-ws * 3.5, 8), P(-ws * 1, 9.5), P(ws * 1.5, 10)][f]; hO = P(-ws * (f === 1 ? 3 : 1.8), f === 1 ? 8 : 9.5);
                     rot = [ws * 0.25, ws * 0.45, Math.PI, Math.PI - ws * 0.75, Math.PI - ws * 1.4, ws * 0.6][f]; fsy = f === 2 ? 0.45 : 1; }
-    else if (cast) { const yy = [9, 5, -7, -9, -9.5, 2.5, 5, 9][f], xx = [2, 3, 3.5, 3.2, 3, 4.2, 3.8, 2][f]; hW = P(ws * xx, yy); hO = P(-ws * xx, yy); }
+    else if (cast) { const yy = (up ? [9, 4, -6, -8, -8.5, -6.5, 2, 9] : [9, 5, -7, -9, -9.5, 2.5, 5, 9])[f], xx = (up ? [2, 3, 3.6, 3.4, 3.2, 2.4, 3.5, 2] : [2, 3, 3.5, 3.2, 3, 4.2, 3.8, 2])[f];
+                     hW = P(ws * xx, yy); hO = P(-ws * xx, yy); }
     else if (turn) { const yy = [7.5, 9, 10.5][f], xx = [1, 0.8, 3.8][f]; hW = P(ws * xx, yy); hO = P(-ws * xx, yy); rot = ws * [0.2, 0.1, 0.5][f]; }
     else { hW = P(ws * 1.6, 11.4 - fwd(ws)); hO = P(-ws * 1.6, 11.4 - fwd(-ws)); rot = L.weapon === 'staff' || bow ? 0 : ws * 0.3; }
   }
+  // de espaldas: el arma se carga sobre la espalda, sale hacia el fondo por encima de la cabeza y barre por delante (tapada por el cuerpo)
+  if (up && atk && !bow) { hW = [P(ws * 1.5, -9), P(ws * 0.5, -11.5), P(ws * 0.5, -13), P(-ws * 3, 3), P(-ws * 2, 6), P(ws * 1.5, 10)][f];
+                           rot = [ws * 0.3, Math.PI + ws * 0.35, ws * 0.1, -ws * 1.9, -ws * 2.5, ws * 0.6][f]; fsy = f === 2 ? 0.5 : 1; }
+  // de espaldas con arco: alza el arco hacia el fondo y tensa la cuerda hasta la nuca
+  if (up && atk && bow) { hW = [P(ws * 2, 3), P(ws * 3.5, -6), P(ws * 3.5, -6.5), P(ws * 3.5, -6.5), P(ws * 3, -3), P(ws * 2, 8)][f];
+                          hO = [P(-ws * 2, 4), P(ws * 9.5, -4), P(ws * 5, -1.5), P(ws * 4, -1), P(-ws * 1, 2), P(-ws * 2, 10)][f]; rot = 0; fsy = f >= 1 && f <= 4 ? 0.85 : 1; }
   if (cast && L.weapon === 'staff' && f >= 2 && f <= 4) hW = P(hW.x, hW.y + 5.5);   // el bastón es largo: la gema no debe salirse del sprite
   const armW = ik(shW, add(shW, hW), UA, FA, side ? 1 : -ws), armO = ik(shO, add(shO, hO), UA, FA, side ? 1 : ws);
   const aw = L.wide ? [3.1, 2.9] : [2.5, 2.1];
@@ -430,11 +439,11 @@ function drawChar(c, L, dir, anim, f, px) {
     c.lineWidth = i % 2 ? 0.6 : 0.9; c.beginPath(); c.moveTo(x + Math.cos(t) * r * 0.25, y + Math.sin(t) * r * 0.25); c.lineTo(x + Math.cos(t) * r * k, y + Math.sin(t) * r * k); c.stroke(); } };
   const focus = () => side ? [armW.hand] : L.weapon === 'staff' ? [armW.hand] : [P((armW.hand.x + armO.hand.x) / 2, (armW.hand.y + armO.hand.y) / 2)];
   // punto donde se concentra la magia: la gema del bastón o entre las manos
-  const orbAt = () => L.weapon === 'staff' && f >= 2 && f <= 4 ? P(armW.hand.x + Math.sin(rot) * 17.6, armW.hand.y - Math.cos(rot) * 17.6) : focus()[0];
+  const orbAt = () => L.weapon === 'staff' && f >= 2 && f <= 4 ? P(armW.hand.x + Math.sin(rot) * 17.6, armW.hand.y - Math.cos(rot) * 17.6) : add(focus()[0], P(0, up ? -3 : 0));
   if (cast) {
     const grow = [0.3, 0.55, 0.8, 1, 1, 1.1, 0.9, 0.5][f];
     fxBack.push(inFx(() => {   // círculo mágico en el suelo, girando
-      const rx = 12 * grow, ry = 3.7 * grow, gy = FOOT + 0.4;
+      const rx = 12 * grow, ry = 3.7 * grow, gy = FOOT + 0.4 - (up ? 2 : 0);
       c.globalAlpha = [0.35, 0.55, 0.8, 0.9, 0.95, 1, 0.7, 0.35][f];
       c.strokeStyle = L.magic; c.lineWidth = 0.8; c.beginPath(); el(c, CX, gy, rx, ry); c.stroke();
       c.lineWidth = 0.5; c.beginPath(); el(c, CX, gy, rx * 0.72, ry * 0.72); c.stroke();
@@ -442,7 +451,7 @@ function drawChar(c, L, dir, anim, f, px) {
       for (let i = 0; i < 6; i++) { const t = i * Math.PI / 3 + f * 0.45; c.fillRect(CX + Math.cos(t) * rx * 0.86 - 0.5, gy + Math.sin(t) * ry * 0.86 - 0.5, 1, 1); }
       c.globalAlpha = 1;
     }));
-    fxFront.push(inFx(() => {
+    (up ? fxBack : fxFront).push(inFx(() => {   // de espaldas la magia ocurre delante del personaje: queda detrás del cuerpo
       const o = orbAt();
       if (f <= 1) {   // las partículas convergen hacia las manos
         for (let i = 0; i < 6; i++) { const t = i * 1.05 + f * 0.8, r = 9 - f * 4; c.fillStyle = i % 2 ? '#ffffff' : L.magic; c.fillRect(o.x + Math.cos(t) * r - 0.5, o.y + Math.sin(t) * r * 0.8 - 0.5, 1, 1); }
@@ -470,13 +479,18 @@ function drawChar(c, L, dir, anim, f, px) {
       }
     }));
   }
-  if (atk && !bow && f >= 2 && f <= 4) fxFront.push(inFx(() => {   // estela del arma: media luna que se va apagando
+  if (atk && !bow && f >= 2 && f <= 4) (up ? fxBack : fxFront).push(inFx(() => {   // estela del arma: media luna que se va apagando
     const k = f - 2, a = [0.95, 0.6, 0.28][k];
     c.globalAlpha = a;
     if (side) {
       const a0 = [-1.7, -1.2, -0.2][k], a1 = [0.7, 1.25, 1.25][k], r = 15, th = [4, 2.8, 1.5][k], cx = CX + 1, cy = y0 + 2;
       const g = c.createRadialGradient(cx, cy, r - th, cx, cy, r); g.addColorStop(0, L.magic); g.addColorStop(1, '#ffffff');
       c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, a0, a1); c.arc(cx, cy, r - th, a1, a0 + 0.35, true); c.closePath(); c.fill();
+    } else if (up) {   // de espaldas: arco que sube por encima de la cabeza y cae hacia el fondo
+      for (const [w, col] of [[[3.5, 2.4, 1.2][k], L.magic], [[1.4, 0.9, 0.5][k], '#ffffff']]) {
+        c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath();
+        c.moveTo(CX + ws * 7, y0 - 8 + k * 2); c.quadraticCurveTo(CX - ws * 1, y0 - 27 + k * 3, CX - ws * 10, y0 - 3); c.stroke();
+      }
     } else {
       for (const [w, col] of [[[3.5, 2.4, 1.2][k], L.magic], [[1.4, 0.9, 0.5][k], '#ffffff']]) {
         c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath();
@@ -485,7 +499,7 @@ function drawChar(c, L, dir, anim, f, px) {
     }
     c.globalAlpha = 1;
     if (k === 1) {   // impacto
-      const ix = side ? CX + 16 : CX - ws * 8, iy = side ? y0 + 5 : y0 + 12;
+      const ix = side ? CX + 16 : up ? CX - ws * 2 : CX - ws * 8, iy = side ? y0 + 5 : up ? y0 - 17 : y0 + 12;
       glow(ix, iy, 6, L.magic, 0.8); star(ix, iy, 6, '#ffffff', 8, 0.3);
     }
   }));
@@ -494,6 +508,9 @@ function drawChar(c, L, dir, anim, f, px) {
     if (side) {
       c.globalAlpha = k ? 0.4 : 0.8; c.fillStyle = '#ffffff'; c.fillRect(x + 4, y - 0.25, 9 + k * 5, 0.5); c.globalAlpha = 1;
       if (!k) { c.fillStyle = '#d6d3d1'; c.fillRect(x + 6, y - 0.35, 9, 0.7); c.fillStyle = '#9ca3af'; c.fillRect(x + 15, y - 1, 1.8, 2); }
+    } else if (up) {   // de espaldas la flecha se aleja hacia arriba
+      c.globalAlpha = k ? 0.4 : 0.8; c.fillStyle = '#ffffff'; c.fillRect(x - 0.25, y - 13 - k * 6, 0.5, 9); c.globalAlpha = 1;
+      if (!k) { c.fillStyle = '#9ca3af'; c.fillRect(x - 0.8, y - 15, 1.6, 1.8); }
     } else { c.globalAlpha = k ? 0.35 : 0.75; c.strokeStyle = '#ffffff'; c.lineWidth = 0.8; c.beginPath(); el(c, x, y, 4 + k * 3, 4 + k * 3); c.stroke(); c.globalAlpha = 1; }
   }));
   if (atk && !bow && f === 2) fxBack.push(inFx(() => { c.fillStyle = 'rgba(214,190,150,0.7)'; for (const dx of [-5, -3, 4]) { c.beginPath(); el(c, CX + dx, FOOT, 1.4, 0.9); c.fill(); } }));
@@ -514,12 +531,18 @@ function drawChar(c, L, dir, anim, f, px) {
     torso(); skirt(); head();
     drawArm(armW, shW, false); drawWeapon(); hand(armW); pauldron(shW);
   } else if (up) {
-    if (!atk) drawWeapon();
+    const wBehind = !atk || (!bow && f >= 2);          // arma por delante del personaje: la tapa el cuerpo
+    const armBehind = atk && !bow && (f === 3 || f === 4);   // barrido por delante: el brazo también queda tapado
+    if (wBehind) drawWeapon();
+    if (armBehind) { drawArm(armW, shW); hand(armW); }
     drawShield('back');
     legs.forEach(l => leg(l)); torso(); skirt(); quiver(); cape();
-    drawArm(armW, shW); drawArm(armO, shO); hand(armO); if (!atk) hand(armW);
-    pauldron(shW); pauldron(shO); head();
-    if (atk) { drawWeapon(); hand(armW); }
+    if (!armBehind) drawArm(armW, shW);
+    drawArm(armO, shO); hand(armO); if (wBehind && !armBehind) hand(armW);
+    pauldron(shW); pauldron(shO);
+    if (atk && bow) { drawWeapon(); hand(armW); }
+    head();
+    if (atk && !wBehind && !bow) { drawWeapon(); hand(armW); }
   } else {
     cape(); legs.forEach(l => leg(l)); torso(); skirt();
     drawArm(armW, shW); drawArm(armO, shO); pauldron(shW); pauldron(shO); head();
