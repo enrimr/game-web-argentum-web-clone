@@ -4,6 +4,7 @@
  */
 
 import socketClient from '../api/SocketClient.js';
+import { updateOnlinePlayers } from './OnlinePlayerSync.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { getCarpentryLevel, getNavigationLevel, ensureBoatItem, equipBoat } from '../systems/Boat.js';
 import { playerSpells, addSpellToPlayer } from '../systems/MagicSystem.js';
@@ -26,15 +27,19 @@ class MultiplayerManager {
      * Actualizar jugadores online (llamar en el game loop)
      * @param {Object} gameState - Estado del juego
      */
-    update(gameState, currentTime) {
+    update(gameState, currentTime, view = null) {
         if (!gameState.isOnline || !gameState.onlinePlayers) {
             return;
         }
 
-        // Actualizar interpolación de todos los jugadores online
-        for (const [socketId, player] of gameState.onlinePlayers) {
-            player.update();
-        }
+        // Una vez por fotograma: aplicar los movimientos recibidos e interpolar solo a los
+        // jugadores visibles (los de fuera de la vista saltan a su destino)
+        updateOnlinePlayers(gameState.onlinePlayers, {
+            currentMap: gameState.currentMap,
+            camera: view?.camera || { x: -Infinity, y: -Infinity },
+            viewWidth: view ? view.viewWidth : Infinity,
+            viewHeight: view ? view.viewHeight : Infinity
+        });
 
         // Sincronizar estado completo periódicamente
         if (currentTime - this.lastStateSyncTime >= this.stateSyncInterval) {

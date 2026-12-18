@@ -42,7 +42,8 @@ import { initDebugPanel } from '../ui/DebugPanel.js';
 import { preloadAllMaps, getPreloadedMap } from '../world/PreloadedMaps.js';
 import { syncMapsFromServer } from '../world/MapSync.js';
 import { botManager } from '../systems/BotManager.js';
-import { updatePlayerAppearance } from '../graphics/renderers/RendererCore.js';
+import { updatePlayerAppearance, getCameraPosition } from '../graphics/renderers/RendererCore.js';
+import { queuePlayerMove, clearPendingMoves } from './OnlinePlayerSync.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
@@ -479,11 +480,9 @@ function setupMultiplayerListeners() {
 
     // Cuando un jugador se mueve
     socketClient.on('player_moved', (data) => {
-        const player = gameState.onlinePlayers.get(data.socketId);
-        if (player) {
-            // Sin log: llega en cada paso de cada jugador cercano y frena el cliente con mucha gente
-            player.updatePosition(data.position.x, data.position.y);
-        }
+        // Sin log y sin tocar al jugador aquí: llega en cada paso de cada jugador cercano.
+        // Se encola y se aplica una vez por fotograma (solo el último paso de cada uno).
+        if (data?.position) queuePlayerMove(data.socketId, data.position);
     });
 
     // 🥷 Ocultarse: respuesta del servidor y avisos de quién se oculta/aparece
@@ -559,6 +558,7 @@ function setupMultiplayerListeners() {
         
         // IMPORTANTE: Limpiar jugadores del mapa anterior
         gameState.onlinePlayers.clear();
+        clearPendingMoves();
         console.log('🧹 Jugadores del mapa anterior limpiados');
         
         // IMPORTANTE: Limpiar NPCs del mapa anterior
@@ -1541,7 +1541,11 @@ function gameLoopWrapper(timestamp) {
     // Si está en modo online, actualizar jugadores online y sincronizar posición
     if (gameState.isOnline) {
         // Actualizar jugadores online (interpolación de movimiento) y sincronizar estado completo
-        multiplayerManager.update(gameState, timestamp);
+        multiplayerManager.update(gameState, timestamp, {
+            camera: getCameraPosition(),
+            viewWidth: CONFIG.VIEWPORT_WIDTH,
+            viewHeight: CONFIG.VIEWPORT_HEIGHT
+        });
         
         // Sincronizar posición del jugador local con el servidor
         multiplayerManager.syncPlayerPosition(gameState.player, gameState.currentMap, timestamp);
