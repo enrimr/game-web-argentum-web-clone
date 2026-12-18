@@ -5,6 +5,7 @@
 
 import { gameState } from '../../state.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
+import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
@@ -249,19 +250,14 @@ function renderOnlinePlayers(camera, ctx) {
         return;
     }
 
-    // Renderizar cada jugador online
-    for (const [socketId, player] of gameState.onlinePlayers) {
-        // Solo renderizar si está en el mismo mapa
-        if (player.map !== gameState.currentMap) {
-            continue;
-        }
-        // 🥷 Oculto: no se ve
-        if (player.isHidden) continue;
-
-        // Solo renderizar si está en el viewport
-        if (!isInViewport(player.x, player.y, camera)) {
-            continue;
-        }
+    // Solo los del mismo mapa, no ocultos (🥷) y dentro de la vista: el resto no se pinta
+    const visible = getVisibleOnlinePlayers(gameState.onlinePlayers, {
+        currentMap: gameState.currentMap,
+        camera,
+        viewWidth: CONFIG.VIEWPORT_WIDTH,
+        viewHeight: CONFIG.VIEWPORT_HEIGHT
+    });
+    for (const [socketId, player] of visible) {
 
         // Calcular posición en pantalla
         const screenPos = worldToScreen(player.x, player.y);

@@ -53,7 +53,8 @@ assert.ok(/data-action="hide"/.test(mobile), 'botón Ocultar en el móvil');
 const loop = fs.readFileSync(new URL('../js/core/GameLoop.js', import.meta.url), 'utf8');
 assert.ok(/isKeyPressed\('h'\)/.test(loop) && /requestHide\(/.test(loop), 'tecla H');
 const renderer = fs.readFileSync(new URL('../js/graphics/renderers/RendererCore.js', import.meta.url), 'utf8');
-assert.ok(/if \(player\.isHidden\) continue;/.test(renderer), 'no se dibuja a los ocultos');
+const sync = fs.readFileSync(new URL('../js/core/OnlinePlayerSync.js', import.meta.url), 'utf8');
+assert.ok(/getVisibleOnlinePlayers\(/.test(renderer) && /player\.isHidden\) continue;/.test(sync), 'no se dibuja a los ocultos');
 const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 assert.ok(/\.action-hide \{ grid-area: 1 \/ 1;/.test(css), 'el botón ocupa el hueco libre');
 
