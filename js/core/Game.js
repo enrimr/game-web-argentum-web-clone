@@ -1486,12 +1486,22 @@ async function initGame() {
         addItemToInventory('POTION_GREEN', 10); // Pociones Antídoto
     }
 
-    // Empezar con espada y escudo YA equipados (igual que el servidor, startingKits.js)
-    // y avisarlo: si no, el jugador no nota la diferencia de daño.
+    // En local se empieza con espada y escudo equipados. En online el equipo es el del
+    // servidor (startingKits.js, por clase): un clérigo no lleva escudo y no debe verse como guerrero.
     const eq = gameState.player.equipped || (gameState.player.equipped = {});
-    if (!eq.weapon) eq.weapon = 'SWORD';
-    if (!eq.shield) eq.shield = 'SHIELD';
-    addChatMessage('system', `⚔️ Equipo: ${ITEM_TYPES[eq.weapon]?.name || 'Espada'} (+${getEquippedWeaponDamage()} de daño) y ${ITEM_TYPES[eq.shield]?.name || 'Escudo'}. Puedes cambiar el equipo desde el inventario.`);
+    if (!gameState.isOnline) {
+        if (!eq.weapon) eq.weapon = 'SWORD';
+        if (!eq.shield) eq.shield = 'SHIELD';
+    }
+    // Avisar del equipo real: si no, el jugador no nota la diferencia de daño.
+    const gear = [];
+    if (eq.weapon) gear.push(`${ITEM_TYPES[eq.weapon]?.name || eq.weapon} (+${getEquippedWeaponDamage()} de daño)`);
+    for (const slot of ['shield', 'head', 'body']) {
+        if (eq[slot]) gear.push(ITEM_TYPES[eq[slot]]?.name || eq[slot]);
+    }
+    if (gear.length) {
+        addChatMessage('system', `⚔️ Equipo: ${gear.join(', ')}. Puedes cambiar el equipo desde el inventario.`);
+    }
 
     // Actualizar apariencia del jugador si hay datos de personalización
     if (gameState.player.appearance && gameState.player.race) {

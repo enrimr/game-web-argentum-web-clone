@@ -279,6 +279,9 @@ async function onlineJourney(sim) {
     sim.note(`En juego como ${me.name} en ${me.map} (${me.x},${me.y}); inventario: ${me.inv.join(', ')}`);
     // El servidor simulado manda 5 pociones rojas y 3 azules; cualquier otra cosa la ha puesto el cliente
     if (me.inv.join(',') !== 'POTION_REDx5,POTION_BLUEx3') sim.warn(`El inventario no coincide con el del servidor (POTION_REDx5, POTION_BLUEx3): ${me.inv.join(', ')}`);
+    // Equipo: el servidor simulado no manda nada equipado; el cliente no debe ponerle espada y escudo
+    const equipped = await sim.state('s => Object.entries(s.player.equipped || {}).filter(([, v]) => v).map(([k, v]) => k + "=" + v)');
+    sim.expect(equipped.length === 0, `El cliente equipa objetos que no ha mandado el servidor: ${equipped.join(', ')}`);
     const spells = await page.evaluate(async () => (await import('/js/systems/MagicSystem.js')).playerSpells.map(sp => sp.key));
     if (spells.join(',') !== 'MAGIC_ARROW') sim.warn(`Los hechizos no coinciden con los del servidor (MAGIC_ARROW): ${spells.join(', ')}`);
     await sim.shot('en-juego');

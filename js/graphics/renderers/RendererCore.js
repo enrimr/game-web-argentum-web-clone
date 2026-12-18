@@ -19,6 +19,7 @@ import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { equipmentFromServer } from '../../systems/CharacterFormat.js';
+import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -145,13 +146,46 @@ export function getCameraPosition() {
 
     // Calculate camera top-left corner (centered on player)
     let cameraX = playerX - Math.floor(CONFIG.VIEWPORT_WIDTH / 2);
-    let cameraY = playerY - Math.floor(CONFIG.VIEWPORT_HEIGHT / 2);
 
     // Clamp camera to map boundaries, but allow player to reach viewport edges
     cameraX = Math.max(0, Math.min(cameraX, MAP_WIDTH - CONFIG.VIEWPORT_WIDTH));
-    cameraY = Math.max(0, Math.min(cameraY, MAP_HEIGHT - CONFIG.VIEWPORT_HEIGHT));
+    // En vertical se centra en la zona libre entre el HUD y los controles táctiles
+    const cameraY = cameraTopY(playerY, CONFIG.VIEWPORT_HEIGHT, MAP_HEIGHT, getCameraOffsetRows());
 
     return { x: cameraX, y: cameraY };
+}
+
+// Filas de desplazamiento de la cámara: medir el DOM es caro y getCameraPosition se
+// llama muchas veces por fotograma, así que se recalcula como mucho cada 500 ms.
+let cameraOffsetCache = { rows: 0, at: -Infinity };
+function getCameraOffsetRows() {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now - cameraOffsetCache.at < 500) return cameraOffsetCache.rows;
+    cameraOffsetCache = { rows: measureCameraOffsetRows(), at: now };
+    return cameraOffsetCache.rows;
+}
+
+function measureCameraOffsetRows() {
+    if (typeof window === 'undefined' || window.innerHeight <= window.innerWidth) return 0;
+    if (getComputedStyle(canvas).position !== 'fixed') return 0; // solo con el mapa a pantalla completa
+    const rect = canvas.getBoundingClientRect();
+    const mid = window.innerHeight / 2;
+    let freeTop = 0;
+    let freeBottom = window.innerHeight;
+    for (const el of document.querySelectorAll('#minimalistHUD, .chat-section')) {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.bottom < mid) freeTop = Math.max(freeTop, r.bottom);
+    }
+    for (const el of document.querySelectorAll('.touch-controls, .mobile-bottom-bars')) {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.top > mid) freeBottom = Math.min(freeBottom, r.top);
+    }
+    return computeCameraOffsetRows({
+        canvasRect: rect, rectWidth: rect.width,
+        canvasWidth: canvas.width, canvasHeight: canvas.height,
+        tileSize: TILE_SIZE, viewportRows: CONFIG.VIEWPORT_HEIGHT,
+        freeTop, freeBottom
+    });
 }
 
 /**
