@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calima · Propuesta de sprites animados</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #14161f; color: #e5e7eb;
+         padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 0 48px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #fbbf24; }
+  p, li { color: #cbd5e1; }
+  .card { background: #1d2030; border: 1px solid #2c3148; border-radius: 12px; padding: 14px; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .cmp { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center; }
+  .cmp canvas { max-width: 100%; height: auto; }
+  .cmp b { font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  button { background: #2c3148; color: #e5e7eb; border: 1px solid #3b4262; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.on { background: #fbbf24; color: #1b1b2a; border-color: #fbbf24; font-weight: 600; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .gallery figure { margin: 0; text-align: center; background: #262a3d; border-radius: 10px; padding: 8px 4px; }
+  .gallery canvas { margin: 0 auto; }
+  figcaption { font-size: 13px; color: #cbd5e1; }
+  #scene { width: 100%; height: auto; border-radius: 10px; touch-action: manipulation; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; justify-content: center; margin-top: 10px; }
+  .dpad button { height: 44px; padding: 0; font-size: 18px; }
+  .sheet { overflow-x: auto; }
+  small { color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Propuesta: personajes en pixel art con animación</h1>
+  <p>Esta página es solo una <b>vista previa</b>: el juego no ha cambiado. Todo se dibuja en el navegador con código, igual que ahora (sin imágenes externas), a 32×32 px por casilla.</p>
+
+  <h2>1. Antes y después</h2>
+  <div class="card cmp">
+    <b>Ahora</b><canvas id="before"></canvas>
+    <b>Propuesta</b><canvas id="after"></canvas>
+  </div>
+  <small>Las cuatro direcciones (abajo, izquierda, derecha, arriba), con un aumento ×3 para que se aprecie el detalle.</small>
+
+  <h2>2. Clases y animaciones</h2>
+  <div class="card">
+    <div class="controls" id="animBtns"></div>
+    <div class="controls" id="dirBtns"></div>
+    <div class="controls" id="zoomBtns"></div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+  <small>Cada clase tiene su propio aspecto (ropa, pelo, casco o capucha, arma). El arma y el escudo se mueven con la mano en lugar de quedarse fijos encima del sprite.</small>
+
+  <h2>3. Así se vería en el juego (tamaño real ×2)</h2>
+  <div class="card">
+    <canvas id="scene"></canvas>
+    <div class="dpad">
+      <span></span><button data-d="up">▲</button><span></span>
+      <button data-d="left">◀</button><button data-d="act">⚔</button><button data-d="right">▶</button>
+      <span></span><button data-d="down">▼</button><span></span>
+    </div>
+    <small>Mueve al guerrero con las flechas del teclado o los botones (⚔ = atacar). Los demás pasean solos, a la velocidad de movimiento real del juego (150 ms por casilla).</small>
+  </div>
+
+  <h2>4. Todos los fotogramas</h2>
+  <div class="card sheet"><canvas id="sheet"></canvas></div>
+  <small>Hoja de sprites del guerrero: 4 direcciones × (6 en reposo + 4 caminando + 3 atacando + 2 lanzando hechizo).</small>
+
+  <h2>5. Qué cambiaría en el juego</h2>
+  <div class="card">
+    <ul>
+      <li><b>Sprite nuevo por clase</b> con contorno, sombreado y 4 direcciones de verdad (de espaldas se ve el pelo, la capa o el carcaj).</li>
+      <li><b>Animaciones:</b> respirar y parpadear en reposo, ciclo de caminar de 4 fotogramas (piernas, brazos y balanceo), ataque de 3 fotogramas con estela, y lanzar hechizo con brillo. La meditación y el fantasma actuales se mantienen.</li>
+      <li><b>Equipo que acompaña al cuerpo:</b> el arma y el escudo se anclan a la mano y siguen la animación. Los objetos que lleves equipados conservarían sus colores.</li>
+      <li><b>También para los demás jugadores:</b> los jugadores online y los bots caminarían animados mientras se interpolan entre casillas y atacarían al recibir el evento de ataque. No hace falta cambiar nada del servidor (ya envía la clase y la dirección).</li>
+      <li><b>Rendimiento:</b> los fotogramas se dibujan una sola vez al cargar (unos 360 lienzos pequeños de 48×48) y luego solo se copian, como ahora. El coste por fotograma no cambia.</li>
+      <li><b>Godot:</b> no lo tocaría en esta fase; si te gusta, se puede exportar la hoja de sprites como PNG para usarla allí.</li>
+    </ul>
+    <p>Dime qué te gusta y qué cambiarías (colores, proporciones, más «chibi» o más realista, qué clases…) y lo integro en el juego.</p>
+  </div>
+</main>
+
+<script>
+'use strict';
+const T = 32, PAD = 8, S = T + PAD * 2;           // casilla 32px, lienzo 48px con margen para armas/sombreros
+const OL = '#1b1b2a';                               // color del contorno
+const DIRS = ['down', 'left', 'right', 'up'];
+const ANIMS = { idle: { n: 6, ms: 260 }, walk: { n: 4, ms: 75 }, attack: { n: 3, ms: 110 }, cast: { n: 2, ms: 220 } };
+const ANIM_LABEL = { idle: 'Reposo', walk: 'Caminar', attack: 'Atacar', cast: 'Hechizo' };
+const DIR_LABEL = { down: 'Abajo', left: 'Izquierda', right: 'Derecha', up: 'Arriba' };
+
+const CLASSES = {
+  Guerrero: { skin: '#f1c27d', hair: '#6b3e1f', body: '#b91c1c', sleeve: '#7f1d1d', pants: '#4b3621', boots: '#2d1f14', belt: '#a16207',
+              head: 'helmet', weapon: 'sword', shield: 'round', magic: '#fde68a' },
+  Mago:     { skin: '#f5d0b0', hair: '#e5e7eb', body: '#6d28d9', sleeve: '#5b21b6', pants: '#3b0764', boots: '#1e1b4b', trim: '#fbbf24',
+              robe: true, head: 'wizard', hat: '#4c1d95', weapon: 'staff', orb: '#38bdf8', magic: '#7dd3fc' },
+  Arquero:  { skin: '#c68642', hair: '#2b1b10', body: '#15803d', sleeve: '#166534', pants: '#5b4636', boots: '#3a2a1c', belt: '#78350f',
+              head: 'hood', hood: '#14532d', weapon: 'bow', quiver: true, magic: '#bbf7d0' },
+  'Clérigo':{ skin: '#ffe0bd', hair: '#f59e0b', body: '#f3f4f6', sleeve: '#d1d5db', pants: '#9ca3af', boots: '#6b4f2a', trim: '#eab308',
+              robe: true, head: 'circlet', weapon: 'mace', magic: '#fef08a' },
+  Asesino:  { skin: '#e0ac69', hair: '#111827', body: '#1f2937', sleeve: '#111827', pants: '#1f2937', boots: '#0b0f17', belt: '#991b1b',
+              head: 'hood', hood: '#111827', mask: '#0f172a', scarf: '#991b1b', weapon: 'dagger', magic: '#fca5a5' },
+  'Paladín':{ skin: '#8d5524', hair: '#1c1917', body: '#cbd5e1', sleeve: '#94a3b8', pants: '#64748b', boots: '#334155', belt: '#eab308',
+              head: 'fullhelm', cape: '#1d4ed8', weapon: 'sword', shield: 'kite', magic: '#bfdbfe' },
+};
+
+function shadeHex(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = c => Math.max(0, Math.min(255, Math.round(c + amt * 255)));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join('');
+}
+const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+// Caja con contorno de 1px y esquinas recortadas (pixel art redondeado)
+function B(c, x, y, w, h, col, shade = true) {
+  R(c, x, y - 1, w, h + 2, OL); R(c, x - 1, y, w + 2, h, OL); R(c, x, y, w, h, col);
+  if (shade && w > 3) { R(c, x + w - 2, y, 2, h, shadeHex(col, -0.12)); R(c, x, y, w - 2, 1, shadeHex(col, 0.08)); }
+}
+
+/* ---------- armas (mano en 0,0; apuntando hacia arriba) ---------- */
+function weapon(c, kind, L, f, anim) {
+  switch (kind) {
+    case 'sword':
+      B(c, -1, -12, 3, 11, '#e5e7eb'); R(c, -1, -12, 1, 10, '#ffffff');
+      B(c, -3, -1, 7, 2, '#a16207', false); B(c, -1, 1, 3, 3, '#78350f', false); break;
+    case 'staff': {
+      B(c, -1, -14, 2, 20, '#92400e', false);
+      B(c, -2, -19, 5, 5, L.orb, false); R(c, -1, -18, 1, 1, '#ffffff');
+      c.globalAlpha = 0.25 + 0.15 * (f % 2); c.fillStyle = L.orb; c.beginPath(); c.arc(0.5, -16.5, 5, 0, 7); c.fill(); c.globalAlpha = 1; break; }
+    case 'mace':
+      B(c, -1, -7, 2, 10, '#78350f', false); B(c, -3, -12, 6, 5, '#9ca3af');
+      R(c, -4, -10, 1, 1, OL); R(c, 3, -10, 1, 1, OL); R(c, 0, -13, 1, 1, OL); break;
+    case 'dagger':
+      B(c, -1, -7, 2, 6, '#e5e7eb', false); B(c, -2, -1, 5, 1, '#991b1b', false); B(c, -1, 1, 2, 2, '#1f2937', false); break;
+    case 'bow': {
+      const pull = anim === 'attack' && f === 0 ? -3 : 0;
+      R(c, -1 + pull, -8, 1, 16, '#e5e7eb');
+      B(c, 0, -10, 2, 3, '#92400e', false); B(c, 1, -7, 2, 14, '#a16207', false); B(c, 0, 7, 2, 3, '#92400e', false);
+      if (anim === 'attack' && f === 0) { R(c, -4, -1, 9, 1, '#d6d3d1'); R(c, 5, -2, 2, 3, '#9ca3af'); }
+      break; }
+  }
+}
+function shield(c, kind) {
+  if (kind === 'round') { B(c, -4, -4, 8, 9, '#92400e'); R(c, -4, 0, 8, 1, '#9ca3af'); B(c, -1, -1, 2, 3, '#d1d5db', false); }
+  else { B(c, -4, -5, 8, 8, '#e5e7eb'); B(c, -3, 3, 6, 2, '#e5e7eb', false); B(c, -2, 5, 4, 1, '#e5e7eb', false);
+         R(c, -1, -4, 2, 9, '#1d4ed8'); R(c, -3, -2, 6, 2, '#1d4ed8'); }
+}
+function atHand(c, x, y, ang, fn) { c.save(); c.translate(x, y); c.rotate(ang); fn(); c.restore(); }
+
+/* ---------- personaje ---------- */
+function drawChar(c, L, dir, anim, f) {
+  c.save(); c.translate(PAD, PAD);
+  // sombra en el suelo
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(16, 29, 9, 3, 0, 0, 7); c.fill();
+  const side = dir === 'left' || dir === 'right';
+  if (dir === 'left') { c.translate(T, 0); c.scale(-1, 1); }
+  let b = 0, p = 0, a = 0;
+  if (anim === 'walk') { p = [0, 1, 0, -1][f]; b = [0, -1, 0, -1][f]; a = -p; }
+  if (anim === 'idle') b = f >= 3 ? -1 : 0;
+  if (anim === 'cast') b = f === 1 ? -1 : 0;
+  const blink = anim === 'idle' && f === 5;
+  const atk = anim === 'attack';
+  const cast = anim === 'cast';
+  const sleeve = L.sleeve || L.body;
+
+  // posición de la mano del arma y ángulo
+  let hx, hy, ang;
+  if (side) {
+    if (atk) [hx, hy, ang] = [[13, 13, -0.9], [20, 15, 0.7], [22, 21, 1.9]][f];
+    else if (cast) [hx, hy, ang] = [21, 16 + b, 0.3];
+    else [hx, hy, ang] = [16 + a * 2, 22 + b, 0.45];
+  } else {
+    if (atk) [hx, hy, ang] = [[24, 13, -0.5], [23, 18, 1.0], [19, 23, 2.3]][f];
+    else if (cast) [hx, hy, ang] = [23, 14 + b, 0];
+    else [hx, hy, ang] = [23, 22 + b - a, 0.3];
+  }
+  if (L.weapon === 'bow' && !side) ang = atk ? [-0.2, 0, 0.1][f] : 0;
+  if (L.weapon === 'bow' && side) ang = atk ? 0 : 0.2;
+  const drawWeapon = () => atHand(c, hx, hy, ang, () => weapon(c, L.weapon, L, f, anim));
+
+  const legs = () => {
+    if (side) {
+      for (const [x, col] of [[15 - p * 2, shadeHex(L.pants, -0.15)], [14 + p * 2, L.pants]]) {
+        B(c, x, 23, 3, 6, col, false); R(c, x, 27, 4, 2, L.boots);
+      }
+    } else {
+      for (const [x, lift] of [[12, p === 1], [17, p === -1]]) {
+        const y = 23 - (lift ? 1 : 0); B(c, x, y, 3, 6, L.pants, false); R(c, x, y + 4, 3, 2, L.boots);
+      }
+    }
+  };
+  const torso = () => {
+    const x = side ? 11 : 10, w = side ? 10 : 12;
+    if (L.robe) {
+      B(c, x, 15 + b, w, 12 - b, L.body);
+      R(c, x + (p > 0 ? 1 : 0), 26, w - 1, 1, shadeHex(L.body, -0.2));
+      if (L.trim) { R(c, x, 25, w, 1, L.trim); if (!side && dir === 'down') R(c, 15, 16 + b, 2, 9 - b, L.trim); }
+    } else {
+      B(c, x, 15 + b, w, 9, L.body);
+      if (L.belt) R(c, x, 20 + b, w, 2, L.belt);
+    }
+    if (L.scarf && dir !== 'up') R(c, x, 15 + b, w, 2, L.scarf);
+    if (L.cape && dir === 'up') { B(c, 9, 15 + b, 14, 12 - b, L.cape); R(c, 9 + (p > 0 ? 1 : 0), 26, 13, 1, shadeHex(L.cape, -0.2)); }
+    if (L.quiver && dir === 'up') { B(c, 17, 13 + b, 4, 9, '#78350f', false); R(c, 17, 11 + b, 1, 2, '#f8fafc'); R(c, 19, 11 + b, 1, 2, '#dc2626'); }
+  };
+  const backItems = () => {          // lo que va detrás del cuerpo
+    if (side && L.cape) { const w = 4 + (anim === 'walk' ? 1 : 0); B(c, 11 - w, 15 + b, w + 2, 11, L.cape, false); }
+    if (side && L.quiver) { B(c, 8, 13 + b, 4, 9, '#78350f', false); R(c, 8, 11 + b, 1, 2, '#f8fafc'); R(c, 10, 11 + b, 1, 2, '#dc2626'); }
+    if (!side && dir === 'down' && L.cape) { R(c, 8, 16 + b, 2, 9, L.cape); R(c, 22, 16 + b, 2, 9, L.cape); }
+  };
+  const armsFront = () => {
+    const ly = cast ? 13 + b : 16 + b + a;
+    B(c, 7, ly, 3, 7, sleeve, false); R(c, 7, ly + 5, 3, 2, L.skin);
+    if (!atk) { const ry = cast ? 13 + b : 16 + b - a; B(c, 22, ry, 3, 7, sleeve, false); R(c, 22, ry + 5, 3, 2, L.skin); }
+    else { B(c, hx - 2, Math.min(hy - 5, 16), 3, Math.max(7, hy - 16 + 3), sleeve, false); R(c, hx - 2, hy - 1, 3, 2, L.skin); }
+  };
+  const head = () => {
+    const hx0 = side ? 10 : 9, hw = side ? 13 : 14, y = 4 + b;
+    B(c, hx0, y, hw, 11, L.skin, false);
+    const hooded = L.head === 'hood' || L.head === 'fullhelm';
+    // pelo
+    if (!hooded) {
+      if (dir === 'up') B(c, 9, 3 + b, 14, 10, L.hair);
+      else if (side) { B(c, 10, 3 + b, 13, 4, L.hair); R(c, 10, 7 + b, 5, 6, L.hair); }
+      else { B(c, 9, 3 + b, 14, 4, L.hair); R(c, 9, 7 + b, 2, 4, L.hair); R(c, 21, 7 + b, 2, 4, L.hair); R(c, 13, 7 + b, 3, 1, L.hair); }
+    }
+    // tocado
+    switch (L.head) {
+      case 'helmet': {
+        const steel = '#9ca3af';
+        if (dir === 'up') B(c, 8, 2 + b, 16, 8, steel);
+        else if (side) { B(c, 9, 2 + b, 15, 5, steel); R(c, 9, 7 + b, 4, 3, steel); }
+        else { B(c, 8, 2 + b, 16, 5, steel); R(c, 15, 7 + b, 2, 3, '#6b7280'); }
+        R(c, side ? 11 : 10, 3 + b, 3, 1, '#e5e7eb'); break; }
+      case 'wizard': {
+        const h = L.hat, x0 = side ? 1 : 0;
+        B(c, 6 + x0, 6 + b, 20, 2, h); B(c, 10 + x0, 0 + b, 12, 6, h); B(c, 12 + x0, -3 + b, 8, 3, h);
+        B(c, (side ? 9 : 16) + x0, -5 + b, 5, 2, h, false); R(c, 10 + x0, 5 + b, 12, 1, L.trim);
+        if (dir === 'down') R(c, 15, 1 + b, 2, 2, L.trim); break; }
+      case 'hood': {
+        const h = L.hood;
+        if (dir === 'up') { B(c, 8, 3 + b, 16, 12, h); R(c, 13, 14 + b, 6, 2, h); }
+        else if (side) { B(c, 9, 3 + b, 14, 12, h); R(c, 16, 7 + b, 7, 7, L.skin); }
+        else { B(c, 8, 3 + b, 16, 12, h); R(c, 11, 7 + b, 10, 7, L.skin); }
+        break; }
+      case 'fullhelm': {
+        const s = '#cbd5e1';
+        if (dir === 'up') B(c, 8, 2 + b, 16, 12, s);
+        else if (side) { B(c, 9, 2 + b, 14, 12, s); R(c, 16, 9 + b, 7, 1, OL); }
+        else { B(c, 8, 2 + b, 16, 12, s); R(c, 11, 9 + b, 10, 1, OL); R(c, 15, 10 + b, 2, 3, '#94a3b8'); }
+        R(c, 14, -1 + b, 4, 3, '#dc2626'); R(c, side ? 10 : 9, 3 + b, 3, 1, '#f8fafc'); break; }
+      case 'circlet':
+        if (dir !== 'up') { R(c, side ? 10 : 9, 6 + b, hw, 1, L.trim); if (!side) R(c, 15, 5 + b, 2, 2, '#38bdf8'); } break;
+    }
+    // cara
+    if (dir !== 'up' && L.head !== 'fullhelm') {
+      const eyes = side ? [19] : [12, 18];
+      for (const ex of eyes) {
+        if (blink) R(c, ex, 11 + b, 2, 1, OL);
+        else { R(c, ex, 9 + b, 2, 3, OL); R(c, ex, 9 + b, 1, 1, '#ffffff'); }
+      }
+      if (!L.mask) { if (side) R(c, 20, 12 + b, 2, 1, '#f9a8a8'); else { R(c, 10, 12 + b, 2, 1, '#f4a3a3'); R(c, 20, 12 + b, 2, 1, '#f4a3a3'); } }
+      if (L.mask) R(c, side ? 16 : 11, 12 + b, side ? 7 : 10, 2, L.mask);
+    }
+  };
+  const castFx = () => {
+    if (!cast) return;
+    const pts = side ? [[22, 15 + b]] : [[8, 13 + b], [23, 13 + b]];
+    for (const [x, y] of pts) {
+      c.globalAlpha = 0.35 + 0.25 * f; c.fillStyle = L.magic; c.beginPath(); c.arc(x + 0.5, y, 4 + f, 0, 7); c.fill(); c.globalAlpha = 1;
+      R(c, x, y - 6 - f * 2, 1, 1, '#ffffff'); R(c, x + 3, y - 3 - f, 1, 1, L.magic); R(c, x - 3, y - 4 + f, 1, 1, L.magic);
+    }
+  };
+  const slash = () => {
+    if (!atk || f === 0 || L.weapon === 'bow') return;
+    c.strokeStyle = f === 1 ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.4)'; c.lineWidth = 2;
+    c.beginPath(); side ? c.arc(15, 18, 13, -1.4, 0.9) : c.arc(16, 18, 12, -0.6, 1.9); c.stroke();
+    if (L.weapon === 'bow') return;
+  };
+  const arrowFx = () => {
+    if (!(atk && L.weapon === 'bow' && f === 1)) return;
+    if (side) { R(c, 25, 21 + b - 6, 9, 1, '#d6d3d1'); R(c, 34, 14 + b, 2, 3, '#9ca3af'); }
+    else { c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1; c.beginPath(); c.arc(24, 12, 4, 0, 7); c.stroke(); }
+  };
+
+  if (side) {
+    // brazo lejano + escudo detrás
+    const fx = 15 - a * 2;
+    B(c, fx, 16 + b, 3, 7, shadeHex(sleeve, -0.18), false);
+    if (L.shield) atHand(c, 12 - a, 20 + b, 0, () => shield(c, L.shield));
+    backItems(); legs(); torso(); head();
+    if (!atk && !cast) { B(c, hx - 1, hy - 6, 3, 7, sleeve, false); R(c, hx - 1, hy - 1, 3, 2, L.skin); }
+    else { B(c, hx - 1, Math.min(hy - 4, 16 + b), 3, 6, sleeve, false); R(c, hx - 1, hy - 1, 3, 2, L.skin); }
+    drawWeapon(); slash(); arrowFx(); castFx();
+  } else if (dir === 'up') {
+    if (!atk) drawWeapon();
+    if (L.shield) atHand(c, 8, 20 + b, 0, () => shield(c, L.shield));
+    legs(); torso(); armsFront(); head();
+    if (atk) { drawWeapon(); slash(); }
+    castFx();
+  } else {
+    backItems(); legs(); torso(); armsFront(); head();
+    if (L.shield) atHand(c, 8, 21 + b + (cast ? -3 : a), 0, () => shield(c, L.shield));
+    drawWeapon(); slash(); arrowFx(); castFx();
+  }
+  c.restore();
+}
+
+/* ---------- sprite actual (copia de CharacterSprites.js) ---------- */
+function drawOld(c, dir) {
+  const w = T, h = T;
+  c.save(); c.translate(PAD, PAD);
+  c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(16, 29, 9, 3, 0, 0, 7); c.fill();
+  if (dir === 'up') { c.fillStyle = '#92400e'; c.fillRect(w/2-6, h/4-4, 12, 4); c.fillRect(w/2-4, h/4-2, 8, 2); }
+  c.fillStyle = '#3b82f6'; c.fillRect(w/4, h/3, w/2, h/2);
+  c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(w/2, h/4, w/4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#000';
+  const ex = { down: [-3, 1], right: [-1, 3], left: [-5, -1], up: [-3, 1] }[dir], ey = dir === 'up' ? -3 : -1;
+  c.fillRect(w/2 + ex[0], h/4 + ey, 2, 2); c.fillRect(w/2 + ex[1], h/4 + ey, 2, 2);
+  c.restore();
+}
+
+/* ---------- caché de fotogramas (como haría el juego) ---------- */
+const cache = {};
+function frame(cls, dir, anim, f) {
+  const k = `${cls}|${dir}|${anim}|${f}`;
+  if (!cache[k]) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = S;
+    drawChar(cv.getContext('2d'), CLASSES[cls], dir, anim, f); cache[k] = cv;
+  }
+  return cache[k];
+}
+for (const cls in CLASSES) for (const d of DIRS) for (const an in ANIMS) for (let f = 0; f < ANIMS[an].n; f++) frame(cls, d, an, f);
+
+function setup(cv, w, h, scale) {
+  cv.width = w * scale; cv.height = h * scale; const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false; c.scale(scale, scale); return c;
+}
+const frameAt = (anim, t) => Math.floor(t / ANIMS[anim].ms) % ANIMS[anim].n;
+
+/* ---------- 1. antes / después ---------- */
+const cB = setup(document.getElementById('before'), S * 4, S, 3);
+DIRS.forEach((d, i) => { cB.save(); cB.translate(i * S, 0); drawOld(cB, d); cB.restore(); });
+const cA = setup(document.getElementById('after'), S * 4, S, 3);
+
+/* ---------- 2. galería ---------- */
+const ui = { anim: 'walk', dir: 'down', zoom: 3 };
+function buttons(id, map, key, after) {
+  const el = document.getElementById(id);
+  for (const [v, label] of Object.entries(map)) {
+    const bt = document.createElement('button'); bt.textContent = label; bt.dataset.v = v;
+    bt.onclick = () => { ui[key] = isNaN(+v) ? v : +v; [...el.children].forEach(x => x.classList.toggle('on', x === bt)); after && after(); };
+    if (String(ui[key]) === v) bt.classList.add('on');
+    el.appendChild(bt);
+  }
+}
+const gal = document.getElementById('gallery'); let galCtx = [];
+function buildGallery() {
+  gal.innerHTML = ''; galCtx = [];
+  for (const cls in CLASSES) {
+    const fig = document.createElement('figure'); const cv = document.createElement('canvas');
+    const cap = document.createElement('figcaption'); cap.textContent = cls;
+    fig.append(cv, cap); gal.appendChild(fig); galCtx.push([cls, setup(cv, S, S, ui.zoom)]);
+  }
+}
+buttons('animBtns', ANIM_LABEL, 'anim'); buttons('dirBtns', DIR_LABEL, 'dir');
+buttons('zoomBtns', { 1: 'Tamaño real', 2: '×2', 3: '×3' }, 'zoom', buildGallery); buildGallery();
+
+/* ---------- 3. escena ---------- */
+const COLS = 15, ROWS = 9, MOVE_MS = 150;
+const scv = document.getElementById('scene'); const sc = setup(scv, COLS * T, ROWS * T, 2);
+const ground = document.createElement('canvas'); ground.width = COLS * T; ground.height = ROWS * T;
+(function paintGround() {
+  const g = ground.getContext('2d'); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const path = y === 4 || x === 7;
+    g.fillStyle = path ? ((x + y) % 2 ? '#c9a66b' : '#c29d62') : ((x + y) % 2 ? '#5fa84f' : '#58a049');
+    g.fillRect(x * T, y * T, T, T);
+    for (let i = 0; i < 6; i++) { g.fillStyle = path ? '#b08a52' : (rnd() < 0.5 ? '#4e8f40' : '#78c063'); g.fillRect(x * T + rnd() * 30 | 0, y * T + rnd() * 30 | 0, 2, path ? 2 : 3); }
+    if (!path && rnd() < 0.12) { g.fillStyle = rnd() < 0.5 ? '#fde047' : '#f9a8d4'; const fx = x * T + 6 + rnd() * 20 | 0, fy = y * T + 6 + rnd() * 20 | 0; g.fillRect(fx, fy, 2, 2); g.fillStyle = '#fff7'; g.fillRect(fx - 1, fy, 1, 1); }
+  }
+})();
+const blocked = new Set(['3,2', '11,6', '12,2']);
+function drawTree(c, x, y) {
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + 16, y + 29, 11, 4, 0, 0, 7); c.fill();
+  B(c, x + 13, y + 18, 6, 11, '#7c4a24'); B(c, x + 4, y + 2, 24, 18, '#2f7d32'); B(c, x + 8, y - 4, 16, 8, '#3c9640'); R(c, x + 8, y + 4, 6, 3, '#58b85c');
+}
+const names = ['Tú', 'Merlina', 'Robin', 'Sor Ana', 'Sombra', 'Ser Leo'];
+const actors = Object.keys(CLASSES).map((cls, i) => ({
+  cls, name: names[i], x: 2 + i * 2, y: i % 2 ? 4 : 5, px: 0, py: 0, fx: 0, fy: 0, dir: 'down',
+  moving: false, t0: 0, anim: 'idle', animT0: 0, next: 500 + i * 400, path: 0, player: i === 0,
+}));
+actors.forEach(a => { a.fx = a.px = a.x; a.fy = a.py = a.y; });
+const DV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+const free = (x, y, self) => x >= 0 && y >= 0 && x < COLS && y < ROWS && !blocked.has(x + ',' + y) && !actors.some(o => o !== self && ((o.x === x && o.y === y) || (Math.round(o.fx) === x && Math.round(o.fy) === y)));
+function step(a, dir, now) {
+  a.dir = dir; const [dx, dy] = DV[dir];
+  if (!free(a.x + dx, a.y + dy, a)) return false;
+  a.px = a.x; a.py = a.y; a.x += dx; a.y += dy; a.moving = true; a.t0 = now;
+  if (a.anim !== 'walk') { a.anim = 'walk'; a.animT0 = now; }
+  return true;
+}
+function act(a, now) { a.anim = (a.cls === 'Mago' || a.cls === 'Clérigo') && Math.random() < 0.6 ? 'cast' : 'attack'; a.animT0 = now; a.animEnd = now + (a.anim === 'cast' ? 900 : ANIMS.attack.n * ANIMS.attack.ms + 60); }
+const held = new Set(); let actQueued = false;
+addEventListener('keydown', e => { const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (m) { held.add(m); e.preventDefault(); } if (e.key === ' ') { actQueued = true; e.preventDefault(); } });
+addEventListener('keyup', e => { const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (m) held.delete(m); });
+document.querySelectorAll('.dpad button').forEach(bt => {
+  const d = bt.dataset.d;
+  const on = e => { e.preventDefault(); if (d === 'act') actQueued = true; else held.add(d); };
+  const off = () => held.delete(d);
+  bt.addEventListener('pointerdown', on); bt.addEventListener('pointerup', off); bt.addEventListener('pointerleave', off); bt.addEventListener('pointercancel', off);
+});
+function updateActors(now) {
+  for (const a of actors) {
+    if (a.moving) {
+      const k = Math.min(1, (now - a.t0) / MOVE_MS);
+      a.fx = a.px + (a.x - a.px) * k; a.fy = a.py + (a.y - a.py) * k;
+      if (k < 1) continue;
+      a.moving = false;
+    }
+    if (a.animEnd && now < a.animEnd) continue;
+    if (a.animEnd) { a.animEnd = 0; a.anim = 'idle'; a.animT0 = now; }
+    if (a.player) {
+      if (actQueued) { actQueued = false; act(a, now); continue; }
+      const d = [...held].pop();
+      if (!(d && step(a, d, now)) && a.anim === 'walk') { if (d) a.dir = d; a.anim = 'idle'; a.animT0 = now; }
+      continue;
+    }
+    if (a.path > 0) { a.path--; if (step(a, a.dir, now)) continue; a.path = 0; }
+    if (a.anim === 'walk') { a.anim = 'idle'; a.animT0 = now; a.next = now + 600 + Math.random() * 1600; }
+    if (now >= a.next) {
+      if (Math.random() < 0.25) { act(a, now); a.next = now + 1500; }
+      else { a.dir = DIRS[Math.random() * 4 | 0]; a.path = 1 + (Math.random() * 4 | 0); }
+    }
+  }
+}
+function drawScene(now) {
+  sc.drawImage(ground, 0, 0);
+  const items = actors.map(a => ({ y: a.fy, draw: () => {
+    const f = frameAt(a.anim, now - a.animT0);
+    const sx = Math.round(a.fx * T), sy = Math.round(a.fy * T);
+    sc.drawImage(frame(a.cls, a.dir, a.anim, f), sx - PAD, sy - PAD);
+    sc.font = 'bold 10px monospace'; sc.textAlign = 'center'; sc.lineWidth = 3; sc.strokeStyle = '#000';
+    sc.strokeText(a.name, sx + 16, sy + T + 9); sc.fillStyle = a.player ? '#60a5fa' : '#f8fafc'; sc.fillText(a.name, sx + 16, sy + T + 9);
+  } }));
+  for (const k of blocked) { const [x, y] = k.split(',').map(Number); items.push({ y, draw: () => drawTree(sc, x * T, y * T) }); }
+  items.sort((p, q) => p.y - q.y).forEach(i => i.draw());
+}
+
+/* ---------- 4. hoja de sprites ---------- */
+(function sheet() {
+  const order = Object.keys(ANIMS).flatMap(an => Array.from({ length: ANIMS[an].n }, (_, f) => [an, f]));
+  const c = setup(document.getElementById('sheet'), order.length * S, DIRS.length * S, 2);
+  c.fillStyle = '#262a3d'; c.fillRect(0, 0, order.length * S, DIRS.length * S);
+  DIRS.forEach((d, row) => order.forEach(([an, f], col) => c.drawImage(frame('Guerrero', d, an, f), col * S, row * S)));
+})();
+
+/* ---------- bucle ---------- */
+function loop(now) {
+  cA.clearRect(0, 0, S * 4, S);
+  DIRS.forEach((d, i) => cA.drawImage(frame('Guerrero', d, 'walk', frameAt('walk', now * 0.5)), i * S, 0));
+  for (const [cls, c] of galCtx) { c.clearRect(0, 0, S, S); c.drawImage(frame(cls, ui.dir, ui.anim, frameAt(ui.anim, now)), 0, 0); }
+  updateActors(now); drawScene(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
