@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { addChatMessage } from './UI.js';
 import { worldToScreen } from '../graphics/renderers/RendererCore.js';
+import { clampTextX } from './textLayout.js';
 
 // Tipos de destinatarios para mensajes (compatibles con el servidor)
 export const MESSAGE_TARGETS = {
@@ -603,9 +604,10 @@ function renderEntityMessages(ctx, screenPos, messages, currentTime) {
 
             ctx.globalAlpha = opacity;
 
-            // Texto con borde
-            ctx.strokeText(msg.text, screenPos.x + 16, screenPos.y + yOffset);
-            ctx.fillText(msg.text, screenPos.x + 16, screenPos.y + yOffset);
+            // Texto con borde, sin salirse por los lados del canvas (en móvil la vista es estrecha)
+            const x = clampTextX(ctx, msg.text, screenPos.x + 16);
+            ctx.strokeText(msg.text, x, screenPos.y + yOffset);
+            ctx.fillText(msg.text, x, screenPos.y + yOffset);
 
             // Avanzar posición para el siguiente mensaje
             yOffset -= 12;
