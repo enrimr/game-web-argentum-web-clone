@@ -4,7 +4,16 @@
  */
 
 import { createSprite } from './SpriteCore.js';
-import { SKIN_COLORS, TUNIC_COLORS } from '../../systems/CharacterManager.js';
+import { SKIN_COLORS, TUNIC_COLORS, HAIR_COLORS } from '../../systems/CharacterManager.js';
+
+/** Peinados que guarda el servidor como número (mismo orden que LoginScreen) */
+const HAIR_STYLE_BY_NUMBER = { 1: 'short', 2: 'long', 3: 'bald', 4: 'ponytail', 5: 'braids' };
+
+/** Id de peinado ('short', 'long'...) a partir de id o número del servidor */
+export function normalizeHairStyle(style) {
+    const id = HAIR_STYLE_BY_NUMBER[style] || String(style ?? '').toLowerCase();
+    return ['short', 'long', 'bald', 'ponytail', 'braids'].includes(id) ? id : 'short';
+}
 
 /**
  * Generar sprites personalizados para un personaje
@@ -14,6 +23,10 @@ import { SKIN_COLORS, TUNIC_COLORS } from '../../systems/CharacterManager.js';
  */
 export function generateCustomCharacterSprites(appearance, TILE_SIZE) {
     const { race, skinColor, tunicColor } = appearance;
+    const hair = {
+        color: HAIR_COLORS[String(appearance.hairColor ?? '').toUpperCase()]?.hex || HAIR_COLORS.BROWN.hex,
+        style: normalizeHairStyle(appearance.hairStyle),
+    };
     
     // Obtener colores hex
     const skinHex = SKIN_COLORS[skinColor?.toUpperCase()]?.hex || '#fde68a';
@@ -24,18 +37,18 @@ export function generateCustomCharacterSprites(appearance, TILE_SIZE) {
     const bodyProportions = getRaceBodyProportions(raceId);
     
     return {
-        player: createPlayerSprite(TILE_SIZE, 'down', skinHex, tunicHex, bodyProportions),
-        playerRight: createPlayerSprite(TILE_SIZE, 'right', skinHex, tunicHex, bodyProportions),
-        playerLeft: createPlayerSprite(TILE_SIZE, 'left', skinHex, tunicHex, bodyProportions),
-        playerUp: createPlayerSprite(TILE_SIZE, 'up', skinHex, tunicHex, bodyProportions)
+        player: createPlayerSprite(TILE_SIZE, 'down', skinHex, tunicHex, bodyProportions, hair),
+        playerRight: createPlayerSprite(TILE_SIZE, 'right', skinHex, tunicHex, bodyProportions, hair),
+        playerLeft: createPlayerSprite(TILE_SIZE, 'left', skinHex, tunicHex, bodyProportions, hair),
+        playerUp: createPlayerSprite(TILE_SIZE, 'up', skinHex, tunicHex, bodyProportions, hair)
     };
 }
 
 /**
  * Obtener proporciones del cuerpo según la raza
  */
-function getRaceBodyProportions(race) {
-    switch (race) {
+export function getRaceBodyProportions(race) {
+    switch (String(race ?? '').toLowerCase()) {
         case 'dwarf':
             return {
                 headSize: 0.28,
@@ -66,7 +79,7 @@ function getRaceBodyProportions(race) {
 /**
  * Crear sprite del jugador en una dirección específica
  */
-function createPlayerSprite(TILE_SIZE, direction, skinColor, tunicColor, bodyProportions) {
+function createPlayerSprite(TILE_SIZE, direction, skinColor, tunicColor, bodyProportions, hair) {
     return createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
         const { headSize, bodyHeight, bodyWidth, bodyY, isCreature } = bodyProportions;
         
@@ -84,20 +97,84 @@ function createPlayerSprite(TILE_SIZE, direction, skinColor, tunicColor, bodyPro
             ctx.fillRect(bodyX, bodyStartY, bodyW, bodyH);
         }
         
+        // Pelo que cae por detrás de la cabeza (melena, coleta, trenzas)
+        if (hair) drawHairBack(ctx, w, h, headRadius, direction, hair);
+
         // Dibujar cabeza
         ctx.fillStyle = skinColor;
         ctx.beginPath();
         ctx.arc(w/2, h/4, headRadius, 0, Math.PI * 2);
         ctx.fill();
         
-        // Dibujar ojos
-        drawEyes(ctx, w, h, direction);
+        // Pelo sobre la cabeza (flequillo / nuca) y ojos
+        if (hair) drawHairTop(ctx, w, h, headRadius, direction, hair);
+        if (direction !== 'up') drawEyes(ctx, w, h, direction);
         
         // Dibujar colmillos si es criatura
         if (isCreature) {
             drawCreatureFangs(ctx, w, h, direction);
         }
     });
+}
+
+/**
+ * Mechones que asoman por debajo/detrás de la cabeza, según peinado y dirección.
+ * Se dibujan antes que la cabeza para que la cara quede delante.
+ */
+function drawHairBack(ctx, w, h, r, direction, hair) {
+    const cx = w / 2, cy = h / 4;
+    ctx.fillStyle = hair.color;
+    const back = direction === 'left' ? 1 : direction === 'right' ? -1 : 0; // lado de la nuca
+    switch (hair.style) {
+        case 'long': {
+            const len = r * 2.1;
+            if (direction === 'up') ctx.fillRect(cx - r, cy, r * 2, len);
+            else if (back) ctx.fillRect(back > 0 ? cx : cx - r, cy - r * 0.3, r, len);
+            else { ctx.fillRect(cx - r - 1, cy - r * 0.3, r * 0.55, len); ctx.fillRect(cx + r * 0.45 + 1, cy - r * 0.3, r * 0.55, len); }
+            break;
+        }
+        case 'ponytail': {
+            const tw = Math.max(2, r * 0.45);
+            if (direction === 'up') ctx.fillRect(cx - tw / 2, cy, tw, r * 1.6);
+            else if (back) ctx.fillRect(back > 0 ? cx + r * 0.7 : cx - r * 0.7 - tw, cy - r * 0.4, tw, r * 1.9);
+            else ctx.fillRect(cx + r * 0.6, cy - r * 0.9, tw, r * 0.9); // asoma por un lado
+            break;
+        }
+        case 'braids': {
+            const bw = Math.max(2, r * 0.35);
+            const xs = back ? [back > 0 ? cx + r * 0.4 : cx - r * 0.4 - bw] : [cx - r - bw * 0.4, cx + r - bw * 0.6];
+            for (const x of xs) {
+                ctx.fillStyle = hair.color;
+                ctx.fillRect(x, cy - r * 0.2, bw, r * 2.2);
+                ctx.fillStyle = 'rgba(0,0,0,0.25)'; // cruces de la trenza
+                for (let y = cy + r * 0.2; y < cy + r * 2; y += Math.max(2, r * 0.45)) ctx.fillRect(x, y, bw, 1);
+            }
+            break;
+        }
+        default: break; // corto / calvo: nada por detrás
+    }
+}
+
+/** Casquete de pelo sobre la cabeza: flequillo de frente, nuca de espaldas, media cabeza de lado */
+function drawHairTop(ctx, w, h, r, direction, hair) {
+    if (hair.style === 'bald') return;
+    const cx = w / 2, cy = h / 4;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 0.5, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = hair.color;
+    if (direction === 'up') {
+        ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2); // de espaldas: toda la cabeza es pelo
+    } else {
+        ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 0.75); // flequillo por encima de los ojos
+        if (direction === 'left') ctx.fillRect(cx + r * 0.25, cy - r, r, r * 1.3);
+        if (direction === 'right') ctx.fillRect(cx - r * 1.25, cy - r, r, r * 1.3);
+        if (direction === 'down') { ctx.fillRect(cx - r - 1, cy - r, r * 0.35, r * 1.2); ctx.fillRect(cx + r * 0.65 + 1, cy - r, r * 0.35, r * 1.2); }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; // brillo
+    ctx.fillRect(cx - r * 0.5, cy - r * 0.85, r * 0.6, 1);
+    ctx.restore();
 }
 
 /**

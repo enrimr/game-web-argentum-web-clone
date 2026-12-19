@@ -145,10 +145,13 @@ export class BotPlayer extends Character {
     generateRandomAppearance() {
         const tunicColors = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'brown', 'black', 'white'];
         const skinColors = ['light', 'medium', 'tan', 'dark', 'gray', 'green'];
+        const pick = list => list[Math.floor(Math.random() * list.length)];
         
         return {
             tunicColor: tunicColors[Math.floor(Math.random() * tunicColors.length)],
-            skinColor: skinColors[Math.floor(Math.random() * skinColors.length)]
+            skinColor: skinColors[Math.floor(Math.random() * skinColors.length)],
+            hairColor: pick(['black', 'brown', 'blonde', 'red', 'white', 'gray']),
+            hairStyle: pick(['short', 'long', 'bald', 'ponytail', 'braids'])
         };
     }
     
