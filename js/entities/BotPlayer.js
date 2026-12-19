@@ -151,7 +151,8 @@ export class BotPlayer extends Character {
             tunicColor: tunicColors[Math.floor(Math.random() * tunicColors.length)],
             skinColor: skinColors[Math.floor(Math.random() * skinColors.length)],
             hairColor: pick(['black', 'brown', 'blonde', 'red', 'white', 'gray']),
-            hairStyle: pick(['short', 'long', 'bald', 'ponytail', 'braids'])
+            hairStyle: pick(['short', 'long', 'bald', 'ponytail', 'braids']),
+            gender: pick(['male', 'female'])
         };
     }
     
