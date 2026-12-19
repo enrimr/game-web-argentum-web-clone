@@ -11,6 +11,7 @@ import { updateBoatButton } from '../ui/BoatButton.js';
 import { gameState } from '../state.js';
 import socketClient from '../api/SocketClient.js';
 import { requestHide } from '../systems/Hiding.js';
+import { syncMeditationState } from '../systems/MeditationSync.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
@@ -59,6 +60,8 @@ export function gameLoop(timestamp) {
 
     // Online: estado de las puertas del servidor sobre la capa recién cargada (no-op si no cambió)
     if (gameState.isOnline) applyServerDoors(gameState);
+    // Online: los demás ven si estamos meditando (solo se envía al cambiar)
+    if (gameState.isOnline) syncMeditationState(socketClient, gameState.player, isPlayerAlive());
 
     // Only process game logic if player is alive
     if (isPlayerAlive()) {

@@ -101,6 +101,11 @@ class SocketClient {
         });
 
         // 🥷 Alguien (también tú) se oculta o vuelve a ser visible; respuesta a 'hide'
+        // Evento: Otro jugador empieza/deja de meditar
+        this.socket.on('player_meditating', (data) => {
+            if (data.socketId === this.mySocketId) return;
+            this.emit('player_meditating', data);
+        });
         this.socket.on('player_hidden', (data) => this.emit('player_hidden', data));
         this.socket.on('hide_result', (data) => this.emit('hide_result', data));
 
@@ -417,6 +422,15 @@ class SocketClient {
     sendWorkState(work) {
         if (!this.socket || !this.socket.connected) return;
         this.socket.emit('work_state', work ? { active: true, ...work } : { active: false });
+    }
+
+    /**
+     * Meditando o no (los demás jugadores ven el aura)
+     * @param {Object|null} meditation - { level } o null al parar
+     */
+    sendMeditationState(meditation) {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('meditate_state', meditation ? { active: true, ...meditation } : { active: false });
     }
 
     tutorialAction(action) {
