@@ -789,7 +789,10 @@ class Renderer {
       const x = Math.round(o.x), y = Math.round(o.y);
       if (o.fr.sr) { W.fillStyle = 'rgba(10,8,30,.35)'; W.beginPath(); W.ellipse(x, y, o.fr.sr, o.fr.sr * .36, 0, 0, Math.PI * 2); W.fill(); }
       if (eff && !o.fr.noSh) this.castShadow(o, x, y, st.lights, day);
-      W.drawImage(o.fr.base, x - o.fr.ox, y - o.fr.oy); E.drawImage(o.fr.emis, x - o.fr.ox, y - o.fr.oy);
+      W.drawImage(o.fr.base, x - o.fr.ox, y - o.fr.oy);
+      // Lo que brilla detrás (la luz que gira, ojos, runas…) queda tapado por la silueta del que está delante
+      E.globalCompositeOperation = 'destination-out'; E.drawImage(o.fr.base, x - o.fr.ox, y - o.fr.oy);
+      E.globalCompositeOperation = 'source-over'; E.drawImage(o.fr.emis, x - o.fr.ox, y - o.fr.oy);
     }
     st.fx && st.fx(W, E, st.t);
     if (eff) {
