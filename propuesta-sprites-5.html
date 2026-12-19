@@ -39,6 +39,12 @@
   .cc-row .controls { margin: 2px 0 6px; }
   .cc-row input { width: 100%; background: #0b0c18; color: #e5e7eb; border: 1px solid #3a4066; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; margin: 2px 0 6px; }
   button.sw { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 2px solid #3a4066; }
+  .medlv { align-items: center; }
+  .medlv label { white-space: nowrap; }
+  .medlv input[type=range] { flex: 1 1 160px; min-width: 140px; accent-color: #7dd3fc; }
+  .medlv #medLvBtns { margin: 0; gap: 4px; }
+  .medlv #medLvBtns button { padding: 4px 8px; font-size: 13px; }
+  .medlv small { flex-basis: 100%; margin: 0; }
   button.sw.on { border-color: #fff; box-shadow: 0 0 0 2px #7dd3fc; }
 </style>
 </head>
@@ -115,6 +121,7 @@
   <div class="card">
     <div class="controls" id="whoBtns"></div>
     <div class="controls" id="sdirBtns"></div>
+    <div class="controls medlv"><label for="medLv">🧘 Nivel de Meditar: <b id="medLvVal">30</b></label><input type="range" id="medLv" min="0" max="100" step="1" value="30"><span id="medLvBtns" class="controls"></span><small id="medLvInfo"></small></div>
     <div class="gallery" id="gal-st"></div>
   </div>
   <small>El daño físico y el mágico, la parálisis y el veneno son una capa común (destello, retroceso y partículas) que sirve para cualquier criatura; aquí también se ven en el lobo, el esqueleto, el slime y el goblin. En la escena: ataca a un enemigo con el guerrero (⚔), el mago les lanza orbes, la sanadora medita, el carpintero descansa junto a la hoguera, el bardo toca el laúd y el entrenador va a caballo (en las 4 direcciones). Con los botones de dirección de esta sección, todos los estados se ven de frente, de espaldas o de lado, también cabalgar, el barco y dormir.</small>
@@ -636,6 +643,13 @@ const STS = {
   ride: { n: 'Cabalgando', fr: 6, ms: 90, dir: 'right' },
   boat: { n: 'En barco', fr: 8, ms: 180, dir: 'right', li: { x: -15, y: -16, r: 40, i: .8, c: [255, 190, 110] } },
 };
+// Meditar según el nivel de la skill (0-100): mismo escalado que js/graphics/renderers/MeditationTiers.js
+const MED_PAL = [[[138, 43, 226], [75, 0, 130], [106, 90, 205]], [[90, 140, 255], [140, 90, 255], [80, 200, 255]], [[255, 210, 90], [255, 160, 60], [255, 245, 180]]];
+function medTier(lv) { lv = Math.max(0, Math.min(100, +lv || 0)); const t = lv / 100, L = (a, b) => a + (b - a) * t, lo = t < .5 ? 0 : 1, u = t < .5 ? t / .5 : (t - .5) / .5;
+  const pal = MED_PAL[lo].map((c, i) => c.map((v, j) => Math.round(v + (MED_PAL[lo + 1][i][j] - v) * u)));
+  return { lv, t, pal, pad: 6 + Math.round(t * 24), ring: L(9, 20), h: L(26, 62), sr: L(8, 18), parts: Math.round(L(6, 18)), spirals: 1 + Math.floor(t * 4), sp: Math.round(L(10, 22)),
+    runes: lv >= 20 ? 4 + Math.floor(t * 5) : 0, sparks: lv >= 40 ? Math.round(6 + (lv - 40) / 60 * 12) : 0, halo: lv >= 50, bolts: lv >= 70, shock: lv >= 90 }; }
+function setMedLv(lv) { const M = medTier(lv); ST.medLv = M.lv; Object.assign(STS.med.li, { r: Math.round(28 + M.t * 40), i: +(.6 + M.t * .3).toFixed(2), c: M.pal[2] }); }
 function vid(id, closed) { const k = id + (closed ? '~z' : '~p'); if (!SP[k]) { const D = SP[id];
   SP[k] = Object.assign({}, D, { g: 'x', closed, item: null, shield: null, light: D.item === 'staff' || D.item === 'potion' ? null : D.light }); } return k; }
 function bbox(cv) { if (cv.bb) return cv.bb; const W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, cv.height).data; let x0 = W, y0 = cv.height, x1 = 0, y1 = 0;
@@ -652,7 +666,7 @@ const note = (g, x, y, c) => { px(g, x, y, 2, 2, c); px(g, x + 1, y - 4, 1, 4, c
 const zee = (g, x, y, n, c) => { px(g, x, y, n, 1, c); for (let i = 1; i < n - 1; i++) px(g, x + n - 1 - i, y + i, 1, 1, c); px(g, x, y + n - 1, n, 1, c); };
 const SFC = new Map();
 function stateFrame(id, dir, st, f, sub) {
-  const key = id + dir + st + f + (sub || ''); let r = SFC.get(key); if (r) return r;
+  const key = id + dir + st + f + (sub || '') + (st === 'med' ? '@' + ST.medLv : ''); let r = SFC.get(key); if (r) return r;
   if (dir === 'left' && (st === 'ride' || st === 'boat' || st === 'sleep')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
   else r = makeState(id, dir, st, f, sub);
   r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); SFC.set(key, r); return r;
@@ -689,9 +703,30 @@ function makeState(id, dir, st, f, sub) {
     const sx = Math.round(o.cx) - 2, sy = o.y0 - 7 + (f % 4 < 2 ? 0 : 1), c = 'rgba(150,255,130,.95)';
     ['.###.', '#.#.#', '#####', '.#.#.'].forEach((row, j) => [...row].forEach((ch, i) => ch === '#' && px(g, sx + i, sy + j, 1, 1, c)));
     return o; }
-  if (st === 'med') { const o = post(frame(vid(id, 1), dir, 'med', f), 6, 0, 0), g = o.g, col = [140, 210, 255];
-    const rx = 10 + Math.sin(f / 8 * 6.283); g.strokeStyle = rgba(col, .55 + .3 * Math.sin(f / 8 * 6.283)); g.lineWidth = 1; g.beginPath(); g.ellipse(o.ox, o.oy, rx, rx * .36, 0, 0, 6.283); g.stroke();
-    for (let k = 0; k < 7; k++) { const ph = (f / 8 + k / 7) % 1, x = o.ox + Math.sin(k * 2.3 + ph * 6) * 8, y = o.oy - 1 - ph * 28; px(g, x, y, 1, k % 3 ? 1 : 2, rgba(col, 1 - ph)); }
+  if (st === 'med') { const M = medTier(ST.medLv), T = M.t, P = M.pal, col = P[2], a = f / 8 * 6.283;
+    const o = post(frame(vid(id, 1), dir, 'med', f), M.pad, 0, 0), g = o.g, cx = o.ox, fy = o.oy, top = o.y0;
+    // Halo alrededor del cuerpo (desde nivel 50)
+    if (M.halo) { const hr = (o.x1 - o.x0) / 2 + 4 + T * 6, hy = (top + fy) / 2;
+      const gr = g.createRadialGradient(cx, hy, 2, cx, hy, hr + (fy - top) / 2); gr.addColorStop(0, rgba(P[0], .14 + .05 * Math.sin(a))); gr.addColorStop(1, rgba(P[0], 0));
+      g.fillStyle = gr; g.beginPath(); g.ellipse(cx, hy, hr, (fy - top) / 2 + 6, 0, 0, 6.283); g.fill(); }
+    // Ondas expansivas (desde nivel 90)
+    if (M.shock) for (let k = 0; k < 2; k++) { const ph = (f / 8 + k / 2) % 1, r = 8 + ph * M.ring * 1.6; g.strokeStyle = rgba(P[1], (1 - ph) * .8); g.lineWidth = 1; g.beginPath(); g.ellipse(cx, fy, r, r * .36, 0, 0, 6.283); g.stroke(); }
+    // Anillo a los pies (y círculo de runas desde nivel 20)
+    const rx = M.ring + Math.sin(a); g.strokeStyle = rgba(col, .55 + .3 * Math.sin(a)); g.lineWidth = 1; g.beginPath(); g.ellipse(cx, fy, rx, rx * .36, 0, 0, 6.283); g.stroke();
+    if (M.runes) { const R = rx + 3; g.strokeStyle = rgba(P[0], .5); g.beginPath(); g.ellipse(cx, fy, R, R * .36, 0, 0, 6.283); g.stroke();
+      for (let k = 0; k < M.runes; k++) { const an = a / 2 + k / M.runes * 6.283, x = cx + Math.cos(an) * (R + 1.5), y = fy + Math.sin(an) * (R + 1.5) * .36; px(g, x - 1, y, 3, 1, rgba(P[2], .95)); px(g, x, y - 1, 1, 3, rgba(P[2], .95)); } }
+    // Espirales de energía
+    for (let s = 0; s < M.spirals; s++) for (let j = 0; j < M.sp; j++) { const ph = (j / M.sp + f / 8 / 2) % 1, an = ph * 12.566 + a + s / M.spirals * 6.283, sn = Math.sin(an);
+      if (Math.cos(an) < 0) continue; // la mitad de atrás queda tapada por el cuerpo
+      px(g, cx + sn * M.sr * (1 - ph * .4), fy - 2 - ph * M.h, 1, 1, rgba(P[s % 3], (1 - ph) * .95)); }
+    // Partículas que suben
+    for (let k = 0; k < M.parts; k++) { const ph = (f / 8 + k / M.parts) % 1, x = cx + Math.sin(k * 2.3 + ph * 6) * M.sr * .8, y = fy - 1 - ph * M.h; px(g, x, y, 1, k % 3 ? 1 : 2, rgba(P[k % 3], 1 - ph)); }
+    // Destellos (desde nivel 40)
+    for (let k = 0; k < M.sparks; k++) { const tw = (f + k * 3) % 8; if (tw > 2) continue; const an = k * 2.399, d = .45 + (k * .37 % .55);
+      const x = cx + Math.cos(an) * M.sr * 1.2 * d, y = fy - 4 - ((k * .618) % 1) * M.h * .9; px(g, x, y, 1, 1, '#fff'); if (tw === 1) { px(g, x - 1, y, 3, 1, rgba(P[2], .9)); px(g, x, y - 1, 1, 3, rgba(P[2], .9)); } }
+    // Rayos (desde nivel 70)
+    if (M.bolts) for (let k = 0; k < 2; k++) { if ((f + k * 4) % 8 > 1) continue; const sd = k ? 1 : -1; let x = cx + sd * (M.sr * .6), y = top - 2;
+      g.strokeStyle = rgba(P[2], .95); g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 4; q++) { x += sd * (2 + q % 2); y += 4 + (q % 2) * 2; g.lineTo(Math.round(x) + ((q + f) % 2 ? 2 : -2) * sd, Math.round(y)); } g.stroke(); }
     return o; }
   if (st === 'sleep' && dir !== 'right') { const fr = frame(vid(id, 1), dir, 'idle', f % 4), NW = 2 * Math.ceil(Math.max(30, fr.w) / 2), hd = 20 * (SP[id].k || 1), NH = Math.ceil(fr.h - 6 + 28), B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), cx = NW / 2, top = NH - fr.h + 2;
     const hy = top + fr.oy - hd; ell(b, cx + 1, (hy - 8 + NH - 2) / 2, 12, (NH - 2 - hy + 8) / 2, '#2c3350'); ball(b, cx, hy + 2, 8, 4.5, '#e8e4ec');
@@ -766,7 +801,7 @@ function makeState(id, dir, st, f, sub) {
 
 // ---------- Ambiente ----------
 const TIMES = { night: { name: 'Noche', amb: [52, 60, 112], day: 0 }, dusk: { name: 'Atardecer', amb: [214, 150, 140], day: 0.5 }, day: { name: 'Día', amb: [255, 255, 255], day: 1 } };
-const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down', who: 'warrior', sdir: 'down' };
+const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down', who: 'warrior', sdir: 'down', medLv: 30 };
 
 // ---------- Renderizador por capas ----------
 class Renderer {
@@ -991,13 +1026,14 @@ function stAt(st, id, t, cyc) { const S = STS[st], d = ST.sdir;
   if (S.hit) { const k = Math.floor(t / S.ms) % (S.fr + 8); return k < S.fr ? [stateFrame(id, d, st, k), k] : [frame(id, d, 'idle', Math.floor(t / 220) % 4), k]; }
   if (st === 'ride') return [stateFrame(id, d, 'ride', Math.floor(t / S.ms) % 6, 'walk'), 0];
   return [stateFrame(id, d, st, Math.floor(t / S.ms) % S.fr), 0]; }
+let medCap = null;
 function buildStates() { const gal = document.getElementById('gal-st');
-  for (const [st, who] of STC) { const S = STS[st], id = who || ST.who, fr = stAt(st, id, 0)[0], id0 = frame(id, 'down', 'idle', 0);
-    const extra = st === 'rest' ? 30 : 0, cw = Math.max(58, Math.max(fr.w, id0.w, st === 'boat' ? 64 : 0) + 10 + extra), ch = Math.max(60, Math.max(fr.h, id0.h, st === 'ride' ? 66 : st === 'boat' ? 64 : 0) + 12 + (extra ? 24 : 0));
+  for (const [st, who] of STC) { const S = STS[st], id = who || ST.who, lv0 = ST.medLv; if (st === 'med') ST.medLv = 100; const fr = stAt(st, id, 0)[0]; ST.medLv = lv0; const id0 = frame(id, 'down', 'idle', 0);
+    const extra = st === 'rest' ? 30 : 0, cw = st === 'med' ? 104 : Math.max(58, Math.max(fr.w, id0.w, st === 'boat' ? 64 : 0) + 10 + extra), ch = st === 'med' ? 96 : Math.max(60, Math.max(fr.h, id0.h, st === 'ride' ? 66 : st === 'boat' ? 64 : 0) + 12 + (extra ? 24 : 0));
     const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
-    cap.textContent = S.n + (who ? ' (' + SP[who].name.toLowerCase() + ')' : ''); fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
+    cap.textContent = S.n + (who ? ' (' + SP[who].name.toLowerCase() + ')' : ''); if (st === 'med') medCap = cap; fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
-    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, fire: extra ? { x: cw / 2, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); } }
+    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2, y: ch - (st === 'med' ? 16 : 8) }, fire: extra ? { x: cw / 2, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); } }
 function renderStates(t) {
   for (const cd of scards) { if (!vis.has(cd.cv)) continue; const { cw, ch, ent, st } = cd, S = STS[st], id = cd.who || ST.who;
     const lx = cw / 2 + Math.cos(t / 900) * cw * .42, ly = ch * .72 + Math.sin(t / 900) * ch * .2, [fr, k] = stAt(st, id, t);
@@ -1025,6 +1061,16 @@ btns('whoBtns', ['warrior', 'mage', 'archer', 'cleric'].map(k => [k, SP[k].name]
 const DIRB = [['down', '▼ Abajo'], ['up', '▲ Arriba'], ['right', '▶ Derecha'], ['left', '◀ Izquierda']];
 btns('dirBtns', DIRB, () => ST.dir, v => ST.dir = v);
 btns('sdirBtns', DIRB, () => ST.sdir, v => ST.sdir = v);
+const MED_STEPS = [[0, 'Base'], [20, 'Runas'], [40, 'Destellos'], [50, 'Halo'], [70, 'Rayos'], [90, 'Ondas']];
+const medIn = document.getElementById('medLv'), medBtns = [];
+function drawMed() { const lv = ST.medLv; medIn.value = lv; document.getElementById('medLvVal').textContent = lv;
+  if (medCap) medCap.textContent = 'Meditando (nivel ' + lv + ')';
+  medBtns.forEach(b => b.classList.toggle('on', +b.dataset.v === lv));
+  const got = MED_STEPS.filter(([l]) => l && lv >= l).map(([, n]) => n.toLowerCase());
+  document.getElementById('medLvInfo').textContent = 'El aura, el anillo, las espirales y las partículas crecen con el nivel y el color pasa de violeta a azul y a dorado' + (got.length ? '. Con este nivel, además: ' + got.join(', ') + '.' : '. Desde el nivel 20 aparecen las runas.'); }
+for (const [l, n] of MED_STEPS.concat([[100, 'Máx.']])) { const b = document.createElement('button'); b.textContent = l + (l === 100 ? '' : ' · ' + n); b.title = n; b.dataset.v = l; b.onclick = () => { setMedLv(l); drawMed(); }; medBtns.push(b); document.getElementById('medLvBtns').append(b); }
+medIn.oninput = () => { setMedLv(medIn.value); drawMed(); };
+setMedLv(ST.medLv);
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input, textarea')) return; const d = KEYS[e.key]; if (d) { held = d; e.preventDefault(); } else if (e.key === ' ') { wantAct = true; e.preventDefault(); } });
 addEventListener('keyup', e => { if (KEYS[e.key] === held) held = null; });
@@ -1121,7 +1167,7 @@ ccDefaults(); ccApply();
 
 // ---------- Bucle ----------
 const scene = new Renderer(document.getElementById('scene'), WW, WH, 3, true), sceneBg = makeBg(), sceneProps = props();
-buildGallery(); buildStates(); io.observe(ccCv);
+buildGallery(); buildStates(); drawMed(); io.observe(ccCv);
 let last = performance.now(), odd = 0;
 function loop(t) {
   const dt = Math.min(50, t - last); last = t; update(dt, t);
