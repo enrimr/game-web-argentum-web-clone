@@ -98,11 +98,8 @@ export function renderPlayer(camera, ctx) {
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     if (hidden) ctx.restore();
     
-    // Si el jugador está meditando, mostrar el efecto de DBZ
-    if (gameState.player.meditating) {
-        drawDBZMeditationEffects(playerScreenPos, ctx);
-    }
-    
+    // El efecto de meditación del jugador se pinta en RendererCore (capa superior)
+
     // Draw player name below sprite if available (from character selection)
     if (gameState.player.name) {
         ctx.fillStyle = '#60a5fa'; // Blue color for player
@@ -243,7 +240,7 @@ export function renderNPCs(camera, ctx) {
 
                 // Si el NPC está meditando, mostrar el efecto de meditación
                 if (npc.meditating) {
-                    drawDBZMeditationEffects(screenPos, ctx);
+                    drawDBZMeditationEffects(screenPos, ctx, npc.meditationLevel ?? 50);
                 }
             }
         }

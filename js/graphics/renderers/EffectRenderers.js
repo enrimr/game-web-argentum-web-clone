@@ -4,6 +4,7 @@
  */
 
 import { TILE_SIZE } from './RendererCore.js';
+import { getMeditationTier } from './MeditationTiers.js';
 
 /**
  * Draw simple meditation ring around player
@@ -44,70 +45,118 @@ export function drawMeditationEffects(playerScreenPos, ctx) {
 }
 
 /**
- * Draw Dragon Ball Z style meditation effects (espirales de energía)
+ * Draw Dragon Ball Z style meditation effects (espirales de energía).
+ * El efecto crece y se vuelve más espectacular con el nivel de la skill meditar.
  * @param {Object} playerScreenPos - Position on screen {x, y}
  * @param {CanvasRenderingContext2D} ctx - Canvas context
+ * @param {number} [level=0] - Nivel de la skill MEDITATE (0-100)
  */
-export function drawDBZMeditationEffects(playerScreenPos, ctx) {
+export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0) {
+    const tier = getMeditationTier(level);
+    const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.max(0, Math.min(1, a)).toFixed(2)})`;
     ctx.save();
+    if (tier.additive) ctx.globalCompositeOperation = 'lighter';
 
     // Centro del jugador
     const centerX = playerScreenPos.x + TILE_SIZE/2;
     const centerY = playerScreenPos.y + TILE_SIZE/2;
+    const feetY = playerScreenPos.y + TILE_SIZE - 3;
 
-    // Parámetros de la animación usando el tiempo actual
     const currentTime = Date.now();
-    const baseSpeed = 0.005;
-    const heightVariation = Math.sin(currentTime * 0.003) * 5;  // Variación de altura
-    const maxHeight = 70 + heightVariation;  // Altura máxima de la espiral
-    const spiralSpeed = currentTime * 0.01;  // Velocidad de rotación
+    const pulseRate = 500;
+    const pulse = Math.sin((currentTime % (pulseRate * 2)) / pulseRate * Math.PI);
+    const pulseIntensity = 0.75 + Math.abs(pulse) * 0.25;
 
-    // Dibujar múltiples espirales para crear efecto de carga de energía
-    for (let i = 0; i < 3; i++) {
-        const offset = i * (Math.PI * 2 / 3); // Distribuir espirales equitativamente
-
-        // Color específico para cada espiral
-        const colors = [
-            'rgba(138, 43, 226, 0.7)', // Violeta
-            'rgba(75, 0, 130, 0.7)',   // Índigo
-            'rgba(106, 90, 205, 0.7)'  // SlateBlue
-        ];
-
-        // Dibujar espiral ascendente
+    // Círculo de energía a los pies (nivel 20+)
+    if (tier.groundRing) {
+        const rx = tier.auraRadius * 0.9;
+        const ry = rx * 0.35;
+        ctx.lineWidth = 1.5 + tier.t * 2;
+        ctx.strokeStyle = rgba(tier.palette[0], 0.5 + Math.abs(pulse) * 0.3);
         ctx.beginPath();
-        for (let y = 0; y < maxHeight; y += 0.5) {
-            const progress = y / maxHeight; // 0 a 1
-            const radius = 15 * Math.pow(progress, 0.7) * (1 + Math.sin(progress * 5 + currentTime * 0.01) * 0.1);
-            const angle = currentTime * 0.01 + y * 0.2 + offset;
-            const x = centerX + Math.cos(angle) * radius;
-            const yPos = centerY - y - 5;  // -5 para que empiece un poco más arriba del centro
-
-            // Tamaño de las partículas varía con el pulso
-            const particleSize = 2 + Math.sin(currentTime * baseSpeed + y * 0.2) * 1.5;
-
-            // Opacidad varía con la altura (más transparente arriba)
-            const opacity = 0.8 * (1 - Math.pow(progress, 2));
-
-            ctx.fillStyle = colors[i].replace('0.7', opacity.toFixed(2));
-            ctx.fillRect(x - particleSize/2, yPos - particleSize/2, particleSize, particleSize);
+        ctx.ellipse(centerX, feetY, rx * pulseIntensity, ry * pulseIntensity, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        // Runas giratorias sobre el círculo
+        const runes = 4 + Math.floor(tier.t * 8);
+        ctx.fillStyle = rgba(tier.palette[2], 0.8);
+        for (let i = 0; i < runes; i++) {
+            const a = currentTime * 0.0015 + i * (Math.PI * 2 / runes);
+            ctx.fillRect(centerX + Math.cos(a) * rx - 1, feetY + Math.sin(a) * ry - 1, 2, 2);
         }
     }
 
-    // Dibujar aura resplandeciente alrededor del personaje
-    const pulseRate = 500; // Velocidad de pulso en ms
-    const pulse = Math.sin((currentTime % (pulseRate * 2)) / pulseRate * Math.PI);
-    const pulseIntensity = 0.5 + Math.abs(pulse) * 0.5;
-    const gradient = ctx.createRadialGradient(
-        centerX, centerY, 5,
-        centerX, centerY, 25 * pulseIntensity
-    );
-    gradient.addColorStop(0, 'rgba(138, 75, 175, 0.5)');
-    gradient.addColorStop(0.7, 'rgba(138, 75, 175, 0.3)');
-    gradient.addColorStop(1, 'rgba(138, 75, 175, 0)');
+    // Ondas expansivas (nivel 90+)
+    if (tier.shockwave) {
+        for (let i = 0; i < 2; i++) {
+            const phase = ((currentTime / 1400) + i * 0.5) % 1;
+            ctx.strokeStyle = rgba(tier.palette[2], 0.6 * (1 - phase));
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(centerX, feetY, tier.auraRadius * (0.6 + phase * 1.2), tier.auraRadius * (0.6 + phase * 1.2) * 0.35, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+    }
+
+    // Aura resplandeciente alrededor del personaje
+    const auraR = tier.auraRadius * pulseIntensity;
+    const gradient = ctx.createRadialGradient(centerX, centerY, 4, centerX, centerY, auraR);
+    gradient.addColorStop(0, rgba(tier.palette[0], tier.auraAlpha));
+    gradient.addColorStop(0.7, rgba(tier.palette[1], tier.auraAlpha * 0.5));
+    gradient.addColorStop(1, rgba(tier.palette[1], 0));
     ctx.fillStyle = gradient;
     ctx.beginPath();
-    ctx.arc(centerX, centerY, 25 * pulseIntensity, 0, Math.PI * 2);
+    ctx.arc(centerX, centerY, auraR, 0, Math.PI * 2);
     ctx.fill();
+
+    // Espirales ascendentes: más numerosas, altas y anchas con el nivel
+    const maxHeight = tier.spiralHeight + Math.sin(currentTime * 0.003) * 5;
+    for (let i = 0; i < tier.spirals; i++) {
+        const offset = i * (Math.PI * 2 / tier.spirals);
+        const color = tier.palette[i % tier.palette.length];
+        for (let y = 0; y < maxHeight; y += 1) {
+            const progress = y / maxHeight;
+            const radius = tier.spiralRadius * Math.pow(progress, 0.7) * (1 + Math.sin(progress * 5 + currentTime * 0.01) * 0.1);
+            const angle = currentTime * 0.01 + y * 0.2 + offset;
+            const x = centerX + Math.cos(angle) * radius;
+            const yPos = centerY - y - 5;
+            const size = tier.particleSize + Math.sin(currentTime * 0.005 + y * 0.2) * 1.2;
+            ctx.fillStyle = rgba(color, (tier.additive ? 0.45 : 0.8) * (1 - Math.pow(progress, 2)));
+            ctx.fillRect(x - size/2, yPos - size/2, size, size);
+        }
+    }
+
+    // Chispas que suben (nivel 40+)
+    for (let i = 0; i < tier.sparkles; i++) {
+        const seed = i * 97.13;
+        const phase = ((currentTime / (900 + (i % 5) * 180)) + (seed % 1)) % 1;
+        const sx = centerX + Math.sin(seed) * tier.auraRadius * 0.9;
+        const sy = feetY - phase * (tier.spiralHeight + 10);
+        const s = 1 + (i % 3);
+        ctx.fillStyle = rgba(tier.palette[2], 0.9 * (1 - phase));
+        ctx.fillRect(sx - s/2, sy - s/2, s, s);
+    }
+
+    // Rayos de energía alrededor del aura (nivel 70+)
+    if (tier.lightning) {
+        const bolts = 2 + Math.floor((tier.level - 70) / 10);
+        const tick = Math.floor(currentTime / 90);
+        ctx.strokeStyle = rgba(tier.palette[2], 0.85);
+        ctx.lineWidth = 1.5;
+        for (let b = 0; b < bolts; b++) {
+            const rnd = (k) => { const v = Math.sin((tick + 1) * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+            if (rnd(0) < 0.35) continue; // parpadeo
+            const a = rnd(1) * Math.PI * 2;
+            const r0 = tier.auraRadius * 0.45, r1 = tier.auraRadius * 1.05;
+            ctx.beginPath();
+            ctx.moveTo(centerX + Math.cos(a) * r0, centerY + Math.sin(a) * r0);
+            for (let k = 1; k <= 3; k++) {
+                const r = r0 + (r1 - r0) * (k / 3);
+                const aa = a + (rnd(k + 1) - 0.5) * 0.5;
+                ctx.lineTo(centerX + Math.cos(aa) * r, centerY + Math.sin(aa) * r);
+            }
+            ctx.stroke();
+        }
+    }
 
     ctx.restore();
 }
