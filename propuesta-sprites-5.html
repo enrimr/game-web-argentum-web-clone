@@ -11,6 +11,7 @@
          padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
   main { max-width: 980px; margin: 0 auto; padding: 16px 0 48px; }
   h1 { font-size: 24px; margin: 8px 0 4px; }
+  h3 { font-size: 15px; margin: 14px 0 2px; color: #e5e7eb; }
   h2 { font-size: 18px; margin: 32px 0 8px; color: #7dd3fc; }
   p, li { color: #cbd5e1; }
   a { color: #93c5fd; }
@@ -55,7 +56,7 @@
       <button data-d="left">◀</button><button data-d="act" title="Atacar">⚔</button><button data-d="right">▶</button>
       <span></span><button data-d="down">▼</button><span></span>
     </div>
-    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos.</small>
+    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos. También pasean un guerrero enano y un mago criatura.</small>
   </div>
 
   <div class="controls" id="animBtns"></div>
@@ -77,16 +78,29 @@
   <h2>7. Estados y efectos</h2>
   <div class="card">
     <div class="controls" id="whoBtns"></div>
+    <div class="controls" id="sdirBtns"></div>
     <div class="gallery" id="gal-st"></div>
   </div>
-  <small>El daño físico y el mágico, la parálisis y el veneno son una capa común (destello, retroceso y partículas) que sirve para cualquier criatura; aquí también se ven en el lobo, el esqueleto, el slime y el goblin. En la escena: ataca a un enemigo con el guerrero (⚔), el mago les lanza orbes, la sanadora medita, el carpintero descansa junto a la hoguera, el bardo toca el laúd y el entrenador va a caballo.</small>
+  <small>El daño físico y el mágico, la parálisis y el veneno son una capa común (destello, retroceso y partículas) que sirve para cualquier criatura; aquí también se ven en el lobo, el esqueleto, el slime y el goblin. En la escena: ataca a un enemigo con el guerrero (⚔), el mago les lanza orbes, la sanadora medita, el carpintero descansa junto a la hoguera, el bardo toca el laúd y el entrenador va a caballo (en las 4 direcciones). Con los botones de dirección de esta sección, todos los estados se ven de frente, de espaldas o de lado, también cabalgar, el barco y dormir.</small>
 
-  <h2>8. Qué implicaría pasarlo al juego</h2>
+  <h2>8. Razas</h2>
+  <div class="card">
+    <p>Las tres razas del juego con las cuatro clases. Los botones de <i>Reposo / Caminar / Acción</i> y de dirección de arriba también valen aquí.</p>
+    <h3>Humano</h3><p><small>La base: proporciones equilibradas, como en el resto de la propuesta.</small></p>
+    <div class="gallery" id="gal-r-human"></div>
+    <h3>Enano</h3><p><small>Más bajo y ancho, cabeza más pegada al cuerpo, nariz redonda y piel más sonrosada. Ellos llevan una barba grande con trenza y anillo dorado; ellas, dos trenzas con anillos.</small></p>
+    <div class="gallery" id="gal-r-dwarf"></div>
+    <h3>Criatura</h3><p><small>Ser místico: piel lila azulada, orejas largas en punta hacia arriba, ojos grandes con pupilas que brillan, una gema en la frente y una cola fina con la punta luminosa. Da una luz suave a su alrededor de noche, como corresponde a su afinidad con la magia.</small></p>
+    <div class="gallery" id="gal-r-creature"></div>
+  </div>
+
+  <h2>9. Qué implicaría pasarlo al juego</h2>
   <div class="card">
     <ul>
       <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
       <li><b>El monoloco conserva su diseño</b> (verde menta, brazos en aro agarrando sus pies, cara blanca), pero ahora con volumen, luz y sombra, 4 direcciones y animaciones: reposo con parpadeo, avance a saltos en aro y ataque soltándose los pies con grito y golpe al suelo.</li>
-      <li><b>Estados:</b> 10 animaciones nuevas. El daño físico y mágico, la parálisis y el veneno se generan solos sobre cualquier sprite, sin dibujarlos uno por uno. Meditar, dormir, descansar en la hoguera, tocar un instrumento, cabalgar y navegar son poses nuevas de los humanos. Los efectos con luz (meditación, magia, veneno, farol del barco) iluminan el entorno de noche.</li>
+      <li><b>Estados:</b> 10 animaciones nuevas. El daño físico y mágico, la parálisis y el veneno se generan solos sobre cualquier sprite, sin dibujarlos uno por uno. Meditar, dormir, descansar en la hoguera, tocar un instrumento, cabalgar y navegar son poses nuevas de los humanos, todas en 4 direcciones (el caballo y el barco también se dibujan de frente y de espaldas). Los efectos con luz (meditación, magia, veneno, farol del barco) iluminan el entorno de noche.</li>
+      <li><b>Razas:</b> enano y criatura son variantes del mismo muñeco (proporciones, piel, orejas, barba, ojos, cola), así que se combinan con cualquier clase y equipo sin dibujar cada combinación aparte.</li>
       <li>La capa de luz es la de la propuesta 4: se puede desactivar en móviles lentos (botón <i>Efectos</i>).</li>
       <li>El servidor no cambia. En Godot habría que usar los mismos sprites.</li>
     </ul>
@@ -193,6 +207,13 @@ const SP = {
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
 };
 SP.bard = H({ name: 'Bardo', g: 'none', body: '#b0457a', belt: '#d9a441', hat: 'cap', hatCol: '#3a6a9a', hair: '#c97a3a' });
+// ---------- Razas (las del juego: humano, enano, criatura) ----------
+const RACE = {
+  human: { n: 'Humano', ov: () => ({}) },
+  dwarf: { n: 'Enano', ov: (c, D) => ({ race: 'dwarf', k: .95, skin: '#e8ad86', hair: c === 'mage' ? D.hair : c === 'cleric' ? '#d9b25a' : '#b5562a', beard: c === 'archer' || c === 'cleric' ? null : 'big', braids: c === 'archer' || c === 'cleric' ? 1 : null, long: null }) },
+  creature: { n: 'Criatura', ov: (c, D) => ({ race: 'creature', k: .92, skin: '#9eaaf0', hair: c === 'mage' ? '#eef0ff' : '#c9c0ff', beard: null, light: D.light || { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] } }) },
+};
+for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
 const SIZE = { hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
 const SHR = { hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
@@ -239,6 +260,8 @@ function item(P, Q, D, dir, W, ang, af, act, bob) {
 function headH(P, Q, D, dir, hy) {
   const side = dir === 'right', up = dir === 'up', sk = D.skin, hr = D.hair, hd = D.hoodCol || D.body, mob = D.g === 'mob';
   if (D.hat === 'hood') P.b(side ? -.6 : 0, hy - .6, 8.6, 8.1, hd);
+  if (D.race === 'creature') { const ec = D.skin; if (side) for (let i = 0; i < 5; i++) P.b(-3 - i * 1.1, hy - 2 - i * 1.5, 1.9 - i * .28, 1.5, ec);
+    else for (const m of [-1, 1]) for (let i = 0; i < 5; i++) P.b(m * (7.2 + i * .9), hy - 1.5 - i * 1.5, 1.9 - i * .28, 1.5, ec); }
   if (D.ears) { if (side) P.b(-2.6, hy - .5, 3.4, 1.5, sk); else { P.b(-8.4, hy - .5, 3, 1.5, sk); P.b(8.4, hy - .5, 3, 1.5, sk); } }
   if (D.hat === 'hood') { if (!up) { const fx = side ? 2.4 : 0, fc = D.glow ? '#1a1424' : sk; P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, fc); P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, dk(fc), hy - 5, hy - 3); } }
   else P.b(0, hy, 7.6, 7, up && !D.bald ? hr : sk);
@@ -247,18 +270,25 @@ function headH(P, Q, D, dir, hy) {
     else { P.e(0, hy, 7.9, 7.4, hr, hy - 9, hy - 2.6); P.e(-2.6, hy - 5, 3, 1.1, lt(hr));
       if (side) P.b(-3.4, hy - .4, 4.6, 6.4, hr);
       else { const ly = D.long ? 2.5 : .5, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
+    if (D.braids) for (const x of side ? [-3.2] : [-6.4, 6.4]) { P.b(x, hy + 4.6, 1.7, 2, hr); P.b(x, hy + 8, 1.5, 1.8, hr); P.p(x - .5, hy + 9.8, 1, 1, '#d9a441'); }
   }
   if (!up) {
     const ey = hy - .6;
     if (D.mask) P.p(side ? 1 : -5.5, ey - .6, side ? 6 : 11, 2.8, '#1e1e28');
     for (const x of side ? [3.4] : [-3.6, 1.6]) {
       if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
+      if (D.race === 'creature') { P.p(x, ey - .6, 2, 3.6, '#1c1424'); P.p(x + (side ? 1 : x < 0 ? 1 : 0), ey + .4, 1, 2, '#9ff3ff'); Q.p(x + (side ? 1 : x < 0 ? 1 : 0), ey + .4, 1, 2, '#9ff3ff'); P.p(x, ey - .6, 1, 1, '#ffffff'); continue; }
       if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
       else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
     }
     if (!D.glow && !mob) { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
-    if (D.beard) { if (side) P.b(2.8, hy + 4.6, 3.6, 3.2, hr); else P.b(0, hy + 4.8, 5.3, 3.4, hr); }
+    if (D.race === 'dwarf') P.b(side ? 4.6 : 0, hy + 2, 1.6, 1.4, '#e0957a');
+    if (D.beard === 'big') { if (side) { P.b(2.6, hy + 5, 4.2, 4.4, hr); P.b(3.4, hy + 9.4, 1.5, 1.8, hr); P.p(3, hy + 11, 1, 1, '#d9a441'); }
+      else { P.b(0, hy + 5.4, 6.2, 4.8, hr); P.e(-1.5, hy + 4.6, 2, 1, lt(hr)); P.b(0, hy + 10, 1.6, 2, hr); P.p(-.5, hy + 11.6, 1, 1, '#d9a441'); }
+      if (D.stache !== 0) P.e(side ? 4 : 0, hy + 3.2, side ? 2.6 : 4.4, 1.2, dk(hr)); }
+    else if (D.beard) { if (side) P.b(2.8, hy + 4.6, 3.6, 3.2, hr); else P.b(0, hy + 4.8, 5.3, 3.4, hr); }
     if (D.stache) P.p(side ? 3 : -2, hy + 3, side ? 3 : 4, 1, hr);
+    if (D.race === 'creature' && !D.closed) { P.b(0, hy - 4.6, 1, 1, '#9ff3ff'); Q.p(-.5, hy - 5.1, 1, 1, '#9ff3ff'); }
     if (D.tusks) { if (side) P.p(5, hy + 3.4, 1, 2, '#f3ead2'); else { P.p(-3, hy + 3.4, 1, 2, '#f3ead2'); P.p(2, hy + 3.4, 1, 2, '#f3ead2'); } }
   }
   const hat = D.hat, hc = D.hatCol;
@@ -279,7 +309,7 @@ function headH(P, Q, D, dir, hy) {
 }
 function hum(P, Q, D, dir, anim, f, X) {
   const pose = POSES.includes(anim) ? anim : null, { bob, s, af } = anims(pose ? 'idle' : anim, pose ? (pose === 'ride' ? 0 : f % 4) : f), side = dir === 'right', up = dir === 'up', down = dir === 'down', act = af >= 0 ? D.act : null;
-  const sy = pose === 'med' || pose === 'rest' ? 3 : 0, by = -9 + bob * .5 + sy, hy = -20 + bob + sy, w = anim === 'walk' ? s * 1.4 : 0;
+  const dw = D.race === 'dwarf', sy = pose === 'med' || pose === 'rest' ? 3 : 0, by = -9 + bob * .5 + sy + (dw ? 1 : 0), hy = -20 + bob + sy + (dw ? 2.5 : 0), w = anim === 'walk' ? s * 1.4 : 0;
   let L = [-7.4, -8 + bob + w + sy], R = [7.4, -8 + bob - w + sy], ang = null;
   if (side) { L = [-s * 3 - 1, -8 + bob]; R = [s * 3 + 1.5, -7.6 + bob]; }
   if (act === 'slash') { ang = SLASH[dir][af]; const Wp = [(up ? -4 : side ? 2 : 4) + Math.cos(ang) * 3.5, -11 + bob + Math.sin(ang) * 3.5]; if (up) L = Wp; else R = Wp; }
@@ -289,8 +319,8 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (pose === 'med') { if (side) { R = [4, -3]; L = [2.5, -3.5]; } else { L = [-2.4, -3]; R = [2.4, -3]; } }
   if (pose === 'rest') { if (side) { R = [8.5, -9]; L = [6.5, -9.5]; } else { L = [-3.5, -8]; R = [3.5, -8]; } }
   if (pose === 'play') { const o = f % 2 ? .7 : -.7; if (side) { R = [3.5 + o, -7 + bob]; L = [9, -13 + bob]; } else { R = [-1 + o, -7 + bob]; L = [5, -13 + bob]; } }
-  if (pose === 'ride') { R = [7, -10]; L = [5.5, -10.5]; }
-  if (pose === 'boat') { R = [5, -5]; L = [3.5, -5.5]; }
+  if (pose === 'ride') { if (side) { R = [7, -10]; L = [5.5, -10.5]; } else { L = [-2.6, -10]; R = [2.6, -10]; } }
+  if (pose === 'boat') { if (side) { R = [5, -5]; L = [3.5, -5.5]; } else { L = [-3.2, -5]; R = [3.2, -5]; } }
   const hand = (p, back) => P.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
   const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
   if (side) hand(L, 1);
@@ -298,7 +328,9 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
   if (pose && pose !== 'play') { } else if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
   else { const o = s * 3.4; P.b(-o, -1.6 - (o < 0 ? .8 : 0), 2.8, 1.9, dk(D.boot)); P.b(o, -1.6 - (o > 0 ? .8 : 0), 2.8, 1.9, D.boot); }
-  const brx = D.robe ? 7.1 : 6.3, bry = D.robe ? 6.5 : 6.3, bcy = D.robe ? by + .7 : by;
+  if (D.race === 'creature') { if (side) { P.l(-4, -6 + bob, -8, -8 + bob, dk(D.skin), 1); P.l(-8, -8 + bob, -9, -12 + bob, dk(D.skin), 1); P.b(-9, -13 + bob, 1.5, 1.5, D.skin); Q.p(-9.5, -13.5 + bob, 1, 1, 'rgba(159,243,255,.9)'); }
+    else if (up) { P.l(0, -6 + bob, 0, -2 + bob, dk(D.skin), 1); P.l(0, -2 + bob, 3, 1 + bob, dk(D.skin), 1); P.b(3.6, 1 + bob, 1.5, 1.5, D.skin); Q.p(3.5, .5 + bob, 1, 1, 'rgba(159,243,255,.9)'); } }
+  const brx = (D.robe ? 7.1 : 6.3) * (dw ? 1.2 : 1), bry = (D.robe ? 6.5 : 6.3) * (dw ? .86 : 1), bcy = D.robe ? by + .7 : by;
   P.b(0, bcy, brx, bry, D.body);
   if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
   if (!up) {
@@ -310,7 +342,8 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (pose === 'med' || pose === 'rest') { const lg = dk(D.body);
     if (side) { P.b(3.4, -3.2, 4.2, 2.4, lg); P.b(7, -1.6, 2.6, 1.8, D.boot); }
     else { P.b(-4.2, -1.6, 4.6, 2.2, lg); P.b(4.2, -1.6, 4.6, 2.2, lg); P.b(-1.6, -.8, 2.2, 1.5, D.boot); P.b(1.6, -.8, 2.2, 1.5, D.boot); } }
-  if (pose === 'ride') { P.b(1.6, -3.6, 2.2, 3.4, dk(D.body)); P.b(2.8, -.6, 2.6, 1.7, D.boot); }
+  if (pose === 'ride') { if (side) { P.b(1.6, -3.6, 2.2, 3.4, dk(D.body)); P.b(2.8, -.6, 2.6, 1.7, D.boot); }
+    else for (const x of [-6, 6]) { P.b(x, -4.4, 2.2, 3.4, dk(D.body)); P.b(x * 1.08, -1.4, 2.2, 1.7, D.boot); } }
   if (pose === 'play') { const x = side ? 3 : -1.5, y = by + 2.4; P.l(x + 1.5, y - 1.5, x + 7.5, y - 8, '#5a3a22', 1); P.b(x + 8, y - 8.6, 1.4, 1.2, '#5a3a22');
     P.b(x, y, 3.8, 3.2, '#b8763a'); P.b(x, y, 1.2, 1.1, '#3a2418'); }
   if (!side) { hand(L); hand(R); }
@@ -536,7 +569,7 @@ const zee = (g, x, y, n, c) => { px(g, x, y, n, 1, c); for (let i = 1; i < n - 1
 const SFC = new Map();
 function stateFrame(id, dir, st, f, sub) {
   const key = id + dir + st + f + (sub || ''); let r = SFC.get(key); if (r) return r;
-  if (dir === 'left' && (st === 'ride' || st === 'boat')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
+  if (dir === 'left' && (st === 'ride' || st === 'boat' || st === 'sleep')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
   else r = makeState(id, dir, st, f, sub);
   r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); SFC.set(key, r); return r;
 }
@@ -576,6 +609,13 @@ function makeState(id, dir, st, f, sub) {
     const rx = 10 + Math.sin(f / 8 * 6.283); g.strokeStyle = rgba(col, .55 + .3 * Math.sin(f / 8 * 6.283)); g.lineWidth = 1; g.beginPath(); g.ellipse(o.ox, o.oy, rx, rx * .36, 0, 0, 6.283); g.stroke();
     for (let k = 0; k < 7; k++) { const ph = (f / 8 + k / 7) % 1, x = o.ox + Math.sin(k * 2.3 + ph * 6) * 8, y = o.oy - 1 - ph * 28; px(g, x, y, 1, k % 3 ? 1 : 2, rgba(col, 1 - ph)); }
     return o; }
+  if (st === 'sleep' && dir !== 'right') { const fr = frame(vid(id, 1), dir, 'idle', f % 4), NW = 2 * Math.ceil(Math.max(30, fr.w) / 2), hd = 20 * (SP[id].k || 1), NH = Math.ceil(fr.h - 6 + 28), B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), cx = NW / 2, top = NH - fr.h + 2;
+    const hy = top + fr.oy - hd; ell(b, cx + 1, (hy - 8 + NH - 2) / 2, 12, (NH - 2 - hy + 8) / 2, '#2c3350'); ball(b, cx, hy + 2, 8, 4.5, '#e8e4ec');
+    b.drawImage(fr.base, cx - fr.ox, top); E.getContext('2d').drawImage(fr.emis, cx - fr.ox, top);
+    const K = mk(NW, NH), kc = K.getContext('2d'), ky = hy + 7 + Math.round(Math.sin(f / 8 * 6.283) * .6); ball(kc, cx, (ky + NH - 4) / 2 + 1, 11, (NH - 4 - ky) / 2 + 1, '#5a6ab0'); ell(kc, cx, ky + 1, 10.4, 1.7, '#efe6cf'); outline(K); b.drawImage(K, 0, 0);
+    const g = E.getContext('2d');
+    for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; zee(g, cx + 6 + ph * 6 + k, hy - 8 - ph * 16, ph < .4 ? 3 : 4, `rgba(220,230,255,${1 - ph * .7})`); }
+    return { base: B, emis: E, w: NW, h: NH, ox: cx, oy: NH - 4, sr: 0 }; }
   if (st === 'sleep') { const fr = frame(vid(id, 1), 'down', 'idle', f % 4), NW = 2 * Math.ceil(fr.h / 2) + 8, NH = 44, B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), by = NH - 12;
     ell(b, NW / 2 + 1, by + 1, 19, 7.5, '#2c3350'); ball(b, NW / 2 - 15, by, 4, 5, '#e8e4ec');
     for (const [cv, c] of [[fr.base, b], [fr.emis, E.getContext('2d')]]) { c.save(); c.translate(NW / 2, by); c.rotate(-Math.PI / 2); c.drawImage(cv, -fr.ox, -(fr.oy - 14)); c.restore(); }
@@ -587,11 +627,44 @@ function makeState(id, dir, st, f, sub) {
   if (st === 'play') { const o = post(frame(vid(id, 0), dir, 'play', f), 6, 0, 0), g = o.g, C = [[255, 214, 120], [255, 150, 200], [160, 220, 255]];
     for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; note(g, o.cx + 6 + ph * 7 * (k % 2 ? 1 : -2), o.y0 + 9 - ph * 16, rgba(C[k], 1 - ph * .8)); }
     return o; }
+  if (st === 'ride' && dir !== 'right') { const up = dir === 'up', walk = sub === 'walk', HD = SP.horse, rd = frame(vid(id, 0), dir, 'ride', 0), w = Math.max(44, rd.w + 6), h = 66, ax = w / 2, ay = h - 3;
+    const sn = walk ? Math.sin(f / 6 * 6.283) : 0, la = Math.max(0, sn) * 2.2, lb = Math.max(0, -sn) * 2.2, bob = walk && f % 3 === 1 ? -1 : 0, tl = walk ? sn : [0, .5, 1, .5][f % 4];
+    const lay = () => { const c = mk(w, h); return [c, pen(c.getContext('2d'), ax, ay + bob * 0, 1.25)]; }, [Bk, P] = lay(), [Fr, Q] = lay(), fu = HD.fur, mn = HD.hmane, hf = HD.hoof;
+    const leg = (Z, x, y0, lift, near) => { Z.b(x, y0 - lift, 1.5, 3.4, near ? fu : dk(fu)); Z.b(x, -1 - lift, 1.6, 1.1, hf); };
+    if (!up) { leg(P, -3.4, -5.6, lb, 0); leg(P, 3.4, -5.6, la, 0); P.b(0, -11 + bob * .5, 8, 5.4, fu); P.e(-1, -14.6 + bob * .5, 4, 1.4, mn);
+      leg(Q, -3.4, -4.2, la, 1); leg(Q, 3.4, -4.2, lb, 1); Q.b(0, -8.4 + bob * .5, 5, 3.4, HD.belly);
+      const hy = -11 + bob * .5; Q.b(0, hy, 3.3, 4.6, fu); Q.b(0, hy + 3.2, 2.6, 2, HD.snout); Q.p(-1.5, hy + 3.4, 1, 1, '#2a1a14'); Q.p(.8, hy + 3.4, 1, 1, '#2a1a14');
+      Q.p(-3, hy - 1.6, 1, 1.4, '#1c1424'); Q.p(2.2, hy - 1.6, 1, 1.4, '#1c1424'); for (const x of [-2.2, 2.2]) Q.b(x, hy - 5, 1, 1.8, fu); Q.b(0, hy - 4, 1.7, 1.4, mn); }
+    else { P.b(0, -15.4 + bob * .5, 2.5, 3.2, fu); for (const x of [-1.7, 1.7]) P.b(x, -18.6 + bob * .5, .9, 1.5, fu); P.b(0, -13.6 + bob * .5, 2, 2.2, mn);
+      leg(P, -3.4, -5, la, 0); leg(P, 3.4, -5, lb, 0); P.b(0, -11 + bob * .5, 8, 5.4, fu);
+      leg(Q, -3.4, -4.4, lb, 1); leg(Q, 3.4, -4.4, la, 1); Q.b(0, -8.8 + bob * .5, 6.6, 4.4, fu); Q.p(-.5, -12 + bob * .5, 1, 6, dk(fu));
+      Q.l(0, -11 + bob * .5, tl * .8, -5, mn, 1); Q.b(tl, -4.4, 1.6, 2.6, mn); }
+    outline(Bk); outline(Fr); const B = mk(w, h), E = mk(w, h), b = B.getContext('2d');
+    b.drawImage(Bk, 0, 0); b.drawImage(rd.base, ax - rd.ox, ay - 12 + bob - rd.oy); E.getContext('2d').drawImage(rd.emis, ax - rd.ox, ay - 12 + bob - rd.oy); b.drawImage(Fr, 0, 0);
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 8.5 }; }
   if (st === 'ride') { const hs = frame('horse', 'right', sub, f), rd = frame(vid(id, 0), 'right', 'ride', 0), bob = sub === 'walk' && f % 3 === 1 ? -1 : 0;
     const w = hs.w + 8, h = hs.h + 30, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d'), ax = w / 2, ay = h - 3;
     b.drawImage(hs.base, ax - hs.ox, ay - hs.oy); g.drawImage(hs.emis, ax - hs.ox, ay - hs.oy);
     b.drawImage(rd.base, ax - 4 - rd.ox, ay - 10 + bob - rd.oy); g.drawImage(rd.emis, ax - 4 - rd.ox, ay - 10 + bob - rd.oy);
     return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: hs.sr }; }
+  if (st === 'boat' && dir !== 'right') { const up = dir === 'up', w = 52, h = 64, ax = 26, ay = h - 6, bob = Math.round(Math.sin(f / 8 * 6.283)), B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+    ell(b, ax, ay - 4, 19, 10, '#244e7a'); ell(b, ax, ay - 4.5, 17.5, 8.8, '#3a7ab0');
+    for (let i = 0; i < 6; i++) px(b, ax - 15 + i * 6 + (f % 2), ay - 8 + (i % 2) * 4, 3, 1, '#8ac8f0');
+    const Bk = mk(w, h), P = pen(Bk.getContext('2d'), ax, ay - 6 + bob, 1), Fr = mk(w, h), Q = pen(Fr.getContext('2d'), ax, ay - 6 + bob, 1);
+    P.e(0, -6, 9.5, 8, '#8b5a2b'); P.e(0, -6, 7.6, 6.4, '#4a3020'); P.p(-7, -6, 14, 1, '#6b4426');
+    P.p(-.7, -50, 1.4, 42, '#6b4426'); P.p(.7, -52, 4, 2, '#d24a43');
+    for (let y = -46; y <= -24; y++) { const wd = 8 + (y + 46) / 22 * 7; P.p(-wd, y, wd * 2, 1, '#efe6cf'); P.p(wd * .3, y, wd * .7, 1, '#d8ccb0'); if (y === -36 || y === -35) P.p(-wd, y, wd * 2, 1, '#c0463e'); }
+    P.p(-15, -24, 30, 1, '#6b4426');
+    Q.e(0, 0, 9.5, 4.2, '#5a3a22', -1, 5); Q.e(-.5, -.3, 8.6, 3.4, '#8b5a2b', -1, 4); Q.e(0, -1, 9.5, 1.2, '#b07a42'); Q.p(-8, 2, 16, 1, '#6b4426');
+    if (!up) Q.b(0, 3.6, 1.6, 1.4, '#d9a441');
+    const lx = up ? -8 : -7, lyy = up ? -12 : -18; (up ? Q : P).l(lx, up ? -1 : -8, lx, lyy + 1, '#4a3a2a');
+    outline(Bk); outline(Fr); b.drawImage(Bk, 0, 0);
+    const rd = frame(vid(id, 0), dir, 'boat', f % 4); b.drawImage(rd.base, ax - rd.ox, ay - 3 + bob - rd.oy); g.drawImage(rd.emis, ax - rd.ox, ay - 3 + bob - rd.oy);
+    b.drawImage(Fr, 0, 0);
+    ell(b, ax, ay + 1, 15, 2.4, '#3a7ab0'); for (let i = 0; i < 5; i++) px(b, ax - 13 + i * 6 - (f % 2), ay + (i % 2), 3, 1, '#8ac8f0');
+    px(g, ax + lx - 1, ay - 6 + bob + lyy - 1, 3, 3, 'rgba(255,200,110,1)'); px(g, ax + lx, ay - 6 + bob + lyy, 1, 1, '#fff6d8');
+    for (let i = 0; i < 4; i++) px(g, ax - 14 + ((i * 9 + f * 3) % 28), ay - 2 + (i % 2) * 2, 1, 1, 'rgba(170,225,255,.6)');
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, noSh: 1, lx, ly: lyy - 6 }; }
   if (st === 'boat') { const w = 64, h = 60, ax = 32, ay = h - 6, bob = Math.round(Math.sin(f / 8 * 6.283)), B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
     ell(b, ax, ay - 2, 27, 6.5, '#244e7a'); ell(b, ax, ay - 2.5, 25, 5.4, '#3a7ab0');
     for (let i = 0; i < 8; i++) px(b, ax - 24 + i * 6 + (f % 2), ay - 4 + (i % 2) * 3, 3, 1, '#8ac8f0');
@@ -609,7 +682,7 @@ function makeState(id, dir, st, f, sub) {
 
 // ---------- Ambiente ----------
 const TIMES = { night: { name: 'Noche', amb: [52, 60, 112], day: 0 }, dusk: { name: 'Atardecer', amb: [214, 150, 140], day: 0.5 }, day: { name: 'Día', amb: [255, 255, 255], day: 1 } };
-const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down', who: 'warrior' };
+const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down', who: 'warrior', sdir: 'down' };
 
 // ---------- Renderizador por capas ----------
 class Renderer {
@@ -719,7 +792,8 @@ const chars = [player, makeChar('mage', 6, 3, 'left', 'cls'), makeChar('archer',
   makeChar('bonfire', 6, 5, 'down', 'static'), makeChar('goblin', 9, 1, 'left', 'mob'), makeChar('slime', 10, 3, 'left', 'mob'), makeChar('wolf', 9, 5, 'left', 'mob'),
   makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob'), makeChar('monoloco', 11, 4, 'left', 'mob'),
   Object.assign(makeChar('healer', 3, 1, 'down', 'static'), { st: 'med' }), Object.assign(makeChar('carpenter', 7, 5, 'left', 'static'), { st: 'rest' }),
-  Object.assign(makeChar('bard', 6, 6, 'down', 'static'), { st: 'play' }), Object.assign(makeChar('trainer', 2, 3, 'right', 'cls'), { st: 'ride' })];
+  Object.assign(makeChar('bard', 6, 6, 'down', 'static'), { st: 'play' }), Object.assign(makeChar('trainer', 2, 3, 'right', 'cls'), { st: 'ride' }),
+  makeChar('warrior_dwarf', 2, 5, 'down', 'cls'), makeChar('mage_creature', 4, 1, 'down', 'cls')];
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const parts = [], temp = [];
 function tryMove(ch, d) {
@@ -768,7 +842,7 @@ function charFrame(ch, t) {
   const id = ch.id, dir = ['hum', 'golem', 'mono'].includes(SP[id].kind) ? ch.dir : ch.face;
   if (SP[id].kind === 'fire') return frame(id, dir, 'walk', Math.floor(t / 90) % 6);
   if (ch.hit) return stateFrame(id, dir, ch.hit.st, Math.min(5, Math.floor(ch.hit.t / STS[ch.hit.st].ms)));
-  if (ch.st === 'ride') return ch.moving || ch.walkT > 0 ? stateFrame(id, ch.face, 'ride', Math.floor(ch.walkT / 60) % 6, 'walk') : stateFrame(id, ch.face, 'ride', Math.floor(t / 220) % 4, 'idle');
+  if (ch.st === 'ride') return ch.moving || ch.walkT > 0 ? stateFrame(id, ch.dir, 'ride', Math.floor(ch.walkT / 60) % 6, 'walk') : stateFrame(id, ch.dir, 'ride', Math.floor(t / 220) % 4, 'idle');
   if (ch.st) return stateFrame(id, ch.dir, ch.st, Math.floor((t + ch.tx * 131) / STS[ch.st].ms) % STS[ch.st].fr);
   if (ch.act >= 0) return frame(id, dir, 'act', Math.min(5, Math.floor(ch.act / 80)));
   if (ch.moving || ch.walkT > 0) return frame(id, dir, 'walk', Math.floor(ch.walkT / 50) % 6);
@@ -785,7 +859,7 @@ function sceneLights(t) {
   for (const ch of chars) { ch.dirL = (['hum', 'mono'].includes(SP[ch.id].kind) ? ch.dir : ch.face) === 'left'; ownLight(L, ch, ch.id); }
   for (const ch of chars) { const st = ch.hit ? ch.hit.st : ch.st, S = st && STS[st]; if (!S || !S.li || st === 'rest') continue;
     if (S.li.only && Math.floor(ch.hit.t / S.ms) >= S.li.only) continue; const m = ch.dirL ? -1 : 1;
-    L.push({ x: ch.x + (S.li.x || 0) * m, y: ch.y + S.li.y, r: S.li.r, i: S.li.i, c: S.li.c, own: ch }); }
+    L.push({ x: ch.x + (ch.fr.lx ?? (S.li.x || 0) * m), y: ch.y + (ch.fr.ly ?? S.li.y), r: S.li.r, i: S.li.i, c: S.li.c, own: ch }); }
   for (const p of parts) if (p.kind === 'orb' || p.kind === 'arrow') L.push({ x: p.x, y: p.y, r: p.kind === 'orb' ? 46 : 22, i: p.kind === 'orb' ? 1.2 : 0.6, c: p.c });
   for (const l of temp) L.push(Object.assign({}, l, { i: l.i * (l.life / l.max) }));
   return L;
@@ -826,22 +900,24 @@ function galFrame(id, t) {
 
 const STC = [['hitP'], ['hitM'], ['para'], ['poison'], ['med'], ['sleep'], ['rest'], ['play'], ['ride'], ['boat'],
   ['hitP', 'wolf'], ['hitM', 'skeleton'], ['poison', 'slime'], ['para', 'goblin']], scards = [];
-function stAt(st, id, t, cyc) { const S = STS[st], d = SP[id].kind === 'hum' ? S.dir : 'right';
+function stAt(st, id, t, cyc) { const S = STS[st], d = ST.sdir;
   if (S.hit) { const k = Math.floor(t / S.ms) % (S.fr + 8); return k < S.fr ? [stateFrame(id, d, st, k), k] : [frame(id, d, 'idle', Math.floor(t / 220) % 4), k]; }
-  if (st === 'ride') return [stateFrame(id, 'right', 'ride', Math.floor(t / S.ms) % 6, 'walk'), 0];
+  if (st === 'ride') return [stateFrame(id, d, 'ride', Math.floor(t / S.ms) % 6, 'walk'), 0];
   return [stateFrame(id, d, st, Math.floor(t / S.ms) % S.fr), 0]; }
 function buildStates() { const gal = document.getElementById('gal-st');
   for (const [st, who] of STC) { const S = STS[st], id = who || ST.who, fr = stAt(st, id, 0)[0], id0 = frame(id, 'down', 'idle', 0);
-    const extra = st === 'rest' ? 30 : 0, cw = Math.max(58, Math.max(fr.w, id0.w) + 10 + extra), ch = Math.max(60, Math.max(fr.h, id0.h) + 12);
+    const extra = st === 'rest' ? 30 : 0, cw = Math.max(58, Math.max(fr.w, id0.w, st === 'boat' ? 64 : 0) + 10 + extra), ch = Math.max(60, Math.max(fr.h, id0.h, st === 'ride' ? 66 : st === 'boat' ? 64 : 0) + 12 + (extra ? 24 : 0));
     const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
     cap.textContent = S.n + (who ? ' (' + SP[who].name.toLowerCase() + ')' : ''); fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
-    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2 - extra / 3, y: ch - 8 }, fire: extra ? { x: cw / 2 + 14, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); } }
+    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, fire: extra ? { x: cw / 2, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); } }
 function renderStates(t) {
   for (const cd of scards) { if (!vis.has(cd.cv)) continue; const { cw, ch, ent, st } = cd, S = STS[st], id = cd.who || ST.who;
     const lx = cw / 2 + Math.cos(t / 900) * cw * .42, ly = ch * .72 + Math.sin(t / 900) * ch * .2, [fr, k] = stAt(st, id, t);
-    ent.fr = fr; ent.dirL = false; const ents = [ent], lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: cd.fire ? .5 : 1.1, c: [255, 184, 107] }];
-    if (S.li && (!S.li.only || k < S.li.only) && (!S.hit || k < S.fr)) lights.push({ x: ent.x + (S.li.x || 0), y: ent.y + S.li.y, r: S.li.r, i: S.li.i, c: S.li.c, own: cd.fire ? null : ent });
+    const sd = ST.sdir; ent.fr = fr; ent.dirL = sd === 'left';
+    if (cd.fire) { const o = { right: [-12, 0, 14, 0], left: [12, 0, -14, 0], down: [0, -14, 0, 6], up: [0, 8, 0, -22] }[sd]; ent.x = cw / 2 + o[0]; ent.y = ch - 10 + o[1]; cd.fire.x = cw / 2 + o[2]; cd.fire.y = ch - 10 + o[3]; }
+    const ents = [ent], lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: cd.fire ? .5 : 1.1, c: [255, 184, 107] }];
+    if (S.li && (!S.li.only || k < S.li.only) && (!S.hit || k < S.fr)) lights.push({ x: cd.fire ? cd.fire.x : ent.x + (fr.lx ?? (S.li.x || 0) * (ent.dirL ? -1 : 1)), y: cd.fire ? cd.fire.y - 8 : ent.y + (fr.ly ?? S.li.y), r: S.li.r, i: S.li.i, c: S.li.c, own: cd.fire ? null : ent });
     if (cd.fire) { cd.fire.fr = frame('bonfire', 'down', 'walk', Math.floor(t / 90) % 6); ents.push(cd.fire); lights[lights.length - 1].own = cd.fire; }
     cd.r.render({ t, bg: cd.floor, ents, lights, props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); } }
 
@@ -859,7 +935,9 @@ const drawEff = () => { effB.textContent = 'Efectos: ' + (ST.eff ? 'sí' : 'no')
 effB.onclick = () => { ST.eff = !ST.eff; drawEff(); }; drawEff();
 btns('animBtns', [['idle', 'Reposo'], ['walk', 'Caminar'], ['act', 'Acción']], () => ST.anim, v => ST.anim = v);
 btns('whoBtns', ['warrior', 'mage', 'archer', 'cleric'].map(k => [k, SP[k].name]), () => ST.who, v => ST.who = v);
-btns('dirBtns', [['down', '▼ Abajo'], ['up', '▲ Arriba'], ['right', '▶ Derecha'], ['left', '◀ Izquierda']], () => ST.dir, v => ST.dir = v);
+const DIRB = [['down', '▼ Abajo'], ['up', '▲ Arriba'], ['right', '▶ Derecha'], ['left', '◀ Izquierda']];
+btns('dirBtns', DIRB, () => ST.dir, v => ST.dir = v);
+btns('sdirBtns', DIRB, () => ST.sdir, v => ST.sdir = v);
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 addEventListener('keydown', e => { const d = KEYS[e.key]; if (d) { held = d; e.preventDefault(); } else if (e.key === ' ') { wantAct = true; e.preventDefault(); } });
 addEventListener('keyup', e => { if (KEYS[e.key] === held) held = null; });
