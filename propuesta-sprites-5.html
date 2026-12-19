@@ -63,6 +63,7 @@
   <div class="controls" id="dirBtns"></div>
 
   <h2>3. Clases</h2>
+  <small>La arquera, la clériga y la sanadora tienen rasgos de mujer en todas las razas: pestañas, labios, flequillo y mechones que asoman de la capucha, una trenza larga (sobre el hombro de frente, a la espalda de espaldas) y, si no llevan túnica larga, una falda con vuelo.</small>
   <div class="card"><div class="gallery" id="gal-cls"></div></div>
 
   <h2>4. PNJ</h2>
@@ -162,8 +163,8 @@ const Q4 = o => Object.assign({ kind: 'quad', g: 'ani', k: 1, brx: 7, bry: 4.6, 
 const SP = {
   warrior: H({ name: 'Guerrero', g: 'cls', act: 'slash', body: '#a63d40', belt: '#4a2f27', hat: 'helm', item: 'sword', shield: 1, plate: 1 }),
   mage: H({ name: 'Mago', g: 'cls', act: 'cast', fx: [111, 232, 255], body: '#3e4fb5', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#c9c3d6', beard: 1, item: 'staff', orb: '#9ff3ff', light: { x: 7, y: -24, r: 24, i: .6, c: [111, 232, 255] } }),
-  archer: H({ name: 'Arquera', g: 'cls', act: 'shoot', body: '#3f8a52', belt: '#6b4a2b', hat: 'hood', hair: '#d98b3a', item: 'bow' }),
-  cleric: H({ name: 'Clériga', g: 'cls', act: 'cast', fx: [255, 226, 138], body: '#ece6d4', robe: 1, belt: '#d9a441', hat: 'halo', hair: '#e8d08a', long: 1, item: 'mace' }),
+  archer: H({ name: 'Arquera', g: 'cls', act: 'shoot', body: '#3f8a52', belt: '#6b4a2b', hat: 'hood', hair: '#d98b3a', item: 'bow', fem: 1 }),
+  cleric: H({ name: 'Clériga', g: 'cls', act: 'cast', fx: [255, 226, 138], body: '#ece6d4', robe: 1, belt: '#d9a441', hat: 'halo', hair: '#e8d08a', long: 1, item: 'mace', fem: 1 }),
   merchant: H({ name: 'Comerciante', g: 'npc', body: '#c07a2c', belt: '#5a3a22', hat: 'cap', hatCol: '#7a3b5a', hair: '#3b2a22', bag: 1, item: 'coin' }),
   blacksmith: H({ name: 'Herrero', g: 'npc', act: 'slash', k: 1.08, skin: '#d9a07a', body: '#6b5a52', apron: '#4a3a33', bald: 1, beard: 1, hair: '#8a3b22', item: 'hammer' }),
   carpenter: H({ name: 'Carpintero', g: 'npc', act: 'slash', body: '#4f7a9a', belt: '#6b4a2b', hat: 'cap', hatCol: '#c9a24a', hair: '#6b4426', item: 'axe' }),
@@ -173,7 +174,7 @@ const SP = {
   quest_giver: H({ name: 'Dador de misiones', g: 'npc', body: '#6a4a8a', robe: 1, belt: '#c9a24a', hair: '#e8e4ec', beard: 1, item: 'stick', quest: 1 }),
   innkeeper: H({ name: 'Posadero', g: 'npc', k: 1.05, body: '#8a5a3a', apron: '#efe6cf', hair: '#a0522d', stache: 1, item: 'mug' }),
   alchemist: H({ name: 'Alquimista', g: 'npc', act: 'cast', fx: [120, 255, 160], body: '#3d7a6a', robe: 1, belt: '#6b4a2b', hair: '#5a3a6a', hat: 'goggles', item: 'potion', light: { x: 7, y: -10, r: 22, i: .55, c: [120, 255, 160] } }),
-  healer: H({ name: 'Sanadora', g: 'npc', act: 'cast', fx: [150, 255, 170], body: '#f2efe6', robe: 1, belt: '#5fae6a', hat: 'hood', hair: '#7a4a2a', cross: 1 }),
+  healer: H({ name: 'Sanadora', g: 'npc', act: 'cast', fx: [150, 255, 170], body: '#f2efe6', robe: 1, belt: '#5fae6a', hat: 'hood', hair: '#7a4a2a', cross: 1, fem: 1 }),
   spellseller: H({ name: 'Vendedor de hechizos', g: 'npc', act: 'cast', fx: [200, 140, 255], body: '#6a3aa8', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#2a1c30', item: 'book' }),
   bonfire: { kind: 'fire', g: 'npc', name: 'Hoguera', k: 1, light: { x: 0, y: -8, r: 84, i: 1, c: [255, 150, 70] } },
   goblin: H({ name: 'Goblin', g: 'mob', act: 'slash', k: .82, skin: '#7cb342', body: '#6b4a2b', belt: '#3b2a1e', bald: 1, ears: 1, item: 'dagger' }),
@@ -271,6 +272,12 @@ function headH(P, Q, D, dir, hy) {
   if (D.ears) { if (side) P.b(-2.6, hy - .5, 3.4, 1.5, sk); else { P.b(-8.4, hy - .5, 3, 1.5, sk); P.b(8.4, hy - .5, 3, 1.5, sk); } }
   if (D.hat === 'hood') { if (!up) { const fx = side ? 2.4 : 0, fc = D.glow ? '#1a1424' : sk; P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, fc); P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, dk(fc), hy - 5, hy - 3); } }
   else P.b(0, hy, 7.6, 7, up && !D.bald ? hr : sk);
+  if (D.fem && D.hat === 'hood' && !D.bald) { // mujer con capucha: flequillo, mechones y trenza larga que sale de la capucha
+    if (!up) { if (side) { P.e(3.6, hy - 3.4, 3.2, 1.3, hr); P.b(.2, hy + .6, 1.2, 3.2, hr); }
+      else { P.e(0, hy - 3.6, 5.4, 1.4, hr); P.e(-1.6, hy - 4, 1.8, .6, lt(hr)); P.b(-5.3, hy + .8, 1.2, 3.6, hr); P.b(5.3, hy + .8, 1.2, 3.6, hr); } }
+    const bx = side ? -6.2 : up ? 0 : 6.6, dx = side ? -.5 : up ? 0 : .3;
+    for (let i = 0; i < 3; i++) { P.b(bx + dx * i, hy + 6 + i * 2.9, 1.8 - i * .2, 1.7, i % 2 ? dk(hr) : hr); P.p(bx + dx * i - .5, hy + 5.6 + i * 2.9, 1, 1, lt(hr)); }
+    P.p(bx + dx * 3 - .5, hy + 13.6, 1, 1, '#d9a441'); P.b(bx + dx * 3, hy + 15, 1.2, 1.2, hr); }
   if (!D.bald && D.hat !== 'hood') {
     if (up) { if (D.long) P.b(0, hy + 4, 6.4, 4.6, hr); }
     else { P.e(0, hy, 7.9, 7.4, hr, hy - 9, hy - 2.6); P.e(-2.6, hy - 5, 3, 1.1, lt(hr));
@@ -297,10 +304,12 @@ function headH(P, Q, D, dir, hy) {
     for (const x of side ? [3.4] : [-3.6, 1.6]) {
       if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
       if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
-      else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
+      else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff');
+        if (D.fem) { if (side) P.p(x + 1, ey - 1, 2, 1, '#2b2035'); else P.p(x < 0 ? x - 1 : x + 2, ey - 1, 1, 1, '#2b2035'); } /* pestañas */ if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
     }
     if (!D.glow && !mob && D.race !== 'triton' && D.race !== 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
     if (D.race === 'dwarf') P.b(side ? 4.6 : 0, hy + 2, 1.6, 1.4, '#e0957a');
+    if (D.fem && !D.closed) P.p(side ? 5 : -1, hy + (D.race === 'dwarf' ? 4.2 : 3.8), side ? 1 : 2, 1, D.race === 'lizard' ? '#b5582e' : '#d0506e'); // labios
     if (D.race === 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#4f9fe0'); else { P.p(-5.6, hy + 2.6, 2, 1, '#4f9fe0'); P.p(3.6, hy + 2.6, 2, 1, '#4f9fe0'); } } // manchas azules en las mejillas
     if (D.race === 'triton') { const gc = dk(sk); // branquias y pecas bioluminiscentes
       for (const x of side ? [.4] : [-6.6, 5]) { P.p(x, hy + 1.4, 1.6, 1, gc); P.p(x, hy + 3, 1.6, 1, gc); }
@@ -361,6 +370,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (D.race === 'lizard' && !up) tail();
   const brx = (D.robe ? 7.1 : 6.3) * (dw ? 1.2 : 1), bry = (D.robe ? 6.5 : 6.3) * (dw ? .86 : 1), bcy = D.robe ? by + .7 : by;
   P.b(0, bcy, brx, bry, D.body);
+  if (D.fem && !D.robe) { P.e(0, by + 4.2, brx + 1.3, 2.4, D.body); P.e(0, by + 5.6, brx + 1.3, 1.1, dk(D.body)); } // falda de la túnica con vuelo
   if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
   if (!up) {
     if (D.apron) P.e(side ? 2.6 : 0, by + 2, side ? 3.4 : 4.4, 4.4, D.apron);
