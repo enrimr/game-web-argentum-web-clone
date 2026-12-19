@@ -503,6 +503,12 @@ function setupMultiplayerListeners() {
         if (player) player.setWork(data);
     });
 
+    // Otro jugador empieza/deja de meditar
+    socketClient.on('player_meditating', (data) => {
+        const player = gameState.onlinePlayers.get(data.socketId);
+        if (player) player.setMeditation(data);
+    });
+
     // El servidor rechazó un movimiento: volver a la posición que el servidor considera válida.
     // Sin esto el cliente se desincroniza y el servidor rechaza todos los movimientos siguientes
     // (valida que cada paso sea adyacente a la última posición aceptada).
@@ -860,6 +866,7 @@ function setupMultiplayerListeners() {
             player.isGhost = data.isGhost;
             player.isAlive = data.isAlive;
             player.hp = data.hp || 0;
+            if (data.isGhost || data.isAlive === false) player.setMeditation(null);
             
             if (data.maxHp) {
                 player.maxHp = data.maxHp;

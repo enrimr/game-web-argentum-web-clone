@@ -382,6 +382,8 @@ function renderOnlinePlayers(camera, ctx) {
                 }
                 // 🪓 Trabajando: herramienta en la mano con animación
                 if (player.work) drawWorkAnimation(ctx, screenPos, TILE_SIZE, player.work);
+                // 🧘 Meditando: el mismo aura que ve uno mismo, según su nivel de Meditación
+                if (player.meditation && !isGhost) drawDBZMeditationEffects(screenPos, ctx, player.meditation.level);
             } catch (error) {
                 console.warn(`Error generando sprite personalizado para ${player.username}, usando fallback:`, error);
                 console.warn('Datos del jugador:', { appearance: player.appearance, race: player.race, class: player.class });

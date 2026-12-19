@@ -33,6 +33,9 @@ export class OnlinePlayer {
         this.facing = facingFromHeading(data.position.heading) || 'down';
         this.work = null;
         this.setWork(data.work);
+        // Meditando: { level, startTime } (el aura crece con el nivel de Meditación)
+        this.meditation = null;
+        this.setMeditation(data.meditation);
         this.race = data.race || 'human';
         
         // Stats para mostrar barras de vida
@@ -63,11 +66,22 @@ export class OnlinePlayer {
         // Al moverse deja de trabajar
         if (x !== this.targetX || y !== this.targetY) {
             this.work = null;
+            this.meditation = null; // al moverse deja de meditar
             this.facing = facingFromDelta(x - this.targetX, y - this.targetY) || this.facing;
         }
         if (heading != null) this.facing = facingFromHeading(heading) || this.facing;
         this.targetX = x;
         this.targetY = y;
+    }
+
+    /**
+     * Empezar/dejar de meditar (evento player_meditating del servidor)
+     * @param {Object|null} meditation - { active, level }
+     */
+    setMeditation(meditation) {
+        if (!meditation || meditation.active === false) { this.meditation = null; return; }
+        const level = Math.max(0, Math.min(100, Math.round(Number(meditation.level) || 0)));
+        this.meditation = { level, startTime: this.meditation?.startTime || Date.now() };
     }
 
     /**
