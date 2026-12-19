@@ -20,7 +20,7 @@ import { layerVisibility, sprites, TILE_SIZE } from './RendererCore.js';
 import { drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
-import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
+import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
@@ -154,7 +154,7 @@ export function renderBots(camera, ctx) {
                 
                 // Usar sprite personalizado o por defecto
                 const botSprites = botSpritesCache.get(bot.id);
-                playerSprite = botSprites ? botSprites.player : (sprites.player || sprites.playerDown);
+                playerSprite = botSprites ? spriteForFacing(botSprites, bot.facing) : (sprites.player || sprites.playerDown);
             }
             
             if (playerSprite) {
@@ -163,7 +163,7 @@ export function renderBots(camera, ctx) {
                 
                 // Draw equipment layers (armor, helmet, weapon, shield) - only if not a ghost
                 if (bot.equipment && !bot.isGhost) {
-                    renderEquipmentLayers(ctx, screenPos, bot.equipment, sprites, TILE_SIZE, { race: bot.race });
+                    renderEquipmentLayers(ctx, screenPos, bot.equipment, sprites, TILE_SIZE, { race: bot.race, facing: bot.facing });
                 }
                 
                 // Draw bot nickname below sprite with color based on faction
