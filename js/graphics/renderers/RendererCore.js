@@ -133,7 +133,7 @@ export function render() {
     if (gameState.player.animation.state === 'meditating' || gameState.player.meditating) {
         const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
         // Usar los efectos Dragon Ball Z para el jugador también
-        drawDBZMeditationEffects(playerScreenPos, ctx);
+        drawDBZMeditationEffects(playerScreenPos, ctx, gameState.player.skills?.MEDITATE || 0);
     }
 
     // Draw chat overhead messages above everything
