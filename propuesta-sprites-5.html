@@ -72,13 +72,13 @@
 
   <h2>6. Animales</h2>
   <div class="card"><div class="gallery" id="gal-ani"></div></div>
-  <small>Una luz gira alrededor de cada personaje para que se vean el volumen y la sombra. Los humanos, los gólems y los PNJ tienen las 4 direcciones. En esta vista previa, los animales y los monstruos que no son humanos solo se ven de lado (mirando a izquierda o derecha); de frente y de espaldas se dibujarían al integrarlo.</small>
+  <small>Una luz gira alrededor de cada personaje para que se vean el volumen y la sombra. Los humanos, los gólems, los PNJ y el monoloco tienen las 4 direcciones. En esta vista previa, los animales y los monstruos que no son humanos solo se ven de lado (mirando a izquierda o derecha); de frente y de espaldas se dibujarían al integrarlo.</small>
 
   <h2>7. Qué implicaría pasarlo al juego</h2>
   <div class="card">
     <ul>
       <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
-      <li><b>El monoloco no se toca:</b> se queda con su diseño actual.</li>
+      <li><b>El monoloco conserva su diseño</b> (verde menta, brazos en aro agarrando sus pies, cara blanca), pero ahora con volumen, luz y sombra, 4 direcciones y animaciones: reposo con parpadeo, avance a saltos en aro y ataque soltándose los pies con grito y golpe al suelo.</li>
       <li>La capa de luz es la de la propuesta 4: se puede desactivar en móviles lentos (botón <i>Efectos</i>).</li>
       <li>El servidor no cambia. En Godot habría que usar los mismos sprites.</li>
     </ul>
@@ -166,6 +166,7 @@ const SP = {
   lion: Q4({ name: 'León', g: 'mob', k: 1.15, fur: '#d9a24a', belly: '#f0d08a', snout: '#f0d08a', mane: '#8a4a22', ear: 'round', tail: 'tuft' }),
   bear: Q4({ name: 'Oso', g: 'mob', k: 1.3, fur: '#6b4a33', belly: '#8a6a4a', snout: '#c9a27a', brx: 8, bry: 5.6, L: 4, hr: 4, ear: 'round', tail: 'none' }),
   mountain_goat: Q4({ name: 'Cabra montés', g: 'mob', fur: '#d8cfc0', belly: '#efe8dc', snout: '#efe8dc', L: 6, horn: '#7a6a5a', bigHorn: 1, goatee: 1 }),
+  monoloco: { kind: 'mono', g: 'mob', name: 'Monoloco', k: 1, col: '#7fb3a3', face: '#efe9d6' },
   spider: { kind: 'spider', g: 'mob', name: 'Araña', k: 1, col: '#4a3a5a' },
   scorpion: { kind: 'scorpion', g: 'mob', name: 'Escorpión', k: 1, col: '#c98a3a' },
   crab: { kind: 'crab', g: 'mob', name: 'Cangrejo', k: 1, col: '#d9533a' },
@@ -183,8 +184,8 @@ const SP = {
   bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
 };
-const SIZE = { hum: [42, 46], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
-const SHR = { hum: 7, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
+const SIZE = { hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
+const SHR = { hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 
@@ -397,6 +398,50 @@ const KIND = {
     for (const m of [-1, 1]) { P.e(m * 6.4, y - 1 - fl * 2, 5, 2 + (fl < 0 ? 1 : 0), m < 0 ? dk(c) : c); for (const k of [3.5, 6.5, 9.5]) P.e(m * k, y + .6 - fl * 2, 1.2, 1, '#00000000'); }
     P.b(-1.8, y - 3.4, 1, 1.8, c); P.b(1.8, y - 3.4, 1, 1.8, c); P.b(0, y, 3.6, 3.3, c);
     for (const x of [-1.6, .8]) { P.p(x, y - .8, 1, 1, '#ff6060'); Q.p(x, y - .8, 1, 1, '#ff6060'); } P.p(-.6, y + 1.6, 1, 1, '#f3ead2'); },
+  mono(P, Q, D, dir, anim, f) { // Monoloco: mismo diseño (verde menta, brazos en aro agarrando los pies, cara blanca), con volumen y luz
+    const c = D.col, d = dk(c), face = D.face, side = dir === 'right', up = dir === 'up', INK = '#1c1424';
+    const lift = anim === 'walk' ? [0, 2.5, 4.5, 4.5, 2.5, 0][f] : anim === 'act' ? [0, 1.5, 5, 1, 0, 0][f] : 0;
+    const sq = anim === 'walk' ? [1.2, 0, -.4, -.4, 0, 1.2][f] : anim === 'act' ? [1.6, 0, -.6, 1.8, .8, 0][f] : anim === 'idle' ? [0, .3, .6, .3][f] : 0;
+    const tilt = anim === 'idle' ? [0, .6, 0, -.6][f] : anim === 'walk' ? [0, .8, 0, 0, -.8, 0][f] : 0, lean = side ? (anim === 'walk' ? 1 : anim === 'act' && f >= 2 && f <= 4 ? 2.4 : 0) : 0;
+    const by = -12 - lift + sq * .6, hy = -24 - lift + sq, hx = tilt + lean * 1.3, sx = side ? 1.2 + lean : 0;
+    const free = anim === 'act' && f >= 2 && f <= 4, rx = 4.2 + sq * .35, ry = 6 - sq * .3;
+    const arm = (pts, col) => { for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.1);
+      for (let j = 0; j <= n; j++) P.b(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n, 1.75, 1.75, col); } };
+    const sh = s => [s * 4 + sx, by - 5.5], foot = s => [s * 2.6 + sx * .5, -1.6 - lift * .5];
+    const ring = (s, col) => { const [x0, y0] = sh(s), [fx, fy] = foot(s), o = s * (anim === 'idle' ? [0, .4, .7, .4][f] : 0);
+      if (!free) arm([[x0, y0], [x0 + s * 6 + o, y0 + 2], [x0 + s * 7 + o, (y0 + fy) / 2 + 2], [fx + s * 2.6, fy - 1.4]], col);
+      else if (f === 2) arm([[x0, y0], [x0 + s * 5, y0 - 5], [x0 + s * 6.5, y0 - 11]], col);
+      else { const fw = side ? 5.5 : 0; arm([[x0, y0], [x0 + s * 4 + fw, y0 + 1], [x0 + s * 3 + fw * 1.6, y0 + 4.5]], col); } };
+    const tail = () => { const w = anim === 'idle' ? [0, 1, 0, -1][f] : f % 2; const tx = up ? 0 : -5, ty = by + (up ? 3 : 3.5);
+      arm(up ? [[tx, ty + 1], [tx + 2 + w * .5, ty - 2.5], [tx + w, ty - 6], [tx - 2 + w, ty - 7]] : [[tx, ty], [tx - 3, ty + 1], [tx - 7 + w, ty - 3], [tx - 7.5 + w, ty - 8], [tx - 5.5 + w, ty - 10]], d); };
+    if (side) { tail(); ring(-1, d); }
+    // piernas y pies
+    for (const s of side ? [1] : [-1, 1]) { const [fx, fy] = foot(s), kx = free && f === 2 ? s * 1.2 : 0;
+      P.b(fx - s * .6 + kx, fy - 2.6, 1.6, 2.6, d); P.b(fx + s * .6 + kx + (side ? 1 : 0), fy + .3, 2.3, 1.3, dk(d)); }
+    if (side) { const [fx, fy] = foot(-1); P.b(fx - 1.2, fy + .3, 2.3, 1.3, dk(dk(d))); }
+    // cuerpo
+    P.b(sx, by, rx, ry, c);
+    if (!up) P.e(sx + (side ? 1.4 : 0), by + 1.6, rx * .55, ry * .55, lt(c), by - 1);
+    if (up) tail();
+    if (!side) { ring(-1, c); ring(1, c); } else ring(1, c);
+    // cabeza
+    const X = hx + (side ? sx + .6 : 0);
+    if (!side) { P.b(X - 5.2, hy - 1, 1.9, 1.9, d); P.b(X + 5.2, hy - 1, 1.9, 1.9, d); P.e(X - 5.2, hy - 1, .9, .9, lt(face)); P.e(X + 5.2, hy - 1, .9, .9, lt(face)); }
+    else { P.b(X - 2.4, hy - 1, 1.9, 1.9, d); P.e(X - 2.4, hy - 1, .9, .9, lt(face)); }
+    P.b(X, hy, 5.4, 5.2, c);
+    if (up) return;
+    const fx = X + (side ? 2.2 : 0), fr = side ? 3.4 : 4.4, scream = anim === 'act' && f >= 2 && f <= 3;
+    P.e(fx, hy + 1.1, fr, 4.1, face); P.e(fx, hy - .3, fr * .95, 1.3, face); P.e(fx - fr * .3, hy - .8, fr * .4, .9, lt(face));
+    const blink = anim === 'idle' && f === 3, eyes = side ? [[fx + 1.2, 1.1, 1.5]] : [[fx - 1.9, 1, 1.25], [fx + 2, 1.2, 1.45]];
+    for (const [ex, erx, ery] of eyes) { const ey = hy - .6 - (ery - 1.2);
+      if (blink) P.p(ex - erx, ey + .6, erx * 2, 1, INK);
+      else { P.e(ex, ey, erx, ery, INK); P.p(ex - erx * .3, ey - ery * .6, 1, 1, '#fff'); Q.p(ex - erx * .3, ey - ery * .6, 1, 1, 'rgba(230,255,240,.55)'); } }
+    const my = hy + 2.6, mx = fx + (side ? 1 : 0);
+    if (scream) { P.e(mx, my + .6, side ? 1.6 : 2.4, 1.9, '#5a1a2a'); P.p(mx - 1.4, my - 1, 1, 1, '#fff'); P.p(mx + .6, my - 1, 1, 1, '#fff'); P.e(mx, my + 1.6, 1.2, .7, '#d8606a'); }
+    else { P.p(mx - .6, my - 1.6, 1.2, 1, INK); P.e(mx, my - .2, side ? 1.6 : 2.4, 1.5, INK, my); P.e(mx, my - .6, side ? 1.1 : 1.8, 1.2, face, my); }
+    if (anim === 'act' && f === 3) { const ix = side ? 10 : 0, iy = side ? -4 : 1.5; // golpe contra el suelo: destello y polvo
+      for (const [a, b] of [[-3, 0], [3, 0], [0, -1.2], [-5.5, -.6], [5.5, -.6]]) Q.p(ix + a, iy + b, 1, 1, 'rgba(255,236,190,.9)'); Q.e(ix, iy, 3.5, 1.2, 'rgba(255,220,160,.35)'); }
+  },
   bird(P, Q, D, dir, anim, f) { const hop = anim === 'walk' ? [0, 1.5, 2.5, 2.5, 1.5, 0][f] : 0, fl = anim === 'act' || hop > 1 ? (f % 2 ? 2 : -1) : 0, y = -4.6 - hop;
     P.l(-.5, y + 2, -.5, -0, '#e0902a'); P.l(1, y + 2, 1, 0, '#e0902a'); P.b(-3.6, y - .6, 1.8, 1, dk(D.col));
     P.b(0, y, 3.4, 3, D.col); P.e(0, y + 1, 2.4, 1.6, '#f0e6d0', y + 1); P.b(-.6, y - .4 - fl, 2.6, 1.5, dk(D.col));
@@ -432,7 +477,7 @@ function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d')
 function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
 const cache = new Map();
 function frame(id, dir, anim, f) {
-  const kd = SP[id].kind; if (kd !== 'hum' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
+  const kd = SP[id].kind; if (kd !== 'hum' && kd !== 'mono' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
   if (kd === 'golem' && dir === 'left') dir = 'right';
   const key = id + dir + anim + f; let r = cache.get(key); if (r) return r;
   if (dir === 'left') { const o = frame(id, 'right', anim, f); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
@@ -550,7 +595,7 @@ const player = makeChar('warrior', 4, 3, 'down', 'player');
 const chars = [player, makeChar('mage', 6, 3, 'left', 'cls'), makeChar('archer', 3, 5, 'right', 'cls'), makeChar('cleric', 5, 2, 'down', 'cls'),
   makeChar('merchant', 2, 1, 'down', 'npc'), makeChar('guard', 7, 3, 'right', 'npc'), makeChar('quest_giver', 1, 4, 'right', 'npc'), makeChar('innkeeper', 5, 5, 'down', 'npc'),
   makeChar('bonfire', 6, 5, 'down', 'static'), makeChar('goblin', 9, 1, 'left', 'mob'), makeChar('slime', 10, 3, 'left', 'mob'), makeChar('wolf', 9, 5, 'left', 'mob'),
-  makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob')];
+  makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob'), makeChar('monoloco', 11, 4, 'left', 'mob')];
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const parts = [], temp = [];
 function tryMove(ch, d) {
@@ -593,7 +638,7 @@ function update(dt, t) {
 }
 const flies = Array.from({ length: 18 }, () => ({ x: rnd() * WW, y: rnd() * WH, ph: rnd() * 6.28 }));
 function charFrame(ch, t) {
-  const id = ch.id, dir = SP[id].kind === 'hum' || SP[id].kind === 'golem' ? ch.dir : ch.face;
+  const id = ch.id, dir = ['hum', 'golem', 'mono'].includes(SP[id].kind) ? ch.dir : ch.face;
   if (SP[id].kind === 'fire') return frame(id, dir, 'walk', Math.floor(t / 90) % 6);
   if (ch.act >= 0) return frame(id, dir, 'act', Math.min(5, Math.floor(ch.act / 80)));
   if (ch.moving || ch.walkT > 0) return frame(id, dir, 'walk', Math.floor(ch.walkT / 50) % 6);
@@ -607,7 +652,7 @@ function sceneLights(t) {
   for (const [tx, ty] of TORCH) { const p = tc(tx, ty); L.push({ x: p.x, y: p.y - 26, r: 92 * (1 + 0.05 * Math.sin(t / 90 + tx) + 0.03 * Math.sin(t / 37)), i: 1, c: [255, 150, 70] }); }
   for (const [tx, ty] of SHROOMS) { const p = tc(tx, ty); L.push({ x: p.x, y: p.y - 4, r: 26, i: 0.55, c: [110, 200, 255] }); }
   L.push({ x: player.x, y: player.y - 18, r: 62, i: 0.7, c: [255, 214, 160], own: player });
-  for (const ch of chars) { ch.dirL = (SP[ch.id].kind === 'hum' ? ch.dir : ch.face) === 'left'; ownLight(L, ch, ch.id); }
+  for (const ch of chars) { ch.dirL = (['hum', 'mono'].includes(SP[ch.id].kind) ? ch.dir : ch.face) === 'left'; ownLight(L, ch, ch.id); }
   for (const p of parts) if (p.kind === 'orb' || p.kind === 'arrow') L.push({ x: p.x, y: p.y, r: p.kind === 'orb' ? 46 : 22, i: p.kind === 'orb' ? 1.2 : 0.6, c: p.c });
   for (const l of temp) L.push(Object.assign({}, l, { i: l.i * (l.life / l.max) }));
   return L;
@@ -638,8 +683,6 @@ function buildGallery() {
     cap.textContent = D.name; fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
     cards.push({ id, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); }
-  const fig = document.createElement('figure'); fig.innerHTML = '<div style="height:120px;display:grid;place-items:center;color:#94a3b8;padding:8px">Se queda con su diseño actual</div><figcaption>Monoloco</figcaption>';
-  document.getElementById('gal-mob').append(fig);
 }
 function galFrame(id, t) {
   const kd = SP[id].kind; if (kd === 'fire') return frame(id, 'down', 'walk', Math.floor(t / 90) % 6);
