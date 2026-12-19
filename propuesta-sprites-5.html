@@ -56,7 +56,7 @@
       <button data-d="left">◀</button><button data-d="act" title="Atacar">⚔</button><button data-d="right">▶</button>
       <span></span><button data-d="down">▼</button><span></span>
     </div>
-    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos. También pasean un guerrero enano, un mago criatura y una clériga tritón.</small>
+    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos. También pasean un guerrero enano, un mago criatura una clériga tritón y una arquera gallotia.</small>
   </div>
 
   <div class="controls" id="animBtns"></div>
@@ -85,15 +85,17 @@
 
   <h2>8. Razas</h2>
   <div class="card">
-    <p>Las tres razas del juego y una cuarta nueva (tritón), con las cuatro clases. Los botones de <i>Reposo / Caminar / Acción</i> y de dirección de arriba también valen aquí.</p>
+    <p>Las tres razas del juego y dos nuevas (tritón y gallotia, de Canarias), con las cuatro clases. Los botones de <i>Reposo / Caminar / Acción</i> y de dirección de arriba también valen aquí.</p>
     <h3>Humano</h3><p><small>La base: proporciones equilibradas, como en el resto de la propuesta.</small></p>
     <div class="gallery" id="gal-r-human"></div>
     <h3>Enano</h3><p><small>Más bajo y ancho, cabeza más pegada al cuerpo, nariz redonda y piel más sonrosada. Ellos llevan una barba grande con trenza y anillo dorado; ellas, dos trenzas con anillos.</small></p>
     <div class="gallery" id="gal-r-dwarf"></div>
-    <h3>Criatura</h3><p><small>Ser místico: piel lila azulada, orejas largas en punta hacia arriba, ojos grandes con pupilas que brillan, una gema en la frente y una cola fina con la punta luminosa. Da una luz suave a su alrededor de noche, como corresponde a su afinidad con la magia.</small></p>
+    <h3>Criatura</h3><p><small>Ser místico: piel lila azulada, orejas largas en punta hacia arriba, los mismos ojos que el tritón (oscuros, con un brillo blanco fijo), una gema en la frente y una cola fina con la punta luminosa. Da una luz suave a su alrededor de noche, como corresponde a su afinidad con la magia.</small></p>
     <div class="gallery" id="gal-r-creature"></div>
     <h3>Tritón <small>(nueva)</small></h3><p><small>Pueblo del mar, pensado para las costas y los barcos: piel verde agua, aletas en abanico en lugar de orejas, una cresta dorsal sobre la cabeza (si no lleva casco ni sombrero), branquias en las mejillas y pecas bioluminiscentes en la frente y en la punta de las aletas, que de noche brillan con una luz turquesa muy tenue. Pelo como algas, de tonos verdes azulados.</small></p>
     <div class="gallery" id="gal-r-triton"></div>
+    <h3>Gallotia <small>(nueva, de Canarias)</small></h3><p><small>Pueblo lagarto de las islas volcánicas, inspirado en los lagartos gigantes de Canarias (<i>Gallotia</i>, como el de El Hierro o La Gomera): piel de escamas pardo oliva como la roca volcánica, sin pelo, con una cresta de púas sobre la cabeza (si no lleva casco ni sombrero), manchas azules en las mejillas como los machos del lagarto tizón y una cola gruesa con anillos. Al cuello lleva una pintadera, el sello de barro con dibujos geométricos de los antiguos canarios. No brilla de noche: es un pueblo de sol.</small></p>
+    <div class="gallery" id="gal-r-lizard"></div>
   </div>
 
   <h2>9. Qué implicaría pasarlo al juego</h2>
@@ -102,7 +104,7 @@
       <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
       <li><b>El monoloco conserva su diseño</b> (verde menta, brazos en aro agarrando sus pies, cara blanca), pero ahora con volumen, luz y sombra, 4 direcciones y animaciones: reposo con parpadeo, avance a saltos en aro y ataque soltándose los pies con grito y golpe al suelo.</li>
       <li><b>Estados:</b> 10 animaciones nuevas. El daño físico y mágico, la parálisis y el veneno se generan solos sobre cualquier sprite, sin dibujarlos uno por uno. Meditar, dormir, descansar en la hoguera, tocar un instrumento, cabalgar y navegar son poses nuevas de los humanos, todas en 4 direcciones (el caballo y el barco también se dibujan de frente y de espaldas). Los efectos con luz (meditación, magia, veneno, farol del barco) iluminan el entorno de noche.</li>
-      <li><b>Razas:</b> enano, criatura y tritón son variantes del mismo muñeco (proporciones, piel, orejas o aletas, barba, ojos, cola, cresta), así que se combinan con cualquier clase y equipo sin dibujar cada combinación aparte.</li>
+      <li><b>Razas:</b> enano, criatura, tritón y gallotia son variantes del mismo muñeco (proporciones, piel, orejas o aletas, barba, ojos, cola, cresta), así que se combinan con cualquier clase y equipo sin dibujar cada combinación aparte.</li>
       <li>La capa de luz es la de la propuesta 4: se puede desactivar en móviles lentos (botón <i>Efectos</i>).</li>
       <li>El servidor no cambia. En Godot habría que usar los mismos sprites.</li>
     </ul>
@@ -209,12 +211,13 @@ const SP = {
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
 };
 SP.bard = H({ name: 'Bardo', g: 'none', body: '#b0457a', belt: '#d9a441', hat: 'cap', hatCol: '#3a6a9a', hair: '#c97a3a' });
-// ---------- Razas (las del juego: humano, enano, criatura; y una nueva propuesta: tritón) ----------
+// ---------- Razas (las del juego: humano, enano, criatura; y nuevas propuestas: tritón y gallotia) ----------
 const RACE = {
   human: { n: 'Humano', ov: () => ({}) },
   dwarf: { n: 'Enano', ov: (c, D) => ({ race: 'dwarf', k: .95, skin: '#e8ad86', hair: c === 'mage' ? D.hair : c === 'cleric' ? '#d9b25a' : '#b5562a', beard: c === 'archer' || c === 'cleric' ? null : 'big', braids: c === 'archer' || c === 'cleric' ? 1 : null, long: null }) },
   creature: { n: 'Criatura', ov: (c, D) => ({ race: 'creature', k: .92, skin: '#9eaaf0', hair: c === 'mage' ? '#eef0ff' : '#c9c0ff', beard: null, light: D.light || { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] } }) },
   triton: { n: 'Tritón', ov: (c, D) => ({ race: 'triton', k: 1.02, skin: '#76c7b4', fin: '#2f8f9a', hair: c === 'mage' ? '#bfe8e0' : c === 'cleric' ? '#3aa7a0' : '#1f6f7a', beard: null, stache: null, light: D.light || { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } }) },
+  lizard: { n: 'Gallotia', ov: (c, D) => ({ race: 'lizard', k: 1, skin: '#8a7a52', scale: '#5f5236', bald: 1, beard: null, stache: null, braids: null, long: null, ears: null }) },
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
@@ -283,19 +286,22 @@ function headH(P, Q, D, dir, hy) {
     if (!D.hat || D.hat === 'halo') { // cresta dorsal de la frente a la nuca
       if (side) for (let i = 0; i < 4; i++) P.b(1 - i * 2.4, hy - 7.6 + i * .9, 1.3, 1.6 - i * .15, i % 2 ? dk(fn) : fn);
       else { P.e(0, hy - 8.4, 1.4, 2.6, dk(fn)); P.e(-.3, hy - 8.6, .9, 2.1, fn); } } }
+  if (D.race === 'lizard') { const sc = D.scale; // escamas y cresta de púas, como los lagartos gigantes de las islas
+    if (!D.hat || D.hat === 'halo') { if (side) for (let i = 0; i < 4; i++) P.p(1 - i * 2.4, hy - 8.4 + i * .9, 1, 1.8, sc);
+      else if (up) for (let i = 0; i < 4; i++) P.p(-.5, hy - 7 + i * 2.6, 1, 1.6, sc);
+      else for (const x of [-3, 0, 3]) P.p(x - .5, hy - 8.6 + (x ? .8 : 0), 1, 1.8, sc); }
+    for (const [x, y] of side ? [[-1, hy - 3], [1.6, hy - 5]] : up ? [[-3, hy - 2], [2.4, hy + 1], [-1, hy + 3.5]] : [[-4.4, hy - 4.4], [3.4, hy - 4.8]]) P.p(x, y, 1, 1, sc); }
   if (!up) {
     const ey = hy - .6;
     if (D.mask) P.p(side ? 1 : -5.5, ey - .6, side ? 6 : 11, 2.8, '#1e1e28');
     for (const x of side ? [3.4] : [-3.6, 1.6]) {
       if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
-      if (D.race === 'creature') { // ojo en píxeles enteros desde un único origen redondeado: las piezas no se desplazan entre sí al moverse
-        const [ex, ey0] = P.at(x, ey - .6), pi = side || x < 0 ? 1 : 0, px = (g, dx, dy, w, h, col) => { g.c.fillStyle = col; g.c.fillRect(ex + dx, ey0 + dy, w, h); };
-        px(P, 0, 0, 2, 3, '#1c1424'); px(P, pi, 1, 1, 2, '#9ff3ff'); px(Q, pi, 1, 1, 2, 'rgba(159,243,255,.8)'); px(P, 1 - pi, 0, 1, 1, '#ffffff'); continue; }
       if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
       else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
     }
-    if (!D.glow && !mob && D.race !== 'triton') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
+    if (!D.glow && !mob && D.race !== 'triton' && D.race !== 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
     if (D.race === 'dwarf') P.b(side ? 4.6 : 0, hy + 2, 1.6, 1.4, '#e0957a');
+    if (D.race === 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#4f9fe0'); else { P.p(-5.6, hy + 2.6, 2, 1, '#4f9fe0'); P.p(3.6, hy + 2.6, 2, 1, '#4f9fe0'); } } // manchas azules en las mejillas
     if (D.race === 'triton') { const gc = dk(sk); // branquias y pecas bioluminiscentes
       for (const x of side ? [.4] : [-6.6, 5]) { P.p(x, hy + 1.4, 1.6, 1, gc); P.p(x, hy + 3, 1.6, 1, gc); }
       for (const [x, y] of side ? [[5.2, hy - 2.4]] : [[-5.4, hy - 2.6], [4.4, hy - 2.6]]) { P.p(x, y, 1, 1, '#c8fff0'); Q.p(x, y, 1, 1, 'rgba(140,255,225,.7)'); } }
@@ -349,6 +355,10 @@ function hum(P, Q, D, dir, anim, f, X) {
   else { const o = s * 3.4; P.b(-o, -1.6 - (o < 0 ? .8 : 0), 2.8, 1.9, dk(D.boot)); P.b(o, -1.6 - (o > 0 ? .8 : 0), 2.8, 1.9, D.boot); }
   if (D.race === 'creature') { if (side) { P.l(-4, -6 + bob, -8, -8 + bob, dk(D.skin), 1); P.l(-8, -8 + bob, -9, -12 + bob, dk(D.skin), 1); P.b(-9, -13 + bob, 1.5, 1.5, D.skin); Q.p(-9.5, -13.5 + bob, 1, 1, 'rgba(159,243,255,.9)'); }
     else if (up) { P.l(0, -6 + bob, 0, -2 + bob, dk(D.skin), 1); P.l(0, -2 + bob, 3, 1 + bob, dk(D.skin), 1); P.b(3.6, 1 + bob, 1.5, 1.5, D.skin); Q.p(3.5, .5 + bob, 1, 1, 'rgba(159,243,255,.9)'); } }
+  // cola gruesa con anillos, que se afina hacia la punta; de espaldas va por encima del cuerpo
+  const tail = () => (side ? [[-5, -5], [-7.6, -3.8], [-10, -2.6], [-12.2, -1.8], [-14, -1.4]] : up ? [[0, -5], [.8, -2.4], [2.4, -.4], [4.4, .8], [6.4, 1.2]] : [[5.4, -3], [8, -2], [10.2, -1.4], [12, -1.2]])
+    .forEach(([x, y], i) => { const r = (side || up ? 2.7 : 2) - i * .45; P.b(x, y + bob * .5, r, r * .85, i % 2 ? D.scale : D.skin); });
+  if (D.race === 'lizard' && !up) tail();
   const brx = (D.robe ? 7.1 : 6.3) * (dw ? 1.2 : 1), bry = (D.robe ? 6.5 : 6.3) * (dw ? .86 : 1), bcy = D.robe ? by + .7 : by;
   P.b(0, bcy, brx, bry, D.body);
   if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
@@ -356,8 +366,10 @@ function hum(P, Q, D, dir, anim, f, X) {
     if (D.apron) P.e(side ? 2.6 : 0, by + 2, side ? 3.4 : 4.4, 4.4, D.apron);
     if (D.plate) P.b(side ? 1.8 : 0, by - 2, side ? 3.6 : 4.4, 3.2, MET);
     if (D.ribs) for (let i = 0; i < 3; i++) P.p(side ? 0 : -3, by - 3.5 + i * 2, side ? 4 : 6, 1, '#8f8a7a');
+    if (D.race === 'lizard') { const x = side ? 2.6 : -1, y = by - 5.4; P.p(x, y, 2, 2, '#b5582e'); P.p(x, y, 1, 1, '#f0d9a8'); P.p(x + 1, y + 1, 1, 1, '#f0d9a8'); } // pintadera de barro al cuello
     if (D.cross && down) { P.p(-.5, by - 3, 1, 5, '#5fae6a'); P.p(-2.5, by - 1.5, 5, 1, '#5fae6a'); }
   } else { if (D.bag) P.b(0, by - 1, 4.5, 4, '#8a5a33'); if (D.shield) { P.b(0, by - 1, 5, 5, '#7a4f2c'); P.b(0, by - 1, 1.3, 1.3, '#d9a441'); } }
+  if (D.race === 'lizard' && up) tail();
   if (pose === 'med' || pose === 'rest') { const lg = dk(D.body);
     if (side) { P.b(3.4, -3.2, 4.2, 2.4, lg); P.b(7, -1.6, 2.6, 1.8, D.boot); }
     else { P.b(-4.2, -1.6, 4.6, 2.2, lg); P.b(4.2, -1.6, 4.6, 2.2, lg); P.b(-1.6, -.8, 2.2, 1.5, D.boot); P.b(1.6, -.8, 2.2, 1.5, D.boot); } }
@@ -817,7 +829,7 @@ const chars = [player, makeChar('mage', 6, 3, 'left', 'cls'), makeChar('archer',
   makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob'), makeChar('monoloco', 11, 4, 'left', 'mob'),
   Object.assign(makeChar('healer', 3, 1, 'down', 'static'), { st: 'med' }), Object.assign(makeChar('carpenter', 7, 5, 'left', 'static'), { st: 'rest' }),
   Object.assign(makeChar('bard', 6, 6, 'down', 'static'), { st: 'play' }), Object.assign(makeChar('trainer', 2, 3, 'right', 'cls'), { st: 'ride' }),
-  makeChar('warrior_dwarf', 2, 5, 'down', 'cls'), makeChar('mage_creature', 4, 1, 'down', 'cls'), makeChar('cleric_triton', 8, 4, 'left', 'cls')];
+  makeChar('warrior_dwarf', 2, 5, 'down', 'cls'), makeChar('mage_creature', 4, 1, 'down', 'cls'), makeChar('cleric_triton', 8, 4, 'left', 'cls'), makeChar('archer_lizard', 7, 2, 'right', 'cls')];
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const parts = [], temp = [];
 function tryMove(ch, d) {
