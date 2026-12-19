@@ -113,6 +113,14 @@ export const HAIR_STYLES = {
 };
 
 /**
+ * Géneros disponibles (de momento solo se guardan; el sprite es el mismo)
+ */
+export const GENDERS = {
+    MALE: { id: 'male', name: 'Masculino', icon: '♂️' },
+    FEMALE: { id: 'female', name: 'Femenino', icon: '♀️' }
+};
+
+/**
  * Clase para gestionar personajes
  */
 export class CharacterManager {
@@ -244,6 +252,7 @@ export class CharacterManager {
                 race: characterData.race,
                 gender: characterData.gender,
                 appearance: {
+                    gender: characterData.gender,
                     tunicColor: characterData.tunicColor,
                     skinColor: characterData.skinColor,
                     hairColor: characterData.hairColor,

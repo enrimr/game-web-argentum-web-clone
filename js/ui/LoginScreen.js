@@ -3,7 +3,7 @@
  * Gestión de la pantalla de inicio y autenticación para el juego
  */
 
-import { characterManager, RACES, TUNIC_COLORS, SKIN_COLORS, HAIR_COLORS, HAIR_STYLES } from '../systems/CharacterManager.js';
+import { characterManager, RACES, TUNIC_COLORS, SKIN_COLORS, HAIR_COLORS, HAIR_STYLES, GENDERS } from '../systems/CharacterManager.js';
 import { CHARACTER_CLASSES } from '../systems/Classes.js';
 import { generateCustomCharacterSprites } from '../graphics/sprites/CustomCharacterSprites.js';
 import apiClient from '../api/ApiClient.js';
@@ -384,6 +384,14 @@ export class LoginScreen {
                             </div>
                         </div>
 
+                        <!-- Género -->
+                        <div class="form-section">
+                            <label>Género</label>
+                            <div id="gendersList" class="options-grid small">
+                                <!-- Se llenará dinámicamente -->
+                            </div>
+                        </div>
+
                         <!-- Apariencia -->
                         <div class="form-section">
                             <label>Apariencia</label>
@@ -713,6 +721,7 @@ export class LoginScreen {
             skinColor: skinColorMapReverse[serverAppearance?.head] || 'light',
             hairColor: hairColorMapReverse[serverAppearance?.hairColor] || 'brown',
             hairStyle: hairStyleMapReverse[serverAppearance?.hairStyle] || 'short',
+            gender: serverAppearance?.gender === 2 ? 'female' : 'male',
             race: raceMapReverse[serverAppearance?.race] || 'human'
         };
     }
@@ -752,6 +761,7 @@ export class LoginScreen {
             name: serverChar.name,
             class: clientClass,
             race: appearance.race, // Usar raza de la apariencia
+            gender: appearance.gender,
             level: serverChar.stats?.level || 1,
             experience: serverChar.stats?.experience || 0,
             gold: serverChar.stats?.gold || 0,
@@ -760,7 +770,8 @@ export class LoginScreen {
                 tunicColor: appearance.tunicColor,
                 skinColor: appearance.skinColor,
                 hairColor: appearance.hairColor,
-                hairStyle: appearance.hairStyle
+                hairStyle: appearance.hairStyle,
+                gender: appearance.gender
             },
             // IMPORTANTE: Incluir posición del servidor
             position: serverChar.position || { map: 'newbie_city', x: 50, y: 50 },
@@ -1017,7 +1028,8 @@ export class LoginScreen {
             tunicColor: null,
             skinColor: null,
             hairColor: null,
-            hairStyle: null
+            hairStyle: null,
+            gender: null
         };
         
         this.showPanel('createCharacter');
@@ -1117,6 +1129,15 @@ export class LoginScreen {
         });
         hairStylesList.innerHTML = hairStylesHTML;
 
+        // Renderizar géneros
+        const gendersList = document.getElementById('gendersList');
+        gendersList.innerHTML = Object.values(GENDERS).map(g => `
+                <div class="option-card small" data-type="gender" data-value="${g.id}">
+                    <div class="option-icon">${g.icon}</div>
+                    <div class="option-name">${g.name}</div>
+                </div>
+            `).join('');
+
         // Inicializar estado de selección
         this.characterCreationData = {
             name: '',
@@ -1125,7 +1146,8 @@ export class LoginScreen {
             tunicColor: null,
             skinColor: null,
             hairColor: null,
-            hairStyle: null
+            hairStyle: null,
+            gender: null
         };
 
         // Eventos de selección
@@ -1231,6 +1253,7 @@ export class LoginScreen {
                     <h3>${data.name || 'Tu Personaje'}</h3>
                     <p><strong>Clase:</strong> ${classData.name} ${classData.icon}</p>
                     <p><strong>Raza:</strong> ${raceData.name} ${raceData.icon}</p>
+                    ${data.gender ? `<p><strong>Género:</strong> ${GENDERS[data.gender.toUpperCase()].name}</p>` : ''}
                 </div>
                 <div class="preview-appearance">
                     <div class="appearance-item">
@@ -1318,7 +1341,8 @@ export class LoginScreen {
             // Datos adicionales para futuras extensiones del servidor
             hairColor: hairColorMap[data.hairColor] || 1,
             hairStyle: hairStyleMap[data.hairStyle] || 1,
-            race: raceMap[data.race] || 1
+            race: raceMap[data.race] || 1,
+            gender: data.gender === 'female' ? 2 : 1
         };
     }
 
@@ -1342,6 +1366,11 @@ export class LoginScreen {
 
         if (!data.race) {
             this.showError('createCharacterError', 'Debes seleccionar una raza');
+            return;
+        }
+
+        if (!data.gender) {
+            this.showError('createCharacterError', 'Debes seleccionar un género');
             return;
         }
 

@@ -147,7 +147,8 @@ export function renderBots(camera, ctx) {
                         skinColor: bot.appearance.skinColor,
                         tunicColor: bot.appearance.tunicColor,
                         hairColor: bot.appearance.hairColor,
-                        hairStyle: bot.appearance.hairStyle
+                        hairStyle: bot.appearance.hairStyle,
+                        gender: bot.appearance.gender
                     }, TILE_SIZE);
                     botSpritesCache.set(bot.id, botSprites);
                 }

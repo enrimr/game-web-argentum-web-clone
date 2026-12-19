@@ -94,6 +94,7 @@
         'Apariencia': 'Appearance', 'Vista Previa': 'Preview', 'Raza': 'Race', 'Profesión': 'Profession',
         'Piel': 'Skin', 'Túnica': 'Tunic', 'Color de Cabello': 'Hair Color', 'Color de Piel': 'Skin Color',
         'Color de Túnica': 'Tunic Color', 'Estilo de Cabello': 'Hair Style',
+        'Género': 'Gender', 'Masculino': 'Male', 'Femenino': 'Female', 'Debes seleccionar un género': 'You must select a gender',
         'Configura tu personaje para ver una vista previa': 'Customize your character to see a preview',
         'Las clases tienen bonificaciones y penalizaciones en diferentes habilidades':
             'Classes have bonuses and penalties in different skills',

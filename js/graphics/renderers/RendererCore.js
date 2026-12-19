@@ -61,7 +61,8 @@ export function updatePlayerAppearance(appearance) {
             skinColor: appearance.skinColor,
             tunicColor: appearance.tunicColor,
             hairColor: appearance.hairColor,
-            hairStyle: appearance.hairStyle
+            hairStyle: appearance.hairStyle,
+            gender: appearance.gender
         };
         
         sprites = updatePlayerSprites(sprites, fullAppearance, TILE_SIZE);
@@ -357,7 +358,8 @@ function renderOnlinePlayers(camera, ctx) {
                     skinColor: skinColorMapReverse[player.appearance.head] || 'light',
                     tunicColor: tunicColorMapReverse[player.appearance.body] || 'blue',
                     hairColor: hairColorMapReverse[player.appearance.hairColor] || 'brown',
-                    hairStyle: player.appearance.hairStyle || 1
+                    hairStyle: player.appearance.hairStyle || 1,
+                    gender: player.appearance.gender === 2 ? 'female' : 'male'
                 };
                 
                 // Generar sprites del jugador
