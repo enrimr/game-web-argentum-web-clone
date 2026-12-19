@@ -29,6 +29,17 @@
   .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; justify-content: center; margin-top: 10px; }
   .dpad button { height: 44px; padding: 0; font-size: 18px; user-select: none; -webkit-user-select: none; }
   small { color: #94a3b8; }
+  .cc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 720px) { .cc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  #cc-cv { width: 100%; height: auto; border-radius: 10px; image-rendering: pixelated; background: #0b0c18; }
+  .cc-sum { margin: 6px 0 0; text-align: center; font-weight: 600; color: #e5e7eb; min-height: 1.5em; }
+  .cc-row { display: block; margin: 0 0 4px; }
+  .cc-row[hidden] { display: none; }
+  .cc-row > span { display: block; font-size: 13px; color: #94a3b8; }
+  .cc-row .controls { margin: 2px 0 6px; }
+  .cc-row input { width: 100%; background: #0b0c18; color: #e5e7eb; border: 1px solid #3a4066; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; margin: 2px 0 6px; }
+  button.sw { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 2px solid #3a4066; }
+  button.sw.on { border-color: #fff; box-shadow: 0 0 0 2px #7dd3fc; }
 </style>
 </head>
 <body>
@@ -62,21 +73,45 @@
   <div class="controls" id="animBtns"></div>
   <div class="controls" id="dirBtns"></div>
 
-  <h2>3. Clases</h2>
+  <h2>3. Crea tu personaje</h2>
+  <div class="card" id="cc">
+    <div class="cc-grid">
+      <div>
+        <canvas id="cc-cv"></canvas>
+        <p class="cc-sum" id="cc-sum"></p>
+        <div class="controls" id="cc-anim"></div>
+      </div>
+      <div class="cc-opts">
+        <label class="cc-row"><span>Nombre</span><input id="cc-name" maxlength="16" placeholder="Escribe un nombre" autocomplete="off"></label>
+        <div class="cc-row"><span>Raza</span><div class="controls" id="cc-race"></div></div>
+        <div class="cc-row"><span>Género</span><div class="controls" id="cc-gen"></div></div>
+        <div class="cc-row"><span>Clase</span><div class="controls" id="cc-cls"></div></div>
+        <div class="cc-row"><span>Piel</span><div class="controls" id="cc-skin"></div></div>
+        <div class="cc-row" id="cc-hairrow"><span>Pelo</span><div class="controls" id="cc-hair"></div></div>
+        <div class="cc-row" id="cc-stylerow"><span>Peinado</span><div class="controls" id="cc-style"></div></div>
+        <div class="cc-row" id="cc-beardrow"><span>Barba</span><div class="controls" id="cc-beard"></div></div>
+        <div class="cc-row"><span>Cabeza</span><div class="controls" id="cc-hat"></div></div>
+        <div class="controls"><button id="cc-rnd">🎲 Al azar</button><button id="cc-play">Jugar con él en la escena</button></div>
+      </div>
+    </div>
+  </div>
+  <small>Simulador de la pantalla de crear personaje con este estilo: elige raza, género, clase y colores y lo ves en las cuatro direcciones con la luz del momento del día. Con <i>Jugar con él</i> sustituye al guerrero de la escena de arriba. Es solo una vista previa: no crea nada en el servidor.</small>
+
+  <h2>4. Clases</h2>
   <small>La arquera, la clériga y la sanadora tienen rasgos de mujer en todas las razas: pestañas, labios, flequillo y mechones que asoman de la capucha, una trenza larga (sobre el hombro de frente, a la espalda de espaldas) y, si no llevan túnica larga, una falda con vuelo.</small>
   <div class="card"><div class="gallery" id="gal-cls"></div></div>
 
-  <h2>4. PNJ</h2>
+  <h2>5. PNJ</h2>
   <div class="card"><div class="gallery" id="gal-npc"></div></div>
 
-  <h2>5. Enemigos</h2>
+  <h2>6. Enemigos</h2>
   <div class="card"><div class="gallery" id="gal-mob"></div></div>
 
-  <h2>6. Animales</h2>
+  <h2>7. Animales</h2>
   <div class="card"><div class="gallery" id="gal-ani"></div></div>
   <small>Una luz gira alrededor de cada personaje para que se vean el volumen y la sombra. Los humanos, los gólems, los PNJ y el monoloco tienen las 4 direcciones. En esta vista previa, los animales y los monstruos que no son humanos solo se ven de lado (mirando a izquierda o derecha); de frente y de espaldas se dibujarían al integrarlo.</small>
 
-  <h2>7. Estados y efectos</h2>
+  <h2>8. Estados y efectos</h2>
   <div class="card">
     <div class="controls" id="whoBtns"></div>
     <div class="controls" id="sdirBtns"></div>
@@ -84,7 +119,7 @@
   </div>
   <small>El daño físico y el mágico, la parálisis y el veneno son una capa común (destello, retroceso y partículas) que sirve para cualquier criatura; aquí también se ven en el lobo, el esqueleto, el slime y el goblin. En la escena: ataca a un enemigo con el guerrero (⚔), el mago les lanza orbes, la sanadora medita, el carpintero descansa junto a la hoguera, el bardo toca el laúd y el entrenador va a caballo (en las 4 direcciones). Con los botones de dirección de esta sección, todos los estados se ven de frente, de espaldas o de lado, también cabalgar, el barco y dormir.</small>
 
-  <h2>8. Razas</h2>
+  <h2>9. Razas</h2>
   <div class="card">
     <p>Las tres razas del juego y dos nuevas (tritón y gallotia, de Canarias), con las cuatro clases. Los botones de <i>Reposo / Caminar / Acción</i> y de dirección de arriba también valen aquí.</p>
     <h3>Humano</h3><p><small>La base: proporciones equilibradas, como en el resto de la propuesta.</small></p>
@@ -99,7 +134,7 @@
     <div class="gallery" id="gal-r-lizard"></div>
   </div>
 
-  <h2>9. Qué implicaría pasarlo al juego</h2>
+  <h2>10. Qué implicaría pasarlo al juego</h2>
   <div class="card">
     <ul>
       <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
@@ -988,16 +1023,102 @@ const DIRB = [['down', '▼ Abajo'], ['up', '▲ Arriba'], ['right', '▶ Derech
 btns('dirBtns', DIRB, () => ST.dir, v => ST.dir = v);
 btns('sdirBtns', DIRB, () => ST.sdir, v => ST.sdir = v);
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
-addEventListener('keydown', e => { const d = KEYS[e.key]; if (d) { held = d; e.preventDefault(); } else if (e.key === ' ') { wantAct = true; e.preventDefault(); } });
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input, textarea')) return; const d = KEYS[e.key]; if (d) { held = d; e.preventDefault(); } else if (e.key === ' ') { wantAct = true; e.preventDefault(); } });
 addEventListener('keyup', e => { if (KEYS[e.key] === held) held = null; });
 document.querySelectorAll('.dpad button').forEach(b => {
   b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.dataset.d === 'act') wantAct = true; else held = b.dataset.d; });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (held === b.dataset.d) held = null; });
 });
 
+// ---------- Simulador de crear personaje ----------
+const CC_CLS = { warrior: ['Guerrero', 'Guerrera'], mage: ['Mago', 'Maga'], archer: ['Arquero', 'Arquera'], cleric: ['Clérigo', 'Clériga'] };
+const CC_SKIN = {
+  human: [['#f6d3b3'], ['#f0bf96'], ['#d9a07a'], ['#b97a52'], ['#8a5a3a'], ['#5e3c28']],
+  dwarf: [['#f2c09a'], ['#e8ad86'], ['#c98a62'], ['#9a6040']],
+  creature: [['#9eaaf0'], ['#b9a0f0'], ['#8ac0f0'], ['#c8b4e8']],
+  triton: [['#76c7b4', '#2f8f9a'], ['#5fb0c8', '#2f6f9a'], ['#8ad0a0', '#3a8a5a'], ['#4f9a9a', '#2a6a7a']],
+  lizard: [['#8a7a52', '#5f5236'], ['#6f7a4a', '#4a5530'], ['#9a6a42', '#6a4428'], ['#5a5a4a', '#3a3a30']],
+};
+const CC_HAIR = ['#1e1a16', '#3b2a22', '#5a3a2a', '#8a3b22', '#b5562a', '#d98b3a', '#e8d08a', '#c9c3d6', '#eef0ff', '#c9c0ff', '#1f6f7a', '#3aa7a0'];
+const CC_STYLE = [['short', 'Corto'], ['long', 'Largo'], ['braids', 'Trenzas'], ['bald', 'Calvo']];
+const CC_BEARD = [['none', 'Sin barba'], ['small', 'Barba'], ['big', 'Barba grande']];
+const CC_NAMES = ['Tamaránt', 'Guayarmina', 'Bentejuí', 'Tenesor', 'Ico', 'Dácil', 'Aridane', 'Chimisay', 'Echedey', 'Tibiabin'];
+const CC = { name: '', race: 'human', gen: 'm', cls: 'warrior', skin: 1, hair: null, style: 'short', beard: 'none', hat: true, anim: 'idle', play: false };
+function ccDefaults(keepHair) {
+  const base = SP[CC.cls], ov = RACE[CC.race].ov(CC.cls, base), f = CC.gen === 'f';
+  CC.skin = CC.race === 'human' ? 1 : 0;
+  if (!keepHair) CC.hair = ov.hair || base.hair;
+  CC.style = CC.race === 'lizard' ? 'bald' : f ? (CC.race === 'dwarf' ? 'braids' : 'long') : 'short';
+  CC.beard = f ? 'none' : CC.race === 'dwarf' ? 'big' : CC.cls === 'mage' && CC.race === 'human' ? 'small' : 'none';
+}
+function ccDef() {
+  const base = SP[CC.cls], f = CC.gen === 'f', [skin, scale] = CC_SKIN[CC.race][CC.skin], lz = CC.race === 'lizard';
+  const D = Object.assign({}, base, RACE[CC.race].ov(CC.cls, base), {
+    g: 'none', name: CC.name || 'Tu personaje', fem: f ? 1 : null, skin, hair: CC.hair,
+    long: !lz && CC.style === 'long' ? 1 : null, braids: !lz && CC.style === 'braids' ? 1 : null, bald: lz || CC.style === 'bald' ? 1 : null,
+    beard: f || lz || CC.beard === 'none' ? null : CC.beard === 'big' ? 'big' : 1, stache: null });
+  if (scale) D[lz ? 'scale' : 'fin'] = scale;
+  if (!CC.hat) D.hat = null;
+  return D;
+}
+function ccApply() {
+  SP._cc = ccDef(); delete SP['_cc~z']; delete SP['_cc~p'];
+  for (const M of [cache, SFC]) for (const k of [...M.keys()]) if (k.startsWith('_cc')) M.delete(k);
+  ccUI();
+}
+const ccSet = (fn, defaults) => () => { fn(); if (defaults) ccDefaults(defaults === 'keep'); ccApply(); };
+function ccRow(id, items, cur, pick, sw) {
+  const box = document.getElementById(id); box.textContent = '';
+  for (const [v, label] of items) { const b = document.createElement('button'); b.classList.toggle('on', v === cur);
+    if (sw) { b.className += ' sw'; b.style.background = label; b.title = label; b.setAttribute('aria-label', label); } else b.textContent = label;
+    b.onclick = ccSet(() => pick(v), null); box.append(b); }
+}
+function ccUI() {
+  const f = CC.gen === 'f', lz = CC.race === 'lizard';
+  ccRow('cc-race', Object.entries(RACE).map(([k, r]) => [k, r.n]), CC.race, v => { CC.race = v; ccDefaults(); });
+  ccRow('cc-gen', [['m', 'Hombre'], ['f', 'Mujer']], CC.gen, v => { CC.gen = v; ccDefaults(true); });
+  ccRow('cc-cls', Object.entries(CC_CLS).map(([k, n]) => [k, n[f ? 1 : 0]]), CC.cls, v => { CC.cls = v; });
+  ccRow('cc-skin', CC_SKIN[CC.race].map((c, i) => [i, c[0]]), CC.skin, v => { CC.skin = v; }, true);
+  ccRow('cc-hair', CC_HAIR.map(c => [c, c]), CC.hair, v => { CC.hair = v; }, true);
+  ccRow('cc-style', CC_STYLE, CC.style, v => { CC.style = v; });
+  ccRow('cc-beard', CC_BEARD, CC.beard, v => { CC.beard = v; });
+  ccRow('cc-hat', [[true, CC.cls === 'cleric' ? 'Con aureola' : 'Con casco o sombrero'], [false, 'Al descubierto']], CC.hat, v => { CC.hat = v; });
+  ccRow('cc-anim', [['idle', 'Reposo'], ['walk', 'Caminar'], ['act', 'Acción']], CC.anim, v => { CC.anim = v; });
+  document.getElementById('cc-hairrow').hidden = lz; document.getElementById('cc-stylerow').hidden = lz;
+  document.getElementById('cc-beardrow').hidden = lz || f;
+  document.getElementById('cc-sum').textContent = (CC.name.trim() || 'Sin nombre') + ' · ' + CC_CLS[CC.cls][f ? 1 : 0] + ' · ' + RACE[CC.race].n + ' · ' + (f ? 'Mujer' : 'Hombre');
+  const pb = document.getElementById('cc-play'); pb.textContent = CC.play ? 'Volver al guerrero' : 'Jugar con él en la escena'; pb.classList.toggle('on', CC.play);
+}
+document.getElementById('cc-name').addEventListener('input', e => { CC.name = e.target.value; SP._cc.name = CC.name || 'Tu personaje'; ccUI(); });
+document.getElementById('cc-rnd').onclick = () => {
+  const pk = a => a[Math.floor(Math.random() * a.length)];
+  CC.race = pk(Object.keys(RACE)); CC.gen = pk(['m', 'f']); CC.cls = pk(Object.keys(CC_CLS)); ccDefaults();
+  CC.skin = Math.floor(Math.random() * CC_SKIN[CC.race].length); CC.hair = pk(CC_HAIR); CC.hat = Math.random() < .6;
+  if (CC.race !== 'lizard') CC.style = pk(CC_STYLE.slice(0, 3))[0];
+  if (CC.gen === 'm') CC.beard = pk(CC_BEARD)[0];
+  CC.name = pk(CC_NAMES); document.getElementById('cc-name').value = CC.name; ccApply();
+};
+document.getElementById('cc-play').onclick = () => { CC.play = !CC.play; player.id = CC.play ? '_cc' : 'warrior'; player.act = -1; ccUI();
+  if (CC.play) document.getElementById('scene').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+const CC_DIRS = ['down', 'right', 'up', 'left'], CC_SLOT = 46, CC_W = CC_SLOT * 4, CC_H = 66;
+const ccCv = document.getElementById('cc-cv'), ccR = new Renderer(ccCv, CC_W, CC_H, 3, false), ccFloor = makeFloor(CC_W, CC_H);
+const ccEnts = CC_DIRS.map((d, i) => ({ x: CC_SLOT / 2 + CC_SLOT * i, y: CC_H - 10, dirL: d === 'left' }));
+function ccFrame(dir, t) {
+  if (CC.anim === 'idle') return frame('_cc', dir, 'idle', Math.floor(t / 220) % 4);
+  if (CC.anim === 'walk') return frame('_cc', dir, 'walk', Math.floor(t / 100) % 6);
+  const k = Math.floor(t / 90) % 10; return k < 6 ? frame('_cc', dir, 'act', k) : frame('_cc', dir, 'idle', 0);
+}
+function renderCC(t) {
+  const lx = CC_W / 2 + Math.cos(t / 1400) * CC_W * .45, ly = CC_H * .7 + Math.sin(t / 1400) * CC_H * .2;
+  const lights = [{ x: lx, y: ly, r: 90, i: 1.1, c: [255, 184, 107] }];
+  ccEnts.forEach((e, i) => { e.fr = ccFrame(CC_DIRS[i], t); ownLight(lights, e, '_cc'); });
+  ccR.render({ t, bg: ccFloor, ents: ccEnts, lights, props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] });
+}
+ccDefaults(); ccApply();
+
 // ---------- Bucle ----------
 const scene = new Renderer(document.getElementById('scene'), WW, WH, 3, true), sceneBg = makeBg(), sceneProps = props();
-buildGallery(); buildStates();
+buildGallery(); buildStates(); io.observe(ccCv);
 let last = performance.now(), odd = 0;
 function loop(t) {
   const dt = Math.min(50, t - last); last = t; update(dt, t);
@@ -1009,6 +1130,7 @@ function loop(t) {
     const lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: 1.1, c: [255, 184, 107] }]; ownLight(lights, ent, cd.id);
     cd.r.render({ t, bg: cd.floor, ents: [ent], lights,
       props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); }
+  if (odd && vis.has(ccCv)) renderCC(t);
   if (!odd) renderStates(t);
   requestAnimationFrame(loop);
 }
