@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calima · Propuesta 5: personajes redondeados con luz</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #0f1020; color: #e5e7eb;
+         padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px 0 48px; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 8px; color: #7dd3fc; }
+  p, li { color: #cbd5e1; }
+  a { color: #93c5fd; }
+  .card { background: #181a2e; border: 1px solid #2a2e4a; border-radius: 12px; padding: 14px; }
+  canvas { display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  button { background: #262a45; color: #e5e7eb; border: 1px solid #3a4066; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  button.on { background: #7dd3fc; color: #0f1020; border-color: #7dd3fc; font-weight: 600; }
+  .mode { position: sticky; top: 0; z-index: 2; background: #0f1020ee; padding: 8px 0; margin: 8px 0 0; backdrop-filter: blur(4px); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .gallery figure { margin: 0; text-align: center; background: #0b0c18; border-radius: 10px; padding: 8px 4px; overflow: hidden; }
+  .gallery canvas { margin: 0 auto; width: 100%; max-width: 168px; height: auto; image-rendering: pixelated; }
+  figcaption { font-size: 13px; color: #cbd5e1; }
+  #scene { width: 100%; height: auto; border-radius: 10px; touch-action: manipulation; image-rendering: pixelated; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; justify-content: center; margin-top: 10px; }
+  .dpad button { height: 44px; padding: 0; font-size: 18px; user-select: none; -webkit-user-select: none; }
+  small { color: #94a3b8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Propuesta 5: personajes redondeados con luz</h1>
+  <p>Vista previa, el juego no ha cambiado. Usa la luz de la <a href="propuesta-sprites-4.html">propuesta 4</a>, pero con un diseño nuevo de personajes: formas redondas y blandas en lugar de bloques rectangulares. El mismo estilo se aplica a las clases, los PNJ, los enemigos y los animales, para que todo el mundo sea coherente.</p>
+
+  <div class="controls mode" id="modeBtns"></div>
+
+  <h2>1. La idea</h2>
+  <div class="card">
+    <ul>
+      <li><b>Todo es redondo:</b> cabeza grande y redonda, cuerpo en forma de huevo, manos y pies como bolitas. No hay cantos rectos, ni en las armas ni en los sombreros.</li>
+      <li><b>Volumen de verdad:</b> cada pieza tiene sombra, color base y brillo, como una bola iluminada desde arriba. Con la luz dinámica se nota todavía más: el contraluz sigue la curva del cuerpo.</li>
+      <li><b>Una sola familia:</b> PNJ, enemigos y animales se dibujan con las mismas piezas y la misma paleta. Los grandes (troles, gigante, dragones, gólems) son los mismos diseños a mayor escala, así que el tamaño ya indica el peligro.</li>
+      <li><b>Lo que brilla, ilumina:</b> los ojos del esqueleto y del demonio, las runas de los gólems, el elemental, el dragón de magma, la poción del alquimista y la hoguera dan luz al entorno de noche.</li>
+    </ul>
+  </div>
+
+  <h2>2. Así se vería en el juego</h2>
+  <div class="card">
+    <canvas id="scene"></canvas>
+    <div class="dpad">
+      <span></span><button data-d="up">▲</button><span></span>
+      <button data-d="left">◀</button><button data-d="act" title="Atacar">⚔</button><button data-d="right">▶</button>
+      <span></span><button data-d="down">▼</button><span></span>
+    </div>
+    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos.</small>
+  </div>
+
+  <div class="controls" id="animBtns"></div>
+  <div class="controls" id="dirBtns"></div>
+
+  <h2>3. Clases</h2>
+  <div class="card"><div class="gallery" id="gal-cls"></div></div>
+
+  <h2>4. PNJ</h2>
+  <div class="card"><div class="gallery" id="gal-npc"></div></div>
+
+  <h2>5. Enemigos</h2>
+  <div class="card"><div class="gallery" id="gal-mob"></div></div>
+
+  <h2>6. Animales</h2>
+  <div class="card"><div class="gallery" id="gal-ani"></div></div>
+  <small>Una luz gira alrededor de cada personaje para que se vean el volumen y la sombra. Los humanos, los gólems y los PNJ tienen las 4 direcciones. En esta vista previa, los animales y los monstruos que no son humanos solo se ven de lado (mirando a izquierda o derecha); de frente y de espaldas se dibujarían al integrarlo.</small>
+
+  <h2>7. Qué implicaría pasarlo al juego</h2>
+  <div class="card">
+    <ul>
+      <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
+      <li><b>El monoloco no se toca:</b> se queda con su diseño actual.</li>
+      <li>La capa de luz es la de la propuesta 4: se puede desactivar en móviles lentos (botón <i>Efectos</i>).</li>
+      <li>El servidor no cambia. En Godot habría que usar los mismos sprites.</li>
+    </ul>
+    <p>Dime si te gusta esta dirección, o qué personajes cambiarías, y lo integro en el juego.</p>
+  </div>
+</main>
+
+<script>
+'use strict';
+const TILE = 32, COLS = 12, ROWS = 7, WW = COLS * TILE, WH = ROWS * TILE;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const px = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function line(c, x0, y0, x1, y1, col) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let e = dx + dy; c.fillStyle = col;
+  for (;;) { c.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e;
+    if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+function disc(c, cx, cy, rx, ry, col) {
+  c.fillStyle = col;
+  for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / ry) ** 2)));
+    c.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); }
+}
+
+// ---------- Formas redondas ----------
+function ell(c, cx, cy, rx, ry, col, y0, y1) {
+  c.fillStyle = col; if (rx < .6 || ry < .6) { c.fillRect(Math.round(cx - .5), Math.round(cy - .5), 1, 1); return; }
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { if (y < y0 || y > y1) continue;
+    const t = (y + .5 - cy) / ry; if (Math.abs(t) > 1) continue; const w = rx * Math.sqrt(1 - t * t), a = Math.round(cx - w), b = Math.round(cx + w);
+    if (b > a) c.fillRect(a, y, b - a, 1); }
+}
+const TRI = new Map();
+function tri(h) { let r = TRI.get(h); if (r) return r;
+  const n = parseInt(h.slice(1), 16), R = n >> 16, G = n >> 8 & 255, B = n & 255, x = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  r = ['#' + x(R * .56 + 6) + x(G * .54 + 8) + x(B * .64 + 26), h, '#' + x(R + (255 - R) * .4) + x(G + (246 - G) * .4) + x(B + (220 - B) * .4)]; TRI.set(h, r); return r; }
+const dk = h => tri(h)[0], lt = h => tri(h)[2];
+function ball(c, cx, cy, rx, ry, col) { const T = tri(col);
+  ell(c, cx, cy, rx, ry, T[0]); ell(c, cx - rx * .12, cy - ry * .16, rx * .84, ry * .8, T[1]);
+  if (rx >= 1.8) ell(c, cx - rx * .38, cy - ry * .46, Math.max(.6, rx * .3), Math.max(.6, ry * .22), T[2]); }
+function pen(c, ox, oy, k) { const X = x => ox + x * k, Y = y => oy + y * k;
+  return { k,
+    b: (x, y, rx, ry, col) => ball(c, X(x), Y(y), rx * k, ry * k, col),
+    e: (x, y, rx, ry, col, y0, y1) => ell(c, X(x), Y(y), rx * k, ry * k, col, y0 === undefined ? undefined : Y(y0), y1 === undefined ? undefined : Y(y1)),
+    p: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X(x)), Math.round(Y(y)), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); },
+    l: (x0, y0, x1, y1, col, t) => { line(c, X(x0), Y(y0), X(x1), Y(y1), col); if (t || k > 1.25) line(c, X(x0) + 1, Y(y0), X(x1) + 1, Y(y1), col); } }; }
+function anims(anim, f) { let bob = 0, s = 0, af = -1;
+  if (anim === 'idle') bob = f >= 2 ? 1 : 0; else if (anim === 'walk') { s = Math.sin(f / 6 * Math.PI * 2); bob = Math.abs(s) < .5 ? -1 : 0; } else af = f;
+  return { bob, s, af }; }
+
+// ---------- Catálogo ----------
+const H = o => Object.assign({ kind: 'hum', k: 1, skin: '#f0bf96', hair: '#5a3a2a', boot: '#5a3d2e', act: 'wave' }, o);
+const Q4 = o => Object.assign({ kind: 'quad', g: 'ani', k: 1, brx: 7, bry: 4.6, L: 5, hr: 3.6, sn: 2.2, ear: 'point', hoof: '#3b2a22', lw: 1, neck: 1, hup: 0, tail: 'thin' }, o);
+const SP = {
+  warrior: H({ name: 'Guerrero', g: 'cls', act: 'slash', body: '#a63d40', belt: '#4a2f27', hat: 'helm', item: 'sword', shield: 1, plate: 1 }),
+  mage: H({ name: 'Mago', g: 'cls', act: 'cast', fx: [111, 232, 255], body: '#3e4fb5', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#c9c3d6', beard: 1, item: 'staff', orb: '#9ff3ff', light: { x: 7, y: -24, r: 24, i: .6, c: [111, 232, 255] } }),
+  archer: H({ name: 'Arquera', g: 'cls', act: 'shoot', body: '#3f8a52', belt: '#6b4a2b', hat: 'hood', hair: '#d98b3a', item: 'bow' }),
+  cleric: H({ name: 'Clériga', g: 'cls', act: 'cast', fx: [255, 226, 138], body: '#ece6d4', robe: 1, belt: '#d9a441', hat: 'halo', hair: '#e8d08a', long: 1, item: 'mace' }),
+  merchant: H({ name: 'Comerciante', g: 'npc', body: '#c07a2c', belt: '#5a3a22', hat: 'cap', hatCol: '#7a3b5a', hair: '#3b2a22', bag: 1, item: 'coin' }),
+  blacksmith: H({ name: 'Herrero', g: 'npc', act: 'slash', k: 1.08, skin: '#d9a07a', body: '#6b5a52', apron: '#4a3a33', bald: 1, beard: 1, hair: '#8a3b22', item: 'hammer' }),
+  carpenter: H({ name: 'Carpintero', g: 'npc', act: 'slash', body: '#4f7a9a', belt: '#6b4a2b', hat: 'cap', hatCol: '#c9a24a', hair: '#6b4426', item: 'axe' }),
+  banker: H({ name: 'Banquero', g: 'npc', body: '#2d3550', belt: '#d9a441', hat: 'tophat', hatCol: '#2a2e44', hair: '#9a9aa8', stache: 1, item: 'coin' }),
+  guard: H({ name: 'Guardia', g: 'npc', act: 'slash', body: '#3a5fa8', belt: '#c9a24a', hat: 'helm', crest: '#4a7ad8', plate: 1, item: 'spear' }),
+  trainer: H({ name: 'Entrenador', g: 'npc', act: 'slash', k: 1.05, skin: '#c98a62', body: '#b8452f', belt: '#2b2b33', hat: 'band', hatCol: '#e8e0c8', hair: '#2a1c18', item: 'sword' }),
+  quest_giver: H({ name: 'Dador de misiones', g: 'npc', body: '#6a4a8a', robe: 1, belt: '#c9a24a', hair: '#e8e4ec', beard: 1, item: 'stick', quest: 1 }),
+  innkeeper: H({ name: 'Posadero', g: 'npc', k: 1.05, body: '#8a5a3a', apron: '#efe6cf', hair: '#a0522d', stache: 1, item: 'mug' }),
+  alchemist: H({ name: 'Alquimista', g: 'npc', act: 'cast', fx: [120, 255, 160], body: '#3d7a6a', robe: 1, belt: '#6b4a2b', hair: '#5a3a6a', hat: 'goggles', item: 'potion', light: { x: 7, y: -10, r: 22, i: .55, c: [120, 255, 160] } }),
+  healer: H({ name: 'Sanadora', g: 'npc', act: 'cast', fx: [150, 255, 170], body: '#f2efe6', robe: 1, belt: '#5fae6a', hat: 'hood', hair: '#7a4a2a', cross: 1 }),
+  spellseller: H({ name: 'Vendedor de hechizos', g: 'npc', act: 'cast', fx: [200, 140, 255], body: '#6a3aa8', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#2a1c30', item: 'book' }),
+  bonfire: { kind: 'fire', g: 'npc', name: 'Hoguera', k: 1, light: { x: 0, y: -8, r: 84, i: 1, c: [255, 150, 70] } },
+  goblin: H({ name: 'Goblin', g: 'mob', act: 'slash', k: .82, skin: '#7cb342', body: '#6b4a2b', belt: '#3b2a1e', bald: 1, ears: 1, item: 'dagger' }),
+  bandit: H({ name: 'Bandido', g: 'mob', act: 'slash', body: '#3b3f4f', belt: '#6b4a2b', hat: 'hood', hoodCol: '#2a2d3a', mask: 1, item: 'dagger' }),
+  orc: H({ name: 'Orco', g: 'mob', act: 'slash', k: 1.18, skin: '#6f8f3a', body: '#5a4a3a', belt: '#2a1e18', hair: '#1e1a16', ears: 1, tusks: 1, plate: 1, item: 'axe' }),
+  skeleton: H({ name: 'Esqueleto', g: 'mob', act: 'slash', skin: '#e8e2cf', body: '#e8e2cf', boot: '#cfc8b4', ribs: 1, bald: 1, glow: '#7fe8ff', item: 'sword', light: { x: 0, y: -20, r: 18, i: .45, c: [127, 232, 255] } }),
+  priest: H({ name: 'Sacerdote oscuro', g: 'mob', act: 'cast', fx: [190, 110, 255], body: '#2a2238', robe: 1, belt: '#8a2a3a', hat: 'hood', glow: '#c08aff', item: 'staff', orb: '#c08aff', light: { x: 7, y: -24, r: 22, i: .6, c: [190, 110, 255] } }),
+  troll: H({ name: 'Trol', g: 'mob', act: 'slash', k: 1.35, skin: '#7a9a8a', body: '#5a6a4a', belt: '#3a2a1e', boot: '#6a8a7a', bald: 1, ears: 1, tusks: 1, item: 'club' }),
+  cave_troll: H({ name: 'Trol de las cuevas', g: 'mob', act: 'slash', k: 1.35, skin: '#7a7f9a', body: '#4a4a5a', belt: '#2a2a33', boot: '#6a6f8a', bald: 1, ears: 1, tusks: 1, glow: '#ffcf5a', item: 'club' }),
+  mountain_troll: H({ name: 'Trol de montaña', g: 'mob', act: 'slash', k: 1.45, skin: '#9a8a7a', body: '#e8e4ec', belt: '#6a5a4a', boot: '#8a7a6a', hair: '#e8e4ec', ears: 1, tusks: 1, item: 'club' }),
+  mountain_giant: H({ name: 'Gigante de montaña', g: 'mob', act: 'slash', k: 1.75, skin: '#c8a080', body: '#7a6a5a', belt: '#4a3a2a', hair: '#8a8a9a', beard: 1, item: 'club' }),
+  demon: H({ name: 'Demonio', g: 'mob', act: 'cast', fx: [255, 90, 60], k: 1.2, skin: '#b8342c', body: '#3a1a2a', belt: '#8a2a2a', boot: '#2a1a1a', bald: 1, ears: 1, horns: '#3a2a2a', glow: '#ffcf3a', light: { x: 0, y: -20, r: 26, i: .6, c: [255, 120, 60] } }),
+  cave_golem: { kind: 'golem', g: 'mob', name: 'Gólem de las cuevas', k: 1.3, stone: '#7a7468', rune: [255, 170, 70], light: { x: 0, y: -14, r: 30, i: .6, c: [255, 170, 70] } },
+  ancient_guardian: { kind: 'golem', g: 'mob', name: 'Guardián ancestral', k: 1.6, stone: '#8a9aa8', rune: [110, 230, 255], moss: 1, light: { x: 0, y: -14, r: 36, i: .7, c: [110, 230, 255] } },
+  wolf: Q4({ name: 'Lobo', g: 'mob', fur: '#7d8696', belly: '#c9ced8', snout: '#c9ced8', tail: 'bushy' }),
+  lion: Q4({ name: 'León', g: 'mob', k: 1.15, fur: '#d9a24a', belly: '#f0d08a', snout: '#f0d08a', mane: '#8a4a22', ear: 'round', tail: 'tuft' }),
+  bear: Q4({ name: 'Oso', g: 'mob', k: 1.3, fur: '#6b4a33', belly: '#8a6a4a', snout: '#c9a27a', brx: 8, bry: 5.6, L: 4, hr: 4, ear: 'round', tail: 'none' }),
+  mountain_goat: Q4({ name: 'Cabra montés', g: 'mob', fur: '#d8cfc0', belly: '#efe8dc', snout: '#efe8dc', L: 6, horn: '#7a6a5a', bigHorn: 1, goatee: 1 }),
+  spider: { kind: 'spider', g: 'mob', name: 'Araña', k: 1, col: '#4a3a5a' },
+  scorpion: { kind: 'scorpion', g: 'mob', name: 'Escorpión', k: 1, col: '#c98a3a' },
+  crab: { kind: 'crab', g: 'mob', name: 'Cangrejo', k: 1, col: '#d9533a' },
+  slime: { kind: 'slime', g: 'mob', name: 'Slime', k: 1, col: '#5fcf6a' },
+  bat: { kind: 'bat', g: 'mob', name: 'Murciélago', k: 1, col: '#5a4a6a' },
+  elemental: { kind: 'elemental', g: 'mob', name: 'Elemental', k: 1, light: { x: 0, y: -14, r: 60, i: 1, c: [255, 150, 60] } },
+  wyrmling: { kind: 'dragon', g: 'mob', name: 'Dragoncito', k: .75, col: '#4aa86a', wing: '#2f7a5a' },
+  dragon: { kind: 'dragon', g: 'mob', name: 'Dragón', k: 1.15, col: '#b8402f', wing: '#7a2a2a' },
+  magma_dragon: { kind: 'dragon', g: 'mob', name: 'Dragón de magma', k: 1.3, col: '#3a2a2a', wing: '#2a1a1a', magma: 1, light: { x: 0, y: -12, r: 40, i: .7, c: [255, 120, 40] } },
+  great_dragon: { kind: 'dragon', g: 'mob', name: 'Gran dragón', k: 1.6, col: '#3a5aa8', wing: '#2a3a7a', belly: '#d9c08a' },
+  horse: Q4({ name: 'Caballo', k: 1.25, fur: '#9a5a33', belly: '#b8764a', snout: '#b8764a', L: 8, brx: 7.5, bry: 4.2, hr: 3, sn: 2.4, hup: 5, neck: 2, hmane: '#3a2418', tail: 'long' }),
+  cow: Q4({ name: 'Vaca', k: 1.2, fur: '#f2efe6', snout: '#f0b8b0', spots: '#3a3236', brx: 8, bry: 5, hr: 3.4, ear: 'floppy', horn: '#e8dcc0' }),
+  sheep: Q4({ name: 'Oveja', fur: '#f4f0e6', snout: '#3a3236', head: '#3a3236', wool: 1, L: 4, ear: 'floppy', tail: 'none', hoof: '#2a2226' }),
+  chicken: { kind: 'chicken', g: 'ani', name: 'Gallina', k: 1 },
+  bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
+  worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
+};
+const SIZE = { hum: [42, 46], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
+const SHR = { hum: 7, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
+const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
+const MET = '#c7d2de', WOOD = '#8b5a2b';
+
+// ---------- Humanoides ----------
+function bowD(P, Q, dir, pull, rel, bob) {
+  const S = '#efe6cf', q = i => 3 * (1 - (i / 6) ** 2);
+  if (dir === 'down') { const y = -12 + bob; for (let i = -6; i <= 6; i++) P.p(i, y + q(i), 1, 1, WOOD);
+    P.l(-6, y, 0, y - pull, S); P.l(6, y, 0, y - pull, S); if (pull) P.l(0, y - pull, 0, y + 5, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(0, y + 4 + k, 1, 1, `rgba(255,240,190,${1 - k / 9})`); }
+  else if (dir === 'right') { const y = -13 + bob; for (let i = -6; i <= 6; i++) P.p(7 + q(i), y + i, 1, 1, WOOD);
+    P.l(7, y - 6, 7 - pull, y, S); P.l(7, y + 6, 7 - pull, y, S); if (pull) P.l(7 - pull, y, 12, y, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(11 + k, y, 1, 1, `rgba(255,240,190,${k / 9})`); }
+  else { const y = -22 + bob; for (let i = -6; i <= 6; i++) P.p(i, y - q(i), 1, 1, WOOD); P.l(-6, y, 0, y + pull, S); P.l(6, y, 0, y + pull, S);
+    if (rel) for (let k = 0; k < 10; k++) Q.p(0, y - 3 - k, 1, 1, `rgba(255,240,190,${k / 10})`); }
+}
+function item(P, Q, D, dir, W, ang, af, act, bob) {
+  const [x, y] = W, side = dir === 'right', up = dir === 'up', it = D.item;
+  if (!it || it === 'bow') return;
+  const Lh = { sword: 10, dagger: 6, spear: 16, club: 9, axe: 9, hammer: 9, mace: 8 }[it];
+  if (Lh) {
+    const a = ang ?? (it === 'spear' ? -Math.PI / 2 : side ? -1 : up ? -1.95 : -1.2), ca = Math.cos(a), sa = Math.sin(a), ex = x + ca * Lh, ey = y + sa * Lh;
+    const blade = it === 'sword' || it === 'dagger', b0 = it === 'spear' ? 5 : 0;
+    P.l(x - ca * b0, y - sa * b0, ex, ey, blade ? MET : WOOD, it === 'club');
+    if (blade) P.b(x, y, 1.4, 1.4, '#d9a441');
+    if (it === 'spear') P.b(ex, ey, 1.4, 1.8, MET);
+    if (it === 'club') P.b(ex, ey, 2.6, 2.6, '#7a5230');
+    if (it === 'mace') P.b(ex, ey, 1.9, 1.9, '#d9a441');
+    if (it === 'hammer') P.b(ex, ey, 2.8, 2, '#7b8aa3');
+    if (it === 'axe') P.b(ex - sa * 1.8, ey + ca * 1.8, 2.4, 2.4, MET);
+    if (ang != null && af >= 2 && af <= 4) { const a0 = SLASH[dir][af - 1];
+      for (let k = 0; k <= 12; k++) { const aa = a0 + (ang - a0) * k / 12;
+        for (const r of [5, 7, 9, Lh]) Q.p(x + Math.cos(aa) * r, y + Math.sin(aa) * r, 1, 1, `rgba(210,235,255,${(k / 12) * (r / Lh) * .9})`); } }
+    return;
+  }
+  if (it === 'staff' || it === 'stick') { const lf = act === 'cast' && af >= 1 && af <= 4 ? 3 : 0, top = y - 15 - lf; P.l(x, y + 5 - lf, x, top + 1, '#7a5230');
+    if (it === 'stick') { P.b(x, top, 1.8, 1.4, '#7a5230'); return; }
+    P.b(x, top - 1, 1.9, 1.9, D.orb); Q.e(x, top - 1, 3, 3, rgba(D.fx, .4)); Q.p(x - .5, top - 1.5, 1, 1, '#ffffff'); return; }
+  if (it === 'coin') { P.b(x, y - 2.5, 1.4, 1.4, '#d9a441'); Q.p(x - .5, y - 3, 1, 1, '#ffe27a'); }
+  if (it === 'mug') { P.p(x - 1.6, y - 4.5, 3.2, 3.6, '#c58b4a'); P.p(x - 1.6, y - 5, 3.2, 1, '#fff6e0'); P.p(x + 1.6, y - 3.6, 1, 2, '#8a5a33'); }
+  if (it === 'potion') { P.p(x - .5, y - 6.5, 1, 1.6, '#cfc8b4'); P.b(x, y - 3.4, 2, 2.1, '#3fbf6a'); Q.e(x, y - 3.4, 1.6, 1.6, 'rgba(140,255,170,.85)'); }
+  if (it === 'book') { P.p(x - 2.2, y - 4, 4.4, 3.2, '#7a2a4a'); P.p(x - 2.2, y - 4, 4.4, 1, '#efe6cf'); Q.p(x - .5, y - 3, 1, 1, 'rgba(200,140,255,.9)'); }
+}
+function headH(P, Q, D, dir, hy) {
+  const side = dir === 'right', up = dir === 'up', sk = D.skin, hr = D.hair, hd = D.hoodCol || D.body, mob = D.g === 'mob';
+  if (D.hat === 'hood') P.b(side ? -.6 : 0, hy - .6, 8.6, 8.1, hd);
+  if (D.ears) { if (side) P.b(-2.6, hy - .5, 3.4, 1.5, sk); else { P.b(-8.4, hy - .5, 3, 1.5, sk); P.b(8.4, hy - .5, 3, 1.5, sk); } }
+  if (D.hat === 'hood') { if (!up) { const fx = side ? 2.4 : 0, fc = D.glow ? '#1a1424' : sk; P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, fc); P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, dk(fc), hy - 5, hy - 3); } }
+  else P.b(0, hy, 7.6, 7, up && !D.bald ? hr : sk);
+  if (!D.bald && D.hat !== 'hood') {
+    if (up) { if (D.long) P.b(0, hy + 4, 6.4, 4.6, hr); }
+    else { P.e(0, hy, 7.9, 7.4, hr, hy - 9, hy - 2.6); P.e(-2.6, hy - 5, 3, 1.1, lt(hr));
+      if (side) P.b(-3.4, hy - .4, 4.6, 6.4, hr);
+      else { const ly = D.long ? 2.5 : .5, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
+  }
+  if (!up) {
+    const ey = hy - .6;
+    if (D.mask) P.p(side ? 1 : -5.5, ey - .6, side ? 6 : 11, 2.8, '#1e1e28');
+    for (const x of side ? [3.4] : [-3.6, 1.6]) {
+      if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
+      else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
+    }
+    if (!D.glow && !mob) { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
+    if (D.beard) { if (side) P.b(2.8, hy + 4.6, 3.6, 3.2, hr); else P.b(0, hy + 4.8, 5.3, 3.4, hr); }
+    if (D.stache) P.p(side ? 3 : -2, hy + 3, side ? 3 : 4, 1, hr);
+    if (D.tusks) { if (side) P.p(5, hy + 3.4, 1, 2, '#f3ead2'); else { P.p(-3, hy + 3.4, 1, 2, '#f3ead2'); P.p(2, hy + 3.4, 1, 2, '#f3ead2'); } }
+  }
+  const hat = D.hat, hc = D.hatCol;
+  if (hat === 'helm') { if (up) P.b(0, hy - .4, 8.2, 7.4, MET);
+    else { P.e(0, hy, 8.3, 7.7, dk(MET), hy - 9, hy - 1.6); P.e(-.6, hy - .6, 7.5, 7, MET, hy - 9, hy - 2.4); P.e(-3, hy - 5.2, 2.6, 1.2, lt(MET)); if (!side) P.p(-.5, hy - 2.5, 1, 3, dk(MET)); }
+    P.b(side ? -1 : 0, hy - 8.4, side ? 3 : 2, 2.2, D.crest || '#d24a43'); }
+  if (hat === 'wizard') { const b = D.body; P.e(0, hy - 4.6, 10.4, 2.6, dk(b)); P.e(-.5, hy - 5, 9.6, 2.1, b); let lean = 0;
+    for (let i = 0; i < 10; i++) { const w = 6 * (1 - i / 10) + .8; lean = (side ? -1 : 1) * Math.max(0, i - 5) * .7;
+      P.e(lean, hy - 7 - i * 1.15, w, 1.2, dk(b)); P.e(lean - w * .18, hy - 7 - i * 1.15, w * .8, 1.2, i === 1 ? D.belt : b); }
+    P.b(lean, hy - 18.6, 1.4, 1.4, b); Q.p(side ? -2 : 2.5, hy - 11, 1, 1, '#fff6b0'); }
+  if (hat === 'cap') { P.e(0, hy - 1.6, 8, 7.2, hc, hy - 9, hy - 3.4); P.e(-2, hy - 6, 2.6, 1, lt(hc));
+    if (side) P.e(5, hy - 3.2, 4.4, 1.3, dk(hc)); else if (!up) P.e(0, hy - 3.2, 7, 1.4, dk(hc)); }
+  if (hat === 'tophat') { P.e(0, hy - 5.4, 9.2, 1.9, dk(hc)); P.b(0, hy - 10.5, 4.8, 5.4, hc); P.e(0, hy - 10.5, 4.8, 5.4, '#8a2a3a', hy - 7.6, hy - 6.6); }
+  if (hat === 'band') { P.e(0, hy, 7.8, 7.2, hc, hy - 5, hy - 3.6); if (!side && !up) { } else P.b(side ? -8 : 2, hy - 3.5, 2.4, 1, hc); }
+  if (hat === 'goggles' && !up) for (const x of side ? [3.5] : [-3, 3]) { P.b(x, hy - 4.8, 2, 1.8, '#c98a3a'); Q.p(x - .5, hy - 5.2, 1, 1, 'rgba(170,255,200,.8)'); }
+  if (hat === 'halo') for (let a = 0; a < 26; a++) Q.p(Math.cos(a / 26 * 6.283) * 5, hy - 9.5 + Math.sin(a / 26 * 6.283) * 1.4, 1, 1, 'rgba(255,226,138,.95)');
+  if (D.horns) { const hs = side ? [-.6] : [-5, 5]; for (const x of hs) { P.b(x, hy - 7, 1.6, 2.8, D.horns); P.b(x + (x < 0 ? -.9 : .9), hy - 9.8, 1, 1.6, D.horns); } }
+}
+function hum(P, Q, D, dir, anim, f, X) {
+  const { bob, s, af } = anims(anim, f), side = dir === 'right', up = dir === 'up', down = dir === 'down', act = af >= 0 ? D.act : null;
+  const by = -9 + bob * .5, hy = -20 + bob, w = anim === 'walk' ? s * 1.4 : 0;
+  let L = [-7.4, -8 + bob + w], R = [7.4, -8 + bob - w], ang = null;
+  if (side) { L = [-s * 3 - 1, -8 + bob]; R = [s * 3 + 1.5, -7.6 + bob]; }
+  if (act === 'slash') { ang = SLASH[dir][af]; const Wp = [(up ? -4 : side ? 2 : 4) + Math.cos(ang) * 3.5, -11 + bob + Math.sin(ang) * 3.5]; if (up) L = Wp; else R = Wp; }
+  if (act === 'cast') { if (down) { L = [-5, -11.5]; R = [5, -11.5]; } else if (up) { L = [-7.6, -15]; R = [7.6, -15]; } else { R = [7.5, -11.5]; L = [3, -11]; } }
+  if (act === 'shoot' || (D.item === 'bow' && !act)) { if (down) { L = [-3, -11 + bob]; R = [3, -11 + bob]; } else if (up) { L = [-4, -16 + bob]; R = [4, -16 + bob]; } else { R = [8, -12 + bob]; L = [2, -12 + bob]; } }
+  if (act === 'wave') { const o = f % 2 ? 1 : -1; if (down) R = [8.4 + o, -18]; else if (up) L = [-8.4 + o, -18]; else R = [5 + o, -18]; }
+  const hand = (p, back) => P.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
+  const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
+  if (side) hand(L, 1);
+  if (up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
+  if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
+  if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
+  else { const o = s * 3.4; P.b(-o, -1.6 - (o < 0 ? .8 : 0), 2.8, 1.9, dk(D.boot)); P.b(o, -1.6 - (o > 0 ? .8 : 0), 2.8, 1.9, D.boot); }
+  const brx = D.robe ? 7.1 : 6.3, bry = D.robe ? 6.5 : 6.3, bcy = D.robe ? by + .7 : by;
+  P.b(0, bcy, brx, bry, D.body);
+  if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
+  if (!up) {
+    if (D.apron) P.e(side ? 2.6 : 0, by + 2, side ? 3.4 : 4.4, 4.4, D.apron);
+    if (D.plate) P.b(side ? 1.8 : 0, by - 2, side ? 3.6 : 4.4, 3.2, MET);
+    if (D.ribs) for (let i = 0; i < 3; i++) P.p(side ? 0 : -3, by - 3.5 + i * 2, side ? 4 : 6, 1, '#8f8a7a');
+    if (D.cross && down) { P.p(-.5, by - 3, 1, 5, '#5fae6a'); P.p(-2.5, by - 1.5, 5, 1, '#5fae6a'); }
+  } else { if (D.bag) P.b(0, by - 1, 4.5, 4, '#8a5a33'); if (D.shield) { P.b(0, by - 1, 5, 5, '#7a4f2c'); P.b(0, by - 1, 1.3, 1.3, '#d9a441'); } }
+  if (down && D.item === 'bow' && !act) { }
+  if (!side) { hand(L); hand(R); }
+  headH(P, Q, D, dir, hy);
+  if (side) hand(R);
+  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
+  if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
+  if (act === 'cast') { X.g.save(); X.g.translate(X.ox - 16, X.oy - 37); castFx(X.g, D, dir, af); X.g.restore(); }
+  if (D.quest) { const qy = -38 + (f % 2); Q.p(-.5, qy, 1.4, 3.6, '#ffd23f'); Q.p(-.5, qy + 4.6, 1.4, 1.4, '#ffd23f'); }
+}
+function castFx(g, C, dir, f) {
+  const col = C.fx, t = f / 5, R = 4 + t * 9;
+  g.strokeStyle = rgba(col, 0.9 - t * 0.5); g.lineWidth = 1; g.beginPath(); g.ellipse(16, 37.5, R, R * 0.38, 0, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = rgba(col, 0.95);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + f * 0.5; g.fillRect(Math.round(16 + Math.cos(a) * R), Math.round(37.5 + Math.sin(a) * R * 0.38), 1, 1); }
+  const p = dir === 'down' ? [16, 25] : dir === 'up' ? [16, 18] : [24, 25], rad = [1, 2, 3, 3.5, 5, 1][f];
+  if (f < 4) { const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad + 1.5);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, rgba(col, 1)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], rad + 1.5, 0, Math.PI * 2); g.fill(); }
+  else if (f === 4) { g.strokeStyle = rgba(col, 0.9); g.beginPath(); g.arc(p[0], p[1], 6, 0, Math.PI * 2); g.stroke(); }
+}
+
+// ---------- Criaturas (de lado, mirando a la derecha) ----------
+function quad(P, Q, D, dir, anim, f) {
+  const ph = anim === 'walk' ? f / 6 * Math.PI * 2 : 0, bob = anim === 'idle' ? (f >= 2 ? .5 : 0) : anim === 'walk' && f % 3 === 1 ? -.6 : 0;
+  const lunge = anim === 'act' ? [0, -1, 2, 3.5, 2, 0][f] : 0, wag = anim === 'idle' ? [0, 1, 0, -1][f] : 0;
+  const { L, brx, bry, fur } = D, by = -L - bry * .55 + bob, fd = dk(fur);
+  const leg = (x, o, far) => { const sw = anim === 'walk' ? Math.sin(ph + o) * 2.2 : 0, lift = anim === 'walk' ? Math.max(0, Math.cos(ph + o)) * 1.2 : 0;
+    P.e(x + sw * .5, -L / 2 - .6 - lift, 1.5 * D.lw, L / 2 + .6, far ? fd : fur); P.b(x + sw, -1.3 - lift, 1.8 * D.lw, 1.3, far ? dk(D.hoof) : D.hoof); };
+  leg(-brx * .58 - 1, Math.PI, 1); leg(brx * .55 - 1, 0, 1);
+  if (D.tail === 'thin' || D.tail === 'tuft') { P.l(-brx + .5, by - 1, -brx - 2.5, by + 2 + wag * .5, fd); if (D.tail === 'tuft') P.b(-brx - 2.6, by + 2.6, 1.4, 1.4, D.mane); }
+  if (D.tail === 'bushy') P.b(-brx - 2, by - 1 + wag * .4, 3, 1.8, fur);
+  if (D.tail === 'long') P.b(-brx - 1.6, by + 1.5, 1.8, 4, D.hmane);
+  P.b(lunge * .3, by, brx, bry, fur);
+  if (D.belly) P.e(lunge * .3 + .5, by, brx * .8, bry * .9, D.belly, by + bry * .35);
+  if (D.spots) { P.e(-2, by - 1, 2.4, 1.8, D.spots); P.e(3, by + 1, 1.8, 1.4, D.spots); }
+  if (D.wool) for (const [x, y] of [[-5, -1.5], [-2, -3], [1.5, -3], [4.5, -1.5], [-4, 1.5], [0, 1], [4, 1.4]]) P.b(x, by + y, 2.6, 2.4, fur);
+  leg(-brx * .58, 0, 0); leg(brx * .55, Math.PI, 0);
+  const hx = brx * .78 + D.neck + lunge, hy = by - bry * .55 - D.hup + (lunge > 2 ? 1 : 0), hc = D.head || fur;
+  if (D.hup) { P.b((brx * .6 + hx) / 2, (by + hy) / 2, 2.6, D.hup * .7 + 1.6, fur); P.b((brx * .6 + hx) / 2 - 1.6, (by + hy) / 2 - .5, 1.4, D.hup * .7 + 2, D.hmane); }
+  if (D.mane) P.b(hx - 1.2, hy + .3, D.hr + 2.6, D.hr + 2.3, D.mane);
+  if (D.ear === 'point') P.b(hx - 1.2, hy - D.hr * .9, 1.3, 2.2, fur); if (D.ear === 'round') P.b(hx - 1.6, hy - D.hr * .8, 1.6, 1.6, fur);
+  if (D.bigHorn) { P.b(hx - 2, hy - D.hr, 1.4, 2.6, D.horn); P.b(hx - 3.6, hy - D.hr - 1.2, 1.2, 1.8, D.horn); }
+  P.b(hx, hy, D.hr, D.hr * .92, hc);
+  P.b(hx + D.hr * .8, hy + D.hr * .35, D.sn, D.sn * .78, D.snout || hc); P.p(hx + D.hr * .8 + D.sn * .7, hy + D.hr * .1, 1, 1, '#2a1e24');
+  P.p(hx + D.hr * .15, hy - D.hr * .35, 1.4, 1.8, '#1c1424'); P.p(hx + D.hr * .15, hy - D.hr * .35, 1, 1, '#ffffff');
+  if (D.ear === 'floppy') P.b(hx - D.hr * .6, hy - D.hr * .35, 2.4, 1.1, hc);
+  if (D.horn && !D.bigHorn) P.b(hx - .4, hy - D.hr - .4, .9, 1.5, D.horn);
+  if (D.goatee) P.b(hx + D.hr * .6, hy + D.hr + .8, .9, 1.6, D.belly);
+}
+function golem(P, Q, D, dir, anim, f) {
+  const { bob, s, af } = anims(anim, f), st = D.stone, up = dir === 'up', sw = anim === 'walk' ? s * 1.2 : 0, slam = af >= 0 ? [0, -4, -9, -3, 2, 0][af] : 0, rc = rgba(D.rune, 1);
+  P.b(-4.5, -2.2 - Math.max(0, s) * 1.5, 3.6, 2.4, st); P.b(4.5, -2.2 - Math.max(0, -s) * 1.5, 3.6, 2.4, st);
+  P.b(0, -12 + bob, 8.6, 7.6, st);
+  if (!up) { P.l(-4, -15 + bob, -1.5, -11 + bob, dk(st)); for (const g of [P, Q]) { g.l(0, -15 + bob, 0, -9 + bob, rc); g.l(-2.5, -12 + bob, 2.5, -12 + bob, rc); } }
+  for (const m of [-1, 1]) { P.b(m * 8.5, -16 + bob, 3.8, 3.4, st); P.b(m * 10.6, -10 + bob + m * sw, 2.6, 3, st); P.b(m * 11.4, -5 + bob + m * sw + (m > 0 ? slam : 0), 3.4, 3.2, st); }
+  P.b(0, -22.5 + bob, 4.8, 4, st);
+  if (D.moss) { P.e(-2, -18.6 + bob, 5, 1.4, '#5a8a4a'); P.e(-8, -18.8 + bob, 2.4, 1, '#5a8a4a'); }
+  if (!up) for (const x of [-2.6, 1]) { P.p(x, -23 + bob, 1.6, 1, rc); Q.p(x, -23 + bob, 1.6, 1, rc); }
+  if (af === 3 || af === 4) for (let a = 0; a < 20; a++) Q.p(11.4 + Math.cos(a / 20 * 6.283) * (af * 2), Math.sin(a / 20 * 6.283) * af * .7 - .5, 1, 1, rgba(D.rune, .8));
+}
+function dragon(P, Q, D, dir, anim, f) {
+  const { bob, s, af } = anims(anim, f), flap = anim === 'act' ? [0, -2, -3, -1, 1, 0][f] : anim === 'walk' ? s * 2 : [0, .6, 1, .6][f];
+  const c = D.col, wg = D.wing, by = -11 + bob, bel = D.belly || '#e8c88a', sw = anim === 'walk' ? s * 2 : 0;
+  P.e(-3, by - 9 - flap, 8, 4.4, dk(wg), undefined, by - 7 - flap);
+  [[-9, 1.5, 3.4], [-13, 3.5, 2.6], [-16.2, 5, 2], [-18.6, 6, 1.5]].forEach(([x, y, r]) => P.b(x, by + y, r, r, c)); P.b(-20.4, by + 5.4, 1.4, 1, wg);
+  P.e(-4.5 - sw, -3, 2, 3, dk(c)); P.e(4 + sw, -3, 2, 3, dk(c));
+  for (const x of [-4, 0, 4]) P.b(x, by - 7, 1.2, 1.4, wg);
+  P.b(0, by, 9.5, 7, c); P.e(1, by, 8, 6.4, bel, by + 2.4);
+  P.b(-5 + sw, -2.4, 2.4, 2.8, c); P.b(5 - sw, -2.4, 2.4, 2.8, c);
+  P.b(7.5, by - 4.5, 3.4, 3.4, c); P.b(10, by - 8.5, 2.8, 3, c);
+  const hx = 13.5 + (af >= 2 && af <= 4 ? 1.5 : 0), hy = by - 13;
+  P.b(hx - 2.6, hy - 3.6, 1.1, 2.4, '#efe6cf'); P.b(hx - 3.4, hy - 5.6, .8, 1.4, '#efe6cf');
+  P.b(hx, hy, 4.4, 3.8, c); P.b(hx + 3.6, hy + 1.2, 3, 2.2, c); P.p(hx + 5.6, hy + .2, 1, 1, dk(c));
+  P.p(hx + .4, hy - 1.2, 1.6, 1.4, '#ffd23f'); if (D.magma) Q.p(hx + .4, hy - 1.2, 1.6, 1.4, '#ffd23f');
+  P.e(-1, by - 9 - flap * 1.3, 8.6, 4.8, wg, undefined, by - 7.5 - flap * 1.3);
+  for (const x of [-8, -3, 2]) P.l(2, by - 6, x, by - 12 - flap * 1.3 - (x === -3 ? 1.5 : 0), dk(wg));
+  if (D.magma) for (const [a, b, e, g] of [[-5, -1, -1, 2], [2, -3, 5, 1], [-7, 3, -3, 4], [10, -9, 8, -5]]) { P.l(a, by + b, e, by + g, '#ff8a2a'); Q.l(a, by + b, e, by + g, 'rgba(255,140,40,.95)'); }
+  if (af >= 2) for (let i = 0; i <= af - 2; i++) { const x = hx + 7 + i * 3.2; Q.e(x, hy + 1.6, 1.8 + i * .9, 1.3 + i * .6, 'rgba(255,140,50,.85)'); Q.e(x - .5, hy + 1.6, .9 + i * .5, .8 + i * .3, '#ffe08a'); }
+}
+const KIND = {
+  hum, quad, golem, dragon,
+  spider(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0, lu = anim === 'act' ? [0, -1, 1.5, 3, 1.5, 0][f] : 0, c = D.col;
+    const legs = far => { for (let i = 0; i < 4; i++) { const bx = -2 + i * 1.6 + (far ? -1 : 0), kx = -6 + i * 3.4 + Math.sin(w + i * Math.PI + (far ? Math.PI : 0)) * 1.5 + (far ? -1 : 0);
+      P.l(bx, -6 + bob, kx - 1, -10.5 + bob, far ? dk(c) : lt(c)); P.l(kx - 1, -10.5 + bob, kx + 1, 0, far ? dk(c) : lt(c)); } };
+    legs(1); P.b(-3.5, -7 + bob, 6, 5.2, c); P.b(-4.5, -9 + bob, 1.6, 1.4, '#c84a6a'); legs(0); P.b(3.2 + lu, -5.5 + bob, 3.6, 3.2, c);
+    for (const [x, y] of [[4.2, -6.8], [5.6, -6.2], [4.8, -5.2]]) { P.p(x + lu, y + bob, 1, 1, '#ff5060'); Q.p(x + lu, y + bob, 1, 1, '#ff5060'); } P.p(6 + lu, -3.6, 1, 1.4, '#e8e0d0'); },
+  scorpion(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, st = anim === 'act' ? [0, -1, 2, 5, 3, 0][f] : 0, c = D.col;
+    for (let i = 0; i < 3; i++) P.l(-4 + i * 3, -3, -5 + i * 3 + Math.sin(w + i * 2) * 1.2, 0, dk(c));
+    [[-6, -5, 2.4], [-8.5, -8, 2.2], [-8.4, -11.5, 2], [-6.6 + st * .4, -14.4, 1.8], [-3.6 + st, -15 + st * .4, 1.6]].forEach(([x, y, r]) => P.b(x, y, r, r, c));
+    P.b(-1.6 + st * 1.3, -13.6 + st * .6, 1.2, 1.2, '#e8d46a'); P.b(-1, -4, 6, 3.2, c); P.b(5, -4, 3, 2.6, c);
+    P.l(6, -3, 9, -3.5, c); P.b(10.4 + (st > 2 ? 1 : 0), -3.6, 2.2, 1.6, c); P.p(5.6, -5, 1, 1, '#1c1424'); },
+  crab(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? Math.sin(f / 6 * 6.283) * 1.5 : 0, cl = anim === 'act' ? [0, 2, 3, 1, 3, 0][f] : anim === 'idle' && f >= 2 ? 1 : 0, c = D.col;
+    for (const m of [-1, 1]) for (let i = 0; i < 3; i++) P.l(m * (3 + i * 1.6), -4, m * (6 + i * 1.6) + w, 0, dk(c));
+    P.b(0, -6, 8, 5, c); for (const m of [-1, 1]) { P.l(m * 2.5, -9.5, m * 2.5, -12, dk(c)); P.b(m * 2.5, -12.6, 1.4, 1.4, '#ffffff'); P.p(m * 2.5, -12.6, 1, 1, '#1c1424');
+      P.l(m * 6, -7, m * 9, -9 - cl, c); P.b(m * 9.6, -10 - cl, 3, 2.4, c); P.p(m * 9.6 - .5, -12 - cl, 1, 1.4, dk(c)); } },
+  slime(P, Q, D, dir, anim, f) { const lift = anim === 'walk' ? [0, 2, 4, 4, 2, 0][f] : anim === 'act' ? [0, 1, 3, 1, 0, 0][f] : 0, br = anim === 'idle' ? [0, .4, .8, .4][f] : 0;
+    const rx = 7.2 - lift * .3 + br * .4 + (anim === 'act' && f === 4 ? 1.5 : 0), ry = 5.6 + lift * .35 - br * .3, cy = -ry - lift + .5;
+    P.b(0, cy, rx, ry, D.col); Q.e(0, cy, rx * .55, ry * .5, 'rgba(120,255,140,.22)'); P.p(-3.8, cy - ry * .45, 1.6, 1.6, '#ffffff');
+    for (const x of [-2.4, 2]) { P.p(x, cy - .6, 1.4, 2.2, '#1c3a24'); } P.p(-.6, cy + 2, 1.6, 1, '#1c3a24'); },
+  elemental(P, Q, D, dir, anim, f) { const y = -13 + [0, -.6, -1, -.6, 0, .4][f % 6], fl = f % 3;
+    P.e(0, y - 2, 6, 7.5, '#e8622c'); P.e(0, y - 1, 4, 4.6, '#ffc35a');
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + f * .7; Q.e(Math.cos(a) * 4.6, y - 3 + Math.sin(a) * 4 - fl, 2.2, 3, 'rgba(255,120,30,.75)'); }
+    Q.e(0, y - 4, 4, 7, 'rgba(255,170,60,.7)'); Q.e(0, y - 1, 2.4, 3, '#fff2c0');
+    P.b(0, y + 1, 3.6, 3.4, '#5a4a4a'); for (const x of [-1.6, 1]) { P.p(x, y, 1, 1.4, '#ffe08a'); Q.p(x, y, 1, 1.4, '#ffe08a'); } },
+  bat(P, Q, D, dir, anim, f) { const fl = [1, 0, -1, 0, 1, 0][f % 6] * (anim === 'act' ? 1.6 : 1), y = -15 + fl * .8 + (anim === 'act' ? [0, 1, 3, 2, 0, 0][f] : 0), c = D.col;
+    for (const m of [-1, 1]) { P.e(m * 6.4, y - 1 - fl * 2, 5, 2 + (fl < 0 ? 1 : 0), m < 0 ? dk(c) : c); for (const k of [3.5, 6.5, 9.5]) P.e(m * k, y + .6 - fl * 2, 1.2, 1, '#00000000'); }
+    P.b(-1.8, y - 3.4, 1, 1.8, c); P.b(1.8, y - 3.4, 1, 1.8, c); P.b(0, y, 3.6, 3.3, c);
+    for (const x of [-1.6, .8]) { P.p(x, y - .8, 1, 1, '#ff6060'); Q.p(x, y - .8, 1, 1, '#ff6060'); } P.p(-.6, y + 1.6, 1, 1, '#f3ead2'); },
+  bird(P, Q, D, dir, anim, f) { const hop = anim === 'walk' ? [0, 1.5, 2.5, 2.5, 1.5, 0][f] : 0, fl = anim === 'act' || hop > 1 ? (f % 2 ? 2 : -1) : 0, y = -4.6 - hop;
+    P.l(-.5, y + 2, -.5, -0, '#e0902a'); P.l(1, y + 2, 1, 0, '#e0902a'); P.b(-3.6, y - .6, 1.8, 1, dk(D.col));
+    P.b(0, y, 3.4, 3, D.col); P.e(0, y + 1, 2.4, 1.6, '#f0e6d0', y + 1); P.b(-.6, y - .4 - fl, 2.6, 1.5, dk(D.col));
+    P.b(2.6, y - 2.6, 2.2, 2, D.col); P.p(4.6, y - 2.6, 1.6, 1, '#f0a030'); P.p(2.8, y - 3.2, 1, 1, '#1c1424'); },
+  chicken(P, Q, D, dir, anim, f) { const pk = anim === 'act' ? [0, 2, 4, 2, 4, 0][f] : 0, w = anim === 'walk' ? Math.sin(f / 6 * 6.283) : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0;
+    P.l(-1 + w, -3, -1 - w, 0, '#e0902a'); P.l(1.6 - w, -3, 1.6 + w, 0, '#e0902a');
+    P.b(-5, -9 + bob, 2, 2.8, '#e8e0d0'); P.b(0, -6 + bob, 5, 4.4, '#f4f0e6'); P.b(-1, -6.4 + bob, 2.8, 1.8, '#e0d8c8');
+    const hx = 4 + pk * .4, hy = -10 + bob + pk; P.b(hx, hy - 3, 1.4, 1.1, '#d8343a'); P.b(hx, hy, 2.6, 2.6, '#f4f0e6');
+    P.p(hx + 2, hy - .2, 1.8, 1, '#f0a030'); P.b(hx + 1.6, hy + 1.8, .7, 1, '#d8343a'); P.p(hx + .6, hy - 1, 1, 1, '#1c1424'); },
+  worm(P, Q, D, dir, anim, f) { const ph = (anim === 'walk' ? f : anim === 'idle' ? f * .5 : f * 1.5) / 6 * 6.283;
+    for (let i = 0; i < 6; i++) { const x = -7 + i * 2.6, y = -2.4 - Math.max(0, Math.sin(ph + i * .9)) * 1.6; P.b(x, y, 2.4, 2.3, i === 5 ? lt(D.col) : D.col); }
+    const hy = -2.4 - Math.max(0, Math.sin(ph + 4.5)) * 1.6; P.p(7, hy - 1.2, 1, 1, '#1c1424'); },
+  fire(P, Q, D, dir, anim, f) { const fl = [0, 1, 2, 1, 0, -1][f % 6];
+    for (let i = -3; i <= 3; i++) P.b(i * 2.5, -1 - (Math.abs(i) < 3 ? 0 : .3), 1.6, 1.2, i % 2 ? '#6b6f7d' : '#7b8090');
+    P.b(-4, -2.6, 4.6, 1.7, '#6b4426'); P.b(4, -2.4, 4.6, 1.7, '#5a3a22');
+    P.e(0, -7 - fl * .4, 4, 6 + fl * .4, '#f07a2a'); P.e(0, -5.6, 2.4, 3.6, '#ffd06a');
+    Q.e(0, -8 - fl * .5, 4.5, 7 + fl * .5, 'rgba(255,110,30,.95)'); Q.e(-1.4 + fl * .5, -7, 2.8, 4.6, 'rgba(255,180,60,1)'); Q.e(0, -5, 1.6, 2.6, '#fff2c0'); },
+};
+function outline(cv) {
+  const W = cv.width, Hh = cv.height, c = cv.getContext('2d'), d = c.getImageData(0, 0, W, Hh), a = d.data, o = new Uint8ClampedArray(a);
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (a[i + 3]) continue;
+    for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) { if (nx < 0 || ny < 0 || nx >= W || ny >= Hh) continue; const j = (ny * W + nx) * 4;
+      if (a[j + 3] > 200) { o[i] = a[j] * 0.28 + 12; o[i + 1] = a[j + 1] * 0.22 + 8; o[i + 2] = a[j + 2] * 0.3 + 30; o[i + 3] = 255; break; } } }
+  d.data.set(o); c.putImageData(d, 0, 0);
+}
+function drawFrame(id, dir, anim, f) {
+  const D = SP[id], [sw, sh] = SIZE[D.kind], k = D.k || 1, w = 2 * Math.ceil(sw * k / 2), h = Math.ceil(sh * k);
+  const B = mk(w, h), E = mk(w, h), g = E.getContext('2d'), ox = w / 2, oy = h - 3;
+  KIND[D.kind](pen(B.getContext('2d'), ox, oy, k), pen(g, ox, oy, k), D, dir, anim, f, { g, ox, oy });
+  outline(B); return { base: B, emis: E, w, h, ox, oy, sr: SHR[D.kind] * k };
+}
+function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.scale(-1, 1); c.drawImage(src, -src.width, 0); return n; }
+function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
+const cache = new Map();
+function frame(id, dir, anim, f) {
+  const kd = SP[id].kind; if (kd !== 'hum' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
+  if (kd === 'golem' && dir === 'left') dir = 'right';
+  const key = id + dir + anim + f; let r = cache.get(key); if (r) return r;
+  if (dir === 'left') { const o = frame(id, 'right', anim, f); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
+  else r = drawFrame(id, dir, anim, f);
+  r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); cache.set(key, r); return r;
+}
+
+// ---------- Ambiente ----------
+const TIMES = { night: { name: 'Noche', amb: [52, 60, 112], day: 0 }, dusk: { name: 'Atardecer', amb: [214, 150, 140], day: 0.5 }, day: { name: 'Día', amb: [255, 255, 255], day: 1 } };
+const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down' };
+
+// ---------- Renderizador por capas ----------
+class Renderer {
+  constructor(cv, w, h, s, tilt) {
+    this.w = w; this.h = h; this.s = s; this.tilt = tilt; cv.width = w * s; cv.height = h * s;
+    this.D = cv.getContext('2d'); this.W = mk(w, h).getContext('2d'); this.L = mk(w, h).getContext('2d');
+    this.E = mk(w, h).getContext('2d'); this.S = mk(128, 128).getContext('2d'); this.T = mk(w * s, h * s).getContext('2d');
+    const cw = w * s, ch = h * s;
+    this.tg = this.T.createLinearGradient(0, 0, 0, ch);
+    this.tg.addColorStop(0, '#000'); this.tg.addColorStop(0.26, 'rgba(0,0,0,0)'); this.tg.addColorStop(0.74, 'rgba(0,0,0,0)'); this.tg.addColorStop(1, '#000');
+    this.vg = this.D.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.4, cw / 2, ch / 2, Math.max(cw, ch) * 0.75);
+    this.vg.addColorStop(0, 'rgba(8,6,28,0)'); this.vg.addColorStop(1, 'rgba(8,6,28,.55)');
+  }
+  render(st) {
+    const { W, E, L, D, S } = this, w = this.w, h = this.h, cw = w * this.s, ch = h * this.s, TM = TIMES[ST.time], day = TM.day, eff = ST.eff;
+    W.globalCompositeOperation = 'source-over'; W.globalAlpha = 1; W.drawImage(st.bg, 0, 0); E.clearRect(0, 0, w, h);
+    const list = st.ents.concat(st.props).sort((a, b) => a.y - b.y);
+    for (const o of list) {
+      if (!o.fr) { o.draw(W, E, st.t); continue; }
+      const x = Math.round(o.x), y = Math.round(o.y);
+      if (o.fr.sr) { W.fillStyle = 'rgba(10,8,30,.35)'; W.beginPath(); W.ellipse(x, y, o.fr.sr, o.fr.sr * .36, 0, 0, Math.PI * 2); W.fill(); }
+      if (eff) this.castShadow(o, x, y, st.lights, day);
+      W.drawImage(o.fr.base, x - o.fr.ox, y - o.fr.oy); E.drawImage(o.fr.emis, x - o.fr.ox, y - o.fr.oy);
+    }
+    st.fx && st.fx(W, E, st.t);
+    if (eff) {
+      L.globalCompositeOperation = 'source-over'; L.fillStyle = rgba(TM.amb, 1); L.fillRect(0, 0, w, h); L.globalCompositeOperation = 'lighter';
+      for (const li of st.lights) { const k = li.i * (1 - day * 0.85); if (k < 0.02) continue;
+        const g = L.createRadialGradient(li.x, li.y, 0, li.x, li.y, li.r);
+        g.addColorStop(0, rgba(li.c, Math.min(1, k))); g.addColorStop(0.45, rgba(li.c, k * 0.45)); g.addColorStop(1, rgba(li.c, 0));
+        L.fillStyle = g; L.fillRect(li.x - li.r, li.y - li.r, li.r * 2, li.r * 2); }
+      W.globalCompositeOperation = 'multiply'; W.drawImage(L.canvas, 0, 0); W.globalCompositeOperation = 'source-over';
+      for (const o of st.ents) this.rim(o, st.lights, day);
+      W.globalCompositeOperation = 'lighter'; W.drawImage(E.canvas, 0, 0); W.globalCompositeOperation = 'source-over';
+    } else W.drawImage(E.canvas, 0, 0);
+    D.globalCompositeOperation = 'source-over'; D.filter = 'none'; D.imageSmoothingEnabled = false; D.drawImage(W.canvas, 0, 0, cw, ch);
+    if (!eff) return;
+    D.imageSmoothingEnabled = true; D.globalCompositeOperation = 'lighter'; D.filter = `blur(${this.s * 2.5}px)`; D.globalAlpha = 0.85;
+    D.drawImage(E.canvas, 0, 0, cw, ch); D.globalAlpha = 1; D.filter = 'none'; D.globalCompositeOperation = 'source-over';
+    if (this.tilt) { const T = this.T; T.globalCompositeOperation = 'source-over'; T.clearRect(0, 0, cw, ch); T.filter = `blur(${this.s}px)`;
+      T.drawImage(D.canvas, 0, 0); T.filter = 'none'; T.globalCompositeOperation = 'destination-in'; T.fillStyle = this.tg; T.fillRect(0, 0, cw, ch); D.drawImage(T.canvas, 0, 0); }
+    D.fillStyle = this.vg; D.fillRect(0, 0, cw, ch);
+  }
+  best(o, lights, day) {
+    let b = null, bk = 0;
+    for (const li of lights) { if (li.own === o) continue; const dx = li.x - o.x, dy = li.y - (o.y - 14), d = Math.hypot(dx, dy) || 1;
+      const k = (1 - d / li.r) * li.i * (1 - day * 0.9); if (k > bk) { bk = k; b = { li, dx: dx / d, dy: dy / d }; } }
+    return bk > 0.05 ? Object.assign(b, { k: bk }) : null;
+  }
+  castShadow(o, x, y, lights, day) {
+    let b = this.best(o, lights, day), dx, dy, a;
+    if (b) { dx = -b.dx; dy = -b.dy; a = Math.min(0.45, b.k * 0.8); }
+    else if (day > 0.3) { dx = 0.55; dy = 0.45; a = 0.28 * day; } else return;
+    const W = this.W; W.save(); W.globalAlpha = a; W.setTransform(1, 0, -dx * 0.55, -dy * 0.55 - 0.08, x, y); W.drawImage(o.fr.shd, -o.fr.ox, -o.fr.oy); W.restore();
+  }
+  rim(o, lights, day) {
+    const b = this.best(o, lights, day); if (!b) return;
+    const S = this.S, sx = Math.round(b.dx * 1.3), sy = Math.round(b.dy * 1.3);
+    S.globalCompositeOperation = 'source-over'; S.clearRect(0, 0, 128, 128); S.drawImage(o.fr.sil, 0, 0);
+    S.globalCompositeOperation = 'destination-out'; S.drawImage(o.fr.sil, -sx, -sy);
+    S.globalCompositeOperation = 'source-in'; S.fillStyle = rgba(b.li.c, 1); S.fillRect(0, 0, 128, 128);
+    this.W.globalAlpha = Math.min(1, b.k * 1.8); this.W.drawImage(S.canvas, Math.round(o.x) - o.fr.ox, Math.round(o.y) - o.fr.oy); this.W.globalAlpha = 1;
+  }
+}
+
+// ---------- Mundo de la escena ----------
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const TORCH = [[3, 2], [5, 4]], WELL = [6, 1], TREES = [[1, 1], [7, 0], [11, 0], [10, 6], [0, 6], [8, 6]], SHROOMS = [[1, 5], [9, 2], [2, 0], [10, 4]], BUSHES = [[2, 6], [6, 0], [0, 2], [11, 5]];
+const blocked = new Set([...TORCH, WELL, ...TREES, ...BUSHES].map(([x, y]) => x + ',' + y));
+const tc = (tx, ty) => ({ x: tx * TILE + 16, y: ty * TILE + 26 });
+function makeBg() {
+  const cv = mk(WW, WH), c = cv.getContext('2d');
+  c.fillStyle = '#3f6b3a'; c.fillRect(0, 0, WW, WH);
+  for (let i = 0; i < 4200; i++) px(c, rnd() * WW, rnd() * WH, 1, rnd() < 0.3 ? 2 : 1, ['#4a7a42', '#365e34', '#5a8c4a', '#33583a'][i % 4]);
+  c.fillStyle = 'rgba(20,40,30,.35)'; c.fillRect(8 * TILE, 0, WW - 8 * TILE, WH);
+  const path = (x, y, w, h) => { c.fillStyle = '#7d7464'; c.fillRect(x, y, w, h);
+    for (let yy = y; yy < y + h; yy += 6) for (let xx = x + ((yy / 6) % 2) * 4; xx < x + w; xx += 8) {
+      px(c, xx, yy, 7, 5, ['#958a75', '#8a806c', '#a09580'][Math.floor(rnd() * 3)]); px(c, xx, yy, 7, 1, '#b2a78f'); } };
+  path(0, 3 * TILE + 4, 8 * TILE, 24); path(4 * TILE + 4, 0, 24, WH);
+  for (let i = 0; i < 60; i++) { const x = rnd() * WW, y = rnd() * WH; if (Math.abs(y - 112) < 16 || Math.abs(x - 144) < 16) continue;
+    px(c, x, y, 1, 1, ['#f4d35e', '#e86a92', '#f2f2f2', '#8ec5ff'][i % 4]); px(c, x, y + 1, 1, 1, '#2c4d2e'); }
+  return cv;
+}
+function props() {
+  const P = [];
+  for (const [tx, ty] of TREES) { const { x, y } = tc(tx, ty); P.push({ y, draw: (W) => {
+    px(W, x - 3, y - 14, 6, 14, '#5b3b2a'); px(W, x + 1, y - 14, 2, 14, '#3e281e');
+    disc(W, x, y - 30, 15, 13, '#1f3d2c'); disc(W, x, y - 31, 14, 12, '#2f5a3a'); disc(W, x - 3, y - 34, 10, 8, '#3d7046'); disc(W, x - 6, y - 37, 5, 4, '#56935a'); } }); }
+  for (const [tx, ty] of BUSHES) { const { x, y } = tc(tx, ty); P.push({ y, draw: (W) => { disc(W, x, y - 6, 11, 7, '#22442f'); disc(W, x - 1, y - 7, 10, 6, '#34613d'); disc(W, x - 4, y - 9, 5, 3, '#4c8650'); } }); }
+  { const { x, y } = tc(...WELL); P.push({ y, draw: (W, E, t) => {
+    px(W, x - 12, y - 8, 25, 8, '#585c6a'); for (let i = 0; i < 5; i++) px(W, x - 12 + i * 5, y - 8 + (i % 2) * 4, 4, 3, '#6b6f7d');
+    disc(W, x, y - 9, 12, 5, '#7b8090'); disc(W, x, y - 9, 9, 3, '#141b2c'); E.fillStyle = `rgba(150,200,255,${0.35 + 0.25 * Math.sin(t / 500)})`; E.fillRect(x - 3, y - 10, 3, 1);
+    px(W, x - 13, y - 30, 2, 22, '#5b3b2a'); px(W, x + 12, y - 30, 2, 22, '#5b3b2a'); px(W, x - 16, y - 33, 33, 4, '#7a3f33'); px(W, x - 16, y - 33, 33, 1, '#a0574a'); } }); }
+  for (const [tx, ty] of TORCH) { const { x, y } = tc(tx, ty); P.push({ y, draw: (W, E, t) => {
+    px(W, x - 1, y - 18, 3, 18, '#5b3b2a'); px(W, x + 1, y - 18, 1, 18, '#3e281e'); px(W, x - 3, y - 21, 7, 3, '#4b4b58'); px(W, x - 3, y - 21, 7, 1, '#7b7b8a');
+    const fl = Math.sin(t / 70 + x) * 1.2, h = 6 + Math.round(fl);
+    E.fillStyle = 'rgba(255,120,40,.95)'; E.fillRect(x - 2, y - 21 - h, 5, h); E.fillStyle = 'rgba(255,200,80,1)'; E.fillRect(x - 1, y - 21 - h + 2, 3, h - 2); E.fillStyle = '#fff6d8'; E.fillRect(x, y - 23, 1, 2); } }); }
+  for (const [tx, ty] of SHROOMS) { const { x, y } = tc(tx, ty); P.push({ y, draw: (W, E, t) => {
+    for (const [dx, dy, s] of [[-5, 0, 3], [2, -3, 4], [6, 2, 2]]) { px(W, x + dx, y + dy - s, 1, s, '#d7d0e8');
+      const a = 0.55 + 0.4 * Math.sin(t / 600 + dx); E.fillStyle = `rgba(120,215,255,${a})`; E.fillRect(x + dx - 1, y + dy - s - 2, 3, 2); } } }); }
+  return P;
+}
+function makeChar(id, tx, ty, dir, role) { const p = tc(tx, ty); return { id, role, tx, ty, x: p.x, y: p.y, sx: p.x, sy: p.y, dir, face: dir === 'left' ? 'left' : 'right', moving: false, mt: 0, act: -1, lf: -1, walkT: 0, ai: 600 + rnd() * 1500 }; }
+const player = makeChar('warrior', 4, 3, 'down', 'player');
+const chars = [player, makeChar('mage', 6, 3, 'left', 'cls'), makeChar('archer', 3, 5, 'right', 'cls'), makeChar('cleric', 5, 2, 'down', 'cls'),
+  makeChar('merchant', 2, 1, 'down', 'npc'), makeChar('guard', 7, 3, 'right', 'npc'), makeChar('quest_giver', 1, 4, 'right', 'npc'), makeChar('innkeeper', 5, 5, 'down', 'npc'),
+  makeChar('bonfire', 6, 5, 'down', 'static'), makeChar('goblin', 9, 1, 'left', 'mob'), makeChar('slime', 10, 3, 'left', 'mob'), makeChar('wolf', 9, 5, 'left', 'mob'),
+  makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob')];
+const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const parts = [], temp = [];
+function tryMove(ch, d) {
+  ch.dir = d; if (d === 'left' || d === 'right') ch.face = d; const nx = ch.tx + DIRV[d][0], ny = ch.ty + DIRV[d][1];
+  if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS || blocked.has(nx + ',' + ny) || chars.some(o => o !== ch && o.tx === nx && o.ty === ny)) return;
+  if ((ch.role === 'mob' && nx < 8) || (ch.role === 'cls' && nx > 7)) return;
+  ch.sx = ch.x; ch.sy = ch.y; ch.tx = nx; ch.ty = ny; ch.moving = true; ch.mt = 0;
+}
+function onActFrame(ch, f) {
+  const [vx, vy] = DIRV[ch.dir], x = ch.x, y = ch.y - 16;
+  if (ch.id === 'mage' && f === 4) parts.push({ x: x + vx * 10, y: y + vy * 10, vx: vx * 0.16, vy: vy * 0.16, life: 1100, max: 1100, kind: 'orb', c: [111, 232, 255] });
+  if (ch.id === 'archer' && f === 3) parts.push({ x: x + vx * 10, y: y + vy * 8, vx: vx * 0.3, vy: vy * 0.3, life: 600, max: 600, kind: 'arrow', c: [255, 230, 170] });
+  if (ch.id === 'cleric' && f === 2) temp.push({ x, y: y + 4, r: 70, i: 1.1, c: [255, 220, 130], life: 700, max: 700 });
+  if (ch.id === 'warrior' && f === 3) temp.push({ x: x + vx * 12, y: y + vy * 10, r: 30, i: 0.8, c: [210, 235, 255], life: 160, max: 160 });
+}
+let held = null, wantAct = false, emberT = 0;
+function update(dt, t) {
+  for (const ch of chars) {
+    if (ch.role === 'static') continue;
+    if (ch.act >= 0) { ch.act += dt; const f = Math.floor(ch.act / 80); if (f !== ch.lf && f < 6) { ch.lf = f; onActFrame(ch, f); } if (ch.act >= 480) ch.act = -1; }
+    if (ch.moving) { ch.mt += dt; ch.walkT += dt; const p = Math.min(1, ch.mt / 150), e = tc(ch.tx, ch.ty);
+      ch.x = ch.sx + (e.x - ch.sx) * p; ch.y = ch.sy + (e.y - ch.sy) * p; if (p >= 1) ch.moving = false; }
+    if (ch.moving || ch.act >= 0) continue;
+    let want = null;
+    if (ch === player) { if (wantAct) { wantAct = false; ch.act = 0; ch.lf = -1; continue; } want = held; }
+    else if ((ch.ai -= dt) <= 0) { ch.ai = 900 + rnd() * 2200; const d = ['up', 'down', 'left', 'right'][Math.floor(rnd() * 4)];
+      if (rnd() < 0.35) { ch.act = 0; ch.lf = -1; continue; }
+      if (ch.role === 'npc') { ch.dir = d; if (d === 'left' || d === 'right') ch.face = d; } else want = d; }
+    if (want) tryMove(ch, want);
+    if (!ch.moving) ch.walkT = 0;
+  }
+  emberT += dt;
+  if (emberT > 110) { emberT = 0; for (const [tx, ty] of TORCH) { const p = tc(tx, ty);
+    parts.push({ x: p.x + (rnd() - 0.5) * 4, y: p.y - 27, vx: (rnd() - 0.5) * 0.012, vy: -0.025 - rnd() * 0.02, life: 900, max: 900, kind: 'ember', c: [255, 150, 60] }); } }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.life <= 0 || p.x < -10 || p.x > WW + 10 || p.y < -10 || p.y > WH + 10) {
+      if (p.kind === 'orb') for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * 0.05, vy: Math.sin(a) * 0.05, life: 350, max: 350, kind: 'spark', c: p.c }); }
+      parts.splice(i, 1); } }
+  for (let i = temp.length - 1; i >= 0; i--) if ((temp[i].life -= dt) <= 0) temp.splice(i, 1);
+}
+const flies = Array.from({ length: 18 }, () => ({ x: rnd() * WW, y: rnd() * WH, ph: rnd() * 6.28 }));
+function charFrame(ch, t) {
+  const id = ch.id, dir = SP[id].kind === 'hum' || SP[id].kind === 'golem' ? ch.dir : ch.face;
+  if (SP[id].kind === 'fire') return frame(id, dir, 'walk', Math.floor(t / 90) % 6);
+  if (ch.act >= 0) return frame(id, dir, 'act', Math.min(5, Math.floor(ch.act / 80)));
+  if (ch.moving || ch.walkT > 0) return frame(id, dir, 'walk', Math.floor(ch.walkT / 50) % 6);
+  if (SP[id].kind === 'bat') return frame(id, dir, 'walk', Math.floor(t / 70) % 6);
+  return frame(id, dir, 'idle', Math.floor((t + ch.tx * 97) / 220) % 4);
+}
+function ownLight(L, o, id) { const D = SP[id], li = D.light; if (!li) return; const k = D.k || 1, m = o.fr && o.fr.base && o.dirL ? -1 : 1;
+  L.push({ x: o.x + li.x * k * m, y: o.y + li.y * k, r: li.r, i: li.i, c: li.c, own: o }); }
+function sceneLights(t) {
+  const L = [];
+  for (const [tx, ty] of TORCH) { const p = tc(tx, ty); L.push({ x: p.x, y: p.y - 26, r: 92 * (1 + 0.05 * Math.sin(t / 90 + tx) + 0.03 * Math.sin(t / 37)), i: 1, c: [255, 150, 70] }); }
+  for (const [tx, ty] of SHROOMS) { const p = tc(tx, ty); L.push({ x: p.x, y: p.y - 4, r: 26, i: 0.55, c: [110, 200, 255] }); }
+  L.push({ x: player.x, y: player.y - 18, r: 62, i: 0.7, c: [255, 214, 160], own: player });
+  for (const ch of chars) { ch.dirL = (SP[ch.id].kind === 'hum' ? ch.dir : ch.face) === 'left'; ownLight(L, ch, ch.id); }
+  for (const p of parts) if (p.kind === 'orb' || p.kind === 'arrow') L.push({ x: p.x, y: p.y, r: p.kind === 'orb' ? 46 : 22, i: p.kind === 'orb' ? 1.2 : 0.6, c: p.c });
+  for (const l of temp) L.push(Object.assign({}, l, { i: l.i * (l.life / l.max) }));
+  return L;
+}
+function sceneFx(W, E, t) {
+  const day = TIMES[ST.time].day;
+  for (const p of parts) { const a = Math.max(0, p.life / p.max);
+    if (p.kind === 'orb') { for (let k = 1; k < 6; k++) { E.fillStyle = rgba(p.c, 0.5 * (1 - k / 6)); E.fillRect(Math.round(p.x - p.vx * k * 25) - 1, Math.round(p.y - p.vy * k * 25) - 1, 2, 2); }
+      E.fillStyle = rgba(p.c, 1); E.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4); E.fillStyle = '#fff'; E.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2); }
+    else if (p.kind === 'arrow') { for (let k = 0; k < 8; k++) { E.fillStyle = rgba(p.c, (1 - k / 8) * 0.9); E.fillRect(Math.round(p.x - p.vx * k * 8), Math.round(p.y - p.vy * k * 8), 1, 1); } }
+    else { E.fillStyle = rgba(p.c, a); E.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } }
+  if (day < 0.8) for (const f of flies) { const x = f.x + Math.sin(t / 1400 + f.ph) * 22, y = f.y + Math.cos(t / 1100 + f.ph * 1.3) * 12;
+    E.fillStyle = `rgba(216,255,138,${(0.5 + 0.5 * Math.sin(t / 260 + f.ph)) * (1 - day)})`; E.fillRect(Math.round(x), Math.round(y), 1, 1); }
+}
+
+// ---------- Galerías ----------
+function makeFloor(w, h) {
+  const cv = mk(w, h), c = cv.getContext('2d'); c.fillStyle = '#353a50'; c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 * 4; x < w; x += 8) { px(c, x, y, 7, 7, ['#454b63', '#3f4560', '#4c536c'][Math.floor(rnd() * 3)]); px(c, x, y, 7, 1, '#59607a'); }
+  return cv;
+}
+const cards = [], vis = new Set();
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
+function buildGallery() {
+  for (const id in SP) { const D = SP[id], gal = document.getElementById('gal-' + D.g); if (!gal) continue;
+    const fr = frame(id, 'down', 'idle', 0), cw = Math.max(58, fr.w + 14), ch = Math.max(60, fr.h + 14);
+    const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cap.textContent = D.name; fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
+    cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
+    cards.push({ id, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); }
+  const fig = document.createElement('figure'); fig.innerHTML = '<div style="height:120px;display:grid;place-items:center;color:#94a3b8;padding:8px">Se queda con su diseño actual</div><figcaption>Monoloco</figcaption>';
+  document.getElementById('gal-mob').append(fig);
+}
+function galFrame(id, t) {
+  const kd = SP[id].kind; if (kd === 'fire') return frame(id, 'down', 'walk', Math.floor(t / 90) % 6);
+  if (ST.anim === 'idle') return frame(id, ST.dir, kd === 'bat' ? 'walk' : 'idle', kd === 'bat' ? Math.floor(t / 70) % 6 : Math.floor(t / 220) % 4);
+  if (ST.anim === 'walk') return frame(id, ST.dir, 'walk', Math.floor(t / 100) % 6);
+  const k = Math.floor(t / 90) % 10; return k < 6 ? frame(id, ST.dir, 'act', k) : frame(id, ST.dir, 'idle', 0);
+}
+
+// ---------- Controles ----------
+function btns(id, items, get, set) {
+  const box = document.getElementById(id);
+  const draw = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', get() === b.dataset.v));
+  for (const [v, label] of items) { const b = document.createElement('button'); b.textContent = label; b.dataset.v = v; b.onclick = () => { set(v); draw(); }; box.append(b); }
+  draw(); return draw;
+}
+const modeBox = document.getElementById('modeBtns');
+btns('modeBtns', Object.entries(TIMES).map(([k, v]) => [k, v.name]), () => ST.time, v => ST.time = v);
+const effB = document.createElement('button'); modeBox.append(effB);
+const drawEff = () => { effB.textContent = 'Efectos: ' + (ST.eff ? 'sí' : 'no'); effB.classList.toggle('on', ST.eff); };
+effB.onclick = () => { ST.eff = !ST.eff; drawEff(); }; drawEff();
+btns('animBtns', [['idle', 'Reposo'], ['walk', 'Caminar'], ['act', 'Acción']], () => ST.anim, v => ST.anim = v);
+btns('dirBtns', [['down', '▼ Abajo'], ['up', '▲ Arriba'], ['right', '▶ Derecha'], ['left', '◀ Izquierda']], () => ST.dir, v => ST.dir = v);
+const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+addEventListener('keydown', e => { const d = KEYS[e.key]; if (d) { held = d; e.preventDefault(); } else if (e.key === ' ') { wantAct = true; e.preventDefault(); } });
+addEventListener('keyup', e => { if (KEYS[e.key] === held) held = null; });
+document.querySelectorAll('.dpad button').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.dataset.d === 'act') wantAct = true; else held = b.dataset.d; });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { if (held === b.dataset.d) held = null; });
+});
+
+// ---------- Bucle ----------
+const scene = new Renderer(document.getElementById('scene'), WW, WH, 3, true), sceneBg = makeBg(), sceneProps = props();
+buildGallery();
+let last = performance.now(), odd = 0;
+function loop(t) {
+  const dt = Math.min(50, t - last); last = t; update(dt, t);
+  for (const ch of chars) ch.fr = charFrame(ch, t);
+  scene.render({ t, bg: sceneBg, props: sceneProps, lights: sceneLights(t), fx: sceneFx, ents: chars });
+  if ((odd ^= 1)) for (const cd of cards) { if (!vis.has(cd.cv)) continue;
+    const { cw, ch, ent } = cd, lx = cw / 2 + Math.cos(t / 900) * cw * .42, ly = ch * .72 + Math.sin(t / 900) * ch * .2;
+    ent.fr = galFrame(cd.id, t); ent.dirL = ST.dir === 'left';
+    const lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: 1.1, c: [255, 184, 107] }]; ownLight(lights, ent, cd.id);
+    cd.r.render({ t, bg: cd.floor, ents: [ent], lights,
+      props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
