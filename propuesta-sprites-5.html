@@ -63,11 +63,16 @@
       <li><b>Una sola familia:</b> PNJ, enemigos y animales se dibujan con las mismas piezas y la misma paleta. Los grandes (troles, gigante, dragones, gólems) son los mismos diseños a mayor escala, así que el tamaño ya indica el peligro.</li>
       <li><b>Curvas suaves y contorno de color:</b> los bordes de cada pieza se suavizan para que las curvas no salgan en escalera, y el contorno es un tono más oscuro del color de la pieza (no negro), así los personajes se separan del suelo también de noche.</li>
       <li><b>La luz pinta el borde con su color:</b> blanco cálido con la luz que gira, naranja con la hoguera, azul con las setas. Es un degradado que se apaga hacia dentro, no una línea fija.</li>
-      <li><b>Blandos al moverse:</b> se aplastan un poco al pisar, respiran en reposo y el pelo y las trenzas van un instante por detrás de la cabeza. La sombra es un óvalo difuminado bajo los pies que solo se alarga cuando la luz está baja.</li>
+      <li><b>Blandos al moverse:</b> se aplastan un poco al pisar, respiran en reposo y el pelo y las trenzas van un instante por detrás de la cabeza. La sombra es un óvalo difuminado bajo los pies que solo se alarga cuando la luz está baja. Con el selector <b>Movimiento</b> de abajo puedes compararlo con el movimiento rígido anterior.</li>
       <li><b>Caras con personalidad:</b> ojos redondos, entornados, cansados o con cejas marcadas, rubor y alguna sonrisa, para reconocer a cada PNJ de un vistazo.</li>
       <li><b>Paleta de Canarias:</b> tierra volcánica y picón, camino de almagre, verde tabaiba y azul atlántico en el suelo y en la ropa de los PNJ.</li>
       <li><b>Lo que brilla, ilumina:</b> los ojos del esqueleto y del demonio, las runas de los gólems, el elemental, el dragón de magma, la poción del alquimista y la hoguera dan luz al entorno de noche.</li>
     </ul>
+  </div>
+
+  <div class="card">
+    <div class="controls" id="softBtns" style="align-items:center;margin:0"><b>Movimiento:</b><button data-v="1">Blando (nuevo)</button><button data-v="0">Rígido (anterior)</button></div>
+    <small>Cambia todos los personajes y criaturas de la página para comparar los dos movimientos.</small>
   </div>
 
   <h2>2. Así se vería en el juego</h2>
@@ -450,7 +455,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (pose === 'play' && !up) { const x = side ? 3 : -1.5, y = by + 2.4; P.l(x + 1.5, y - 1.5, x + 7.5, y - 8, '#5a3a22', 1); P.b(x + 8, y - 8.6, 1.4, 1.2, '#5a3a22');
     P.b(x, y, 3.8, 3.2, '#b8763a'); P.b(x, y, 1.2, 1.1, '#3a2418'); }
   if (!side && !hb) { hand(L); hand(R); }
-  HLAG = anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
+  HLAG = !SOFT ? 0 : anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
   if (side) hand(R);
   if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
   if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
@@ -637,7 +642,7 @@ function drawFrame(id, dir, anim, f) {
   const B = mk(w, h), E = mk(w, h), g = E.getContext('2d'), ox = w / 2, oy = h - 3;
   KIND[D.kind](pen(B.getContext('2d'), ox, oy, k), pen(g, ox, oy, k), D, dir, anim, f, { g, ox, oy });
   // Blandura: se aplasta un poco al pisar, se estira al despegar y "respira" en reposo (anclado a los pies)
-  const SQ = D.kind === 'fire' || D.kind === 'golem' ? null : anim === 'walk' ? [[1.03, .96], [1.06, .93], [1, 1], [1.03, .96], [1.06, .93], [1, 1]][f % 6] : anim === 'idle' && D.kind !== 'bat' ? [[1, 1], [1, 1], [1.04, .97], [1.02, .985]][f % 4] : null;
+  const SQ = !SOFT || D.kind === 'fire' || D.kind === 'golem' ? null : anim === 'walk' ? [[1.03, .96], [1.06, .93], [1, 1], [1.03, .96], [1.06, .93], [1, 1]][f % 6] : anim === 'idle' && D.kind !== 'bat' ? [[1, 1], [1, 1], [1.04, .97], [1.02, .985]][f % 4] : null;
   if (SQ && (SQ[0] !== 1 || SQ[1] !== 1)) for (const cv of [B, E]) { const t = mk(w, h); t.getContext('2d').drawImage(cv, 0, 0); const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
     c.imageSmoothingEnabled = false; c.drawImage(t, ox - ox * SQ[0], oy - oy * SQ[1], w * SQ[0], h * SQ[1]); }
   outline(B); return { base: B, emis: E, w, h, ox, oy, sr: SHR[D.kind] * k };
@@ -647,6 +652,7 @@ function lightDot(E, x, y, c) { x = Math.round(x); y = Math.round(y); E.fillStyl
   E.fillStyle = rgba(c, 1); E.fillRect(x - 1, y - 1, 3, 3); E.fillStyle = '#fff'; E.fillRect(x, y, 1, 1); }
 function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.scale(-1, 1); c.drawImage(src, -src.width, 0); return n; }
 function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
+let SOFT = true; // movimiento blando (aplastar al pisar, respirar, pelo con retraso) o el rígido de antes, para compararlos
 const cache = new Map();
 function frame(id, dir, anim, f) {
   const kd = SP[id].kind; if (kd !== 'hum' && kd !== 'mono' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
@@ -1150,6 +1156,8 @@ function ccDef() {
   if (!CC.hat) D.hat = null;
   return D;
 }
+(() => { const box = document.getElementById('softBtns'), draw = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === +SOFT));
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || +b.dataset.v === +SOFT) return; SOFT = b.dataset.v === '1'; cache.clear(); SFC.clear(); draw(); }); draw(); })();
 function ccApply() {
   SP._cc = ccDef(); delete SP['_cc~z']; delete SP['_cc~p'];
   for (const M of [cache, SFC]) for (const k of [...M.keys()]) if (k.startsWith('_cc')) M.delete(k);
