@@ -56,7 +56,7 @@
       <button data-d="left">◀</button><button data-d="act" title="Atacar">⚔</button><button data-d="right">▶</button>
       <span></span><button data-d="down">▼</button><span></span>
     </div>
-    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos. También pasean un guerrero enano y un mago criatura.</small>
+    <small>Mueve al guerrero con las flechas o WASD (espacio o ⚔ para atacar). En el pueblo hay PNJ y una hoguera; a la derecha, en el bosque, rondan enemigos. También pasean un guerrero enano, un mago criatura y una clériga tritón.</small>
   </div>
 
   <div class="controls" id="animBtns"></div>
@@ -85,13 +85,15 @@
 
   <h2>8. Razas</h2>
   <div class="card">
-    <p>Las tres razas del juego con las cuatro clases. Los botones de <i>Reposo / Caminar / Acción</i> y de dirección de arriba también valen aquí.</p>
+    <p>Las tres razas del juego y una cuarta nueva (tritón), con las cuatro clases. Los botones de <i>Reposo / Caminar / Acción</i> y de dirección de arriba también valen aquí.</p>
     <h3>Humano</h3><p><small>La base: proporciones equilibradas, como en el resto de la propuesta.</small></p>
     <div class="gallery" id="gal-r-human"></div>
     <h3>Enano</h3><p><small>Más bajo y ancho, cabeza más pegada al cuerpo, nariz redonda y piel más sonrosada. Ellos llevan una barba grande con trenza y anillo dorado; ellas, dos trenzas con anillos.</small></p>
     <div class="gallery" id="gal-r-dwarf"></div>
     <h3>Criatura</h3><p><small>Ser místico: piel lila azulada, orejas largas en punta hacia arriba, ojos grandes con pupilas que brillan, una gema en la frente y una cola fina con la punta luminosa. Da una luz suave a su alrededor de noche, como corresponde a su afinidad con la magia.</small></p>
     <div class="gallery" id="gal-r-creature"></div>
+    <h3>Tritón <small>(nueva)</small></h3><p><small>Pueblo del mar, pensado para las costas y los barcos: piel verde agua, aletas en abanico en lugar de orejas, una cresta dorsal sobre la cabeza (si no lleva casco ni sombrero), branquias en las mejillas y pecas bioluminiscentes en la frente y en la punta de las aletas, que de noche brillan con una luz turquesa muy tenue. Pelo como algas, de tonos verdes azulados.</small></p>
+    <div class="gallery" id="gal-r-triton"></div>
   </div>
 
   <h2>9. Qué implicaría pasarlo al juego</h2>
@@ -100,7 +102,7 @@
       <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
       <li><b>El monoloco conserva su diseño</b> (verde menta, brazos en aro agarrando sus pies, cara blanca), pero ahora con volumen, luz y sombra, 4 direcciones y animaciones: reposo con parpadeo, avance a saltos en aro y ataque soltándose los pies con grito y golpe al suelo.</li>
       <li><b>Estados:</b> 10 animaciones nuevas. El daño físico y mágico, la parálisis y el veneno se generan solos sobre cualquier sprite, sin dibujarlos uno por uno. Meditar, dormir, descansar en la hoguera, tocar un instrumento, cabalgar y navegar son poses nuevas de los humanos, todas en 4 direcciones (el caballo y el barco también se dibujan de frente y de espaldas). Los efectos con luz (meditación, magia, veneno, farol del barco) iluminan el entorno de noche.</li>
-      <li><b>Razas:</b> enano y criatura son variantes del mismo muñeco (proporciones, piel, orejas, barba, ojos, cola), así que se combinan con cualquier clase y equipo sin dibujar cada combinación aparte.</li>
+      <li><b>Razas:</b> enano, criatura y tritón son variantes del mismo muñeco (proporciones, piel, orejas o aletas, barba, ojos, cola, cresta), así que se combinan con cualquier clase y equipo sin dibujar cada combinación aparte.</li>
       <li>La capa de luz es la de la propuesta 4: se puede desactivar en móviles lentos (botón <i>Efectos</i>).</li>
       <li>El servidor no cambia. En Godot habría que usar los mismos sprites.</li>
     </ul>
@@ -143,7 +145,7 @@ function ball(c, cx, cy, rx, ry, col) { const T = tri(col);
   ell(c, cx, cy, rx, ry, T[0]); ell(c, cx - rx * .12, cy - ry * .16, rx * .84, ry * .8, T[1]);
   if (rx >= 1.8) ell(c, cx - rx * .38, cy - ry * .46, Math.max(.6, rx * .3), Math.max(.6, ry * .22), T[2]); }
 function pen(c, ox, oy, k) { const X = x => ox + x * k, Y = y => oy + y * k;
-  return { k,
+  return { k, c, ox, oy, at: (x, y) => [Math.round(X(x)), Math.round(Y(y))],
     b: (x, y, rx, ry, col) => ball(c, X(x), Y(y), rx * k, ry * k, col),
     e: (x, y, rx, ry, col, y0, y1) => ell(c, X(x), Y(y), rx * k, ry * k, col, y0 === undefined ? undefined : Y(y0), y1 === undefined ? undefined : Y(y1)),
     p: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X(x)), Math.round(Y(y)), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); },
@@ -207,11 +209,12 @@ const SP = {
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
 };
 SP.bard = H({ name: 'Bardo', g: 'none', body: '#b0457a', belt: '#d9a441', hat: 'cap', hatCol: '#3a6a9a', hair: '#c97a3a' });
-// ---------- Razas (las del juego: humano, enano, criatura) ----------
+// ---------- Razas (las del juego: humano, enano, criatura; y una nueva propuesta: tritón) ----------
 const RACE = {
   human: { n: 'Humano', ov: () => ({}) },
   dwarf: { n: 'Enano', ov: (c, D) => ({ race: 'dwarf', k: .95, skin: '#e8ad86', hair: c === 'mage' ? D.hair : c === 'cleric' ? '#d9b25a' : '#b5562a', beard: c === 'archer' || c === 'cleric' ? null : 'big', braids: c === 'archer' || c === 'cleric' ? 1 : null, long: null }) },
   creature: { n: 'Criatura', ov: (c, D) => ({ race: 'creature', k: .92, skin: '#9eaaf0', hair: c === 'mage' ? '#eef0ff' : '#c9c0ff', beard: null, light: D.light || { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] } }) },
+  triton: { n: 'Tritón', ov: (c, D) => ({ race: 'triton', k: 1.02, skin: '#76c7b4', fin: '#2f8f9a', hair: c === 'mage' ? '#bfe8e0' : c === 'cleric' ? '#3aa7a0' : '#1f6f7a', beard: null, stache: null, light: D.light || { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } }) },
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
@@ -272,17 +275,30 @@ function headH(P, Q, D, dir, hy) {
       else { const ly = D.long ? 2.5 : .5, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
     if (D.braids) for (const x of side ? [-3.2] : [-6.4, 6.4]) { P.b(x, hy + 4.6, 1.7, 2, hr); P.b(x, hy + 8, 1.5, 1.8, hr); P.p(x - .5, hy + 9.8, 1, 1, '#d9a441'); }
   }
+  if (D.race === 'triton') { const fn = D.fin, glow = 'rgba(140,255,225,.9)'; // aletas en abanico en lugar de orejas, con radios y punta luminosa
+    for (const m of side ? [-1] : [-1, 1]) { const fx = side ? -1.2 : m * 8.6, z = side ? .75 : 1;
+      P.e(fx + m * .6 * z, hy - .4, 2.2 * z, 3.4 * z, dk(fn)); P.e(fx + m * .3 * z, hy - .6, 1.7 * z, 2.8 * z, fn);
+      for (const dy of [-2.6, 0, 2.4]) P.l(fx - m * z, hy, fx + m * 2.2 * z, hy + (dy - .4) * z, dk(fn));
+      P.p(fx + m * 2 * z, hy - 3.2 * z, 1, 1, '#c8fff0'); Q.p(fx + m * 2 * z, hy - 3.2 * z, 1, 1, glow); }
+    if (!D.hat || D.hat === 'halo') { // cresta dorsal de la frente a la nuca
+      if (side) for (let i = 0; i < 4; i++) P.b(1 - i * 2.4, hy - 7.6 + i * .9, 1.3, 1.6 - i * .15, i % 2 ? dk(fn) : fn);
+      else { P.e(0, hy - 8.4, 1.4, 2.6, dk(fn)); P.e(-.3, hy - 8.6, .9, 2.1, fn); } } }
   if (!up) {
     const ey = hy - .6;
     if (D.mask) P.p(side ? 1 : -5.5, ey - .6, side ? 6 : 11, 2.8, '#1e1e28');
     for (const x of side ? [3.4] : [-3.6, 1.6]) {
       if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
-      if (D.race === 'creature') { P.p(x, ey - .6, 2, 3.6, '#1c1424'); P.p(x + (side ? 1 : x < 0 ? 1 : 0), ey + .4, 1, 2, '#9ff3ff'); Q.p(x + (side ? 1 : x < 0 ? 1 : 0), ey + .4, 1, 2, '#9ff3ff'); P.p(x, ey - .6, 1, 1, '#ffffff'); continue; }
+      if (D.race === 'creature') { // ojo en píxeles enteros desde un único origen redondeado: las piezas no se desplazan entre sí al moverse
+        const [ex, ey0] = P.at(x, ey - .6), pi = side || x < 0 ? 1 : 0, px = (g, dx, dy, w, h, col) => { g.c.fillStyle = col; g.c.fillRect(ex + dx, ey0 + dy, w, h); };
+        px(P, 0, 0, 2, 3, '#1c1424'); px(P, pi, 1, 1, 2, '#9ff3ff'); px(Q, pi, 1, 1, 2, 'rgba(159,243,255,.8)'); px(P, 1 - pi, 0, 1, 1, '#ffffff'); continue; }
       if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
       else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
     }
-    if (!D.glow && !mob) { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
+    if (!D.glow && !mob && D.race !== 'triton') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
     if (D.race === 'dwarf') P.b(side ? 4.6 : 0, hy + 2, 1.6, 1.4, '#e0957a');
+    if (D.race === 'triton') { const gc = dk(sk); // branquias y pecas bioluminiscentes
+      for (const x of side ? [.4] : [-6.6, 5]) { P.p(x, hy + 1.4, 1.6, 1, gc); P.p(x, hy + 3, 1.6, 1, gc); }
+      for (const [x, y] of side ? [[5.2, hy - 2.4]] : [[-5.4, hy - 2.6], [4.4, hy - 2.6]]) { P.p(x, y, 1, 1, '#c8fff0'); Q.p(x, y, 1, 1, 'rgba(140,255,225,.7)'); } }
     if (D.beard === 'big') { if (side) { P.b(2.6, hy + 5, 4.2, 4.4, hr); P.b(3.4, hy + 9.4, 1.5, 1.8, hr); P.p(3, hy + 11, 1, 1, '#d9a441'); }
       else { P.b(0, hy + 5.4, 6.2, 4.8, hr); P.e(-1.5, hy + 4.6, 2, 1, lt(hr)); P.b(0, hy + 10, 1.6, 2, hr); P.p(-.5, hy + 11.6, 1, 1, '#d9a441'); }
       if (D.stache !== 0) P.e(side ? 4 : 0, hy + 3.2, side ? 2.6 : 4.4, 1.2, dk(hr)); }
@@ -321,10 +337,13 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (pose === 'play') { const o = f % 2 ? .7 : -.7; if (side) { R = [3.5 + o, -7 + bob]; L = [9, -13 + bob]; } else { R = [-1 + o, -7 + bob]; L = [5, -13 + bob]; } }
   if (pose === 'ride') { if (side) { R = [7, -10]; L = [5.5, -10.5]; } else { L = [-2.6, -10]; R = [2.6, -10]; } }
   if (pose === 'boat') { if (side) { R = [5, -5]; L = [3.5, -5.5]; } else { L = [-3.2, -5]; R = [3.2, -5]; } }
-  const hand = (p, back) => P.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
+  // De espaldas, lo que hace delante (manos, arma, estela, hechizo) va en una capa trasera que el cuerpo tapa
+  const BK = up ? [mk(P.c.canvas.width, P.c.canvas.height), mk(P.c.canvas.width, P.c.canvas.height)] : null;
+  const PB = BK ? pen(BK[0].getContext('2d'), P.ox, P.oy, P.k) : P, QB = BK ? pen(BK[1].getContext('2d'), P.ox, P.oy, P.k) : Q, hb = up && (act || pose || D.item === 'bow');
+  const hand = (p, back, T = P) => T.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
   const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
   if (side) hand(L, 1);
-  if (up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
+  if (up) { if (hb) { hand(L, 0, PB); hand(R, 0, PB); } item(PB, QB, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(PB, QB, dir, pull, rel, bob); }
   if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
   if (pose && pose !== 'play') { } else if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
   else { const o = s * 3.4; P.b(-o, -1.6 - (o < 0 ? .8 : 0), 2.8, 1.9, dk(D.boot)); P.b(o, -1.6 - (o > 0 ? .8 : 0), 2.8, 1.9, D.boot); }
@@ -346,19 +365,24 @@ function hum(P, Q, D, dir, anim, f, X) {
     else for (const x of [-6, 6]) { P.b(x, -4.4, 2.2, 3.4, dk(D.body)); P.b(x * 1.08, -1.4, 2.2, 1.7, D.boot); } }
   if (pose === 'play') { const x = side ? 3 : -1.5, y = by + 2.4; P.l(x + 1.5, y - 1.5, x + 7.5, y - 8, '#5a3a22', 1); P.b(x + 8, y - 8.6, 1.4, 1.2, '#5a3a22');
     P.b(x, y, 3.8, 3.2, '#b8763a'); P.b(x, y, 1.2, 1.1, '#3a2418'); }
-  if (!side) { hand(L); hand(R); }
+  if (!side && !hb) { hand(L); hand(R); }
   headH(P, Q, D, dir, hy);
   if (side) hand(R);
   if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
   if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
-  if (act === 'cast') { X.g.save(); X.g.translate(X.ox - 16, X.oy - 37); castFx(X.g, D, dir, af); X.g.restore(); }
+  if (act === 'cast') for (const [g, part] of up ? [[X.g, 'ring'], [QB.c, 'glow']] : [[X.g]]) { g.save(); g.translate(X.ox - 16, X.oy - 37); castFx(g, D, dir, af, part); g.restore(); }
+  if (BK) { const bc = BK[1].getContext('2d'); bc.globalCompositeOperation = 'destination-out'; bc.drawImage(P.c.canvas, 0, 0);
+    P.c.globalCompositeOperation = 'destination-over'; P.c.drawImage(BK[0], 0, 0); P.c.globalCompositeOperation = 'source-over'; X.g.drawImage(BK[1], 0, 0); }
   if (D.quest) { const qy = -38 + (f % 2); Q.p(-.5, qy, 1.4, 3.6, '#ffd23f'); Q.p(-.5, qy + 4.6, 1.4, 1.4, '#ffd23f'); }
 }
-function castFx(g, C, dir, f) {
+function castFx(g, C, dir, f, part) {
   const col = C.fx, t = f / 5, R = 4 + t * 9;
+  if (part !== 'glow') {
   g.strokeStyle = rgba(col, 0.9 - t * 0.5); g.lineWidth = 1; g.beginPath(); g.ellipse(16, 37.5, R, R * 0.38, 0, 0, Math.PI * 2); g.stroke();
   g.fillStyle = rgba(col, 0.95);
   for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + f * 0.5; g.fillRect(Math.round(16 + Math.cos(a) * R), Math.round(37.5 + Math.sin(a) * R * 0.38), 1, 1); }
+  }
+  if (part === 'ring') return;
   const p = dir === 'down' ? [16, 25] : dir === 'up' ? [16, 18] : [24, 25], rad = [1, 2, 3, 3.5, 5, 1][f];
   if (f < 4) { const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad + 1.5);
     gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, rgba(col, 1)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], rad + 1.5, 0, Math.PI * 2); g.fill(); }
@@ -793,7 +817,7 @@ const chars = [player, makeChar('mage', 6, 3, 'left', 'cls'), makeChar('archer',
   makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob'), makeChar('monoloco', 11, 4, 'left', 'mob'),
   Object.assign(makeChar('healer', 3, 1, 'down', 'static'), { st: 'med' }), Object.assign(makeChar('carpenter', 7, 5, 'left', 'static'), { st: 'rest' }),
   Object.assign(makeChar('bard', 6, 6, 'down', 'static'), { st: 'play' }), Object.assign(makeChar('trainer', 2, 3, 'right', 'cls'), { st: 'ride' }),
-  makeChar('warrior_dwarf', 2, 5, 'down', 'cls'), makeChar('mage_creature', 4, 1, 'down', 'cls')];
+  makeChar('warrior_dwarf', 2, 5, 'down', 'cls'), makeChar('mage_creature', 4, 1, 'down', 'cls'), makeChar('cleric_triton', 8, 4, 'left', 'cls')];
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const parts = [], temp = [];
 function tryMove(ch, d) {
