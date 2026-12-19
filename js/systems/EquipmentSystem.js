@@ -128,16 +128,19 @@ export function getRandomEquipmentForClass(className) {
  * @param {object} equipment - Equipamiento del personaje
  * @param {object} sprites - Objeto con todos los sprites
  */
-export function renderEquipmentLayers(ctx, screenPos, equipment, sprites, tileSize) {
+export function renderEquipmentLayers(ctx, screenPos, equipment, sprites, tileSize, opts = {}) {
     if (!equipment) return;
     const tile = tileSize || sprites?.player?.width || 32;
+    const { race = 'human', facing = 'down', working = false } = opts;
     // Capas en orden: armadura (2), casco (3), arma (4), escudo (5)
     for (const layer of ['armor', 'helmet', 'weapon', 'shield']) {
         const key = equipment[layer];
         if (!key) continue;
+        // Trabajando, la herramienta la dibuja la animación de trabajo
+        if (working && layer === 'weapon') continue;
         if (typeof key === 'string' && key.startsWith(ITEM_PREFIX)) {
-            // Objeto real equipado: mismo dibujo y paleta que su icono
-            const sprite = getEquippedItemSprite(key.slice(ITEM_PREFIX.length), LAYER_SLOT[layer], tile);
+            // Objeto real equipado: mismo dibujo y paleta que su icono, ajustado a raza y dirección
+            const sprite = getEquippedItemSprite(key.slice(ITEM_PREFIX.length), LAYER_SLOT[layer], tile, race, facing);
             if (sprite) ctx.drawImage(sprite, screenPos.x - sprite.equipPad, screenPos.y - sprite.equipPad);
         } else if (sprites[key]) {
             ctx.drawImage(sprites[key], screenPos.x, screenPos.y);

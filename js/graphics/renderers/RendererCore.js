@@ -41,6 +41,9 @@ function syncViewportToScreen() {
 window.addEventListener('resize', syncViewportToScreen);
 window.addEventListener('orientationchange', () => setTimeout(syncViewportToScreen, 150));
 
+// Sprites de otros jugadores por apariencia (no regenerarlos cada frame)
+const onlineSpriteCache = new Map();
+
 // Load sprites
 export let sprites = generateAllSprites(TILE_SIZE);
 
@@ -342,9 +345,10 @@ function renderOnlinePlayers(camera, ctx) {
                 };
                 
                 // Mapear hairColor de número a string (1-9)
+                // (mismo orden que LoginScreen al crear el personaje)
                 const hairColorMapReverse = {
-                    1: 'brown', 2: 'black', 3: 'blonde', 4: 'red',
-                    5: 'white', 6: 'gray', 7: 'auburn', 8: 'golden', 9: 'silver'
+                    1: 'black', 2: 'brown', 3: 'blonde', 4: 'red', 5: 'white',
+                    6: 'gray', 7: 'blue', 8: 'green', 9: 'purple'
                 };
                 
                 // Preparar datos de apariencia para CustomCharacterSprites
@@ -357,15 +361,22 @@ function renderOnlinePlayers(camera, ctx) {
                 };
                 
                 // Generar sprites del jugador
-                const playerSprites = generateCustomCharacterSprites(appearanceData, TILE_SIZE);
+                const spriteKey = JSON.stringify(appearanceData);
+                let playerSprites = onlineSpriteCache.get(spriteKey);
+                if (!playerSprites) {
+                    playerSprites = generateCustomCharacterSprites(appearanceData, TILE_SIZE);
+                    onlineSpriteCache.set(spriteKey, playerSprites);
+                }
                 
                 // Dibujar sprite del jugador
                 drawOutlinedSprite(ctx, playerSprites.player, screenPos.x, screenPos.y, TILE_SIZE);
                 
-                // Equipamiento visible (armadura, casco, arma, escudo)
+                // Equipamiento visible (armadura, casco, arma, escudo), ajustado a su raza
                 if (player.equipment) {
                     const equipped = equipmentFromServer(player.equipment);
-                    renderEquipmentLayers(ctx, screenPos, getPlayerVisualEquipment({ equipped }), sprites);
+                    renderEquipmentLayers(ctx, screenPos, getPlayerVisualEquipment({ equipped }), sprites, TILE_SIZE, {
+                        race: raceForSprite, working: !!player.work,
+                    });
                 }
                 // 🪓 Trabajando: herramienta en la mano con animación
                 if (player.work) drawWorkAnimation(ctx, screenPos, TILE_SIZE, player.work);

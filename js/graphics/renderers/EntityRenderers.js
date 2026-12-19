@@ -89,9 +89,11 @@ export function renderPlayer(camera, ctx) {
     
     // Draw equipment layers (armor, helmet, weapon, shield)
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
-    renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites);
-    // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     const work = getLocalWork();
+    renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites, TILE_SIZE, {
+        race: gameState.player.race, facing: gameState.player.facing, working: !!work,
+    });
+    // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     if (hidden) ctx.restore();
@@ -143,7 +145,9 @@ export function renderBots(camera, ctx) {
                     const botSprites = generateCustomCharacterSprites({
                         race: bot.race,
                         skinColor: bot.appearance.skinColor,
-                        tunicColor: bot.appearance.tunicColor
+                        tunicColor: bot.appearance.tunicColor,
+                        hairColor: bot.appearance.hairColor,
+                        hairStyle: bot.appearance.hairStyle
                     }, TILE_SIZE);
                     botSpritesCache.set(bot.id, botSprites);
                 }
@@ -159,7 +163,7 @@ export function renderBots(camera, ctx) {
                 
                 // Draw equipment layers (armor, helmet, weapon, shield) - only if not a ghost
                 if (bot.equipment && !bot.isGhost) {
-                    renderEquipmentLayers(ctx, screenPos, bot.equipment, sprites);
+                    renderEquipmentLayers(ctx, screenPos, bot.equipment, sprites, TILE_SIZE, { race: bot.race });
                 }
                 
                 // Draw bot nickname below sprite with color based on faction
