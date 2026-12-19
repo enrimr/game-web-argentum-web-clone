@@ -74,11 +74,19 @@
   <div class="card"><div class="gallery" id="gal-ani"></div></div>
   <small>Una luz gira alrededor de cada personaje para que se vean el volumen y la sombra. Los humanos, los gólems, los PNJ y el monoloco tienen las 4 direcciones. En esta vista previa, los animales y los monstruos que no son humanos solo se ven de lado (mirando a izquierda o derecha); de frente y de espaldas se dibujarían al integrarlo.</small>
 
-  <h2>7. Qué implicaría pasarlo al juego</h2>
+  <h2>7. Estados y efectos</h2>
+  <div class="card">
+    <div class="controls" id="whoBtns"></div>
+    <div class="gallery" id="gal-st"></div>
+  </div>
+  <small>El daño físico y el mágico, la parálisis y el veneno son una capa común (destello, retroceso y partículas) que sirve para cualquier criatura; aquí también se ven en el lobo, el esqueleto, el slime y el goblin. En la escena: ataca a un enemigo con el guerrero (⚔), el mago les lanza orbes, la sanadora medita, el carpintero descansa junto a la hoguera, el bardo toca el laúd y el entrenador va a caballo.</small>
+
+  <h2>8. Qué implicaría pasarlo al juego</h2>
   <div class="card">
     <ul>
       <li>Redibujar con este estilo las 4 clases, los 11 PNJ más la hoguera, y 32 tipos de enemigos y animales. Todos usan las mismas piezas, así que es sobre todo trabajo de paleta y de detalles.</li>
       <li><b>El monoloco conserva su diseño</b> (verde menta, brazos en aro agarrando sus pies, cara blanca), pero ahora con volumen, luz y sombra, 4 direcciones y animaciones: reposo con parpadeo, avance a saltos en aro y ataque soltándose los pies con grito y golpe al suelo.</li>
+      <li><b>Estados:</b> 10 animaciones nuevas. El daño físico y mágico, la parálisis y el veneno se generan solos sobre cualquier sprite, sin dibujarlos uno por uno. Meditar, dormir, descansar en la hoguera, tocar un instrumento, cabalgar y navegar son poses nuevas de los humanos. Los efectos con luz (meditación, magia, veneno, farol del barco) iluminan el entorno de noche.</li>
       <li>La capa de luz es la de la propuesta 4: se puede desactivar en móviles lentos (botón <i>Efectos</i>).</li>
       <li>El servidor no cambia. En Godot habría que usar los mismos sprites.</li>
     </ul>
@@ -184,6 +192,8 @@ const SP = {
   bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
 };
+SP.bard = H({ name: 'Bardo', g: 'none', body: '#b0457a', belt: '#d9a441', hat: 'cap', hatCol: '#3a6a9a', hair: '#c97a3a' });
+const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
 const SIZE = { hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
 const SHR = { hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
@@ -242,6 +252,7 @@ function headH(P, Q, D, dir, hy) {
     const ey = hy - .6;
     if (D.mask) P.p(side ? 1 : -5.5, ey - .6, side ? 6 : 11, 2.8, '#1e1e28');
     for (const x of side ? [3.4] : [-3.6, 1.6]) {
+      if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
       if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
       else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
     }
@@ -267,20 +278,25 @@ function headH(P, Q, D, dir, hy) {
   if (D.horns) { const hs = side ? [-.6] : [-5, 5]; for (const x of hs) { P.b(x, hy - 7, 1.6, 2.8, D.horns); P.b(x + (x < 0 ? -.9 : .9), hy - 9.8, 1, 1.6, D.horns); } }
 }
 function hum(P, Q, D, dir, anim, f, X) {
-  const { bob, s, af } = anims(anim, f), side = dir === 'right', up = dir === 'up', down = dir === 'down', act = af >= 0 ? D.act : null;
-  const by = -9 + bob * .5, hy = -20 + bob, w = anim === 'walk' ? s * 1.4 : 0;
-  let L = [-7.4, -8 + bob + w], R = [7.4, -8 + bob - w], ang = null;
+  const pose = POSES.includes(anim) ? anim : null, { bob, s, af } = anims(pose ? 'idle' : anim, pose ? (pose === 'ride' ? 0 : f % 4) : f), side = dir === 'right', up = dir === 'up', down = dir === 'down', act = af >= 0 ? D.act : null;
+  const sy = pose === 'med' || pose === 'rest' ? 3 : 0, by = -9 + bob * .5 + sy, hy = -20 + bob + sy, w = anim === 'walk' ? s * 1.4 : 0;
+  let L = [-7.4, -8 + bob + w + sy], R = [7.4, -8 + bob - w + sy], ang = null;
   if (side) { L = [-s * 3 - 1, -8 + bob]; R = [s * 3 + 1.5, -7.6 + bob]; }
   if (act === 'slash') { ang = SLASH[dir][af]; const Wp = [(up ? -4 : side ? 2 : 4) + Math.cos(ang) * 3.5, -11 + bob + Math.sin(ang) * 3.5]; if (up) L = Wp; else R = Wp; }
   if (act === 'cast') { if (down) { L = [-5, -11.5]; R = [5, -11.5]; } else if (up) { L = [-7.6, -15]; R = [7.6, -15]; } else { R = [7.5, -11.5]; L = [3, -11]; } }
   if (act === 'shoot' || (D.item === 'bow' && !act)) { if (down) { L = [-3, -11 + bob]; R = [3, -11 + bob]; } else if (up) { L = [-4, -16 + bob]; R = [4, -16 + bob]; } else { R = [8, -12 + bob]; L = [2, -12 + bob]; } }
   if (act === 'wave') { const o = f % 2 ? 1 : -1; if (down) R = [8.4 + o, -18]; else if (up) L = [-8.4 + o, -18]; else R = [5 + o, -18]; }
+  if (pose === 'med') { if (side) { R = [4, -3]; L = [2.5, -3.5]; } else { L = [-2.4, -3]; R = [2.4, -3]; } }
+  if (pose === 'rest') { if (side) { R = [8.5, -9]; L = [6.5, -9.5]; } else { L = [-3.5, -8]; R = [3.5, -8]; } }
+  if (pose === 'play') { const o = f % 2 ? .7 : -.7; if (side) { R = [3.5 + o, -7 + bob]; L = [9, -13 + bob]; } else { R = [-1 + o, -7 + bob]; L = [5, -13 + bob]; } }
+  if (pose === 'ride') { R = [7, -10]; L = [5.5, -10.5]; }
+  if (pose === 'boat') { R = [5, -5]; L = [3.5, -5.5]; }
   const hand = (p, back) => P.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
   const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
   if (side) hand(L, 1);
   if (up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
   if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
-  if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
+  if (pose && pose !== 'play') { } else if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
   else { const o = s * 3.4; P.b(-o, -1.6 - (o < 0 ? .8 : 0), 2.8, 1.9, dk(D.boot)); P.b(o, -1.6 - (o > 0 ? .8 : 0), 2.8, 1.9, D.boot); }
   const brx = D.robe ? 7.1 : 6.3, bry = D.robe ? 6.5 : 6.3, bcy = D.robe ? by + .7 : by;
   P.b(0, bcy, brx, bry, D.body);
@@ -291,7 +307,12 @@ function hum(P, Q, D, dir, anim, f, X) {
     if (D.ribs) for (let i = 0; i < 3; i++) P.p(side ? 0 : -3, by - 3.5 + i * 2, side ? 4 : 6, 1, '#8f8a7a');
     if (D.cross && down) { P.p(-.5, by - 3, 1, 5, '#5fae6a'); P.p(-2.5, by - 1.5, 5, 1, '#5fae6a'); }
   } else { if (D.bag) P.b(0, by - 1, 4.5, 4, '#8a5a33'); if (D.shield) { P.b(0, by - 1, 5, 5, '#7a4f2c'); P.b(0, by - 1, 1.3, 1.3, '#d9a441'); } }
-  if (down && D.item === 'bow' && !act) { }
+  if (pose === 'med' || pose === 'rest') { const lg = dk(D.body);
+    if (side) { P.b(3.4, -3.2, 4.2, 2.4, lg); P.b(7, -1.6, 2.6, 1.8, D.boot); }
+    else { P.b(-4.2, -1.6, 4.6, 2.2, lg); P.b(4.2, -1.6, 4.6, 2.2, lg); P.b(-1.6, -.8, 2.2, 1.5, D.boot); P.b(1.6, -.8, 2.2, 1.5, D.boot); } }
+  if (pose === 'ride') { P.b(1.6, -3.6, 2.2, 3.4, dk(D.body)); P.b(2.8, -.6, 2.6, 1.7, D.boot); }
+  if (pose === 'play') { const x = side ? 3 : -1.5, y = by + 2.4; P.l(x + 1.5, y - 1.5, x + 7.5, y - 8, '#5a3a22', 1); P.b(x + 8, y - 8.6, 1.4, 1.2, '#5a3a22');
+    P.b(x, y, 3.8, 3.2, '#b8763a'); P.b(x, y, 1.2, 1.1, '#3a2418'); }
   if (!side) { hand(L); hand(R); }
   headH(P, Q, D, dir, hy);
   if (side) hand(R);
@@ -485,9 +506,110 @@ function frame(id, dir, anim, f) {
   r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); cache.set(key, r); return r;
 }
 
+// ---------- Estados y efectos ----------
+const STS = {
+  hitP: { n: 'Daño físico', fr: 6, ms: 70, hit: 1, dir: 'right', li: { y: -14, r: 30, i: .9, c: [255, 200, 170], only: 2 } },
+  hitM: { n: 'Daño mágico', fr: 6, ms: 80, hit: 1, dir: 'down', li: { y: -16, r: 34, i: .9, c: [176, 120, 255] } },
+  para: { n: 'Paralizado', fr: 6, ms: 90, dir: 'down', li: { y: -16, r: 26, i: .6, c: [255, 236, 140] } },
+  poison: { n: 'Envenenado', fr: 8, ms: 140, dir: 'down', li: { y: -12, r: 24, i: .45, c: [120, 255, 120] } },
+  med: { n: 'Meditando', fr: 8, ms: 160, dir: 'down', li: { y: -12, r: 34, i: .7, c: [110, 180, 255] } },
+  sleep: { n: 'Dormido', fr: 8, ms: 260, dir: 'down' },
+  rest: { n: 'Descansando en la hoguera', fr: 6, ms: 110, dir: 'right', li: { x: 14, y: -8, r: 84, i: 1, c: [255, 150, 70] } },
+  play: { n: 'Tocando el laúd', fr: 8, ms: 150, dir: 'down' },
+  ride: { n: 'Cabalgando', fr: 6, ms: 90, dir: 'right' },
+  boat: { n: 'En barco', fr: 8, ms: 180, dir: 'right', li: { x: -15, y: -16, r: 40, i: .8, c: [255, 190, 110] } },
+};
+function vid(id, closed) { const k = id + (closed ? '~z' : '~p'); if (!SP[k]) { const D = SP[id];
+  SP[k] = Object.assign({}, D, { g: 'x', closed, item: null, shield: null, light: D.item === 'staff' || D.item === 'potion' ? null : D.light }); } return k; }
+function bbox(cv) { if (cv.bb) return cv.bb; const W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, cv.height).data; let x0 = W, y0 = cv.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return cv.bb = { x0, y0, x1, y1 }; }
+function post(fr, pad, dx, dy, tc, ta) {
+  const w = fr.w + pad * 2, h = fr.h + pad * 2, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+  b.drawImage(fr.base, pad + dx, pad + dy); g.drawImage(fr.emis, pad + dx, pad + dy);
+  if (ta) { b.globalCompositeOperation = 'source-atop'; b.globalAlpha = ta; b.fillStyle = tc; b.fillRect(0, 0, w, h); b.globalAlpha = 1; b.globalCompositeOperation = 'source-over'; }
+  const bb = bbox(fr.base), x0 = bb.x0 + pad + dx, x1 = bb.x1 + pad + dx, y0 = bb.y0 + pad + dy, y1 = bb.y1 + pad + dy;
+  return { base: B, emis: E, w, h, ox: fr.ox + pad, oy: fr.oy + pad, sr: fr.sr, b, g, x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: y0 + (y1 - y0) * .5 };
+}
+const note = (g, x, y, c) => { px(g, x, y, 2, 2, c); px(g, x + 1, y - 4, 1, 4, c); px(g, x + 2, y - 4, 1, 1, c); px(g, x + 3, y - 3, 1, 1, c); };
+const zee = (g, x, y, n, c) => { px(g, x, y, n, 1, c); for (let i = 1; i < n - 1; i++) px(g, x + n - 1 - i, y + i, 1, 1, c); px(g, x, y + n - 1, n, 1, c); };
+const SFC = new Map();
+function stateFrame(id, dir, st, f, sub) {
+  const key = id + dir + st + f + (sub || ''); let r = SFC.get(key); if (r) return r;
+  if (dir === 'left' && (st === 'ride' || st === 'boat')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
+  else r = makeState(id, dir, st, f, sub);
+  r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); SFC.set(key, r); return r;
+}
+function makeState(id, dir, st, f, sub) {
+  const sd = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+  if (st === 'hitP') { const dx = sd ? [-3, -2, -1, -1, 0, 0][f] * sd : [2, -2, 1, -1, 0, 0][f];
+    const o = post(frame(id, dir, 'idle', 0), 5, dx, [-1, -1, 0, 0, 0, 0][f], f ? '#ff4a3a' : '#ffffff', [.85, .45, .22, 0, 0, 0][f]), g = o.g;
+    const ix = sd > 0 ? o.x1 - 3 : sd < 0 ? o.x0 + 3 : o.cx, iy = o.y0 + (o.y1 - o.y0) * .45;
+    if (f < 3) { const R = 2 + f * 2.5, a = 1 - f * .3;
+      for (let k = 0; k < 8; k++) { const an = k / 8 * 6.283 + .3; for (let rr = R - 2; rr <= R; rr++) px(g, ix + Math.cos(an) * rr, iy + Math.sin(an) * rr, 1, 1, `rgba(255,240,200,${a})`); }
+      if (f < 2) px(g, ix - 1, iy - 1, 3, 3, '#fff');
+      for (let k = 0; k < 3; k++) line(g, o.cx - 5 + k * 3, iy - 5, o.cx - 1 + k * 3, iy + 4, `rgba(255,120,110,${a})`); }
+    if (f >= 1 && f < 5) for (let k = 0; k < 5; k++) { const dirx = sd ? -sd : (k % 2 ? 1 : -1);
+      px(o.b, ix + dirx * (1.5 + k * .7) * f, iy - 2.2 * f + .55 * f * f + k * .7, 1, 1, k % 2 ? '#c22a30' : '#8a1a22'); }
+    return o; }
+  if (st === 'hitM') { const col = [190, 140, 255];
+    const o = post(frame(id, dir, 'idle', 0), 5, [1, -1, 1, -1, 0, 0][f], 0, '#b98cff', [.75, .55, .4, .28, .15, 0][f]), g = o.g;
+    if (f < 4) { const R = 3 + f * 3.2; for (let k = 0; k < 12; k++) { const an = k / 12 * 6.283 + f * .4; px(g, o.cx + Math.cos(an) * R, o.cy + Math.sin(an) * R * .9, 1, 1, rgba(col, 1 - f * .22)); }
+      g.strokeStyle = rgba(col, .8 - f * .18); g.lineWidth = 1; g.beginPath(); g.ellipse(o.cx, o.oy, 4 + f * 3, (4 + f * 3) * .36, 0, 0, 6.283); g.stroke(); }
+    for (let k = 0; k < 3; k++) { const an = f * 1.1 + k * 2.094, x = o.cx + Math.cos(an) * (9 - f * .8), y = o.y1 - (o.y1 - o.y0) * (f / 6) - k * 3, c = rgba(col, f < 5 ? .95 : .5);
+      px(g, x - 1, y, 3, 1, c); px(g, x, y - 1, 1, 3, c); px(g, x, y, 1, 1, '#fff'); }
+    return o; }
+  if (st === 'para') { const o = post(frame(id, dir, 'idle', 0), 5, [0, 1, 0, 0, -1, 0][f], 0, '#fff4a8', .2), g = o.g;
+    let sd2 = (f + 1) * 9301 + id.length * 4929; const R = () => (sd2 = (sd2 * 16807) % 2147483647) / 2147483647;
+    for (let a = 0; a < 3; a++) { let x = o.x0 + R() * (o.x1 - o.x0), y = o.y0 + 4 + R() * (o.y1 - o.y0 - 4);
+      for (let s = 0; s < 4; s++) { const nx = x + (R() - .5) * 8, ny = y + (R() - .5) * 8; line(g, x, y, nx, ny, s % 2 ? 'rgba(255,245,160,.95)' : '#ffffff'); x = nx; y = ny; } }
+    const rx = Math.max(7, (o.x1 - o.x0) * .55); g.strokeStyle = 'rgba(255,226,110,.75)'; g.lineWidth = 1; g.beginPath(); g.ellipse(o.ox, o.oy, rx, rx * .36, 0, 0, 6.283); g.stroke();
+    for (let k = 0; k < 4; k++) { const an = k / 4 * 6.283 + f * .25; px(g, o.ox + Math.cos(an) * rx - .5, o.oy + Math.sin(an) * rx * .36 - .5, 2, 2, 'rgba(255,250,200,.95)'); }
+    return o; }
+  if (st === 'poison') { const o = post(frame(id, dir, 'idle', f % 4), 5, [0, 0, 1, 1, 0, 0, -1, -1][f], 0, '#46d65a', .22 + .12 * Math.sin(f / 8 * 6.283)), g = o.g;
+    for (let k = 0; k < 5; k++) { const ph = ((f + k * 1.7) % 8) / 8, x = o.x0 + 2 + (k * 7.3) % Math.max(4, o.x1 - o.x0 - 3), y = o.y1 - 3 - ph * (o.y1 - o.y0 + 2);
+      px(g, x, y, ph < .6 ? 2 : 1, ph < .6 ? 2 : 1, `rgba(150,255,130,${1 - ph * .8})`); }
+    const sx = Math.round(o.cx) - 2, sy = o.y0 - 7 + (f % 4 < 2 ? 0 : 1), c = 'rgba(150,255,130,.95)';
+    ['.###.', '#.#.#', '#####', '.#.#.'].forEach((row, j) => [...row].forEach((ch, i) => ch === '#' && px(g, sx + i, sy + j, 1, 1, c)));
+    return o; }
+  if (st === 'med') { const o = post(frame(vid(id, 1), dir, 'med', f), 6, 0, 0), g = o.g, col = [140, 210, 255];
+    const rx = 10 + Math.sin(f / 8 * 6.283); g.strokeStyle = rgba(col, .55 + .3 * Math.sin(f / 8 * 6.283)); g.lineWidth = 1; g.beginPath(); g.ellipse(o.ox, o.oy, rx, rx * .36, 0, 0, 6.283); g.stroke();
+    for (let k = 0; k < 7; k++) { const ph = (f / 8 + k / 7) % 1, x = o.ox + Math.sin(k * 2.3 + ph * 6) * 8, y = o.oy - 1 - ph * 28; px(g, x, y, 1, k % 3 ? 1 : 2, rgba(col, 1 - ph)); }
+    return o; }
+  if (st === 'sleep') { const fr = frame(vid(id, 1), 'down', 'idle', f % 4), NW = 2 * Math.ceil(fr.h / 2) + 8, NH = 44, B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), by = NH - 12;
+    ell(b, NW / 2 + 1, by + 1, 19, 7.5, '#2c3350'); ball(b, NW / 2 - 15, by, 4, 5, '#e8e4ec');
+    for (const [cv, c] of [[fr.base, b], [fr.emis, E.getContext('2d')]]) { c.save(); c.translate(NW / 2, by); c.rotate(-Math.PI / 2); c.drawImage(cv, -fr.ox, -(fr.oy - 14)); c.restore(); }
+    const K = mk(NW, NH), kc = K.getContext('2d'); ball(kc, NW / 2 + 7, by, 10.5, 8, '#5a6ab0'); ell(kc, NW / 2 - 1.5, by, 1.6, 7.6, '#efe6cf'); outline(K); b.drawImage(K, 0, 0);
+    const g = E.getContext('2d');
+    for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; zee(g, NW / 2 - 16 + ph * 8 + k, by - 12 - ph * 18, ph < .4 ? 3 : 4, `rgba(220,230,255,${1 - ph * .7})`); }
+    return { base: B, emis: E, w: NW, h: NH, ox: NW / 2, oy: NH - 10, sr: 14 }; }
+  if (st === 'rest') return post(frame(vid(id, 0), dir, 'rest', f % 4), 4, 0, 0);
+  if (st === 'play') { const o = post(frame(vid(id, 0), dir, 'play', f), 6, 0, 0), g = o.g, C = [[255, 214, 120], [255, 150, 200], [160, 220, 255]];
+    for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; note(g, o.cx + 6 + ph * 7 * (k % 2 ? 1 : -2), o.y0 + 9 - ph * 16, rgba(C[k], 1 - ph * .8)); }
+    return o; }
+  if (st === 'ride') { const hs = frame('horse', 'right', sub, f), rd = frame(vid(id, 0), 'right', 'ride', 0), bob = sub === 'walk' && f % 3 === 1 ? -1 : 0;
+    const w = hs.w + 8, h = hs.h + 30, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d'), ax = w / 2, ay = h - 3;
+    b.drawImage(hs.base, ax - hs.ox, ay - hs.oy); g.drawImage(hs.emis, ax - hs.ox, ay - hs.oy);
+    b.drawImage(rd.base, ax - 4 - rd.ox, ay - 10 + bob - rd.oy); g.drawImage(rd.emis, ax - 4 - rd.ox, ay - 10 + bob - rd.oy);
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: hs.sr }; }
+  if (st === 'boat') { const w = 64, h = 60, ax = 32, ay = h - 6, bob = Math.round(Math.sin(f / 8 * 6.283)), B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+    ell(b, ax, ay - 2, 27, 6.5, '#244e7a'); ell(b, ax, ay - 2.5, 25, 5.4, '#3a7ab0');
+    for (let i = 0; i < 8; i++) px(b, ax - 24 + i * 6 + (f % 2), ay - 4 + (i % 2) * 3, 3, 1, '#8ac8f0');
+    const rd = frame(vid(id, 0), 'right', 'boat', f % 4); b.drawImage(rd.base, ax - 7 - rd.ox, ay - 5 + bob - rd.oy); g.drawImage(rd.emis, ax - 7 - rd.ox, ay - 5 + bob - rd.oy);
+    const Hc = mk(w, h), P = pen(Hc.getContext('2d'), ax, ay - 6 + bob, 1);
+    P.p(3, -34, 1.4, 30, '#6b4426'); P.p(4.4, -36, 4, 2, '#d24a43');
+    for (let y = -33; y <= -9; y++) { const wd = (y + 33) / 24 * 11 + 1; P.p(4.6, y, wd, 1, '#efe6cf'); P.p(4.6 + wd * .6, y, wd * .4, 1, '#d8ccb0'); if (y === -21 || y === -20) P.p(4.6, y, wd, 1, '#c0463e'); }
+    P.l(-15, -1, -15, -10, '#4a3a2a'); P.e(0, 0, 17, 6.5, '#5a3a22', 0, 7); P.e(-.5, -.5, 16, 5.5, '#8b5a2b', 0, 6); P.e(0, 0, 17, 1.6, '#b07a42'); P.p(-14, 2.5, 28, 1, '#6b4426');
+    outline(Hc); b.drawImage(Hc, 0, 0);
+    ell(b, ax, ay, 22, 2.4, '#3a7ab0'); for (let i = 0; i < 6; i++) px(b, ax - 18 + i * 7 - (f % 2), ay - 1 + (i % 2), 3, 1, '#8ac8f0');
+    px(g, ax - 16, ay - 18 + bob, 3, 3, 'rgba(255,200,110,1)'); px(g, ax - 15, ay - 17 + bob, 1, 1, '#fff6d8');
+    for (let i = 0; i < 4; i++) px(g, ax - 20 + ((i * 11 + f * 3) % 40), ay - 3 + (i % 2) * 2, 1, 1, 'rgba(170,225,255,.6)');
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, noSh: 1 }; }
+}
+
 // ---------- Ambiente ----------
 const TIMES = { night: { name: 'Noche', amb: [52, 60, 112], day: 0 }, dusk: { name: 'Atardecer', amb: [214, 150, 140], day: 0.5 }, day: { name: 'Día', amb: [255, 255, 255], day: 1 } };
-const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down' };
+const ST = { time: 'night', eff: true, anim: 'walk', dir: 'down', who: 'warrior' };
 
 // ---------- Renderizador por capas ----------
 class Renderer {
@@ -509,7 +631,7 @@ class Renderer {
       if (!o.fr) { o.draw(W, E, st.t); continue; }
       const x = Math.round(o.x), y = Math.round(o.y);
       if (o.fr.sr) { W.fillStyle = 'rgba(10,8,30,.35)'; W.beginPath(); W.ellipse(x, y, o.fr.sr, o.fr.sr * .36, 0, 0, Math.PI * 2); W.fill(); }
-      if (eff) this.castShadow(o, x, y, st.lights, day);
+      if (eff && !o.fr.noSh) this.castShadow(o, x, y, st.lights, day);
       W.drawImage(o.fr.base, x - o.fr.ox, y - o.fr.oy); E.drawImage(o.fr.emis, x - o.fr.ox, y - o.fr.oy);
     }
     st.fx && st.fx(W, E, st.t);
@@ -595,7 +717,9 @@ const player = makeChar('warrior', 4, 3, 'down', 'player');
 const chars = [player, makeChar('mage', 6, 3, 'left', 'cls'), makeChar('archer', 3, 5, 'right', 'cls'), makeChar('cleric', 5, 2, 'down', 'cls'),
   makeChar('merchant', 2, 1, 'down', 'npc'), makeChar('guard', 7, 3, 'right', 'npc'), makeChar('quest_giver', 1, 4, 'right', 'npc'), makeChar('innkeeper', 5, 5, 'down', 'npc'),
   makeChar('bonfire', 6, 5, 'down', 'static'), makeChar('goblin', 9, 1, 'left', 'mob'), makeChar('slime', 10, 3, 'left', 'mob'), makeChar('wolf', 9, 5, 'left', 'mob'),
-  makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob'), makeChar('monoloco', 11, 4, 'left', 'mob')];
+  makeChar('skeleton', 11, 2, 'left', 'mob'), makeChar('bat', 10, 1, 'left', 'mob'), makeChar('monoloco', 11, 4, 'left', 'mob'),
+  Object.assign(makeChar('healer', 3, 1, 'down', 'static'), { st: 'med' }), Object.assign(makeChar('carpenter', 7, 5, 'left', 'static'), { st: 'rest' }),
+  Object.assign(makeChar('bard', 6, 6, 'down', 'static'), { st: 'play' }), Object.assign(makeChar('trainer', 2, 3, 'right', 'cls'), { st: 'ride' })];
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const parts = [], temp = [];
 function tryMove(ch, d) {
@@ -609,11 +733,13 @@ function onActFrame(ch, f) {
   if (ch.id === 'mage' && f === 4) parts.push({ x: x + vx * 10, y: y + vy * 10, vx: vx * 0.16, vy: vy * 0.16, life: 1100, max: 1100, kind: 'orb', c: [111, 232, 255] });
   if (ch.id === 'archer' && f === 3) parts.push({ x: x + vx * 10, y: y + vy * 8, vx: vx * 0.3, vy: vy * 0.3, life: 600, max: 600, kind: 'arrow', c: [255, 230, 170] });
   if (ch.id === 'cleric' && f === 2) temp.push({ x, y: y + 4, r: 70, i: 1.1, c: [255, 220, 130], life: 700, max: 700 });
+  if (ch.id === 'warrior' && f === 3) { const m = chars.find(o => o.role === 'mob' && o.tx === ch.tx + vx && o.ty === ch.ty + vy); if (m) m.hit = { st: 'hitP', t: 0 }; }
   if (ch.id === 'warrior' && f === 3) temp.push({ x: x + vx * 12, y: y + vy * 10, r: 30, i: 0.8, c: [210, 235, 255], life: 160, max: 160 });
 }
 let held = null, wantAct = false, emberT = 0;
 function update(dt, t) {
   for (const ch of chars) {
+    if (ch.hit && (ch.hit.t += dt) >= STS[ch.hit.st].ms * 6) ch.hit = null;
     if (ch.role === 'static') continue;
     if (ch.act >= 0) { ch.act += dt; const f = Math.floor(ch.act / 80); if (f !== ch.lf && f < 6) { ch.lf = f; onActFrame(ch, f); } if (ch.act >= 480) ch.act = -1; }
     if (ch.moving) { ch.mt += dt; ch.walkT += dt; const p = Math.min(1, ch.mt / 150), e = tc(ch.tx, ch.ty);
@@ -631,6 +757,7 @@ function update(dt, t) {
   if (emberT > 110) { emberT = 0; for (const [tx, ty] of TORCH) { const p = tc(tx, ty);
     parts.push({ x: p.x + (rnd() - 0.5) * 4, y: p.y - 27, vx: (rnd() - 0.5) * 0.012, vy: -0.025 - rnd() * 0.02, life: 900, max: 900, kind: 'ember', c: [255, 150, 60] }); } }
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.kind === 'orb') { const m = chars.find(o => o.role === 'mob' && Math.hypot(o.x - p.x, o.y - 14 - p.y) < 10); if (m) { m.hit = { st: 'hitM', t: 0 }; p.life = 0; } }
     if (p.life <= 0 || p.x < -10 || p.x > WW + 10 || p.y < -10 || p.y > WH + 10) {
       if (p.kind === 'orb') for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * 0.05, vy: Math.sin(a) * 0.05, life: 350, max: 350, kind: 'spark', c: p.c }); }
       parts.splice(i, 1); } }
@@ -640,6 +767,9 @@ const flies = Array.from({ length: 18 }, () => ({ x: rnd() * WW, y: rnd() * WH, 
 function charFrame(ch, t) {
   const id = ch.id, dir = ['hum', 'golem', 'mono'].includes(SP[id].kind) ? ch.dir : ch.face;
   if (SP[id].kind === 'fire') return frame(id, dir, 'walk', Math.floor(t / 90) % 6);
+  if (ch.hit) return stateFrame(id, dir, ch.hit.st, Math.min(5, Math.floor(ch.hit.t / STS[ch.hit.st].ms)));
+  if (ch.st === 'ride') return ch.moving || ch.walkT > 0 ? stateFrame(id, ch.face, 'ride', Math.floor(ch.walkT / 60) % 6, 'walk') : stateFrame(id, ch.face, 'ride', Math.floor(t / 220) % 4, 'idle');
+  if (ch.st) return stateFrame(id, ch.dir, ch.st, Math.floor((t + ch.tx * 131) / STS[ch.st].ms) % STS[ch.st].fr);
   if (ch.act >= 0) return frame(id, dir, 'act', Math.min(5, Math.floor(ch.act / 80)));
   if (ch.moving || ch.walkT > 0) return frame(id, dir, 'walk', Math.floor(ch.walkT / 50) % 6);
   if (SP[id].kind === 'bat') return frame(id, dir, 'walk', Math.floor(t / 70) % 6);
@@ -653,6 +783,9 @@ function sceneLights(t) {
   for (const [tx, ty] of SHROOMS) { const p = tc(tx, ty); L.push({ x: p.x, y: p.y - 4, r: 26, i: 0.55, c: [110, 200, 255] }); }
   L.push({ x: player.x, y: player.y - 18, r: 62, i: 0.7, c: [255, 214, 160], own: player });
   for (const ch of chars) { ch.dirL = (['hum', 'mono'].includes(SP[ch.id].kind) ? ch.dir : ch.face) === 'left'; ownLight(L, ch, ch.id); }
+  for (const ch of chars) { const st = ch.hit ? ch.hit.st : ch.st, S = st && STS[st]; if (!S || !S.li || st === 'rest') continue;
+    if (S.li.only && Math.floor(ch.hit.t / S.ms) >= S.li.only) continue; const m = ch.dirL ? -1 : 1;
+    L.push({ x: ch.x + (S.li.x || 0) * m, y: ch.y + S.li.y, r: S.li.r, i: S.li.i, c: S.li.c, own: ch }); }
   for (const p of parts) if (p.kind === 'orb' || p.kind === 'arrow') L.push({ x: p.x, y: p.y, r: p.kind === 'orb' ? 46 : 22, i: p.kind === 'orb' ? 1.2 : 0.6, c: p.c });
   for (const l of temp) L.push(Object.assign({}, l, { i: l.i * (l.life / l.max) }));
   return L;
@@ -691,6 +824,27 @@ function galFrame(id, t) {
   const k = Math.floor(t / 90) % 10; return k < 6 ? frame(id, ST.dir, 'act', k) : frame(id, ST.dir, 'idle', 0);
 }
 
+const STC = [['hitP'], ['hitM'], ['para'], ['poison'], ['med'], ['sleep'], ['rest'], ['play'], ['ride'], ['boat'],
+  ['hitP', 'wolf'], ['hitM', 'skeleton'], ['poison', 'slime'], ['para', 'goblin']], scards = [];
+function stAt(st, id, t, cyc) { const S = STS[st], d = SP[id].kind === 'hum' ? S.dir : 'right';
+  if (S.hit) { const k = Math.floor(t / S.ms) % (S.fr + 8); return k < S.fr ? [stateFrame(id, d, st, k), k] : [frame(id, d, 'idle', Math.floor(t / 220) % 4), k]; }
+  if (st === 'ride') return [stateFrame(id, 'right', 'ride', Math.floor(t / S.ms) % 6, 'walk'), 0];
+  return [stateFrame(id, d, st, Math.floor(t / S.ms) % S.fr), 0]; }
+function buildStates() { const gal = document.getElementById('gal-st');
+  for (const [st, who] of STC) { const S = STS[st], id = who || ST.who, fr = stAt(st, id, 0)[0], id0 = frame(id, 'down', 'idle', 0);
+    const extra = st === 'rest' ? 30 : 0, cw = Math.max(58, Math.max(fr.w, id0.w) + 10 + extra), ch = Math.max(60, Math.max(fr.h, id0.h) + 12);
+    const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cap.textContent = S.n + (who ? ' (' + SP[who].name.toLowerCase() + ')' : ''); fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
+    cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
+    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2 - extra / 3, y: ch - 8 }, fire: extra ? { x: cw / 2 + 14, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); } }
+function renderStates(t) {
+  for (const cd of scards) { if (!vis.has(cd.cv)) continue; const { cw, ch, ent, st } = cd, S = STS[st], id = cd.who || ST.who;
+    const lx = cw / 2 + Math.cos(t / 900) * cw * .42, ly = ch * .72 + Math.sin(t / 900) * ch * .2, [fr, k] = stAt(st, id, t);
+    ent.fr = fr; ent.dirL = false; const ents = [ent], lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: cd.fire ? .5 : 1.1, c: [255, 184, 107] }];
+    if (S.li && (!S.li.only || k < S.li.only) && (!S.hit || k < S.fr)) lights.push({ x: ent.x + (S.li.x || 0), y: ent.y + S.li.y, r: S.li.r, i: S.li.i, c: S.li.c, own: cd.fire ? null : ent });
+    if (cd.fire) { cd.fire.fr = frame('bonfire', 'down', 'walk', Math.floor(t / 90) % 6); ents.push(cd.fire); lights[lights.length - 1].own = cd.fire; }
+    cd.r.render({ t, bg: cd.floor, ents, lights, props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); } }
+
 // ---------- Controles ----------
 function btns(id, items, get, set) {
   const box = document.getElementById(id);
@@ -704,6 +858,7 @@ const effB = document.createElement('button'); modeBox.append(effB);
 const drawEff = () => { effB.textContent = 'Efectos: ' + (ST.eff ? 'sí' : 'no'); effB.classList.toggle('on', ST.eff); };
 effB.onclick = () => { ST.eff = !ST.eff; drawEff(); }; drawEff();
 btns('animBtns', [['idle', 'Reposo'], ['walk', 'Caminar'], ['act', 'Acción']], () => ST.anim, v => ST.anim = v);
+btns('whoBtns', ['warrior', 'mage', 'archer', 'cleric'].map(k => [k, SP[k].name]), () => ST.who, v => ST.who = v);
 btns('dirBtns', [['down', '▼ Abajo'], ['up', '▲ Arriba'], ['right', '▶ Derecha'], ['left', '◀ Izquierda']], () => ST.dir, v => ST.dir = v);
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 addEventListener('keydown', e => { const d = KEYS[e.key]; if (d) { held = d; e.preventDefault(); } else if (e.key === ' ') { wantAct = true; e.preventDefault(); } });
@@ -715,7 +870,7 @@ document.querySelectorAll('.dpad button').forEach(b => {
 
 // ---------- Bucle ----------
 const scene = new Renderer(document.getElementById('scene'), WW, WH, 3, true), sceneBg = makeBg(), sceneProps = props();
-buildGallery();
+buildGallery(); buildStates();
 let last = performance.now(), odd = 0;
 function loop(t) {
   const dt = Math.min(50, t - last); last = t; update(dt, t);
@@ -727,6 +882,7 @@ function loop(t) {
     const lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: 1.1, c: [255, 184, 107] }]; ownLight(lights, ent, cd.id);
     cd.r.render({ t, bg: cd.floor, ents: [ent], lights,
       props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); }
+  if (!odd) renderStates(t);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
