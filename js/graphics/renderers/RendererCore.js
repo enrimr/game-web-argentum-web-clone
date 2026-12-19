@@ -7,7 +7,7 @@ import { gameState } from '../../state.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
 import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
-import { generateCustomCharacterSprites } from '../sprites/CustomCharacterSprites.js';
+import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
@@ -369,13 +369,13 @@ function renderOnlinePlayers(camera, ctx) {
                 }
                 
                 // Dibujar sprite del jugador
-                drawOutlinedSprite(ctx, playerSprites.player, screenPos.x, screenPos.y, TILE_SIZE);
+                drawOutlinedSprite(ctx, spriteForFacing(playerSprites, player.facing), screenPos.x, screenPos.y, TILE_SIZE);
                 
                 // Equipamiento visible (armadura, casco, arma, escudo), ajustado a su raza
                 if (player.equipment) {
                     const equipped = equipmentFromServer(player.equipment);
                     renderEquipmentLayers(ctx, screenPos, getPlayerVisualEquipment({ equipped }), sprites, TILE_SIZE, {
-                        race: raceForSprite, working: !!player.work,
+                        race: raceForSprite, facing: player.facing, working: !!player.work,
                     });
                 }
                 // 🪓 Trabajando: herramienta en la mano con animación

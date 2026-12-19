@@ -3,6 +3,20 @@
  * Representa a un jugador online (otro usuario conectado)
  */
 
+const HEADING_TO_FACING = { 1: 'up', 2: 'right', 3: 'down', 4: 'left' };
+
+/** Dirección del servidor (1=N, 2=E, 3=S, 4=O) a facing ('up'|'right'|'down'|'left') */
+export function facingFromHeading(heading) {
+    return HEADING_TO_FACING[heading] || null;
+}
+
+/** Facing a partir de un desplazamiento (eje dominante); null si no hay movimiento */
+export function facingFromDelta(dx, dy) {
+    if (!dx && !dy) return null;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+    return dy > 0 ? 'down' : 'up';
+}
+
 export class OnlinePlayer {
     constructor(data) {
         this.socketId = data.socketId;
@@ -15,6 +29,8 @@ export class OnlinePlayer {
         this.appearance = data.appearance || {};
         this.equipment = data.equipment || {};
         // Trabajo en curso (talar, pescar...): { tool, resource, dirX, dirY, startTime }
+        // Hacia dónde mira (para dibujar su sprite y su equipo en esa pose)
+        this.facing = facingFromHeading(data.position.heading) || 'down';
         this.work = null;
         this.setWork(data.work);
         this.race = data.race || 'human';
@@ -41,10 +57,15 @@ export class OnlinePlayer {
      * Actualizar posición del jugador
      * @param {number} x - Nueva posición X
      * @param {number} y - Nueva posición Y
+     * @param {number} [heading] - Dirección del servidor (1=N, 2=E, 3=S, 4=O), si la envía
      */
-    updatePosition(x, y) {
+    updatePosition(x, y, heading) {
         // Al moverse deja de trabajar
-        if (x !== this.targetX || y !== this.targetY) this.work = null;
+        if (x !== this.targetX || y !== this.targetY) {
+            this.work = null;
+            this.facing = facingFromDelta(x - this.targetX, y - this.targetY) || this.facing;
+        }
+        if (heading != null) this.facing = facingFromHeading(heading) || this.facing;
         this.targetX = x;
         this.targetY = y;
     }
@@ -62,6 +83,8 @@ export class OnlinePlayer {
         this.work = work && work.active !== false && work.tool
             ? { tool: work.tool, resource: work.resource || null, dirX: work.dirX || 1, dirY: work.dirY || 0, startTime: Date.now(), successAt: work.caught ? Date.now() : null }
             : null;
+        // Mira hacia lo que está trabajando
+        if (this.work) this.facing = facingFromDelta(work.dirX || 0, work.dirY || 0) || this.facing;
     }
 
     /**

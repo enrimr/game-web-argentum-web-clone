@@ -38,7 +38,7 @@ export function flushPlayerMoves(onlinePlayers) {
         for (const [socketId, pos] of pendingMoves) {
             const player = onlinePlayers.get(socketId);
             if (!player) continue;
-            player.updatePosition(pos.x, pos.y);
+            player.updatePosition(pos.x, pos.y, pos.heading);
             applied++;
         }
     }

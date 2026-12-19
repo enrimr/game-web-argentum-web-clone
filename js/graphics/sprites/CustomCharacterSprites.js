@@ -242,3 +242,9 @@ function drawCreatureFangs(ctx, w, h, direction) {
     ctx.lineTo(w/2 + 5, h/4 + 3);
     ctx.fill();
 }
+/** Sprite de un set (player/playerUp/playerLeft/playerRight) según hacia dónde mira */
+export function spriteForFacing(spriteSet, facing) {
+    if (!spriteSet) return null;
+    const key = { up: 'playerUp', left: 'playerLeft', right: 'playerRight' }[facing];
+    return (key && spriteSet[key]) || spriteSet.player || spriteSet.playerDown;
+}
