@@ -19,7 +19,7 @@
   canvas { display: block; }
   .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
   button { background: #262a45; color: #e5e7eb; border: 1px solid #3a4066; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; }
-  button.on { background: #7dd3fc; color: #0f1020; border-color: #7dd3fc; font-weight: 600; }
+  button.on { background: #34395a; color: #fff; border-color: #8a93c0; font-weight: 600; box-shadow: inset 0 -2px 0 #c9a46a; }
   .mode { position: sticky; top: 0; z-index: 2; background: #0f1020ee; padding: 8px 0; margin: 8px 0 0; backdrop-filter: blur(4px); }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .gallery figure { margin: 0; text-align: center; background: #0b0c18; border-radius: 10px; padding: 8px 4px; overflow: hidden; }
@@ -45,7 +45,7 @@
   .medlv #medLvBtns { margin: 0; gap: 4px; }
   .medlv #medLvBtns button { padding: 4px 8px; font-size: 13px; }
   .medlv small { flex-basis: 100%; margin: 0; }
-  button.sw.on { border-color: #fff; box-shadow: 0 0 0 2px #7dd3fc; }
+  button.sw.on { border-color: #fff; box-shadow: 0 0 0 2px #c9a46a; }
 </style>
 </head>
 <body>
@@ -61,6 +61,11 @@
       <li><b>Todo es redondo:</b> cabeza grande y redonda, cuerpo en forma de huevo, manos y pies como bolitas. No hay cantos rectos, ni en las armas ni en los sombreros.</li>
       <li><b>Volumen de verdad:</b> cada pieza tiene sombra, color base y brillo, como una bola iluminada desde arriba. Con la luz dinámica se nota todavía más: el contraluz sigue la curva del cuerpo.</li>
       <li><b>Una sola familia:</b> PNJ, enemigos y animales se dibujan con las mismas piezas y la misma paleta. Los grandes (troles, gigante, dragones, gólems) son los mismos diseños a mayor escala, así que el tamaño ya indica el peligro.</li>
+      <li><b>Curvas suaves y contorno de color:</b> los bordes de cada pieza se suavizan para que las curvas no salgan en escalera, y el contorno es un tono más oscuro del color de la pieza (no negro), así los personajes se separan del suelo también de noche.</li>
+      <li><b>La luz pinta el borde con su color:</b> blanco cálido con la luz que gira, naranja con la hoguera, azul con las setas. Es un degradado que se apaga hacia dentro, no una línea fija.</li>
+      <li><b>Blandos al moverse:</b> se aplastan un poco al pisar, respiran en reposo y el pelo y las trenzas van un instante por detrás de la cabeza. La sombra es un óvalo difuminado bajo los pies que solo se alarga cuando la luz está baja.</li>
+      <li><b>Caras con personalidad:</b> ojos redondos, entornados, cansados o con cejas marcadas, rubor y alguna sonrisa, para reconocer a cada PNJ de un vistazo.</li>
+      <li><b>Paleta de Canarias:</b> tierra volcánica y picón, camino de almagre, verde tabaiba y azul atlántico en el suelo y en la ropa de los PNJ.</li>
       <li><b>Lo que brilla, ilumina:</b> los ojos del esqueleto y del demonio, las runas de los gólems, el elemental, el dragón de magma, la poción del alquimista y la hoguera dan luz al entorno de noche.</li>
     </ul>
   </div>
@@ -178,8 +183,13 @@ function disc(c, cx, cy, rx, ry, col) {
 function ell(c, cx, cy, rx, ry, col, y0, y1) {
   c.fillStyle = col; if (rx < .6 || ry < .6) { c.fillRect(Math.round(cx - .5), Math.round(cy - .5), 1, 1); return; }
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { if (y < y0 || y > y1) continue;
-    const t = (y + .5 - cy) / ry; if (Math.abs(t) > 1) continue; const w = rx * Math.sqrt(1 - t * t), a = Math.round(cx - w), b = Math.round(cx + w);
-    if (b > a) c.fillRect(a, y, b - a, 1); }
+    const t = (y + .5 - cy) / ry; if (Math.abs(t) > 1) continue; const w = rx * Math.sqrt(1 - t * t), l = cx - w, r = cx + w, a = Math.ceil(l), b = Math.floor(r);
+    if (b > a) c.fillRect(a, y, b - a, 1);
+    // bordes suavizados: el píxel del extremo se pinta con la parte que cubre, para que la curva se lea como curva
+    const ga = c.globalAlpha, ca = a - l, cb = r - b;
+    if (b >= a) { if (ca > .08) { c.globalAlpha = ga * ca; c.fillRect(a - 1, y, 1, 1); } if (cb > .08) { c.globalAlpha = ga * cb; c.fillRect(b, y, 1, 1); } }
+    else if (r - l > .08) { c.globalAlpha = ga * Math.min(1, r - l); c.fillRect(Math.floor(l), y, 1, 1); }
+    c.globalAlpha = ga; }
 }
 const TRI = new Map();
 function tri(h) { let r = TRI.get(h); if (r) return r;
@@ -207,17 +217,17 @@ const SP = {
   mage: H({ name: 'Mago', g: 'cls', act: 'cast', fx: [111, 232, 255], body: '#3e4fb5', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#c9c3d6', beard: 1, item: 'staff', orb: '#9ff3ff', light: { x: 7, y: -24, r: 24, i: .6, c: [111, 232, 255] } }),
   archer: H({ name: 'Arquera', g: 'cls', act: 'shoot', body: '#3f8a52', belt: '#6b4a2b', hat: 'hood', hair: '#d98b3a', item: 'bow', fem: 1 }),
   cleric: H({ name: 'Clériga', g: 'cls', act: 'cast', fx: [255, 226, 138], body: '#ece6d4', robe: 1, belt: '#d9a441', hat: 'halo', hair: '#e8d08a', long: 1, item: 'mace', fem: 1 }),
-  merchant: H({ name: 'Comerciante', g: 'npc', body: '#c07a2c', belt: '#5a3a22', hat: 'cap', hatCol: '#7a3b5a', hair: '#3b2a22', bag: 1, item: 'coin' }),
-  blacksmith: H({ name: 'Herrero', g: 'npc', act: 'slash', k: 1.08, skin: '#d9a07a', body: '#6b5a52', apron: '#4a3a33', bald: 1, beard: 1, hair: '#8a3b22', item: 'hammer' }),
-  carpenter: H({ name: 'Carpintero', g: 'npc', act: 'slash', body: '#4f7a9a', belt: '#6b4a2b', hat: 'cap', hatCol: '#c9a24a', hair: '#6b4426', item: 'axe' }),
-  banker: H({ name: 'Banquero', g: 'npc', body: '#2d3550', belt: '#d9a441', hat: 'tophat', hatCol: '#2a2e44', hair: '#9a9aa8', stache: 1, item: 'coin' }),
-  guard: H({ name: 'Guardia', g: 'npc', act: 'slash', body: '#3a5fa8', belt: '#c9a24a', hat: 'helm', crest: '#4a7ad8', plate: 1, item: 'spear' }),
-  trainer: H({ name: 'Entrenador', g: 'npc', act: 'slash', k: 1.05, skin: '#c98a62', body: '#b8452f', belt: '#2b2b33', hat: 'band', hatCol: '#e8e0c8', hair: '#2a1c18', item: 'sword' }),
-  quest_giver: H({ name: 'Dador de misiones', g: 'npc', body: '#6a4a8a', robe: 1, belt: '#c9a24a', hair: '#e8e4ec', beard: 1, item: 'stick', quest: 1 }),
-  innkeeper: H({ name: 'Posadero', g: 'npc', k: 1.05, body: '#8a5a3a', apron: '#efe6cf', hair: '#a0522d', stache: 1, item: 'mug' }),
-  alchemist: H({ name: 'Alquimista', g: 'npc', act: 'cast', fx: [120, 255, 160], body: '#3d7a6a', robe: 1, belt: '#6b4a2b', hair: '#5a3a6a', hat: 'goggles', item: 'potion', light: { x: 7, y: -10, r: 22, i: .55, c: [120, 255, 160] } }),
-  healer: H({ name: 'Sanadora', g: 'npc', act: 'cast', fx: [150, 255, 170], body: '#f2efe6', robe: 1, belt: '#5fae6a', hat: 'hood', hair: '#7a4a2a', cross: 1, fem: 1 }),
-  spellseller: H({ name: 'Vendedor de hechizos', g: 'npc', act: 'cast', fx: [200, 140, 255], body: '#6a3aa8', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#2a1c30', item: 'book' }),
+  merchant: H({ name: 'Comerciante', g: 'npc', eyes: 'round', blush: 1, smile: 1, body: '#c9852e', belt: '#5a3a22', hat: 'cap', hatCol: '#9e3b2a', hair: '#3b2a22', bag: 1, item: 'coin' }),
+  blacksmith: H({ name: 'Herrero', g: 'npc', act: 'slash', eyes: 'brow', k: 1.08, skin: '#d9a07a', body: '#7a6a5e', apron: '#8a4a2e', bald: 1, beard: 1, hair: '#8a3b22', item: 'hammer' }),
+  carpenter: H({ name: 'Carpintero', g: 'npc', act: 'slash', eyes: 'sleepy', blush: 1, body: '#2f6f9a', belt: '#6b4a2b', hat: 'cap', hatCol: '#c9a24a', hair: '#6b4426', item: 'axe' }),
+  banker: H({ name: 'Banquero', g: 'npc', eyes: 'narrow', brow: 1, body: '#34405e', belt: '#d9a441', hat: 'tophat', hatCol: '#3a3550', hair: '#9a9aa8', stache: 1, item: 'coin' }),
+  guard: H({ name: 'Guardia', g: 'npc', act: 'slash', eyes: 'brow', body: '#3a5fa8', belt: '#c9a24a', hat: 'helm', crest: '#4a7ad8', plate: 1, item: 'spear' }),
+  trainer: H({ name: 'Entrenador', g: 'npc', act: 'slash', eyes: 'brow', smile: 1, k: 1.05, skin: '#c98a62', body: '#a8402a', belt: '#2b2b33', hat: 'band', hatCol: '#e8e0c8', hair: '#2a1c18', item: 'sword' }),
+  quest_giver: H({ name: 'Dador de misiones', g: 'npc', eyes: 'sleepy', body: '#6a4a8a', robe: 1, belt: '#c9a24a', hair: '#e8e4ec', beard: 1, item: 'stick', quest: 1 }),
+  innkeeper: H({ name: 'Posadero', g: 'npc', eyes: 'round', blush: 1, k: 1.05, body: '#a8452e', apron: '#efe6cf', hair: '#a0522d', stache: 1, item: 'mug' }),
+  alchemist: H({ name: 'Alquimista', g: 'npc', act: 'cast', eyes: 'round', fx: [120, 255, 160], body: '#6a8a3a', robe: 1, belt: '#6b4a2b', hair: '#5a3a6a', hat: 'goggles', item: 'potion', light: { x: 7, y: -10, r: 22, i: .55, c: [120, 255, 160] } }),
+  healer: H({ name: 'Sanadora', g: 'npc', blush: 1, act: 'cast', fx: [150, 255, 170], body: '#f2efe6', robe: 1, belt: '#5fae6a', hat: 'hood', hair: '#7a4a2a', cross: 1, fem: 1 }),
+  spellseller: H({ name: 'Vendedor de hechizos', g: 'npc', eyes: 'narrow', brow: 1, act: 'cast', fx: [200, 140, 255], body: '#6a3aa8', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#2a1c30', item: 'book' }),
   bonfire: { kind: 'fire', g: 'npc', name: 'Hoguera', k: 1, light: { x: 0, y: -8, r: 84, i: 1, c: [255, 150, 70] } },
   goblin: H({ name: 'Goblin', g: 'mob', act: 'slash', k: .82, skin: '#7cb342', body: '#6b4a2b', belt: '#3b2a1e', bald: 1, ears: 1, item: 'dagger' }),
   bandit: H({ name: 'Bandido', g: 'mob', act: 'slash', body: '#3b3f4f', belt: '#6b4a2b', hat: 'hood', hoodCol: '#2a2d3a', mask: 1, item: 'dagger' }),
@@ -306,8 +316,9 @@ function item(P, Q, D, dir, W, ang, af, act, bob) {
   if (it === 'potion') { P.p(x - .5, y - 6.5, 1, 1.6, '#cfc8b4'); P.b(x, y - 3.4, 2, 2.1, '#3fbf6a'); Q.e(x, y - 3.4, 1.6, 1.6, 'rgba(140,255,170,.85)'); }
   if (it === 'book') { P.p(x - 2.2, y - 4, 4.4, 3.2, '#7a2a4a'); P.p(x - 2.2, y - 4, 4.4, 1, '#efe6cf'); Q.p(x - .5, y - 3, 1, 1, 'rgba(200,140,255,.9)'); }
 }
+let HLAG = 0; // retraso del pelo y las trenzas respecto a la cabeza (se mueven un instante después)
 function headH(P, Q, D, dir, hy) {
-  const side = dir === 'right', up = dir === 'up', sk = D.skin, hr = D.hair, hd = D.hoodCol || D.body, mob = D.g === 'mob';
+  const hl = HLAG, side = dir === 'right', up = dir === 'up', sk = D.skin, hr = D.hair, hd = D.hoodCol || D.body, mob = D.g === 'mob';
   if (D.hat === 'hood') P.b(side ? -.6 : 0, hy - .6, 8.6, 8.1, hd);
   if (D.race === 'creature') { const ec = D.skin; if (side) for (let i = 0; i < 5; i++) P.b(-3 - i * 1.1, hy - 2 - i * 1.5, 1.9 - i * .28, 1.5, ec);
     else for (const m of [-1, 1]) for (let i = 0; i < 5; i++) P.b(m * (7.2 + i * .9), hy - 1.5 - i * 1.5, 1.9 - i * .28, 1.5, ec); }
@@ -318,14 +329,14 @@ function headH(P, Q, D, dir, hy) {
     if (!up) { if (side) { P.e(3.6, hy - 3.4, 3.2, 1.3, hr); P.b(.2, hy + .6, 1.2, 3.2, hr); }
       else { P.e(0, hy - 3.6, 5.4, 1.4, hr); P.e(-1.6, hy - 4, 1.8, .6, lt(hr)); P.b(-5.3, hy + .8, 1.2, 3.6, hr); P.b(5.3, hy + .8, 1.2, 3.6, hr); } }
     const bx = side ? -6.2 : up ? 0 : 6.6, dx = side ? -.5 : up ? 0 : .3;
-    for (let i = 0; i < 3; i++) { P.b(bx + dx * i, hy + 6 + i * 2.9, 1.8 - i * .2, 1.7, i % 2 ? dk(hr) : hr); P.p(bx + dx * i - .5, hy + 5.6 + i * 2.9, 1, 1, lt(hr)); }
+    for (let i = 0; i < 3; i++) { P.b(bx + dx * i - (side ? Math.abs(hl) * i * .3 : 0), hy + 6 + i * 2.9 + hl * i * .4, 1.8 - i * .2, 1.7, i % 2 ? dk(hr) : hr); P.p(bx + dx * i - .5, hy + 5.6 + i * 2.9, 1, 1, lt(hr)); }
     P.p(bx + dx * 3 - .5, hy + 13.6, 1, 1, '#d9a441'); P.b(bx + dx * 3, hy + 15, 1.2, 1.2, hr); }
   if (!D.bald && D.hat !== 'hood') {
     if (up) { if (D.long) P.b(0, hy + 4, 6.4, 4.6, hr); }
     else { P.e(0, hy, 7.9, 7.4, hr, hy - 9, hy - 2.6); P.e(-2.6, hy - 5, 3, 1.1, lt(hr));
-      if (side) P.b(-3.4, hy - .4, 4.6, 6.4, hr);
-      else { const ly = D.long ? 2.5 : .5, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
-    if (D.braids) for (const x of side ? [-3.2] : [-6.4, 6.4]) { P.b(x, hy + 4.6, 1.7, 2, hr); P.b(x, hy + 8, 1.5, 1.8, hr); P.p(x - .5, hy + 9.8, 1, 1, '#d9a441'); }
+      if (side) P.b(-3.4 - Math.abs(hl) * .6, hy - .4 + hl * .6, 4.6, 6.4, hr);
+      else { const ly = (D.long ? 2.5 : .5) + hl, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
+    if (D.braids) for (const x of side ? [-3.2] : [-6.4, 6.4]) { P.b(x, hy + 4.6 + hl * .5, 1.7, 2, hr); P.b(x - (side ? Math.abs(hl) * .5 : 0), hy + 8 + hl, 1.5, 1.8, hr); P.p(x - .5, hy + 9.8 + hl, 1, 1, '#d9a441'); }
   }
   if (D.race === 'triton') { const fn = D.fin, glow = 'rgba(140,255,225,.9)'; // aletas en abanico en lugar de orejas, con radios y punta luminosa
     for (const m of side ? [-1] : [-1, 1]) { const fx = side ? -1.2 : m * 8.6, z = side ? .75 : 1;
@@ -346,10 +357,16 @@ function headH(P, Q, D, dir, hy) {
     for (const x of side ? [3.4] : [-3.6, 1.6]) {
       if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
       if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
-      else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff');
+      else { const et = D.eyes; // tipos de ojos para que cada PNJ se reconozca: redondos, entornados, cansados, con cejas
+        if (et === 'narrow') P.p(x, ey + 1, 2, 1, '#2b2035');
+        else if (et === 'sleepy') { P.p(x, ey + 1, 2, 2, '#2b2035'); P.p(x, ey + 1, 1, 1, '#ffffff'); P.p(x, ey, 2, 1, dk(sk)); }
+        else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); }
+        if (et === 'brow' || D.brow) { const bc = D.bald || !hr ? dk(dk(sk)) : dk(hr); if (side) P.p(x, ey - 2, 3, 1, bc); else { P.p(x < 0 ? x - 1 : x, ey - 2 + (x < 0 ? 0 : 0), 3, 1, bc); P.p(x < 0 ? x + 1 : x, ey - 1.5, 1, 1, bc); } }
         if (D.fem) { if (side) P.p(x + 1, ey - 1, 2, 1, '#2b2035'); else P.p(x < 0 ? x - 1 : x + 2, ey - 1, 1, 1, '#2b2035'); } /* pestañas */ if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
     }
-    if (!D.glow && !mob && D.race !== 'triton' && D.race !== 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#f09a9a'); else { P.p(-5.6, hy + 2.6, 2, 1, '#f09a9a'); P.p(3.6, hy + 2.6, 2, 1, '#f09a9a'); } }
+    if (!D.glow && !mob && D.race !== 'triton' && D.race !== 'lizard') { const bl = D.blush ? 'rgba(240,110,120,.85)' : 'rgba(240,140,140,.75)', bw = D.blush ? 2.6 : 2; // rubor en las mejillas
+      if (side) P.e(5.2, hy + 3, bw * .6, .9, bl); else { P.e(-4.6, hy + 3, bw * .6, .9, bl); P.e(4.6, hy + 3, bw * .6, .9, bl); } }
+    if (D.smile && !D.fem && !D.beard && !D.stache) { if (side) { P.p(5, hy + 4, 1.6, 1, '#8a3a3a'); } else { P.p(-1.5, hy + 4.2, 3, 1, '#8a3a3a'); P.p(-2.5, hy + 3.4, 1, 1, '#8a3a3a'); P.p(1.5, hy + 3.4, 1, 1, '#8a3a3a'); } }
     if (D.race === 'dwarf') P.b(side ? 4.6 : 0, hy + 2, 1.6, 1.4, '#e0957a');
     if (D.fem && !D.closed) P.p(side ? 5 : -1, hy + (D.race === 'dwarf' ? 4.2 : 3.8), side ? 1 : 2, 1, D.race === 'lizard' ? '#b5582e' : '#d0506e'); // labios
     if (D.race === 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#4f9fe0'); else { P.p(-5.6, hy + 2.6, 2, 1, '#4f9fe0'); P.p(3.6, hy + 2.6, 2, 1, '#4f9fe0'); } } // manchas azules en las mejillas
@@ -433,7 +450,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (pose === 'play' && !up) { const x = side ? 3 : -1.5, y = by + 2.4; P.l(x + 1.5, y - 1.5, x + 7.5, y - 8, '#5a3a22', 1); P.b(x + 8, y - 8.6, 1.4, 1.2, '#5a3a22');
     P.b(x, y, 3.8, 3.2, '#b8763a'); P.b(x, y, 1.2, 1.1, '#3a2418'); }
   if (!side && !hb) { hand(L); hand(R); }
-  headH(P, Q, D, dir, hy);
+  HLAG = anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
   if (side) hand(R);
   if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
   if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
@@ -607,17 +624,27 @@ const KIND = {
 };
 function outline(cv) {
   const W = cv.width, Hh = cv.height, c = cv.getContext('2d'), d = c.getImageData(0, 0, W, Hh), a = d.data, o = new Uint8ClampedArray(a);
-  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (a[i + 3]) continue;
+  // Contorno de color: un tono más oscuro (y algo más saturado) de la pieza que toca, no negro
+  const dark = (r, g, b) => { const m = (r + g + b) / 3; return [Math.max(0, (r + (r - m) * .35) * .46 + 6), Math.max(0, (g + (g - m) * .35) * .42 + 4), Math.max(0, (b + (b - m) * .35) * .5 + 16)]; };
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, al = a[i + 3]; if (al > 200) continue;
     for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) { if (nx < 0 || ny < 0 || nx >= W || ny >= Hh) continue; const j = (ny * W + nx) * 4;
-      if (a[j + 3] > 200) { o[i] = a[j] * 0.28 + 12; o[i + 1] = a[j + 1] * 0.22 + 8; o[i + 2] = a[j + 2] * 0.3 + 30; o[i + 3] = 255; break; } } }
+      if (a[j + 3] > 200) { const D = dark(a[j], a[j + 1], a[j + 2]), k = al / 255; // los píxeles suavizados del borde se funden con el contorno
+        o[i] = a[i] * k + D[0] * (1 - k); o[i + 1] = a[i + 1] * k + D[1] * (1 - k); o[i + 2] = a[i + 2] * k + D[2] * (1 - k); o[i + 3] = 255; break; } } }
   d.data.set(o); c.putImageData(d, 0, 0);
 }
 function drawFrame(id, dir, anim, f) {
   const D = SP[id], [sw, sh] = SIZE[D.kind], k = D.k || 1, w = 2 * Math.ceil(sw * k / 2), h = Math.ceil(sh * k);
   const B = mk(w, h), E = mk(w, h), g = E.getContext('2d'), ox = w / 2, oy = h - 3;
   KIND[D.kind](pen(B.getContext('2d'), ox, oy, k), pen(g, ox, oy, k), D, dir, anim, f, { g, ox, oy });
+  // Blandura: se aplasta un poco al pisar, se estira al despegar y "respira" en reposo (anclado a los pies)
+  const SQ = D.kind === 'fire' || D.kind === 'golem' ? null : anim === 'walk' ? [[1.03, .96], [1.06, .93], [1, 1], [1.03, .96], [1.06, .93], [1, 1]][f % 6] : anim === 'idle' && D.kind !== 'bat' ? [[1, 1], [1, 1], [1.04, .97], [1.02, .985]][f % 4] : null;
+  if (SQ && (SQ[0] !== 1 || SQ[1] !== 1)) for (const cv of [B, E]) { const t = mk(w, h); t.getContext('2d').drawImage(cv, 0, 0); const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
+    c.imageSmoothingEnabled = false; c.drawImage(t, ox - ox * SQ[0], oy - oy * SQ[1], w * SQ[0], h * SQ[1]); }
   outline(B); return { base: B, emis: E, w, h, ox, oy, sr: SHR[D.kind] * k };
 }
+// Punto de la luz que gira, del mismo color que la luz (y del borde que pinta)
+function lightDot(E, x, y, c) { x = Math.round(x); y = Math.round(y); E.fillStyle = rgba(c, .5); E.fillRect(x - 2, y - 1, 5, 3); E.fillRect(x - 1, y - 2, 3, 5);
+  E.fillStyle = rgba(c, 1); E.fillRect(x - 1, y - 1, 3, 3); E.fillStyle = '#fff'; E.fillRect(x, y, 1, 1); }
 function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.scale(-1, 1); c.drawImage(src, -src.width, 0); return n; }
 function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
 const cache = new Map();
@@ -822,7 +849,9 @@ class Renderer {
     for (const o of list) {
       if (!o.fr) { o.draw(W, E, st.t); continue; }
       const x = Math.round(o.x), y = Math.round(o.y);
-      if (o.fr.sr) { W.fillStyle = 'rgba(10,8,30,.35)'; W.beginPath(); W.ellipse(x, y, o.fr.sr, o.fr.sr * .36, 0, 0, Math.PI * 2); W.fill(); }
+      if (o.fr.sr) { const r = o.fr.sr * 1.15, g = W.createRadialGradient(0, 0, 0, 0, 0, r); // óvalo difuminado bajo los pies
+        g.addColorStop(0, 'rgba(10,8,30,.42)'); g.addColorStop(.55, 'rgba(10,8,30,.28)'); g.addColorStop(1, 'rgba(10,8,30,0)');
+        W.save(); W.translate(x, y); W.scale(1, .38); W.fillStyle = g; W.beginPath(); W.arc(0, 0, r, 0, Math.PI * 2); W.fill(); W.restore(); }
       if (eff && !o.fr.noSh) this.castShadow(o, x, y, st.lights, day);
       W.drawImage(o.fr.base, x - o.fr.ox, y - o.fr.oy);
       // Lo que brilla detrás (la luz que gira, ojos, runas…) queda tapado por la silueta del que está delante
@@ -855,18 +884,23 @@ class Renderer {
     return bk > 0.05 ? Object.assign(b, { k: bk }) : null;
   }
   castShadow(o, x, y, lights, day) {
-    let b = this.best(o, lights, day), dx, dy, a;
-    if (b) { dx = -b.dx; dy = -b.dy; a = Math.min(0.45, b.k * 0.8); }
-    else if (day > 0.3) { dx = 0.55; dy = 0.45; a = 0.28 * day; } else return;
-    const W = this.W; W.save(); W.globalAlpha = a; W.setTransform(1, 0, -dx * 0.55, -dy * 0.55 - 0.08, x, y); W.drawImage(o.fr.shd, -o.fr.ox, -o.fr.oy); W.restore();
+    let b = this.best(o, lights, day), dx, dy, a, len;
+    // Sombra proyectada blanda; solo se alarga cuando la luz está baja (lejos o a ras de suelo, o el sol del atardecer)
+    if (b) { dx = -b.dx; dy = -b.dy; a = Math.min(0.4, b.k * 0.75); len = .22 + .5 * (1 - Math.min(1, b.k * 1.5)); }
+    else if (day > 0.3) { dx = 0.55; dy = 0.45; a = 0.26 * day; len = .2 + .7 * (1 - day); } else return;
+    const W = this.W; W.save(); W.globalAlpha = a; W.filter = 'blur(.7px)'; W.setTransform(1, 0, -dx * len, -dy * len - 0.08, x, y); W.drawImage(o.fr.shd, -o.fr.ox, -o.fr.oy); W.restore();
   }
   rim(o, lights, day) {
     const b = this.best(o, lights, day); if (!b) return;
-    const S = this.S, sx = Math.round(b.dx * 1.3), sy = Math.round(b.dy * 1.3);
-    S.globalCompositeOperation = 'source-over'; S.clearRect(0, 0, 128, 128); S.drawImage(o.fr.sil, 0, 0);
-    S.globalCompositeOperation = 'destination-out'; S.drawImage(o.fr.sil, -sx, -sy);
-    S.globalCompositeOperation = 'source-in'; S.fillStyle = rgba(b.li.c, 1); S.fillRect(0, 0, 128, 128);
-    this.W.globalAlpha = Math.min(1, b.k * 1.8); this.W.drawImage(S.canvas, Math.round(o.x) - o.fr.ox, Math.round(o.y) - o.fr.oy); this.W.globalAlpha = 1;
+    // Borde de luz del color de la fuente, en degradado: fuerte en el filo y más tenue hacia dentro
+    const S = this.S, W = this.W, k = Math.min(1, b.k * 1.25), c = b.li.c, hot = [c[0] + (255 - c[0]) * .45, c[1] + (255 - c[1]) * .45, c[2] + (255 - c[2]) * .45].map(Math.round);
+    W.globalCompositeOperation = 'screen';
+    for (const [m, al, col] of [[2.2, .2, c], [1.3, .7, hot]]) { const sx = Math.round(b.dx * m), sy = Math.round(b.dy * m); if (!sx && !sy) continue;
+      S.globalCompositeOperation = 'source-over'; S.clearRect(0, 0, 128, 128); S.drawImage(o.fr.sil, 0, 0);
+      S.globalCompositeOperation = 'destination-out'; S.drawImage(o.fr.sil, -sx, -sy);
+      S.globalCompositeOperation = 'source-in'; S.fillStyle = rgba(col, 1); S.fillRect(0, 0, 128, 128);
+      W.globalAlpha = k * al; W.drawImage(S.canvas, Math.round(o.x) - o.fr.ox, Math.round(o.y) - o.fr.oy); }
+    W.globalAlpha = 1; W.globalCompositeOperation = 'source-over';
   }
 }
 
@@ -877,15 +911,17 @@ const blocked = new Set([...TORCH, WELL, ...TREES, ...BUSHES].map(([x, y]) => x 
 const tc = (tx, ty) => ({ x: tx * TILE + 16, y: ty * TILE + 26 });
 function makeBg() {
   const cv = mk(WW, WH), c = cv.getContext('2d');
-  c.fillStyle = '#3f6b3a'; c.fillRect(0, 0, WW, WH);
-  for (let i = 0; i < 4200; i++) px(c, rnd() * WW, rnd() * WH, 1, rnd() < 0.3 ? 2 : 1, ['#4a7a42', '#365e34', '#5a8c4a', '#33583a'][i % 4]);
-  c.fillStyle = 'rgba(20,40,30,.35)'; c.fillRect(8 * TILE, 0, WW - 8 * TILE, WH);
-  const path = (x, y, w, h) => { c.fillStyle = '#7d7464'; c.fillRect(x, y, w, h);
+  // Paleta canaria: verde tabaiba sobre tierra volcánica, camino de almagre y piedra ocre; el bosque es picón (lapilli) oscuro
+  c.fillStyle = '#5b7a3a'; c.fillRect(0, 0, WW, WH);
+  for (let i = 0; i < 4200; i++) px(c, rnd() * WW, rnd() * WH, 1, rnd() < 0.3 ? 2 : 1, ['#6a8a42', '#4c6a34', '#7a9a4a', '#6b5a3a'][i % 4]);
+  c.fillStyle = 'rgba(40,24,26,.4)'; c.fillRect(8 * TILE, 0, WW - 8 * TILE, WH);
+  for (let i = 0; i < 900; i++) px(c, 8 * TILE + rnd() * (WW - 8 * TILE), rnd() * WH, 1, 1, ['#3a2a2a', '#5a3a30', '#2a2228'][i % 3]);
+  const path = (x, y, w, h) => { c.fillStyle = '#8a4a34'; c.fillRect(x, y, w, h);
     for (let yy = y; yy < y + h; yy += 6) for (let xx = x + ((yy / 6) % 2) * 4; xx < x + w; xx += 8) {
-      px(c, xx, yy, 7, 5, ['#958a75', '#8a806c', '#a09580'][Math.floor(rnd() * 3)]); px(c, xx, yy, 7, 1, '#b2a78f'); } };
+      px(c, xx, yy, 7, 5, ['#b0784e', '#a06a44', '#bc8656'][Math.floor(rnd() * 3)]); px(c, xx, yy, 7, 1, '#d2a070'); } };
   path(0, 3 * TILE + 4, 8 * TILE, 24); path(4 * TILE + 4, 0, 24, WH);
   for (let i = 0; i < 60; i++) { const x = rnd() * WW, y = rnd() * WH; if (Math.abs(y - 112) < 16 || Math.abs(x - 144) < 16) continue;
-    px(c, x, y, 1, 1, ['#f4d35e', '#e86a92', '#f2f2f2', '#8ec5ff'][i % 4]); px(c, x, y + 1, 1, 1, '#2c4d2e'); }
+    px(c, x, y, 1, 1, ['#f4d35e', '#d8455a', '#f2f2f2', '#5a8ad8'][i % 4]); px(c, x, y + 1, 1, 1, '#2c4d2e'); }
   return cv;
 }
 function props() {
@@ -998,9 +1034,13 @@ function sceneFx(W, E, t) {
 }
 
 // ---------- Galerías ----------
-function makeFloor(w, h) {
-  const cv = mk(w, h), c = cv.getContext('2d'); c.fillStyle = '#353a50'; c.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 * 4; x < w; x += 8) { px(c, x, y, 7, 7, ['#454b63', '#3f4560', '#4c536c'][Math.floor(rnd() * 3)]); px(c, x, y, 7, 1, '#59607a'); }
+// Suelo de cada ficha según el tipo: losas volcánicas (clases y estados), empedrado ocre (PNJ), picón (enemigos), hierba (animales)
+const FLOORS = { cls: ['#3a3a40', ['#4a4a52', '#444450', '#52525a'], '#62626c', 'tile'], st: ['#3a3a40', ['#4a4a52', '#444450', '#52525a'], '#62626c', 'tile'],
+  npc: ['#6a4430', ['#8a5a3c', '#7e5236', '#966442'], '#a87650', 'tile'], mob: ['#2e2426', ['#3e2e2c', '#4a3430', '#2a2226'], '#5a4038', 'grain'], ani: ['#4c6a34', ['#5b7a3a', '#6a8a42', '#45602f'], '#7a9a4a', 'grain'] };
+function makeFloor(w, h, kind) {
+  const [bg, tiles, hi, pat] = FLOORS[kind] || FLOORS.cls, cv = mk(w, h), c = cv.getContext('2d'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  if (pat === 'tile') for (let y = 0; y < h; y += 8) for (let x = (y / 8) % 2 * 4; x < w; x += 8) { px(c, x, y, 7, 7, tiles[Math.floor(rnd() * 3)]); px(c, x, y, 7, 1, hi); }
+  else for (let i = 0; i < w * h / 3; i++) px(c, rnd() * w, rnd() * h, 1, rnd() < .3 ? 2 : 1, i % 9 ? tiles[i % 3] : hi);
   return cv;
 }
 const cards = [], vis = new Set();
@@ -1011,7 +1051,7 @@ function buildGallery() {
     const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
     cap.textContent = D.name; fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
-    cards.push({ id, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); }
+    cards.push({ id, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch, D.g) }); }
 }
 function galFrame(id, t) {
   const kd = SP[id].kind; if (kd === 'fire') return frame(id, 'down', 'walk', Math.floor(t / 90) % 6);
@@ -1033,7 +1073,7 @@ function buildStates() { const gal = document.getElementById('gal-st');
     const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
     cap.textContent = S.n + (who ? ' (' + SP[who].name.toLowerCase() + ')' : ''); if (st === 'med') medCap = cap; fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
-    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2, y: ch - (st === 'med' ? 16 : 8) }, fire: extra ? { x: cw / 2, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch) }); } }
+    scards.push({ st, who, cv, cw, ch, ent: { x: cw / 2, y: ch - (st === 'med' ? 16 : 8) }, fire: extra ? { x: cw / 2, y: ch - 8 } : null, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch, 'st') }); } }
 function renderStates(t) {
   for (const cd of scards) { if (!vis.has(cd.cv)) continue; const { cw, ch, ent, st } = cd, S = STS[st], id = cd.who || ST.who;
     const lx = cw / 2 + Math.cos(t / 900) * cw * .42, ly = ch * .72 + Math.sin(t / 900) * ch * .2, [fr, k] = stAt(st, id, t);
@@ -1042,7 +1082,7 @@ function renderStates(t) {
     const ents = [ent], lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: cd.fire ? .5 : 1.1, c: [255, 184, 107] }];
     if (S.li && (!S.li.only || k < S.li.only) && (!S.hit || k < S.fr)) lights.push({ x: cd.fire ? cd.fire.x : ent.x + (fr.lx ?? (S.li.x || 0) * (ent.dirL ? -1 : 1)), y: cd.fire ? cd.fire.y - 8 : ent.y + (fr.ly ?? S.li.y), r: S.li.r, i: S.li.i, c: S.li.c, own: cd.fire ? null : ent });
     if (cd.fire) { cd.fire.fr = frame('bonfire', 'down', 'walk', Math.floor(t / 90) % 6); ents.push(cd.fire); lights[lights.length - 1].own = cd.fire; }
-    cd.r.render({ t, bg: cd.floor, ents, lights, props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); } }
+    cd.r.render({ t, bg: cd.floor, ents, lights, props: [{ y: ly, draw: (W, E) => { lightDot(E, lx, ly, lights[0].c); } }] }); } }
 
 // ---------- Controles ----------
 function btns(id, items, get, set) {
@@ -1161,7 +1201,7 @@ function renderCC(t) {
   const lx = CC_W / 2 + Math.cos(t / 1400) * CC_W * .45, ly = CC_H * .7 + Math.sin(t / 1400) * CC_H * .2;
   const lights = [{ x: lx, y: ly, r: 90, i: 1.1, c: [255, 184, 107] }];
   ccEnts.forEach((e, i) => { e.fr = ccFrame(CC_DIRS[i], t); ownLight(lights, e, '_cc'); });
-  ccR.render({ t, bg: ccFloor, ents: ccEnts, lights, props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] });
+  ccR.render({ t, bg: ccFloor, ents: ccEnts, lights, props: [{ y: ly, draw: (W, E) => { lightDot(E, lx, ly, lights[0].c); } }] });
 }
 ccDefaults(); ccApply();
 
@@ -1178,7 +1218,7 @@ function loop(t) {
     ent.fr = galFrame(cd.id, t); ent.dirL = ST.dir === 'left';
     const lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: 1.1, c: [255, 184, 107] }]; ownLight(lights, ent, cd.id);
     cd.r.render({ t, bg: cd.floor, ents: [ent], lights,
-      props: [{ y: ly, draw: (W, E) => { E.fillStyle = '#ffe2b0'; E.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 3, 3); } }] }); }
+      props: [{ y: ly, draw: (W, E) => { lightDot(E, lx, ly, lights[0].c); } }] }); }
   if (odd && vis.has(ccCv)) renderCC(t);
   if (!odd) renderStates(t);
   requestAnimationFrame(loop);
