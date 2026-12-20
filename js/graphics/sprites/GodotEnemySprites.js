@@ -30,6 +30,30 @@ const PERSON_SCALE = {
     goblin: 0.72, orc: 1.05, troll: 1.18, cave_troll: 1.12, mountain_troll: 1.2,
     mountain_giant: 1.3, ancient_guardian: 1.12, demon: 1.05,
 };
+/**
+ * Pelajes de caballo [cuerpo, crin y cola, manchas|null] y colores de pájaro [cuerpo, pecho, pico].
+ * El servidor manda `variant` (índice) por ejemplar; mismas tablas en Godot (NPCEntity.gd).
+ */
+export const HORSE_COATS = [
+    ['#8a5a32', '#3a2618', null],      // castaño
+    ['#2a2420', '#141010', null],      // negro
+    ['#e4e0d8', '#a8a098', null],      // blanco tordo
+    ['#b0602a', '#7a3a18', null],      // alazán
+    ['#d8b060', '#f2ead0', null],      // palomino
+    ['#f0ece4', '#3a2618', '#7a4a28'], // pío
+];
+export const BIRD_COLORS = [
+    ['#8a6a4a', '#e8d8c0', '#e0a020'], // gorrión
+    ['#c02828', '#e86a5a', '#f0b020'], // cardenal
+    ['#3a6ac8', '#e8eef8', '#e0a020'], // azul
+    ['#e8c020', '#f8ec90', '#e08020'], // canario
+    ['#2a2a2a', '#3e3a36', '#f0a020'], // mirlo
+    ['#4a9a3a', '#c8e8a0', '#e0a020'], // verde
+    ['#7a6a5a', '#e06a30', '#d09030'], // petirrojo
+];
+/** Dibujos con variantes de color: look -> nº de variantes */
+export const VARIANT_LOOKS = { horse: HORSE_COATS.length, bird: BIRD_COLORS.length };
+
 export const ANIMAL_LOOKS = ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep'];
 export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton', 'scorpion', 'crab', 'wyrmling', 'magma_dragon'];
 /** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
@@ -140,7 +164,7 @@ export function drawPerson(ctx, lk) {
 }
 
 /** Criaturas no humanoides, de perfil mirando al este */
-export function drawCreature(ctx, lk) {
+export function drawCreature(ctx, lk, variant = 0) {
     const { r, poly, circle, line } = painter(ctx);
     const red = '#ff3030';
     let c;
@@ -322,18 +346,21 @@ export function drawCreature(ctx, lk) {
             break;
         }
         // ── Animales no hostiles (mismo dibujo que NPCEntity.gd) ──
-        case 'horse':
-            c = '#8a5a32';
-            poly([[5, 11], [0, 13], [1, 22], [4, 15]], '#3a2618');            // cola
+        case 'horse': {
+            const [body, mane, patch] = HORSE_COATS[(variant | 0) % HORSE_COATS.length] || HORSE_COATS[0];
+            c = body;
+            poly([[5, 11], [0, 13], [1, 22], [4, 15]], mane);                // cola
             for (const lx of [5, 9, 18, 21]) r(lx, 19, 2.5, 10, darken(c, 0.25));
             for (const lx of [5, 9, 18, 21]) r(lx, 28, 2.5, 1.5, '#2a1a10');  // cascos
             r(4, 10, 20, 10, c); r(4, 17, 20, 3, darken(c, 0.2));
+            if (patch) { r(6, 11, 6, 5, patch); r(15, 13, 5, 5, patch); r(22, 3, 4, 3, patch); } // manchas
             poly([[18, 11], [21, 3], [26, 3], [24, 13]], c);                // cuello
-            r(22, 2, 6, 6, c); r(26, 5, 5, 4, lighten('#8a5a32', 0.15));     // cabeza y hocico
-            poly([[19, 4], [21, 1], [23, 2], [21, 12], [18, 12]], '#3a2618'); // crin
+            r(22, 2, 6, 6, c); r(26, 5, 5, 4, lighten(body, 0.15));          // cabeza y hocico
+            poly([[19, 4], [21, 1], [23, 2], [21, 12], [18, 12]], mane);     // crin
             r(23, 0, 2, 3, darken(c, 0.2));                                 // oreja
             r(25, 4, 1.5, 1.5, '#000');
             break;
+        }
         case 'cow':
             c = '#f0ece4';
             r(2, 11, 3, 8, darken(c, 0.2));                                 // cola
@@ -368,17 +395,19 @@ export function drawCreature(ctx, lk) {
             r(20, 15.5, 2, 2.5, '#d02020');                                 // barbilla
             r(21, 12, 1.5, 1.5, '#000');
             break;
-        case 'bird':
-            c = '#8a6a4a';
+        case 'bird': {
+            const [body, breast, beak] = BIRD_COLORS[(variant | 0) % BIRD_COLORS.length] || BIRD_COLORS[0];
+            c = body;
             line(14, 26, 13, 29, '#c08040', 1); line(17, 26, 17, 29, '#c08040', 1);
             poly([[10, 21], [4, 19], [5, 23]], darken(c, 0.3));                // cola
             circle(14, 23, 4.5, c);
-            r(11, 24, 7, 2.5, '#e8d8c0');                                   // pecho
+            r(11, 24, 7, 2.5, breast);                                      // pecho
             poly([[10, 20], [17, 19], [14, 25]], darken(c, 0.25));             // ala
             circle(19, 19, 3, c);
-            poly([[21.5, 18], [24.5, 19.5], [21.5, 20.5]], '#e0a020');        // pico
+            poly([[21.5, 18], [24.5, 19.5], [21.5, 20.5]], beak);             // pico
             r(19.5, 18, 1.2, 1.2, '#000');
             break;
+        }
         case 'worm':
             c = '#e08a8a';
             for (const [cx, cy] of [[7, 27], [10, 25.5], [13, 26.5], [16, 27.5], [19, 26.5], [22, 25]]) circle(cx, cy, 2.6, c);
@@ -395,9 +424,9 @@ export function drawCreature(ctx, lk) {
 }
 
 /** Dibuja el enemigo `lk` en un sprite de w×h (espacio lógico 32×32, anclado a los pies) */
-export function paintEnemy(ctx, w, h, lk) {
+export function paintEnemy(ctx, w, h, lk, variant = 0) {
     const creature = CREATURE_LOOKS.includes(lk) || !PERSON_COLORS[lk];
-    const draw = c => (creature ? drawCreature(c, lk) : drawPerson(c, lk));
+    const draw = c => (creature ? drawCreature(c, lk, variant) : drawPerson(c, lk));
     const b = measure(draw);
     const pad = 1; // margen para el contorno
     const want = FIT * (creature ? 1 : (PERSON_SCALE[lk] || 1));
@@ -426,4 +455,22 @@ export function generateGodotEnemySprites(TILE_SIZE) {
     }
     out.enemy = createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => paintEnemy(ctx, w, h, 'monster'));
     return out;
+}
+
+const variantCache = new Map();
+/**
+ * Sprite de una variante (pelaje de caballo, color de pájaro). Variante 0 o dibujo sin variantes:
+ * null (usar el sprite normal). Se cachea por look, variante y tamaño.
+ */
+export function getVariantEnemySprite(lk, variant, TILE_SIZE) {
+    const n = VARIANT_LOOKS[lk];
+    if (!n || !Number.isInteger(variant)) return null;
+    const v = ((variant % n) + n) % n;
+    if (v === 0) return null;
+    const key = `${lk}#${v}@${TILE_SIZE}`;
+    if (!variantCache.has(key)) {
+        const size = Math.round(TILE_SIZE * (BIG_LOOKS[lk] || 1));
+        variantCache.set(key, createSprite(size, size, (ctx, w, h) => paintEnemy(ctx, w, h, lk, v)));
+    }
+    return variantCache.get(key);
 }

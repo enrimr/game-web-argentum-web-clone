@@ -5,7 +5,8 @@ import { TILES } from '../../world/TileTypes.js';
  */
 
 import { drawBonfire } from '../../systems/Bonfire.js';
-import { getMonsterLook, isAnimalNPC } from '../../entities/MonsterLook.js';
+import { getMonsterLook, getLookVariant, isAnimalNPC } from '../../entities/MonsterLook.js';
+import { getVariantEnemySprite } from '../sprites/GodotEnemySprites.js';
 import { isGuardParalyzed } from '../../systems/GuardStatus.js';
 import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
@@ -522,7 +523,7 @@ export function renderSyncedNPCs(camera, ctx) {
                 }
             } else if (enemyType) {
                 // Usar sprite de enemigo
-                const enemySprite = getEnemySprite(enemyType);
+                const enemySprite = getVariantEnemySprite(enemyType, getLookVariant(npc, look), TILE_SIZE) || getEnemySprite(enemyType);
                 if (enemySprite) {
                     drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose);
                 }

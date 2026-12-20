@@ -287,6 +287,7 @@ function setupLoginEvents() {
                     npcKind: npcData.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
                     description: npcData.description || '',
                     look: npcData.look,
+                    variant: npcData.variant,
                     name: npcData.name,
                     x: npcData.position.x,
                     y: npcData.position.y,
@@ -416,6 +417,7 @@ async function processMultiplayerInitData(data) {
                 npcKind: npcData.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
                 description: npcData.description || '',
                 look: npcData.look,
+                variant: npcData.variant,
                 name: npcData.name,
                 x: npcData.position.x,
                 y: npcData.position.y,
@@ -643,6 +645,7 @@ function setupMultiplayerListeners() {
                     npcKind: npcData.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
                     description: npcData.description || '',
                     look: npcData.look,
+                    variant: npcData.variant,
                     name: npcData.name,
                     x: npcData.position.x,
                     y: npcData.position.y,
@@ -912,6 +915,7 @@ function setupMultiplayerListeners() {
             npcKind: data.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
             description: data.description || '',
             look: data.look,
+            variant: data.variant,
             name: data.name,
             x: data.position.x,
             y: data.position.y,
@@ -984,6 +988,7 @@ function setupMultiplayerListeners() {
             npcKind: data.type, // enemy|merchant|priest|animal... (diálogo de NPCs no hostiles)
             description: data.description || '',
             look: data.look,
+            variant: data.variant,
             name: data.name,
             x: data.position.x,
             y: data.position.y,
