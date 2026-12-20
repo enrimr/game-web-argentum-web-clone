@@ -7,6 +7,7 @@ that they play together correctly.
 ```bash
 node tools/prodMultiplayer.mjs --players 3 --out /tmp/prod-mp
 node tools/prodMultiplayer.mjs --local-js   # serve /js/** from this repo: test client changes against the real server
+node tools/prodMultiplayer.mjs --players 10 --explore-depth 3 --fight-secs 45   # how far to explore, how long each fight lasts
 ```
 
 ## What it checks
@@ -18,7 +19,22 @@ node tools/prodMultiplayer.mjs --local-js   # serve /js/** from this repo: test 
 5. Everyone walks at the same time; all views converge and the interpolated sprite reaches the target tile.
 6. Chat: a message reaches the others and the sender sees it once.
 7. Closing a browser removes that player from the others; reloading another one makes it reappear without duplicates.
-8. No JS errors in any browser. Screenshots of every view at each step in `--out`.
+8. Leaving the city: everyone walks (game pathfinding, like a tap) to the edge of the starting map and crosses
+   into the first neighbouring map with PvP; the server must accept the map change (`map_changed`, no
+   `movement_rejected`), and in the new map everyone sees each other and nobody sees players from other maps.
+9. Monsters: every player taps the nearest server monster until it dies (or `--fight-secs` runs out). Checks that
+   every player gets to attack, that at most 25 % of attacks are rejected (rejections caused by races, such as
+   "already dead" or "out of range", are normal with several players), that hits deal damage, that monsters are
+   killed and give experience, and that the other players in the map see each monster die. Damage taken, deaths
+   and level ups are logged. If a monster can't be reached after 8 s, the player picks another one.
+10. PvP outside the city: one player attacks another; the server accepts the hit, the defender receives it and a
+    third player sees it (`combat_action`). In a safe zone the attack must be rejected.
+11. Exploration: every player that is still alive goes to a different map, 2 to `--explore-depth` edges away. The
+    route is the shortest one in the map graph of the game. Checks that everyone arrives, that the server rejects
+    no map change, and that visibility is correct while players are spread across maps. Then there is a short fight
+    in each destination, with a check that a player who takes hits can also hit back.
+12. No JS errors in any browser. Screenshots of every view at each step in `--out`. `report.json` includes
+    per-player fight stats (`fights`).
 
 ## Results (2026-12-18, 3 players: 2 desktop + 1 iPhone, server with 0 other players)
 
@@ -50,6 +66,25 @@ the list: the real network delay is close to the first observer's value, the res
 
 UX seen in the screenshots: with 10 players in the plaza the name/title labels pile up into an unreadable block, and on
 iPhone the "Primeros pasos" quest card covers the players at the top-left of the screen.
+
+## Results (2026-12-20, 10 players: combat, monsters and exploration)
+
+Two 10-player runs (`--fight-secs 35`) and one 3-player run. The last runs pass 47/49 and 36/36 checks:
+
+- **Map changes:** 28–30 map changes per run with no rejection from the server. Players visited 12 maps:
+  newbie_city, training_fields, fields_brook, fields_west, fields_farms, fields_northwest, fields_arenaria,
+  fields_heath, fields_vineyard, forest_outskirts_1/2/3. Visibility is correct while players are spread across maps.
+- **Monsters:** all players attack (Goblin, Slime, Lobo Salvaje, Araña Gigante, Escorpión Gigante…). Kills give
+  `npc_reward`, and the other players in the map see each monster die. With 9 players in training_fields,
+  about 10–30 % of attacks are rejected because of races ("NPC ya está muerto", "Objetivo fuera de rango").
+  Level-1 characters die against level 6 monsters (Goblin Bandido, Escorpión Gigante) two edges away from the city.
+- **PvP** in training_fields: 3 hits accepted (about 60 damage), the defender receives them and a third player sees them.
+  When the attacks are too close together, the server rejects some with "Demasiado rápido".
+- **Bug found (intermittent, 1 out of 3 runs):** after reloading the page, a player who had never fought came
+  back as a **ghost (HP 0/80) in Claro del Ermitaño** instead of alive in newbie_city. That run then failed
+  "everyone crosses to training_fields". The check «… vuelve vivo y en el mismo mapa tras recargar» now catches
+  this case. Suspect: the stats saved or reported around the disconnect/rejoin (`update_stats` / `join_game` →
+  `isGhost: hp === 0`).
 
 ## UX findings
 
