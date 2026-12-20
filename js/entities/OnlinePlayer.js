@@ -2,7 +2,7 @@
  * OnlinePlayer.js
  * Representa a un jugador online (otro usuario conectado)
  */
-import { normalizeForm, STILL_FORMS } from '../systems/Shapeshift.js';
+import { normalizeForm, normalizeAnimal, STILL_FORMS } from '../systems/Shapeshift.js';
 
 const HEADING_TO_FACING = { 1: 'up', 2: 'right', 3: 'down', 4: 'left' };
 
@@ -91,10 +91,14 @@ export class OnlinePlayer {
 
     /**
      * Transformarse / volver a su forma (evento player_shapeshifted del servidor)
-     * @param {Object|null} shapeshift - { active, form }
+     * @param {Object|null} shapeshift - { active, form, animal } (animal elegido al azar por el servidor)
      */
     setShapeshift(shapeshift) {
         this.shapeshift = shapeshift && shapeshift.active !== false ? normalizeForm(shapeshift.form) : null;
+        this.shapeshiftAnimal = this.shapeshift === 'animal'
+            ? (normalizeAnimal(shapeshift.animal) || (shapeshift.form === 'wolf' ? 'wolf' : null))
+            : null;
+        if (this.shapeshift === 'animal' && !this.shapeshiftAnimal) this.shapeshift = null;
     }
 
     /**

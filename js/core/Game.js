@@ -22,6 +22,7 @@ import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { gameLoop } from './GameLoop.js';
 import { render, updatePlayerAnimation } from './Renderer.js';
 import { updateUI, initUI, addChatMessage } from '../ui/UI.js';
+import { applyShapeshiftResult } from '../systems/Shapeshift.js';
 import { updateMinimap, isMinimapVisible } from '../ui/Minimap.js';
 import { initWorldMap } from '../ui/WorldMap.js';
 import { initMapEditor, toggleMapEditor, isMapEditorVisible } from '../ui/MapEditor.js';
@@ -507,6 +508,11 @@ function setupMultiplayerListeners() {
     socketClient.on('player_shapeshifted', (data) => {
         const player = gameState.onlinePlayers.get(data.socketId);
         if (player) player.setShapeshift(data);
+    });
+    // 🎭 Mi transformación: el animal lo elige el servidor al azar
+    socketClient.on('shapeshift_result', (data) => {
+        const msg = applyShapeshiftResult(gameState.player, data);
+        if (msg) addChatMessage('system', msg);
     });
 
     socketClient.on('player_meditating', (data) => {

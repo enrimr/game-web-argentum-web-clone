@@ -613,7 +613,7 @@ export const CHARACTER_CLASSES = {
         startingItems: ['SWORD', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: false,
-        canShapeshift: true,        // Se transforma en lobo, árbol o piedra (js/systems/Shapeshift.js)
+        canShapeshift: true,        // Se transforma en un animal al azar, árbol o piedra (js/systems/Shapeshift.js)
         damageTakenMultiplier: 1.25 // Recibe un 25% más de daño (servidor: CLASS_DAMAGE_TAKEN)
     }
 };
