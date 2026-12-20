@@ -63,7 +63,7 @@
       <li><b>Una sola familia:</b> PNJ, enemigos y animales se dibujan con las mismas piezas y la misma paleta. Los grandes (troles, gigante, dragones, gólems) son los mismos diseños a mayor escala, así que el tamaño ya indica el peligro.</li>
       <li><b>Curvas suaves y contorno de color:</b> los bordes de cada pieza se suavizan para que las curvas no salgan en escalera, y el contorno es un tono más oscuro del color de la pieza (no negro), así los personajes se separan del suelo también de noche.</li>
       <li><b>La luz pinta el borde con su color:</b> blanco cálido con la luz que gira, naranja con la hoguera, azul con las setas. Es un degradado que se apaga hacia dentro, no una línea fija.</li>
-      <li><b>Blandos al moverse:</b> se aplastan un poco al pisar, respiran en reposo y el pelo y las trenzas van un instante por detrás de la cabeza. La sombra es un óvalo difuminado bajo los pies que solo se alarga cuando la luz está baja. Con el selector <b>Movimiento</b> de abajo puedes compararlo con el movimiento rígido anterior.</li>
+      <li><b>Movimiento rígido:</b> el elegido; los personajes no se deforman al andar ni en reposo. La sombra es un óvalo difuminado bajo los pies que solo se alarga cuando la luz está baja. Con el selector <b>Movimiento</b> de abajo aún puedes ver la variante blanda (se aplasta al pisar, respira y el pelo va con retraso).</li>
       <li><b>Caras con personalidad:</b> ojos redondos, entornados, cansados o con cejas marcadas, rubor y alguna sonrisa, para reconocer a cada PNJ de un vistazo.</li>
       <li><b>Paleta de Canarias:</b> tierra volcánica y picón, camino de almagre, verde tabaiba y azul atlántico en el suelo y en la ropa de los PNJ.</li>
       <li><b>Lo que brilla, ilumina:</b> los ojos del esqueleto y del demonio, las runas de los gólems, el elemental, el dragón de magma, la poción del alquimista y la hoguera dan luz al entorno de noche.</li>
@@ -71,7 +71,7 @@
   </div>
 
   <div class="card">
-    <div class="controls" id="softBtns" style="align-items:center;margin:0"><b>Movimiento:</b><button data-v="1">Blando (nuevo)</button><button data-v="0">Rígido (anterior)</button></div>
+    <div class="controls" id="softBtns" style="align-items:center;margin:0"><b>Movimiento:</b><button data-v="0">Rígido (elegido)</button><button data-v="1">Blando</button></div>
     <small>Cambia todos los personajes y criaturas de la página para comparar los dos movimientos.</small>
   </div>
 
@@ -185,6 +185,10 @@ function disc(c, cx, cy, rx, ry, col) {
 }
 
 // ---------- Formas redondas ----------
+function poly(c, pts, col) { c.fillStyle = col; const ys = pts.map(p => p[1]);
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) { const yc = y + .5, xs = [];
+    for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length]; if ((y0 <= yc) !== (y1 <= yc)) xs.push(x0 + (yc - y0) / (y1 - y0) * (x1 - x0)); }
+    xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) c.fillRect(a, y, b - a, 1); } } }
 function ell(c, cx, cy, rx, ry, col, y0, y1) {
   c.fillStyle = col; if (rx < .6 || ry < .6) { c.fillRect(Math.round(cx - .5), Math.round(cy - .5), 1, 1); return; }
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { if (y < y0 || y > y1) continue;
@@ -208,6 +212,7 @@ function pen(c, ox, oy, k) { const X = x => ox + x * k, Y = y => oy + y * k;
   return { k, c, ox, oy, at: (x, y) => [Math.round(X(x)), Math.round(Y(y))],
     b: (x, y, rx, ry, col) => ball(c, X(x), Y(y), rx * k, ry * k, col),
     e: (x, y, rx, ry, col, y0, y1) => ell(c, X(x), Y(y), rx * k, ry * k, col, y0 === undefined ? undefined : Y(y0), y1 === undefined ? undefined : Y(y1)),
+    g: (pts, col) => poly(c, pts.map(([x, y]) => [X(x), Y(y)]), col),
     p: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X(x)), Math.round(Y(y)), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); },
     l: (x0, y0, x1, y1, col, t) => { line(c, X(x0), Y(y0), X(x1), Y(y1), col); if (t || k > 1.25) line(c, X(x0) + 1, Y(y0), X(x1) + 1, Y(y1), col); } }; }
 function anims(anim, f) { let bob = 0, s = 0, af = -1;
@@ -247,8 +252,8 @@ const SP = {
   cave_golem: { kind: 'golem', g: 'mob', name: 'Gólem de las cuevas', k: 1.3, stone: '#7a7468', rune: [255, 170, 70], light: { x: 0, y: -14, r: 30, i: .6, c: [255, 170, 70] } },
   ancient_guardian: { kind: 'golem', g: 'mob', name: 'Guardián ancestral', k: 1.6, stone: '#8a9aa8', rune: [110, 230, 255], moss: 1, light: { x: 0, y: -14, r: 36, i: .7, c: [110, 230, 255] } },
   wolf: Q4({ name: 'Lobo', g: 'mob', fur: '#7d8696', belly: '#c9ced8', snout: '#c9ced8', tail: 'bushy' }),
-  lion: Q4({ name: 'León', g: 'mob', k: 1.15, fur: '#d9a24a', belly: '#f0d08a', snout: '#f0d08a', mane: '#8a4a22', ear: 'round', tail: 'tuft' }),
-  bear: Q4({ name: 'Oso', g: 'mob', k: 1.3, fur: '#6b4a33', belly: '#8a6a4a', snout: '#c9a27a', brx: 8, bry: 5.6, L: 4, hr: 4, ear: 'round', tail: 'none' }),
+  lion: Q4({ name: 'León', g: 'mob', k: 1.35, fur: '#d9a24a', belly: '#f0d08a', snout: '#f0d08a', mane: '#8a4a22', ear: 'round', tail: 'tuft' }),
+  bear: Q4({ name: 'Oso', g: 'mob', k: 1.55, fur: '#6b4a33', belly: '#8a6a4a', snout: '#c9a27a', brx: 8, bry: 5.6, L: 4, hr: 4, ear: 'round', tail: 'none' }),
   mountain_goat: Q4({ name: 'Cabra montés', g: 'mob', fur: '#d8cfc0', belly: '#efe8dc', snout: '#efe8dc', L: 6, horn: '#7a6a5a', bigHorn: 1, goatee: 1 }),
   monoloco: { kind: 'mono', g: 'mob', name: 'Monoloco', k: 1, col: '#7fb3a3', face: '#efe9d6' },
   spider: { kind: 'spider', g: 'mob', name: 'Araña', k: 1, col: '#4a3a5a' },
@@ -521,11 +526,16 @@ function dragon(P, Q, D, dir, anim, f) {
   const { bob, s, af } = anims(anim, f), flap = anim === 'act' ? [0, -2, -3, -1, 1, 0][f] : anim === 'walk' ? s * 2 : [0, .6, 1, .6][f];
   const c = D.col, wg = D.wing, by = -11 + bob, bel = D.belly || '#e8c88a', sw = anim === 'walk' ? s * 2 : 0;
   P.e(-3, by - 9 - flap, 8, 4.4, dk(wg), undefined, by - 7 - flap);
-  [[-9, 1.5, 3.4], [-13, 3.5, 2.6], [-16.2, 5, 2], [-18.6, 6, 1.5]].forEach(([x, y, r]) => P.b(x, by + y, r, r, c)); P.b(-20.4, by + 5.4, 1.4, 1, wg);
-  P.e(-4.5 - sw, -3, 2, 3, dk(c)); P.e(4 + sw, -3, 2, 3, dk(c));
+  // Cola: tramo cónico de aristas rectas que acaba en punta de flecha (sin bolas encadenadas)
+  P.g([[-6, by - 3], [-12, by + .6], [-16.5, by + 3.4], [-20.5, by + 5.2], [-20.5, by + 6.4], [-16, by + 6.6], [-11.5, by + 5.6], [-6, by + 4]], dk(c));
+  P.g([[-6, by - 3], [-12, by + .6], [-16.5, by + 3.4], [-20.5, by + 5.2], [-16.5, by + 5], [-11.8, by + 3.6], [-6, by + 1.6]], c);
+  P.g([[-19, by + 4.2], [-24, by + 4.4], [-20.2, by + 8.6]], wg); P.g([[-19.6, by + 4.8], [-22.6, by + 4.8], [-20.2, by + 7.2]], lt(wg));
+  // Patas: muslo trapezoidal, tobillo estrecho y pie plano con garras
+  const leg = (x, col) => { P.g([[x - 2.6, by + 2.5], [x + 2.4, by + 2.5], [x + 1.4, -1.4], [x - 1.4, -1.4]], col); P.p(x - 1.8, -1.6, 4.2, 1.6, dk(col)); for (const cx of [x - 1.8, x, x + 1.8]) P.p(cx + .6, -.4, 1, 1, '#efe6cf'); };
+  leg(-4.5 - sw, dk(c)); leg(4 + sw, dk(c));
   for (const x of [-4, 0, 4]) P.b(x, by - 7, 1.2, 1.4, wg);
   P.b(0, by, 9.5, 7, c); P.e(1, by, 8, 6.4, bel, by + 2.4);
-  P.b(-5 + sw, -2.4, 2.4, 2.8, c); P.b(5 - sw, -2.4, 2.4, 2.8, c);
+  leg(-5 + sw, c); leg(5 - sw, c);
   P.b(7.5, by - 4.5, 3.4, 3.4, c); P.b(10, by - 8.5, 2.8, 3, c);
   const hx = 13.5 + (af >= 2 && af <= 4 ? 1.5 : 0), hy = by - 13;
   P.b(hx - 2.6, hy - 3.6, 1.1, 2.4, '#efe6cf'); P.b(hx - 3.4, hy - 5.6, .8, 1.4, '#efe6cf');
@@ -652,7 +662,7 @@ function lightDot(E, x, y, c) { x = Math.round(x); y = Math.round(y); E.fillStyl
   E.fillStyle = rgba(c, 1); E.fillRect(x - 1, y - 1, 3, 3); E.fillStyle = '#fff'; E.fillRect(x, y, 1, 1); }
 function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.scale(-1, 1); c.drawImage(src, -src.width, 0); return n; }
 function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
-let SOFT = true; // movimiento blando (aplastar al pisar, respirar, pelo con retraso) o el rígido de antes, para compararlos
+let SOFT = false; // movimiento blando (aplastar al pisar, respirar, pelo con retraso) o el rígido de antes, para compararlos
 const cache = new Map();
 function frame(id, dir, anim, f) {
   const kd = SP[id].kind; if (kd !== 'hum' && kd !== 'mono' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
@@ -1055,7 +1065,7 @@ function buildGallery() {
   for (const id in SP) { const D = SP[id], gal = document.getElementById('gal-' + D.g); if (!gal) continue;
     const fr = frame(id, 'down', 'idle', 0), cw = Math.max(58, fr.w + 14), ch = Math.max(60, fr.h + 14);
     const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
-    cap.textContent = D.name; fig.append(cv, cap); gal.append(fig); if (cw > 90) fig.style.gridColumn = 'span 2';
+    cap.textContent = D.name; fig.append(cv, cap); gal.append(fig); if (cw > 78) fig.style.gridColumn = 'span 2'; // los grandes (gigante, león, oso, dragones) a doble ancho para que se note su tamaño
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
     cards.push({ id, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch, D.g) }); }
 }
