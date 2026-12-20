@@ -116,6 +116,9 @@
   <h2>4. Clases</h2>
   <small>La arquera, la clériga y la sanadora tienen rasgos de mujer en todas las razas: pestañas, labios, flequillo y mechones que asoman de la capucha, una trenza larga (sobre el hombro de frente, a la espalda de espaldas) y, si no llevan túnica larga, una falda con vuelo.</small>
   <div class="card"><div class="gallery" id="gal-cls"></div></div>
+  <h3>Trampantojo y sus formas</h3>
+  <small>El Trampantojo (tecla T o botón «Forma» en el móvil) pasa por las formas que tiene en el juego: lobo → árbol → piedra → su forma normal. La primera tarjeta repite la transformación con una nube de chispas verdes; las otras muestran cada forma por separado. El árbol y la piedra no andan (si se mueve, vuelve a su forma normal) y solo le delatan unos ojillos que parpadean de vez en cuando.</small>
+  <div class="card"><div class="gallery" id="gal-tram"></div></div>
 
   <h2>5. PNJ</h2>
   <div class="card"><div class="gallery" id="gal-npc"></div></div>
@@ -273,6 +276,13 @@ const SP = {
   bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
 };
+// 🎭 Trampantojo (clase 'shapeshifter' del juego) y sus formas: lobo, árbol y piedra (js/systems/Shapeshift.js)
+SP.shapeshifter = H({ name: 'Trampantojo', g: 'cls', act: 'cast', fx: [170, 240, 110], body: '#65a30d', belt: '#7a4a8a', hat: 'band', hatCol: '#9b5fc0', hair: '#4f7a2a', eyes: 'round', smile: 1, skin: '#e8b48e' });
+SP.sh_cycle = Object.assign({}, SP.shapeshifter, { name: 'Transformación', g: 'tram' });
+SP.sh_wolf = Object.assign({}, SP.wolf, { name: 'Forma de lobo', g: 'tram' });
+SP.sh_tree = { kind: 'tree', g: 'tram', name: 'Forma de árbol', k: 1, bark: '#6b4430', leaf: '#3d7046', leaf2: '#56935a' };
+SP.sh_rock = { kind: 'rock', g: 'tram', name: 'Forma de piedra', k: 1, stone: '#8a8478', moss: '#5a8a4a' };
+const SH_CYCLE = [['shapeshifter', 'Trampantojo'], ['sh_wolf', 'Lobo'], ['sh_tree', 'Árbol'], ['sh_rock', 'Piedra']], SH_MS = 1800;
 SP.bard = H({ name: 'Bardo', g: 'none', body: '#b0457a', belt: '#d9a441', hat: 'cap', hatCol: '#3a6a9a', hair: '#c97a3a' });
 // ---------- Razas (las del juego: humano, enano, criatura; y nuevas propuestas: tritón y gallotia) ----------
 const RACE = {
@@ -284,8 +294,8 @@ const RACE = {
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
-const SIZE = { hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
-const SHR = { hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
+const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
+const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 
@@ -546,8 +556,21 @@ function dragon(P, Q, D, dir, anim, f) {
   if (D.magma) for (const [a, b, e, g] of [[-5, -1, -1, 2], [2, -3, 5, 1], [-7, 3, -3, 4], [10, -9, 8, -5]]) { P.l(a, by + b, e, by + g, '#ff8a2a'); Q.l(a, by + b, e, by + g, 'rgba(255,140,40,.95)'); }
   if (af >= 2) for (let i = 0; i <= af - 2; i++) { const x = hx + 7 + i * 3.2; Q.e(x, hy + 1.6, 1.8 + i * .9, 1.3 + i * .6, 'rgba(255,140,50,.85)'); Q.e(x - .5, hy + 1.6, .9 + i * .5, .8 + i * .3, '#ffe08a'); }
 }
+// Formas quietas del Trampantojo: no andan; los ojos (en la capa que brilla) parpadean de vez en cuando
+function shEyes(P, Q, y, f, anim) { const on = anim === 'idle' ? f === 3 : anim === 'walk' ? f === 2 : f >= 2 && f <= 3;
+  for (const x of [-2, 1]) { P.p(x, y, 1, 1, '#1c1424'); if (on) Q.p(x, y, 1, 1, '#d9f99d'); } }
+function tree(P, Q, D, dir, anim, f) {
+  P.g([[-3.2, 0], [3.2, 0], [2.2, -18], [-2.2, -18]], D.bark); P.b(-3.6, -1, 2, 1.2, D.bark); P.b(3.6, -1, 2, 1.2, D.bark); P.l(1.2, -16, 6, -21, D.bark, 1);
+  shEyes(P, Q, -11, f, anim);
+  P.b(-7.5, -25, 7, 6, D.leaf); P.b(7.5, -26, 7, 6, D.leaf); P.b(0, -32, 12.5, 10, D.leaf); P.b(-3, -38, 7, 4.8, D.leaf2);
+}
+function rock(P, Q, D, dir, anim, f) {
+  P.b(-7.5, -2.8, 4, 2.8, dk(D.stone)); P.b(6, -3.6, 5, 3.6, D.stone); P.b(-1, -6.4, 9, 6.4, D.stone);
+  P.e(-3, -11.6, 4.4, 1.3, D.moss); P.e(-7.6, -5.2, 1.8, .8, D.moss); P.l(3, -11, 4.6, -6, dk(D.stone)); P.l(4.6, -6, 6.2, -4.5, dk(D.stone));
+  shEyes(P, Q, -6, f, anim);
+}
 const KIND = {
-  hum, quad, golem, dragon,
+  hum, quad, golem, dragon, tree, rock,
   spider(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0, lu = anim === 'act' ? [0, -1, 1.5, 3, 1.5, 0][f] : 0, c = D.col;
     const legs = far => { for (let i = 0; i < 4; i++) { const bx = -2 + i * 1.6 + (far ? -1 : 0), kx = -6 + i * 3.4 + Math.sin(w + i * Math.PI + (far ? Math.PI : 0)) * 1.5 + (far ? -1 : 0);
       P.l(bx, -6 + bob, kx - 1, -10.5 + bob, far ? dk(c) : lt(c)); P.l(kx - 1, -10.5 + bob, kx + 1, 0, far ? dk(c) : lt(c)); } };
@@ -652,7 +675,7 @@ function drawFrame(id, dir, anim, f) {
   const B = mk(w, h), E = mk(w, h), g = E.getContext('2d'), ox = w / 2, oy = h - 3;
   KIND[D.kind](pen(B.getContext('2d'), ox, oy, k), pen(g, ox, oy, k), D, dir, anim, f, { g, ox, oy });
   // Blandura: se aplasta un poco al pisar, se estira al despegar y "respira" en reposo (anclado a los pies)
-  const SQ = !SOFT || D.kind === 'fire' || D.kind === 'golem' ? null : anim === 'walk' ? [[1.03, .96], [1.06, .93], [1, 1], [1.03, .96], [1.06, .93], [1, 1]][f % 6] : anim === 'idle' && D.kind !== 'bat' ? [[1, 1], [1, 1], [1.04, .97], [1.02, .985]][f % 4] : null;
+  const SQ = !SOFT || D.kind === 'fire' || D.kind === 'golem' || D.kind === 'tree' || D.kind === 'rock' ? null : anim === 'walk' ? [[1.03, .96], [1.06, .93], [1, 1], [1.03, .96], [1.06, .93], [1, 1]][f % 6] : anim === 'idle' && D.kind !== 'bat' ? [[1, 1], [1, 1], [1.04, .97], [1.02, .985]][f % 4] : null;
   if (SQ && (SQ[0] !== 1 || SQ[1] !== 1)) for (const cv of [B, E]) { const t = mk(w, h); t.getContext('2d').drawImage(cv, 0, 0); const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
     c.imageSmoothingEnabled = false; c.drawImage(t, ox - ox * SQ[0], oy - oy * SQ[1], w * SQ[0], h * SQ[1]); }
   outline(B); return { base: B, emis: E, w, h, ox, oy, sr: SHR[D.kind] * k };
@@ -1059,17 +1082,24 @@ function makeFloor(w, h, kind) {
   else for (let i = 0; i < w * h / 3; i++) px(c, rnd() * w, rnd() * h, 1, rnd() < .3 ? 2 : 1, i % 9 ? tiles[i % 3] : hi);
   return cv;
 }
-const cards = [], vis = new Set();
+const cards = [], vis = new Set(); let shCap = null;
+// Transformación: cada forma dura SH_MS; al cambiar, una nube de chispas tapa el cambio (la forma nueva aparece a mitad de la nube)
+function shAt(t) { const n = Math.floor(t / SH_MS), u = t % SH_MS, i = (u < 180 ? n - 1 + SH_CYCLE.length : n) % SH_CYCLE.length; return { id: SH_CYCLE[i][0], i, u, name: SH_CYCLE[i][1] }; }
+function shPuff(W, E, x, y, u) { if (u >= 420) return; const p = u / 420, R = 4 + p * 16, a = 1 - p;
+  for (let k = 0; k < 10; k++) { const an = k / 10 * 6.283 + p * 1.5, cx = x + Math.cos(an) * R, cy = y - 12 + Math.sin(an) * R * .7; disc(W, cx, cy, 3 - p * 2, 2 - p, `rgba(214,226,200,${(a * .8).toFixed(2)})`);
+    E.fillStyle = `rgba(190,245,120,${a.toFixed(2)})`; E.fillRect(Math.round(x + Math.cos(an + .3) * R * 1.15), Math.round(y - 12 + Math.sin(an + .3) * R * .8), 1, 1); } }
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
 function buildGallery() {
   for (const id in SP) { const D = SP[id], gal = document.getElementById('gal-' + D.g); if (!gal) continue;
-    const fr = frame(id, 'down', 'idle', 0), cw = Math.max(58, fr.w + 14), ch = Math.max(60, fr.h + 14);
+    const fr = id === 'sh_cycle' ? SH_CYCLE.map(([i]) => frame(i, 'down', 'idle', 0)).reduce((a, b) => ({ w: Math.max(a.w, b.w), h: Math.max(a.h, b.h) })) : frame(id, 'down', 'idle', 0), cw = Math.max(58, fr.w + 14), ch = Math.max(60, fr.h + 14);
     const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
-    cap.textContent = D.name; fig.append(cv, cap); gal.append(fig); if (cw > 78) fig.style.gridColumn = 'span 2'; // los grandes (gigante, león, oso, dragones) a doble ancho para que se note su tamaño
+    cap.textContent = D.name; fig.append(cv, cap); if (id === 'sh_cycle') shCap = cap; gal.append(fig); if (cw > 78) fig.style.gridColumn = 'span 2'; // los grandes (gigante, león, oso, dragones) a doble ancho para que se note su tamaño
     cv.style.maxWidth = Math.round(cw * 2.9) + 'px'; io.observe(cv);
     cards.push({ id, cv, cw, ch, ent: { x: cw / 2, y: ch - 8 }, r: new Renderer(cv, cw, ch, 3, false), floor: makeFloor(cw, ch, D.g) }); }
 }
 function galFrame(id, t) {
+  if (id === 'sh_cycle') { const s = shAt(t); id = s.id; if (shCap && shCap.textContent !== 'Forma: ' + s.name.toLowerCase()) shCap.textContent = 'Forma: ' + s.name.toLowerCase();
+    if (SP[id].kind !== 'quad' && SP[id].kind !== 'hum') return frame(id, ST.dir, 'idle', Math.floor(t / 220) % 4); }
   const kd = SP[id].kind; if (kd === 'fire') return frame(id, 'down', 'walk', Math.floor(t / 90) % 6);
   if (ST.anim === 'idle') return frame(id, ST.dir, kd === 'bat' ? 'walk' : 'idle', kd === 'bat' ? Math.floor(t / 70) % 6 : Math.floor(t / 220) % 4);
   if (ST.anim === 'walk') return frame(id, ST.dir, 'walk', Math.floor(t / 100) % 6);
@@ -1236,7 +1266,7 @@ function loop(t) {
     ent.fr = galFrame(cd.id, t); ent.dirL = ST.dir === 'left';
     const lights = [{ x: lx, y: ly, r: Math.max(52, cw * .9), i: 1.1, c: [255, 184, 107] }]; ownLight(lights, ent, cd.id);
     cd.r.render({ t, bg: cd.floor, ents: [ent], lights,
-      props: [{ y: ly, draw: (W, E) => { lightDot(E, lx, ly, lights[0].c); } }] }); }
+      props: [{ y: ly, draw: (W, E) => { lightDot(E, lx, ly, lights[0].c); } }].concat(cd.id === 'sh_cycle' ? [{ y: ent.y + 1, draw: (W, E) => shPuff(W, E, ent.x, ent.y, shAt(t).u) }] : []) }); }
   if (odd && vis.has(ccCv)) renderCC(t);
   if (!odd) renderStates(t);
   requestAnimationFrame(loop);
