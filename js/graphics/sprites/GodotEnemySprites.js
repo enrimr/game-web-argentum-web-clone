@@ -55,9 +55,9 @@ export const BIRD_COLORS = [
 export const VARIANT_LOOKS = { horse: HORSE_COATS.length, bird: BIRD_COLORS.length };
 
 export const ANIMAL_LOOKS = ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep', 'majorera_goat', 'camel'];
-export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton', 'scorpion', 'crab', 'wyrmling', 'magma_dragon', 'giant_lizard'];
+export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton', 'scorpion', 'crab', 'wyrmling', 'magma_dragon', 'giant_lizard', 'tibicena', 'guayota'];
 /** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
-export const BIG_LOOKS = { great_dragon: 2.4, magma_dragon: 1.9, dragon: 1.5, lion: 1.4, horse: 1.15, cow: 1.1, camel: 1.3 };
+export const BIG_LOOKS = { great_dragon: 2.4, magma_dragon: 1.9, dragon: 1.5, lion: 1.4, horse: 1.15, cow: 1.1, camel: 1.3, guayota: 1.8, tibicena: 1.2 };
 
 // En Godot las armas, colas y alas desbordan la casilla; aquí se mide el dibujo
 // y se encaje (anclado a los pies) para que quepa entero en el sprite.
@@ -205,6 +205,32 @@ export function drawCreature(ctx, lk, variant = 0) {
             for (const sx of [5, 10, 15]) r(sx, 17, 2, 2, '#7a7a5a');
             r(20, 14, 11, 7, c); r(29, 17, 3, 3, darken(c, 0.1));
             r(22, 18, 4, 2, '#5a8ac8'); r(27, 15, 2, 2, '#000');
+            break;
+        case 'tibicena':
+            // Tibicena: perro demoníaco guanche, negro como la noche, melena erizada y ojos rojos
+            c = '#1c1a1e';
+            poly([[4, 13], [-3, 6], [-1, 9], [1, 15]], darken(c, 0.2));
+            r(4, 12, 18, 10, c); r(4, 19, 18, 3, '#0c0b0e');
+            poly([[12, 12], [14, 6], [16, 12]], '#2c2830'); poly([[16, 12], [18, 5], [20, 11]], '#2c2830');
+            for (const lx of [5, 9, 16, 20]) r(lx, 22, 3, 7, '#0c0b0e');
+            r(19, 6, 11, 9, c); r(27, 10, 6, 4, '#26232a');
+            poly([[20, 6], [21, 0], [24, 6]], '#0c0b0e'); poly([[24, 6], [26, 0], [28, 6]], '#0c0b0e');
+            r(24, 7, 4, 4, 'rgba(255,40,40,0.35)'); r(25, 8, 2, 2, '#ff2020');
+            r(29, 14, 1, 2, '#fff'); r(31, 14, 1, 2, '#fff');
+            break;
+        case 'guayota':
+            // Guayota: demonio del volcán, piel de basalto con grietas de lava, cuernos y corona de fuego
+            c = '#3a1a14';
+            r(9, 22, 5, 8, darken(c, 0.3)); r(18, 22, 5, 8, darken(c, 0.3));
+            r(7, 10, 18, 13, c);
+            r(10, 13, 1, 6, '#ff7a18'); r(15, 12, 1, 8, '#ff9a30'); r(21, 14, 1, 5, '#ff7a18'); r(11, 18, 5, 1, '#ff7a18');
+            r(2, 11, 5, 11, c); r(25, 11, 5, 11, c);
+            r(2, 21, 5, 3, '#ff5a10'); r(25, 21, 5, 3, '#ff5a10');
+            r(10, 1, 12, 10, c);
+            poly([[11, 1], [13, -4], [16, 0], [19, -4], [21, 1]], '#ff8a20');
+            poly([[10, 3], [5, -6], [12, 1]], '#e8dcc0'); poly([[22, 3], [27, -6], [20, 1]], '#e8dcc0');
+            r(12, 5, 3, 2, '#ffd030'); r(17, 5, 3, 2, '#ffd030');
+            r(13, 8, 6, 2, '#ff6a10');
             break;
         case 'majorera_goat':
             // Cabra majorera: pelaje pinto marrón y blanco, cuernos hacia atrás, barbita
@@ -473,7 +499,7 @@ export const GODOT_ENEMY_TYPES = [
     'mountain_giant', 'demon', 'lion', 'great_dragon', 'monoloco',
     'scorpion', 'crab', 'wyrmling', 'magma_dragon',
     'horse', 'chicken', 'bird', 'worm', 'cow', 'sheep',
-    'giant_lizard', 'majorera_goat', 'camel',
+    'giant_lizard', 'majorera_goat', 'camel', 'tibicena', 'guayota',
 ];
 
 /** Sprites de todos los enemigos con aspecto Godot: { goblin: canvas, ... , enemy: genérico } */

@@ -515,6 +515,26 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 41,
+  "name": "Tibicena",
+  "description": "Perro demoníaco de pelo negro y ojos rojos, siervo de Guayota; salta desde la sombra sobre quien se acerca",
+  "look": "tibicena",
+  "level": 24,
+  "hp": 1300,
+  "minHit": 14,
+  "maxHit": 24,
+  "defense": 22,
+  "evasion": 18,
+  "experience": 3600,
+  "gold": 600,
+  "respawn": 150,
+  "boss": true,
+  "poison": 0,
+  "zones": [
+   "🕳️ Tubo Volcánico de Echeyde"
+  ]
+ },
+ {
   "id": 9,
   "name": "Tejedora Abisal",
   "description": "Araña colosal de las mazmorras profundas",
@@ -598,6 +618,26 @@ export const enemiesData = [
   "zones": [
    "⛰️ Paso de Montaña Alto",
    "🏔️ Cima de la Montaña"
+  ]
+ },
+ {
+  "id": 42,
+  "name": "Guayota",
+  "description": "El demonio del volcán de la leyenda guanche; hace brotar la lava en círculo a su alrededor (apártate del suelo que brilla)",
+  "look": "guayota",
+  "level": 28,
+  "hp": 2600,
+  "minHit": 18,
+  "maxHit": 30,
+  "defense": 28,
+  "evasion": 8,
+  "experience": 9000,
+  "gold": 1600,
+  "respawn": 240,
+  "boss": true,
+  "poison": 0,
+  "zones": [
+   "🕳️ Tubo Volcánico de Echeyde"
   ]
  },
  {

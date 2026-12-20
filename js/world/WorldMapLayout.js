@@ -402,6 +402,23 @@ export const WORLD_MAP_LAYOUT = {
    "h": 120,
    "portals": []
   },
+  "lava_tube": {
+   "name": "🕳️ Tubo Volcánico de Echeyde",
+   "description": "Galería de lava bajo el cráter. En su fondo aguardan el Tibicena y Guayota, el demonio del volcán. Niveles 22-28.",
+   "type": "dungeon",
+   "x": 576,
+   "y": 156,
+   "w": 180,
+   "h": 120,
+   "portals": [
+    {
+     "x": 600,
+     "y": 261,
+     "to": "volcano_crater",
+     "name": "🌋 Salida al cráter"
+    }
+   ]
+  },
   "masca_ravine": {
    "name": "🏞️ Barranco de Masca",
    "description": "Barranco profundo con un caserío, un arroyo y palmeras; une Piedra Alta con el paso. Niveles 15-18.",
@@ -616,7 +633,14 @@ export const WORLD_MAP_LAYOUT = {
    "y": 276,
    "w": 180,
    "h": 120,
-   "portals": []
+   "portals": [
+    {
+     "x": 714,
+     "y": 303,
+     "to": "lava_tube",
+     "name": "🕳️ Tubo Volcánico de Echeyde"
+    }
+   ]
   }
  },
  "links": [
@@ -904,6 +928,11 @@ export const WORLD_MAP_LAYOUT = {
    "forest_outskirts_2",
    "forest_outskirts_3",
    "road"
+  ],
+  [
+   "lava_tube",
+   "volcano_crater",
+   "entrance"
   ],
   [
    "masca_ravine",

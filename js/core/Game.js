@@ -48,7 +48,7 @@ import { queuePlayerMove, clearPendingMoves } from './OnlinePlayerSync.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
-import { addBreathFx } from '../graphics/renderers/DragonBreath.js';
+import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
 
@@ -1095,12 +1095,14 @@ function setupMultiplayerListeners() {
             ? gameState.player
             : gameState.onlinePlayers?.get(data.targetSocketId);
         if (target && data.instanceId !== undefined) notifyEnemyAttack(data.instanceId, target.x, target.y);
-        // Llamarada de un dragón (también la ven los demás jugadores del mapa)
-        if (data.ability === 'fire_breath') {
+        // Llamarada de un dragón, salto del Tibicena o erupción de Guayota (también la ven los demás jugadores del mapa)
+        if (ABILITY_FX[data.ability]) {
             const npc = gameState.syncedNPCs?.get(data.instanceId);
-            addBreathFx('fire', data.from || npc, data.to || target);
+            addBreathFx(ABILITY_FX[data.ability], data.from || npc, data.to || target, data.ability === 'lava_eruption' ? 900 : 700, Date.now(), { ability: data.ability, aoe: 0.8 });
             if (data.missed && data.targetSocketId === socketClient.socket?.id) {
-                addChatMessage('combat', `💨 Esquivas la llamarada de ${data.npcName}.`);
+                addChatMessage('combat', data.ability === 'shadow_leap'
+                    ? `💨 Esquivas el salto de ${data.npcName}.`
+                    : `💨 Esquivas la llamarada de ${data.npcName}.`);
             }
         }
         // Combate de tu mascota: entrena Domar
@@ -1211,9 +1213,13 @@ function setupMultiplayerListeners() {
     // Un dragón toma aire antes de escupir fuego: aviso para apartarse
     socketClient.on('npc_breath_charge', (data) => {
         const npc = gameState.syncedNPCs?.get(data.instanceId);
-        addBreathFx('charge', data.from || npc, data.to || npc, data.windupMs);
-        if (data.targetSocketId === socketClient.socket?.id) {
-            addChatMessage('combat', `🔥 ¡${data.npcName} toma aire para escupir fuego! Aléjate.`);
+        addBreathFx('charge', data.from || npc, data.to || npc, data.windupMs, Date.now(), { ability: data.ability, aoe: data.aoe });
+        if (data.ability === 'lava_eruption') {
+            addChatMessage('combat', `🌋 ¡${data.npcName} hace temblar el suelo! Sal del círculo de lava.`);
+        } else if (data.targetSocketId === socketClient.socket?.id) {
+            addChatMessage('combat', data.ability === 'shadow_leap'
+                ? `🐺 ¡${data.npcName} se agazapa en la sombra para saltar sobre ti! Aléjate.`
+                : `🔥 ¡${data.npcName} toma aire para escupir fuego! Aléjate.`);
         }
     });
 
@@ -1222,6 +1228,10 @@ function setupMultiplayerListeners() {
         
         addChatMessage('combat', data.ability === 'fire_breath'
             ? `🔥 ¡${data.npcName} te abrasa con su aliento y te causa ${data.damage} de daño!`
+            : data.ability === 'shadow_leap'
+            ? `🐺 ¡${data.npcName} salta desde la sombra y te muerde: ${data.damage} de daño!`
+            : data.ability === 'lava_eruption'
+            ? `🌋 ¡La lava de ${data.npcName} te quema y te causa ${data.damage} de daño!`
             : `⚠️ ${data.npcName} te ataca y te causa ${data.damage} de daño!`);
         if (gameState.player && data.instanceId !== undefined) {
             notifyEnemyAttack(data.instanceId, gameState.player.x, gameState.player.y);

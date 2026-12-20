@@ -390,6 +390,15 @@ export const MAP_CONFIG = {
     },
 
     // Mazmorras
+    lava_tube: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: false,
+        description: 'Galería de lava bajo el cráter. En su fondo aguardan el Tibicena y Guayota, el demonio del volcán.',
+        worldPosition: null,
+        fileSource: 'lava_tube.json'
+    },
     forest_cave: {
         type: 'static',
         generator: 'StaticMapLoader',
