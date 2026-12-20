@@ -71,7 +71,7 @@ async function main() {
         const reg = await rest('POST', '/auth/register', { username, email: `${username}@example.com`, password });
         const token = reg.data?.token || reg.token;
         const cls = CLASSES[i % CLASSES.length];
-        const ch = await rest('POST', '/characters', { name: `Mp${tag.slice(0, 3)}${'ABCDEFGH'[i]}`, class: cls }, token);
+        const ch = await rest('POST', '/characters', { name: `Mp${tag.slice(0, 3)}${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]}`, class: cls }, token);
         players.push({ i, username, password, token, cls, name: (ch.data || ch.character).name, mobile: i === args.players - 1 && args.players > 1 });
     }
     check('Cuentas y personajes creados', players.length === args.players, players.map(p => `${p.name} (${p.cls})`).join(', '));
