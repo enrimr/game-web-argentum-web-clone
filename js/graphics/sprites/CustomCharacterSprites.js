@@ -15,9 +15,20 @@ export function normalizeHairStyle(style) {
     return ['short', 'long', 'bald', 'ponytail', 'braids', 'buzz', 'crest'].includes(id) ? id : 'short';
 }
 
+/** Ropa base del cuerpo: túnica (por defecto), ropa interior o desnudo (cuerpo liso, sin detalles) */
+export const BODY_OUTFITS = ['tunic', 'underwear', 'nude'];
+const UNDERWEAR_HEX = '#e8e0cc';
+
+/** Id de ropa base válido ('tunic' si no se reconoce) */
+export function normalizeOutfit(outfit) {
+    const id = String(outfit ?? '').toLowerCase();
+    return BODY_OUTFITS.includes(id) ? id : 'tunic';
+}
+
 /**
  * Generar sprites personalizados para un personaje
- * @param {Object} appearance - Apariencia del personaje {race, skinColor, tunicColor}
+ * @param {Object} appearance - Apariencia del personaje {race, skinColor, tunicColor, outfit?}
+ *   outfit: 'tunic' | 'underwear' | 'nude' (aún no se usa en el juego; por defecto 'tunic')
  * @param {number} TILE_SIZE - Tamaño del tile
  * @returns {Object} Sprites personalizados
  */
@@ -34,7 +45,9 @@ export function generateCustomCharacterSprites(appearance, TILE_SIZE) {
     
     // Determinar proporciones según la raza
     const raceId = race?.toLowerCase() || 'human';
-    const bodyProportions = getRaceBodyProportions(raceId);
+    const bodyProportions = { ...getRaceBodyProportions(raceId), outfit: normalizeOutfit(appearance.outfit) };
+    const female = appearance.gender === 2 || String(appearance.gender ?? '').toLowerCase().startsWith('f');
+    if (female) bodyProportions.female = true;
     
     return {
         player: createPlayerSprite(TILE_SIZE, 'down', skinHex, tunicHex, bodyProportions, hair),
@@ -81,7 +94,7 @@ export function getRaceBodyProportions(race) {
  */
 function createPlayerSprite(TILE_SIZE, direction, skinColor, tunicColor, bodyProportions, hair) {
     return createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
-        const { headSize, bodyHeight, bodyWidth, bodyY, isCreature } = bodyProportions;
+        const { headSize, bodyHeight, bodyWidth, bodyY, isCreature, outfit = 'tunic', female } = bodyProportions;
         
         const headRadius = w * headSize;
         const bodyStartY = h * bodyY;
@@ -89,8 +102,10 @@ function createPlayerSprite(TILE_SIZE, direction, skinColor, tunicColor, bodyPro
         const bodyH = h * bodyHeight;
         const bodyX = (w - bodyW) / 2;
         
-        // Dibujar cuerpo/túnica
-        if (isCreature) {
+        // Dibujar cuerpo/túnica (o cuerpo sin túnica: ropa interior / desnudo)
+        if (outfit !== 'tunic') {
+            drawBareBody(ctx, bodyX, bodyStartY, bodyW, bodyH, skinColor, outfit === 'underwear', female, direction);
+        } else if (isCreature) {
             drawRaggedTunic(ctx, bodyX, bodyStartY, bodyW, bodyH, tunicColor);
         } else {
             ctx.fillStyle = tunicColor;
@@ -261,6 +276,28 @@ function drawEyes(ctx, w, h, direction) {
             ctx.fillRect(w/2-1, h/4-1, 2, 2);
             ctx.fillRect(w/2+3, h/4-1, 2, 2);
             break;
+    }
+}
+
+/**
+ * Cuerpo sin túnica: piel lisa (sin detalles anatómicos). Con ropa interior,
+ * calzón en la cadera y, si es mujer, banda en el pecho.
+ */
+function drawBareBody(ctx, x, y, w, h, skin, underwear, female, direction) {
+    ctx.fillStyle = skin;
+    ctx.fillRect(x, y, w, h);
+    // Sombra suave en el lado del cuerpo para que no sea un bloque plano
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    if (direction === 'left') ctx.fillRect(x, y, w * 0.15, h);
+    else ctx.fillRect(x + w * 0.85, y, w * 0.15, h);
+    if (!underwear) return;
+    ctx.fillStyle = UNDERWEAR_HEX;
+    ctx.fillRect(x, y + h * 0.62, w, h * 0.22);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(x, y + h * 0.62, w, Math.max(1, h * 0.04));
+    if (female) {
+        ctx.fillStyle = UNDERWEAR_HEX;
+        ctx.fillRect(x, y + h * 0.14, w, h * 0.16);
     }
 }
 
