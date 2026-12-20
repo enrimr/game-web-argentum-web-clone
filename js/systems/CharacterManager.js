@@ -109,7 +109,9 @@ export const HAIR_STYLES = {
     LONG: { id: 'long', name: 'Largo', icon: '💇' },
     BALD: { id: 'bald', name: 'Calvo', icon: '👨‍🦲' },
     PONYTAIL: { id: 'ponytail', name: 'Coleta', icon: '👱' },
-    BRAIDS: { id: 'braids', name: 'Trenzas', icon: '👧' }
+    BRAIDS: { id: 'braids', name: 'Trenzas', icon: '👧' },
+    BUZZ: { id: 'buzz', name: 'Rapado', icon: '🪒' },
+    CREST: { id: 'crest', name: 'Cresta', icon: '🦔' }
 };
 
 /**
