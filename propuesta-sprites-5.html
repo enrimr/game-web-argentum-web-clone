@@ -45,6 +45,14 @@
   .medlv #medLvBtns { margin: 0; gap: 4px; }
   .medlv #medLvBtns button { padding: 4px 8px; font-size: 13px; }
   .medlv small { flex-basis: 100%; margin: 0; }
+  .cc-prev { position: sticky; top: 52px; z-index: 1; align-self: start; background: #181a2e; padding-bottom: 6px; } /* la vista previa sigue a la vista mientras se elige ropa */
+  .cc-eq { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 2px 0 8px; }
+  .cc-eq button, .cc-inv button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; min-height: 64px; font-size: 12px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+  .cc-eq button b { font-size: 11px; font-weight: 500; color: #94a3b8; }
+  .cc-eq button.empty { border-style: dashed; color: #64748b; }
+  .cc-eq i, .cc-inv i { font-style: normal; font-size: 20px; line-height: 1; }
+  .cc-inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 4px 0 8px; }
+  .cc-inv button small { font-size: 10px; color: #c9a46a; }
   button.sw.on { border-color: #fff; box-shadow: 0 0 0 2px #c9a46a; }
 </style>
 </head>
@@ -92,7 +100,7 @@
   <h2>3. Crea tu personaje</h2>
   <div class="card" id="cc">
     <div class="cc-grid">
-      <div>
+      <div class="cc-prev">
         <canvas id="cc-cv"></canvas>
         <p class="cc-sum" id="cc-sum"></p>
         <div class="controls" id="cc-anim"></div>
@@ -106,12 +114,14 @@
         <div class="cc-row" id="cc-hairrow"><span>Pelo</span><div class="controls" id="cc-hair"></div></div>
         <div class="cc-row" id="cc-stylerow"><span>Peinado</span><div class="controls" id="cc-style"></div></div>
         <div class="cc-row" id="cc-beardrow"><span>Barba</span><div class="controls" id="cc-beard"></div></div>
-        <div class="cc-row"><span>Cabeza</span><div class="controls" id="cc-hat"></div></div>
+        <div class="cc-row"><span>Equipado · toca una casilla para quitártelo</span><div class="cc-eq" id="cc-eq"></div></div>
+        <div class="cc-row"><span>Inventario · toca un objeto para ponértelo</span><div class="controls" id="cc-invtab"></div><div class="cc-inv" id="cc-inv"></div>
+          <div class="controls"><button id="cc-kit">Equipo de la clase</button><button id="cc-strip">Quitar todo</button></div></div>
         <div class="controls"><button id="cc-rnd">🎲 Al azar</button><button id="cc-play">Jugar con él en la escena</button></div>
       </div>
     </div>
   </div>
-  <small>Simulador de la pantalla de crear personaje con este estilo: elige raza, género, clase y colores y lo ves en las cuatro direcciones con la luz del momento del día. Con <i>Jugar con él</i> sustituye al guerrero de la escena de arriba. Es solo una vista previa: no crea nada en el servidor.</small>
+  <small>Simulador de la pantalla de crear personaje con este estilo: elige raza, género, clase y colores, vístelo con objetos del inventario (cascos, armaduras, túnicas, armas y escudos del juego) y lo ves en las cuatro direcciones con la luz del momento del día. Con <i>Jugar con él</i> sustituye al guerrero de la escena de arriba. Es solo una vista previa: no crea nada en el servidor.</small>
 
   <h2>4. Clases</h2>
   <small>La arquera, la clériga y la sanadora tienen rasgos de mujer en todas las razas: pestañas, labios, flequillo y mechones que asoman de la capucha, una trenza larga (sobre el hombro de frente, a la espalda de espaldas) y, si no llevan túnica larga, una falda con vuelo.</small>
@@ -300,29 +310,31 @@ const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 
 // ---------- Humanoides ----------
-function bowD(P, Q, dir, pull, rel, bob) {
+function bowD(P, Q, dir, pull, rel, bob, WD = WOOD) {
   const S = '#efe6cf', q = i => 3 * (1 - (i / 6) ** 2);
-  if (dir === 'down') { const y = -12 + bob; for (let i = -6; i <= 6; i++) P.p(i, y + q(i), 1, 1, WOOD);
+  if (dir === 'down') { const y = -12 + bob; for (let i = -6; i <= 6; i++) P.p(i, y + q(i), 1, 1, WD);
     P.l(-6, y, 0, y - pull, S); P.l(6, y, 0, y - pull, S); if (pull) P.l(0, y - pull, 0, y + 5, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(0, y + 4 + k, 1, 1, `rgba(255,240,190,${1 - k / 9})`); }
-  else if (dir === 'right') { const y = -13 + bob; for (let i = -6; i <= 6; i++) P.p(7 + q(i), y + i, 1, 1, WOOD);
+  else if (dir === 'right') { const y = -13 + bob; for (let i = -6; i <= 6; i++) P.p(7 + q(i), y + i, 1, 1, WD);
     P.l(7, y - 6, 7 - pull, y, S); P.l(7, y + 6, 7 - pull, y, S); if (pull) P.l(7 - pull, y, 12, y, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(11 + k, y, 1, 1, `rgba(255,240,190,${k / 9})`); }
-  else { const y = -22 + bob; for (let i = -6; i <= 6; i++) P.p(i, y - q(i), 1, 1, WOOD); P.l(-6, y, 0, y + pull, S); P.l(6, y, 0, y + pull, S);
+  else { const y = -22 + bob; for (let i = -6; i <= 6; i++) P.p(i, y - q(i), 1, 1, WD); P.l(-6, y, 0, y + pull, S); P.l(6, y, 0, y + pull, S);
     if (rel) for (let k = 0; k < 10; k++) Q.p(0, y - 3 - k, 1, 1, `rgba(255,240,190,${k / 10})`); }
 }
 function item(P, Q, D, dir, W, ang, af, act, bob) {
   const [x, y] = W, side = dir === 'right', up = dir === 'up', it = D.item;
   if (!it || it === 'bow') return;
-  const Lh = { sword: 10, dagger: 6, spear: 16, club: 9, axe: 9, hammer: 9, mace: 8 }[it];
+  const Lh = { sword: 10, scimitar: 10, pickaxe: 9, dagger: 6, spear: 16, club: 9, axe: 9, hammer: 9, mace: 8 }[it];
   if (Lh) {
     const a = ang ?? (it === 'spear' ? -Math.PI / 2 : side ? -1 : up ? -1.95 : -1.2), ca = Math.cos(a), sa = Math.sin(a), ex = x + ca * Lh, ey = y + sa * Lh;
-    const blade = it === 'sword' || it === 'dagger', b0 = it === 'spear' ? 5 : 0;
-    P.l(x - ca * b0, y - sa * b0, ex, ey, blade ? MET : WOOD, it === 'club');
+    const blade = it === 'sword' || it === 'dagger' || it === 'scimitar', b0 = it === 'spear' ? 5 : 0;
+    P.l(x - ca * b0, y - sa * b0, ex, ey, blade ? D.blade || MET : WOOD, it === 'club');
+    if (it === 'scimitar') P.b(ex - sa * 1.2, ey + ca * 1.2, 1.6, 1.6, D.blade || MET);
     if (blade) P.b(x, y, 1.4, 1.4, '#d9a441');
     if (it === 'spear') P.b(ex, ey, 1.4, 1.8, MET);
     if (it === 'club') P.b(ex, ey, 2.6, 2.6, '#7a5230');
     if (it === 'mace') P.b(ex, ey, 1.9, 1.9, '#d9a441');
     if (it === 'hammer') P.b(ex, ey, 2.8, 2, '#7b8aa3');
-    if (it === 'axe') P.b(ex - sa * 1.8, ey + ca * 1.8, 2.4, 2.4, MET);
+    if (it === 'axe') P.b(ex - sa * 1.8, ey + ca * 1.8, 2.4, 2.4, D.blade || MET);
+    if (it === 'pickaxe') P.l(ex - sa * 4, ey + ca * 4 - 1, ex + sa * 4, ey - ca * 4 - 1, D.blade || MET);
     if (ang != null && af >= 2 && af <= 4) { const a0 = SLASH[dir][af - 1];
       for (let k = 0; k <= 12; k++) { const aa = a0 + (ang - a0) * k / 12;
         for (const r of [5, 7, 9, Lh]) Q.p(x + Math.cos(aa) * r, y + Math.sin(aa) * r, 1, 1, `rgba(210,235,255,${(k / 12) * (r / Lh) * .9})`); } }
@@ -331,6 +343,7 @@ function item(P, Q, D, dir, W, ang, af, act, bob) {
   if (it === 'staff' || it === 'stick') { const lf = act === 'cast' && af >= 1 && af <= 4 ? 3 : 0, top = y - 15 - lf; P.l(x, y + 5 - lf, x, top + 1, '#7a5230');
     if (it === 'stick') { P.b(x, top, 1.8, 1.4, '#7a5230'); return; }
     P.b(x, top - 1, 1.9, 1.9, D.orb); Q.e(x, top - 1, 3, 3, rgba(D.fx, .4)); Q.p(x - .5, top - 1.5, 1, 1, '#ffffff'); return; }
+  if (it === 'rod') { const top = y - 19; P.l(x, y + 4, x + 3, top, '#7a5230'); for (let k = 1; k < 12; k++) Q.p(x + 3 + k * .35, top + k * 1.6, 1, 1, 'rgba(230,230,240,.7)'); P.b(x + 7, top + 19, 1, 1, '#d24a43'); return; }
   if (it === 'coin') { P.b(x, y - 2.5, 1.4, 1.4, '#d9a441'); Q.p(x - .5, y - 3, 1, 1, '#ffe27a'); }
   if (it === 'mug') { P.p(x - 1.6, y - 4.5, 3.2, 3.6, '#c58b4a'); P.p(x - 1.6, y - 5, 3.2, 1, '#fff6e0'); P.p(x + 1.6, y - 3.6, 1, 2, '#8a5a33'); }
   if (it === 'potion') { P.p(x - .5, y - 6.5, 1, 1.6, '#cfc8b4'); P.b(x, y - 3.4, 2, 2.1, '#3fbf6a'); Q.e(x, y - 3.4, 1.6, 1.6, 'rgba(140,255,170,.85)'); }
@@ -402,9 +415,12 @@ function headH(P, Q, D, dir, hy) {
     if (D.tusks) { if (side) P.p(5, hy + 3.4, 1, 2, '#f3ead2'); else { P.p(-3, hy + 3.4, 1, 2, '#f3ead2'); P.p(2, hy + 3.4, 1, 2, '#f3ead2'); } }
   }
   const hat = D.hat, hc = D.hatCol;
-  if (hat === 'helm') { if (up) P.b(0, hy - .4, 8.2, 7.4, MET);
-    else { P.e(0, hy, 8.3, 7.7, dk(MET), hy - 9, hy - 1.6); P.e(-.6, hy - .6, 7.5, 7, MET, hy - 9, hy - 2.4); P.e(-3, hy - 5.2, 2.6, 1.2, lt(MET)); if (!side) P.p(-.5, hy - 2.5, 1, 3, dk(MET)); }
-    P.b(side ? -1 : 0, hy - 8.4, side ? 3 : 2, 2.2, D.crest || '#d24a43'); }
+  if (hat === 'helm') { const HM = D.helmCol || MET; if (up) P.b(0, hy - .4, 8.2, 7.4, HM);
+    else { P.e(0, hy, 8.3, 7.7, dk(HM), hy - 9, hy - 1.6); P.e(-.6, hy - .6, 7.5, 7, HM, hy - 9, hy - 2.4); P.e(-3, hy - 5.2, 2.6, 1.2, lt(HM)); if (!side && !D.openHelm) P.p(-.5, hy - 2.5, 1, 3, dk(HM)); }
+    if (D.crest !== 'none') P.b(side ? -1 : 0, hy - 8.4, side ? 3 : 2, 2.2, D.crest || '#d24a43'); }
+  if (hat === 'turban') { P.e(0, hy - 2.4, 8.6, 6.6, dk(hc), hy - 10, hy - 2.8); P.e(-.4, hy - 2.8, 8, 6, hc, hy - 10, hy - 3.4);
+    for (let i = 0; i < 3; i++) P.e(-.4, hy - 4.4 - i * 1.8, 7.4 - i * .8, .5, dk(hc)); if (!up) P.b(side ? 3 : 0, hy - 4.6, 1.2, 1.2, '#c03a5a'); }
+  if (hat === 'circlet') { P.e(0, hy, 7.9, 7.3, '#e8c25a', hy - 5.4, hy - 4.4); if (!up) { P.b(side ? 4 : 0, hy - 4.9, 1.2, 1.2, '#7de0b0'); Q.p(side ? 3.5 : -.5, hy - 5.4, 1, 1, 'rgba(220,255,240,.9)'); } }
   if (hat === 'wizard') { const b = D.body; P.e(0, hy - 4.6, 10.4, 2.6, dk(b)); P.e(-.5, hy - 5, 9.6, 2.1, b); let lean = 0;
     for (let i = 0; i < 10; i++) { const w = 6 * (1 - i / 10) + .8; lean = (side ? -1 : 1) * Math.max(0, i - 5) * .7;
       P.e(lean, hy - 7 - i * 1.15, w, 1.2, dk(b)); P.e(lean - w * .18, hy - 7 - i * 1.15, w * .8, 1.2, i === 1 ? D.belt : b); }
@@ -438,7 +454,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   const hand = (p, back, T = P) => T.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
   const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
   if (side) hand(L, 1);
-  if (up) { if (hb) { hand(L, 0, PB); hand(R, 0, PB); } item(PB, QB, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(PB, QB, dir, pull, rel, bob);
+  if (up) { if (hb) { hand(L, 0, PB); hand(R, 0, PB); } item(PB, QB, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(PB, QB, dir, pull, rel, bob, D.bowCol);
     if (pose === 'play') { const x = 1.5, y = by + 2.4; PB.b(x, y, 3.8, 3.2, '#8a5a2c'); PB.l(x - 1.5, y - 1.5, x - 10, y - 10, '#5a3a22', 1); PB.b(x - 10.5, y - 10.6, 1.4, 1.2, '#5a3a22'); } }
   if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
   if (pose && pose !== 'play') { } else if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
@@ -455,11 +471,11 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
   if (!up) {
     if (D.apron) P.e(side ? 2.6 : 0, by + 2, side ? 3.4 : 4.4, 4.4, D.apron);
-    if (D.plate) P.b(side ? 1.8 : 0, by - 2, side ? 3.6 : 4.4, 3.2, MET);
+    if (D.plate) P.b(side ? 1.8 : 0, by - 2, side ? 3.6 : 4.4, 3.2, D.plateCol || MET);
     if (D.ribs) for (let i = 0; i < 3; i++) P.p(side ? 0 : -3, by - 3.5 + i * 2, side ? 4 : 6, 1, '#8f8a7a');
     if (D.race === 'lizard') { const x = side ? 2.6 : -1, y = by - 5.4; P.p(x, y, 2, 2, '#b5582e'); P.p(x, y, 1, 1, '#f0d9a8'); P.p(x + 1, y + 1, 1, 1, '#f0d9a8'); } // pintadera de barro al cuello
     if (D.cross && down) { P.p(-.5, by - 3, 1, 5, '#5fae6a'); P.p(-2.5, by - 1.5, 5, 1, '#5fae6a'); }
-  } else { if (D.bag) P.b(0, by - 1, 4.5, 4, '#8a5a33'); if (D.shield) { P.b(0, by - 1, 5, 5, '#7a4f2c'); P.b(0, by - 1, 1.3, 1.3, '#d9a441'); } }
+  } else { if (D.bag) P.b(0, by - 1, 4.5, 4, '#8a5a33'); if (D.shield) { P.b(0, by - 1, 5, 5, D.shCol || '#7a4f2c'); P.b(0, by - 1, 1.3, 1.3, '#d9a441'); } }
   if (D.race === 'lizard' && up) tail();
   if (pose === 'med' || pose === 'rest') { const lg = dk(D.body);
     if (side) { P.b(3.4, -3.2, 4.2, 2.4, lg); P.b(7, -1.6, 2.6, 1.8, D.boot); }
@@ -472,8 +488,8 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (!side && !hb) { hand(L); hand(R); }
   HLAG = !SOFT ? 0 : anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
   if (side) hand(R);
-  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob); }
-  if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
+  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob, D.bowCol); }
+  if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(D.shRim || MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, D.shCol || '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
   if (act === 'cast') for (const [g, part] of up ? [[X.g, 'ring'], [QB.c, 'glow']] : [[X.g]]) { g.save(); g.translate(X.ox - 16, X.oy - 37); castFx(g, D, dir, af, part); g.restore(); }
   if (BK) { const bc = BK[1].getContext('2d'); bc.globalCompositeOperation = 'destination-out'; bc.drawImage(P.c.canvas, 0, 0);
     P.c.globalCompositeOperation = 'destination-over'; P.c.drawImage(BK[0], 0, 0); P.c.globalCompositeOperation = 'source-over'; X.g.drawImage(BK[1], 0, 0); }
@@ -1178,7 +1194,61 @@ const CC_HAIR = ['#1e1a16', '#3b2a22', '#5a3a2a', '#8a3b22', '#b5562a', '#d98b3a
 const CC_STYLE = [['short', 'Corto'], ['long', 'Largo'], ['braids', 'Trenzas'], ['bald', 'Calvo']];
 const CC_BEARD = [['none', 'Sin barba'], ['small', 'Barba'], ['big', 'Barba grande']];
 const CC_NAMES = ['Tamaránt', 'Guayarmina', 'Bentejuí', 'Tenesor', 'Ico', 'Dácil', 'Aridane', 'Chimisay', 'Echedey', 'Tibiabin'];
-const CC = { name: '', race: 'human', gen: 'm', cls: 'warrior', skin: 1, hair: null, style: 'short', beard: 'none', hat: true, anim: 'idle', play: false };
+// Vestidor: objetos del inventario (nombres de js/systems/ItemTypes.js; los marcados con «clase» son el equipo inicial de cada clase)
+const CC_SLOTS = [['head', 'Cabeza'], ['body', 'Cuerpo'], ['weapon', 'Arma'], ['shield', 'Escudo']];
+const CC_BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null },
+  body: { body: '#cbbf9f', belt: '#6b4a2b', robe: null, plate: null, plateCol: null, apron: null },
+  weapon: { item: null, blade: null, bowCol: null, orb: null, light: null }, shield: { shield: null, shCol: null, shRim: null } };
+const CC_BARE_NAME = { head: 'Sin nada', body: 'Camisa de lino', weapon: 'Sin arma', shield: 'Sin escudo' };
+const CC_INV = {
+  HELMET_LEATHER: ['head', '🪖', 'Casco de Cuero', { hat: 'helm', helmCol: '#8a5a33', crest: 'none', openHelm: 1 }],
+  HELMET_FULL: ['head', '⛑️', 'Casco Completo', { hat: 'helm', crest: '#d24a43' }],
+  HELMET_GOLD: ['head', '👑', 'Casco Dorado', { hat: 'helm', helmCol: '#e0b84a', crest: '#3a5fa8' }],
+  HOOD_MAGE: ['head', '🧙', 'Capucha Mágica', { hat: 'hood', hoodCol: '#4a3a8a' }],
+  TURBAN_DESERT: ['head', '👳', 'Turbante del Desierto', { hat: 'turban', hatCol: '#e8dcc0' }],
+  CIRCLET_ELVEN: ['head', '💍', 'Diadema Élfica', { hat: 'circlet' }],
+  HAT_WIZARD: ['head', '🎩', 'Sombrero de Mago', { hat: 'wizard' }, 1],
+  HOOD_ARCHER: ['head', '🧣', 'Capucha de Arquero', { hat: 'hood', hoodCol: '#3f8a52' }, 1],
+  HALO: ['head', '😇', 'Aureola', { hat: 'halo' }, 1],
+  ARMOR_LEATHER: ['body', '🦺', 'Armadura de Cuero', { body: '#8a5a33', belt: '#4a2f27' }],
+  ARMOR_PLATE: ['body', '🛡️', 'Armadura de Placas', { body: '#7b8aa3', belt: '#4a2f27', plate: 1 }],
+  ARMOR_PLATE_GOLD: ['body', '🏅', 'Armadura Dorada', { body: '#b8902e', belt: '#7a4a1a', plate: 1, plateCol: '#f0c75a' }],
+  ROBE_MAGE: ['body', '🥻', 'Túnica de Mago', { body: '#3e4fb5', robe: 1, belt: '#d9a441' }],
+  ROBE_DESERT: ['body', '🏜️', 'Túnica del Desierto', { body: '#e2cfa0', robe: 1, belt: '#b5562a' }],
+  CLOAK_ELVEN: ['body', '🍃', 'Capa Élfica', { body: '#3f7a4a', robe: 1, belt: '#c9a24a' }],
+  MAIL_WARRIOR: ['body', '🧥', 'Cota de Guerrero', { body: '#a63d40', belt: '#4a2f27', plate: 1 }, 1],
+  TUNIC_ARCHER: ['body', '👕', 'Túnica de Arquero', { body: '#3f8a52', belt: '#6b4a2b' }, 1],
+  HABIT_CLERIC: ['body', '🤍', 'Hábito de Clérigo', { body: '#ece6d4', robe: 1, belt: '#d9a441' }, 1],
+  SWORD: ['weapon', '🗡️', 'Espada', { item: 'sword', act: 'slash' }],
+  SWORD_IRON: ['weapon', '⚔️', 'Espada de Hierro', { item: 'sword', blade: '#eef3fa', act: 'slash' }],
+  SCIMITAR: ['weapon', '🌙', 'Cimitarra', { item: 'scimitar', blade: '#f0e2b0', act: 'slash' }],
+  AXE: ['weapon', '🪓', 'Hacha', { item: 'axe', blade: '#a8b0b8', act: 'slash' }],
+  AXE_IRON: ['weapon', '🪓', 'Hacha de Hierro', { item: 'axe', act: 'slash' }],
+  PICKAXE: ['weapon', '⛏️', 'Pico', { item: 'pickaxe', blade: '#a8b0b8', act: 'slash' }],
+  PICKAXE_IRON: ['weapon', '⛏️', 'Pico de Hierro', { item: 'pickaxe', act: 'slash' }],
+  FISHING_ROD: ['weapon', '🎣', 'Caña de Pescar', { item: 'rod', act: 'slash' }],
+  BOW: ['weapon', '🏹', 'Arco', { item: 'bow', act: 'shoot' }],
+  BOW_ELVEN: ['weapon', '🏹', 'Arco Élfico', { item: 'bow', bowCol: '#d9c27a', act: 'shoot' }],
+  BOW_LONG_ELVEN: ['weapon', '🏹', 'Arco Largo Élfico', { item: 'bow', bowCol: '#efe6b8', act: 'shoot' }],
+  STAFF_MAGE: ['weapon', '🪄', 'Bastón de Mago', { item: 'staff', orb: '#9ff3ff', fx: [111, 232, 255], light: { x: 7, y: -24, r: 24, i: .6, c: [111, 232, 255] } }, 1],
+  MACE: ['weapon', '🔨', 'Maza', { item: 'mace' }, 1],
+  SHIELD: ['shield', '🛡️', 'Escudo', { shield: 1 }],
+  SHIELD_IRON: ['shield', '🛡️', 'Escudo de Hierro', { shield: 1, shCol: '#8a96a8', shRim: '#c7d2de' }],
+  SHIELD_BRONZE: ['shield', '🛡️', 'Escudo de Bronce', { shield: 1, shCol: '#b0703a', shRim: '#d9a441' }],
+};
+const CC_KIT = { warrior: ['HELMET_FULL', 'MAIL_WARRIOR', 'SWORD', 'SHIELD'], mage: ['HAT_WIZARD', 'ROBE_MAGE', 'STAFF_MAGE', null],
+  archer: ['HOOD_ARCHER', 'TUNIC_ARCHER', 'BOW', null], cleric: ['HALO', 'HABIT_CLERIC', 'MACE', null] };
+const CC = { name: '', race: 'human', gen: 'm', cls: 'warrior', skin: 1, hair: null, style: 'short', beard: 'none', eq: {}, tab: 'all', anim: 'idle', play: false };
+function ccKit() { CC.eq = {}; CC_SLOTS.forEach(([s], i) => { CC.eq[s] = CC_KIT[CC.cls][i]; }); }
+function ccEquip(id) { const s = CC_INV[id][0]; CC.eq[s] = CC.eq[s] === id ? null : id; }
+function ccGear(base) { // aplica el equipo puesto sobre la clase: casilla vacía = nada (o camisa de lino en el cuerpo)
+  const D = Object.assign({}, base); let act = null;
+  for (const [s] of CC_SLOTS) { Object.assign(D, CC_BARE[s]); const it = CC.eq[s] && CC_INV[CC.eq[s]]; if (!it) continue;
+    const { act: a, ...set } = it[3]; Object.assign(D, set); if (a) act = a; }
+  D.act = act || (base.act === 'shoot' ? 'wave' : base.act);
+  if (D.item !== 'staff' && base.item === 'staff') D.fx = base.fx; // magia sin bastón: mismo color de hechizo
+  return D;
+}
 function ccDefaults(keepHair) {
   const base = SP[CC.cls], ov = RACE[CC.race].ov(CC.cls, base), f = CC.gen === 'f';
   CC.skin = CC.race === 'human' ? 1 : 0;
@@ -1187,13 +1257,12 @@ function ccDefaults(keepHair) {
   CC.beard = f ? 'none' : CC.race === 'dwarf' ? 'big' : CC.cls === 'mage' && CC.race === 'human' ? 'small' : 'none';
 }
 function ccDef() {
-  const base = SP[CC.cls], f = CC.gen === 'f', [skin, scale] = CC_SKIN[CC.race][CC.skin], lz = CC.race === 'lizard';
+  const base = ccGear(SP[CC.cls]), f = CC.gen === 'f', [skin, scale] = CC_SKIN[CC.race][CC.skin], lz = CC.race === 'lizard';
   const D = Object.assign({}, base, RACE[CC.race].ov(CC.cls, base), {
     g: 'none', name: CC.name || 'Tu personaje', fem: f ? 1 : null, skin, hair: CC.hair,
     long: !lz && CC.style === 'long' ? 1 : null, braids: !lz && CC.style === 'braids' ? 1 : null, bald: lz || CC.style === 'bald' ? 1 : null,
     beard: f || lz || CC.beard === 'none' ? null : CC.beard === 'big' ? 'big' : 1, stache: null });
   if (scale) D[lz ? 'scale' : 'fin'] = scale;
-  if (!CC.hat) D.hat = null;
   return D;
 }
 (() => { const box = document.getElementById('softBtns'), draw = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === +SOFT));
@@ -1214,23 +1283,40 @@ function ccUI() {
   const f = CC.gen === 'f', lz = CC.race === 'lizard';
   ccRow('cc-race', Object.entries(RACE).map(([k, r]) => [k, r.n]), CC.race, v => { CC.race = v; ccDefaults(); });
   ccRow('cc-gen', [['m', 'Hombre'], ['f', 'Mujer']], CC.gen, v => { CC.gen = v; ccDefaults(true); });
-  ccRow('cc-cls', Object.entries(CC_CLS).map(([k, n]) => [k, n[f ? 1 : 0]]), CC.cls, v => { CC.cls = v; });
+  ccRow('cc-cls', Object.entries(CC_CLS).map(([k, n]) => [k, n[f ? 1 : 0]]), CC.cls, v => { CC.cls = v; ccKit(); });
   ccRow('cc-skin', CC_SKIN[CC.race].map((c, i) => [i, c[0]]), CC.skin, v => { CC.skin = v; }, true);
   ccRow('cc-hair', CC_HAIR.map(c => [c, c]), CC.hair, v => { CC.hair = v; }, true);
   ccRow('cc-style', CC_STYLE, CC.style, v => { CC.style = v; });
   ccRow('cc-beard', CC_BEARD, CC.beard, v => { CC.beard = v; });
-  ccRow('cc-hat', [[true, CC.cls === 'cleric' ? 'Con aureola' : 'Con casco o sombrero'], [false, 'Al descubierto']], CC.hat, v => { CC.hat = v; });
+  ccInvUI();
   ccRow('cc-anim', [['idle', 'Reposo'], ['walk', 'Caminar'], ['act', 'Acción']], CC.anim, v => { CC.anim = v; });
   document.getElementById('cc-hairrow').hidden = lz; document.getElementById('cc-stylerow').hidden = lz;
   document.getElementById('cc-beardrow').hidden = lz || f;
   document.getElementById('cc-sum').textContent = (CC.name.trim() || 'Sin nombre') + ' · ' + CC_CLS[CC.cls][f ? 1 : 0] + ' · ' + RACE[CC.race].n + ' · ' + (f ? 'Mujer' : 'Hombre');
   const pb = document.getElementById('cc-play'); pb.textContent = CC.play ? 'Volver al guerrero' : 'Jugar con él en la escena'; pb.classList.toggle('on', CC.play);
 }
+function ccInvUI() {
+  const eq = document.getElementById('cc-eq'); eq.textContent = '';
+  for (const [s, sn] of CC_SLOTS) { const id = CC.eq[s], it = id && CC_INV[id], b = document.createElement('button');
+    b.className = it ? 'on' : 'empty'; b.dataset.slot = s; b.innerHTML = `<b>${sn}</b><i>${it ? it[1] : '·'}</i><span></span>`;
+    b.querySelector('span').textContent = it ? it[2] : CC_BARE_NAME[s]; b.title = it ? 'Quitar ' + it[2] : sn + ' vacío';
+    b.onclick = ccSet(() => { CC.eq[s] = null; }); eq.append(b); }
+  ccRow('cc-invtab', [['all', 'Todo']].concat(CC_SLOTS), CC.tab, v => { CC.tab = v; });
+  const inv = document.getElementById('cc-inv'), sc = inv.scrollTop; inv.textContent = '';
+  for (const [id, [s, ic, n, , cls]] of Object.entries(CC_INV)) { if (CC.tab !== 'all' && CC.tab !== s) continue;
+    const b = document.createElement('button'); b.dataset.item = id; b.classList.toggle('on', CC.eq[s] === id);
+    b.innerHTML = `<i>${ic}</i><span></span>${cls ? '<small>clase</small>' : ''}`; b.querySelector('span').textContent = n;
+    b.onclick = ccSet(() => ccEquip(id)); inv.append(b); }
+  inv.scrollTop = sc;
+}
+document.getElementById('cc-kit').onclick = ccSet(ccKit);
+document.getElementById('cc-strip').onclick = ccSet(() => { CC.eq = {}; });
 document.getElementById('cc-name').addEventListener('input', e => { CC.name = e.target.value; SP._cc.name = CC.name || 'Tu personaje'; ccUI(); });
 document.getElementById('cc-rnd').onclick = () => {
   const pk = a => a[Math.floor(Math.random() * a.length)];
   CC.race = pk(Object.keys(RACE)); CC.gen = pk(['m', 'f']); CC.cls = pk(Object.keys(CC_CLS)); ccDefaults();
-  CC.skin = Math.floor(Math.random() * CC_SKIN[CC.race].length); CC.hair = pk(CC_HAIR); CC.hat = Math.random() < .6;
+  CC.skin = Math.floor(Math.random() * CC_SKIN[CC.race].length); CC.hair = pk(CC_HAIR); ccKit();
+  for (const [s] of CC_SLOTS) { const ids = Object.keys(CC_INV).filter(k => CC_INV[k][0] === s); if (Math.random() < .6) CC.eq[s] = Math.random() < .2 ? null : pk(ids); }
   if (CC.race !== 'lizard') CC.style = pk(CC_STYLE.slice(0, 3))[0];
   if (CC.gen === 'm') CC.beard = pk(CC_BEARD)[0];
   CC.name = pk(CC_NAMES); document.getElementById('cc-name').value = CC.name; ccApply();
@@ -1251,7 +1337,7 @@ function renderCC(t) {
   ccEnts.forEach((e, i) => { e.fr = ccFrame(CC_DIRS[i], t); ownLight(lights, e, '_cc'); });
   ccR.render({ t, bg: ccFloor, ents: ccEnts, lights, props: [{ y: ly, draw: (W, E) => { lightDot(E, lx, ly, lights[0].c); } }] });
 }
-ccDefaults(); ccApply();
+ccDefaults(); ccKit(); ccApply();
 
 // ---------- Bucle ----------
 const scene = new Renderer(document.getElementById('scene'), WW, WH, 3, true), sceneBg = makeBg(), sceneProps = props();
