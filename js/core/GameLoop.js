@@ -3,7 +3,7 @@
  * Bucle principal del juego
  */
 
-import { canAttackSyncedNPC } from '../entities/MonsterLook.js';
+import { canAttackSyncedNPC, getMonsterLook } from '../entities/MonsterLook.js';
 import { canPlayerEnter, trainNavigation } from '../systems/Boat.js';
 import { gainSkillExperience } from '../systems/Skills.js';
 import { predictSkillExp } from '../systems/SkillPrediction.js';
@@ -12,7 +12,7 @@ import { gameState } from '../state.js';
 import socketClient from '../api/SocketClient.js';
 import { requestHide } from '../systems/Hiding.js';
 import { syncMeditationState } from '../systems/MeditationSync.js';
-import { toggleShapeshift, breakStillForm, syncShapeshiftState, updateShapeshiftButton } from '../systems/Shapeshift.js';
+import { toggleShapeshift, mapShapeshiftAnimals, breakStillForm, syncShapeshiftState, updateShapeshiftButton } from '../systems/Shapeshift.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
@@ -316,9 +316,11 @@ function handleMovement(timestamp) {
         clearKey('H');
     }
 
-    // 🎭 Trampantojo: T (o el botón Forma del móvil) cambia de forma: animal al azar → árbol → piedra → normal
+    // 🎭 Trampantojo: T (o el botón Forma del móvil) cambia de forma: animal del mapa → árbol/piedra del mapa → normal
     if (isKeyPressed('t') || isKeyPressed('T')) {
-        const msg = toggleShapeshift(gameState.player, { online: !!(gameState.isOnline && socketClient?.socket?.connected) });
+        // Sin conexión, el animal sale de los que hay en el mapa (online lo elige el servidor igual)
+        const mapAnimals = mapShapeshiftAnimals((gameState.enemies || []).map(e => ({ look: getMonsterLook(e), isDead: e.isDead || e.dead })));
+        const msg = toggleShapeshift(gameState.player, { online: !!(gameState.isOnline && socketClient?.socket?.connected), mapAnimals });
         if (msg) addChatMessage('system', msg);
         clearKey('t');
         clearKey('T');

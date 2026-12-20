@@ -3,14 +3,13 @@
  * Funciones centrales del sistema de renderizado
  */
 
-import { getShapeshiftSprite } from '../../systems/Shapeshift.js';
 import { gameState } from '../../state.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
 import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
-import { drawBoat, isSailingAt, drawShapeshiftForm } from './EntityRenderers.js';
+import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderBreathFx } from './DragonBreath.js';
@@ -324,9 +323,8 @@ function renderOnlinePlayers(camera, ctx) {
             } else {
                 renderPlayerFallback(ctx, screenPos, isGhost);
             }
-        } else if (getShapeshiftSprite(sprites, player.shapeshift, player.shapeshiftAnimal)) {
-            // 🎭 Trampantojo transformado: se ve como su animal, árbol o piedra
-            drawShapeshiftForm(ctx, getShapeshiftSprite(sprites, player.shapeshift, player.shapeshiftAnimal), screenPos.x, screenPos.y);
+        } else if (drawShapeshiftedPlayer(ctx, player, screenPos.x, screenPos.y)) {
+            // 🎭 Trampantojo transformado: se ve como su animal o como el árbol/piedra más cercano del mapa
         } else if (player.appearance && player.race) {
             // Generar sprite personalizado si hay apariencia
             try {

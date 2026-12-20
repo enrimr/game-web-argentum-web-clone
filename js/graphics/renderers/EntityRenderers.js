@@ -22,6 +22,7 @@ import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/E
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
+import { resolveDisguise } from './DisguiseSprite.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
 import { getCanopyRevealTiles } from './LayerRenderers.js';
@@ -72,6 +73,29 @@ export function isSailingAt(x, y) {
  * 🎭 Forma de un Trampantojo: el sprite, apoyado en el suelo de su casilla y centrado
  * (los animales grandes y el árbol pueden ser más altos que la casilla).
  */
+/** Mapa actual para que el árbol o la piedra del Trampantojo copien los del mapa */
+export function disguiseWorld() {
+    return { mapId: gameState.currentMap, layers: [gameState.propLayer, gameState.map], objects: gameState.objects };
+}
+
+/**
+ * Dibuja al Trampantojo transformado. Árbol y piedra: copia del más cercano del mapa, sin borde
+ * ni sombra de entidad (idéntico al resto del mapa). Animal: su sprite de enemigo.
+ * @returns {boolean} true si lo ha dibujado (si no, se dibuja el personaje)
+ */
+export function drawShapeshiftedPlayer(ctx, player, x, y) {
+    if (!player || player.isGhost) return false;
+    const disguise = resolveDisguise(sprites, player, disguiseWorld(), TILE_SIZE);
+    if (disguise) {
+        ctx.drawImage(disguise.sprite, x + disguise.dx, y + disguise.dy);
+        return true;
+    }
+    const sprite = getShapeshiftSprite(sprites, player.shapeshift, player.shapeshiftAnimal);
+    if (!sprite) return false;
+    drawShapeshiftForm(ctx, sprite, x, y);
+    return true;
+}
+
 export function drawShapeshiftForm(ctx, sprite, x, y) {
     const w = sprite.width || TILE_SIZE, h = sprite.height || TILE_SIZE;
     drawOutlinedSprite(ctx, sprite, x + Math.round((TILE_SIZE - w) / 2), y + TILE_SIZE - h, Math.min(w, TILE_SIZE));
@@ -95,9 +119,7 @@ export function renderPlayer(camera, ctx) {
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
  // 🎭 Trampantojo transformado: se dibuja la forma (su animal, árbol o piedra) en vez del personaje
-    const shapeSprite = !gameState.player.isGhost && getShapeshiftSprite(sprites, gameState.player.shapeshift, gameState.player.shapeshiftAnimal);
-    if (shapeSprite) {
-        drawShapeshiftForm(ctx, shapeSprite, playerScreenPos.x, playerScreenPos.y);
+    if (drawShapeshiftedPlayer(ctx, gameState.player, playerScreenPos.x, playerScreenPos.y)) {
         if (hidden) ctx.restore();
     } else {
     // Draw the base sprite
