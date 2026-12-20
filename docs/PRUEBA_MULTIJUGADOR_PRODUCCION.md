@@ -32,6 +32,25 @@ node tools/prodMultiplayer.mjs --local-js   # serve /js/** from this repo: test 
 | Player removed after closing the browser | 0.1–0.25 s |
 | Reload and re-enter | seen again by everyone, no duplicates |
 
+## Results (2026-12-20, 10 players: 9 desktop + 1 iPhone, server with 0 other players)
+
+31/31 checks OK. All 10 run in one machine, so the numbers include its load.
+
+| Measure | Result |
+|---|---|
+| Entering the world (login → map) | 8 s for the first, rising to 12–14 s for the last ones |
+| Others see the final tile after stopping | first observer 0.2–0.6 s; p50 1.7 s, p95 2.9 s, max 3.2 s |
+| Chat delivery | 1.3–2.7 s |
+| Player removed after closing the browser | 0.5–3.3 s |
+| Reload and re-enter | seen again by everyone, no duplicates |
+| JS errors | none in any of the 10 browsers |
+
+The tool polls the 10 browsers one after another (~0.3 s each), so the delay grows with the observer's position in
+the list: the real network delay is close to the first observer's value, the rest is measurement overhead.
+
+UX seen in the screenshots: with 10 players in the plaza the name/title labels pile up into an unreadable block, and on
+iPhone the "Primeros pasos" quest card covers the players at the top-left of the screen.
+
 ## UX findings
 
 - **Fixed:** chat text over a player near the screen edge was cut off (very visible on mobile). It is now kept inside the canvas (`js/ui/textLayout.js`).
