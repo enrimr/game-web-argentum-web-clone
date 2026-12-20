@@ -16,6 +16,7 @@ import { generateObjectSprites } from './sprites/ObjectSprites.js';
 import { generateItemSprites } from './sprites/ItemSprites.js';
 import { generateEquipmentSprites } from './sprites/EquipmentSprites.js';
 import { generateCustomCharacterSprites } from './sprites/CustomCharacterSprites.js';
+import { generateVersionedCharacterSprites } from './sprites/versions/index.js';
 
 export function generateAllSprites(TILE_SIZE) {
     // Combina todos los sprites generados en un solo objeto
@@ -50,7 +51,8 @@ export function updatePlayerSprites(sprites, appearance, TILE_SIZE) {
     console.log('🎨 Generando sprites personalizados con apariencia:', appearance);
     
     // Generar sprites personalizados
-    const customSprites = generateCustomCharacterSprites(appearance, TILE_SIZE);
+    // Versión de sprite asignada por un admin (vacía = actual)
+    const customSprites = generateVersionedCharacterSprites(appearance, TILE_SIZE, appearance.spriteVersion);
     
     // Reemplazar sprites del jugador con los personalizados
     return {

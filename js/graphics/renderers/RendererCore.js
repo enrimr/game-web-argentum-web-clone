@@ -7,7 +7,8 @@ import { gameState } from '../../state.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
 import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
-import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
+import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
+import { generateVersionedCharacterSprites } from '../sprites/versions/index.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
@@ -63,7 +64,8 @@ export function updatePlayerAppearance(appearance) {
             tunicColor: appearance.tunicColor,
             hairColor: appearance.hairColor,
             hairStyle: appearance.hairStyle,
-            gender: appearance.gender
+            gender: appearance.gender,
+            spriteVersion: appearance.spriteVersion
         };
         
         sprites = updatePlayerSprites(sprites, fullAppearance, TILE_SIZE);
@@ -365,14 +367,16 @@ function renderOnlinePlayers(camera, ctx) {
                     tunicColor: tunicColorMapReverse[player.appearance.body] || 'blue',
                     hairColor: hairColorMapReverse[player.appearance.hairColor] || 'brown',
                     hairStyle: player.appearance.hairStyle || 1,
-                    gender: player.appearance.gender === 2 ? 'female' : 'male'
+                    gender: player.appearance.gender === 2 ? 'female' : 'male',
+                    // Versión de sprite asignada por un admin (vídeos comparativos); vacía = actual
+                    spriteVersion: player.appearance.spriteVersion || ''
                 };
                 
                 // Generar sprites del jugador
                 const spriteKey = JSON.stringify(appearanceData);
                 let playerSprites = onlineSpriteCache.get(spriteKey);
                 if (!playerSprites) {
-                    playerSprites = generateCustomCharacterSprites(appearanceData, TILE_SIZE);
+                    playerSprites = generateVersionedCharacterSprites(appearanceData, TILE_SIZE, appearanceData.spriteVersion);
                     onlineSpriteCache.set(spriteKey, playerSprites);
                 }
                 
