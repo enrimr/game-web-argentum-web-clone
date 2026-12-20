@@ -29,6 +29,9 @@ const SPRITE_VERSION_OPTIONS = [
     ['v1', 'v1 · 27 ene 2026 (primeros sprites personalizados)'],
 ];
 
+// Peinados (mismo orden numérico que HAIR_STYLE_BY_NUMBER en CustomCharacterSprites.js y el servidor)
+const HAIR_STYLE_OPTIONS = [[1, 'Corto'], [2, 'Largo'], [3, 'Calvo'], [4, 'Coleta'], [5, 'Trenzas'], [6, 'Rapado'], [7, 'Cresta']];
+
 // Log para debugging
 console.log('Admin Panel - Using API_URL:', API_URL);
 let currentToken = null;
@@ -1242,6 +1245,13 @@ function showEditCharacterModal(char) {
                 </div>
             </div>
 
+            <div class="form-group">
+                <label for="editHairStyle"><strong>Peinado</strong></label>
+                <select id="editHairStyle">
+                    ${HAIR_STYLE_OPTIONS.map(([v, label]) => `<option value="${v}" ${(char.appearance?.hairStyle || 1) === v ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
+            </div>
+
             ${currentUser?.role === 'admin' ? `
             <!-- Versión de sprite (vídeos comparativos): solo admin -->
             <div class="form-group">
@@ -1567,6 +1577,7 @@ async function saveCharacterChanges(characterId) {
             body: parseInt(tunicColorInput.value),
             head: parseInt(skinColorInput.value),
             race: parseInt(raceInput.value),
+            ...(document.getElementById('editHairStyle') ? { hairStyle: parseInt(document.getElementById('editHairStyle').value) } : {}),
             ...(document.getElementById('editSpriteVersion') ? { spriteVersion: document.getElementById('editSpriteVersion').value } : {})
         },
         state: {
