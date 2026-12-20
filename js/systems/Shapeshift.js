@@ -4,6 +4,8 @@
  * Cada pulsación pasa a la siguiente forma: normal → animal → árbol → piedra → normal.
  * El animal sale al azar entre los animales del juego (SHAPESHIFT_ANIMALS). Online lo elige
  * el servidor ('shapeshift_state' → 'shapeshift_result' / 'player_shapeshifted'); sin conexión, el cliente.
+ * Para no levantar sospechas, la forma imita lo que hay en el mapa actual: el animal sale de los
+ * que viven en ese mapa y el árbol o la piedra copian el más cercano (findDisguiseSource).
  * Solo cambia el aspecto. El árbol y la piedra no andan: al moverse se vuelve a la forma normal.
  * El animal sí anda. Morir también devuelve la forma normal.
  */
@@ -55,14 +57,68 @@ export function normalizeAnimal(animal) {
 }
 
 /**
- * Animal al azar; no repite el anterior para que cada transformación sea distinta.
+ * Animal al azar entre `candidates` (los del mapa) o, si no hay, entre todos; no repite el anterior para que cada transformación sea distinta.
  * @param {() => number} rng - generador [0, 1) (Math.random por defecto; inyectable en tests)
  */
-export function pickShapeshiftAnimal(rng = Math.random, previous = null) {
-    const pool = SHAPESHIFT_ANIMALS.filter(a => a !== previous);
+export function pickShapeshiftAnimal(rng = Math.random, previous = null, candidates = null) {
+    // Solo los animales del mapa actual (si hay); si no, cualquiera del juego
+    const base = (candidates || []).filter(a => SHAPESHIFT_ANIMALS.includes(a));
+    const all = base.length ? base : SHAPESHIFT_ANIMALS;
+    const pool = all.length > 1 ? all.filter(a => a !== previous) : all;
     const r = Number(rng());
     const i = Math.min(pool.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * pool.length)));
     return pool[i];
+}
+
+/**
+ * Animales del mapa actual en los que se puede convertir (según los NPC presentes); vacío si no hay.
+ * @param {Array} npcs - enemigos/animales del mapa (con `look` o `type`)
+ */
+export function mapShapeshiftAnimals(npcs) {
+    const found = new Set();
+    for (const n of npcs || []) {
+        const look = normalizeAnimal(n?.look) || normalizeAnimal(n?.type) || normalizeAnimal(n?.sprite);
+        if (look && !n.isDead && n.hp !== 0) found.add(look);
+    }
+    return SHAPESHIFT_ANIMALS.filter(a => found.has(a));
+}
+
+/** Casillas que imitan cada forma quieta (mismos tiles que dibuja el mapa) */
+export const DISGUISE_TILES = {
+    tree: [3, 34, 26, 27],      // TREE, DEAD_TREE, PALM_TREE, CACTUS
+    rock: [23, 2, 24]           // ROCK, STONE, VOLCANIC_ROCK
+};
+
+/**
+ * Árbol o piedra del mapa más cercano a (x, y), para copiar su dibujo exacto.
+ * Mira la capa de props, el mapa base y los árboles talables (objetos 'resource' TREE).
+ * Determinista: todos los clientes ven la misma copia para el mismo sitio.
+ * @param {{layers?: number[][][], objects?: Array}} world
+ * @returns {{tile:number, x:number, y:number}|null}
+ */
+export function findDisguiseSource(world, x, y, form) {
+    const wanted = DISGUISE_TILES[form];
+    if (!wanted || !world) return null;
+    let best = null, bestD = Infinity;
+    const consider = (tile, tx, ty) => {
+        if (!wanted.includes(tile) || (tx === x && ty === y)) return;
+        const d = (tx - x) ** 2 + (ty - y) ** 2;
+        if (d < bestD) { bestD = d; best = { tile, x: tx, y: ty }; }
+    };
+    for (const layer of world.layers || []) {
+        if (!Array.isArray(layer)) continue;
+        for (let ty = 0; ty < layer.length; ty++) {
+            const row = layer[ty];
+            if (!row) continue;
+            for (let tx = 0; tx < row.length; tx++) consider(row[tx], tx, ty);
+        }
+    }
+    if (form === 'tree') {
+        for (const o of world.objects || []) {
+            if (o?.type === 'resource' && (o.resourceType === 'TREE' || o.sprite === 'tree') && !o.depleted) consider(3, o.x, o.y);
+        }
+    }
+    return best;
 }
 
 /** Siguiente forma del ciclo (null = forma normal) */
@@ -81,7 +137,7 @@ function animalMessage(animal) {
  * @param {Object} [opts] - { online: el servidor elige el animal; rng: generador para el modo local }
  * @returns {string} mensaje para el chat
  */
-export function toggleShapeshift(player, { online = false, rng = Math.random } = {}) {
+export function toggleShapeshift(player, { online = false, rng = Math.random, mapAnimals = null } = {}) {
     if (!player) return '';
     if (!isShapeshifterClass(player)) return '🎭 Solo los Trampantojos pueden transformarse.';
     if (player.isGhost) return '👻 Como fantasma no puedes transformarte.';
@@ -92,7 +148,7 @@ export function toggleShapeshift(player, { online = false, rng = Math.random } =
     if (form === 'animal') {
         // Online, el animal llega en 'shapeshift_result' (applyShapeshiftResult); mientras, sigue con su aspecto
         if (online) { player.shapeshiftAnimal = null; return ''; }
-        player.shapeshiftAnimal = pickShapeshiftAnimal(rng, player.lastShapeshiftAnimal);
+        player.shapeshiftAnimal = pickShapeshiftAnimal(rng, player.lastShapeshiftAnimal, mapAnimals);
         player.lastShapeshiftAnimal = player.shapeshiftAnimal;
         return animalMessage(player.shapeshiftAnimal);
     }

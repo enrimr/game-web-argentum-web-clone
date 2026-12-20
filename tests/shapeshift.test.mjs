@@ -5,7 +5,7 @@ import { CHARACTER_CLASSES, AVAILABLE_CLASSES, calculateMaxHP } from '../js/syst
 import {
     toggleShapeshift, breakStillForm, nextForm, isShapeshifterClass, getShapeshiftSprite,
     shapeshiftPayload, syncShapeshiftState, resetShapeshiftSync,
-    pickShapeshiftAnimal, applyShapeshiftResult, SHAPESHIFT_ANIMALS, ANIMAL_INFO, updateShapeshiftButton
+    pickShapeshiftAnimal, applyShapeshiftResult, findDisguiseSource, mapShapeshiftAnimals, SHAPESHIFT_ANIMALS, ANIMAL_INFO, updateShapeshiftButton
 } from '../js/systems/Shapeshift.js';
 import { OnlinePlayer } from '../js/entities/OnlinePlayer.js';
 import { GODOT_ENEMY_TYPES } from '../js/graphics/sprites/GodotEnemySprites.js';
@@ -115,5 +115,36 @@ op.setShapeshift({ active: true, form: 'animal', animal: 'dragon' }); assert.str
 op.setShapeshift({ active: true, form: 'rock' }); op.updatePosition(7, 5);
 assert.strictEqual(op.shapeshift, null, 'la piedra al moverse vuelve a su forma');
 op.setShapeshift({ active: false }); assert.strictEqual(op.shapeshift, null);
+
+// 🗺️ Animal del mapa actual: solo los que viven en él (si no hay, cualquiera)
+const here = mapShapeshiftAnimals([{ look: 'cow' }, { look: 'goblin' }, { look: 'sheep' }, { look: 'cow' }, { look: 'wolf', isDead: true }]);
+assert.deepStrictEqual(here, ['cow', 'sheep'], 'solo animales vivos del mapa, sin repetir');
+for (let i = 0; i < 20; i++) assert.ok(here.includes(pickShapeshiftAnimal(() => i / 20, null, here)));
+assert.strictEqual(pickShapeshiftAnimal(() => 0.99, 'cow', here), 'sheep', 'no repite el anterior');
+assert.strictEqual(pickShapeshiftAnimal(() => 0.5, 'cow', ['cow']), 'cow', 'con un solo animal, repite');
+assert.ok(SHAPESHIFT_ANIMALS.includes(pickShapeshiftAnimal(() => 0.5, null, [])), 'sin animales en el mapa: cualquiera');
+{
+    const local = { class: 'shapeshifter', shapeshift: null };
+    const msg = toggleShapeshift(local, { rng: () => 0.7, mapAnimals: ['chicken'] });
+    assert.strictEqual(local.shapeshiftAnimal, 'chicken'); assert.ok(msg.includes('gallina'));
+}
+
+// 🌳🪨 Árbol y piedra: copian el más cercano del mapa (capas de tiles y árboles talables)
+{
+    const base = Array.from({ length: 10 }, () => Array(10).fill(1));
+    const props = Array.from({ length: 10 }, () => Array(10).fill(0));
+    base[2][2] = 26;  // palmera lejos
+    props[5][6] = 34; // árbol seco cerca
+    base[9][9] = 23;  // roca
+    base[0][5] = 2;   // piedra
+    const world = { layers: [props, base], objects: [{ type: 'resource', resourceType: 'TREE', x: 4, y: 4, depleted: true }] };
+    assert.deepStrictEqual(findDisguiseSource(world, 5, 5, 'tree'), { tile: 34, x: 6, y: 5 });
+    assert.deepStrictEqual(findDisguiseSource(world, 1, 1, 'rock'), { tile: 2, x: 5, y: 0 });
+    assert.deepStrictEqual(findDisguiseSource(world, 8, 8, 'rock'), { tile: 23, x: 9, y: 9 });
+    world.objects[0].depleted = false; // árbol talable aún en pie, más cerca
+    assert.deepStrictEqual(findDisguiseSource(world, 4, 5, 'tree'), { tile: 3, x: 4, y: 4 });
+    assert.strictEqual(findDisguiseSource({ layers: [Array.from({ length: 3 }, () => [1, 1, 1])] }, 1, 1, 'rock'), null, 'nada que copiar');
+    assert.strictEqual(findDisguiseSource(world, 5, 5, 'animal'), null);
+}
 
 console.log('✅ shapeshift OK');
