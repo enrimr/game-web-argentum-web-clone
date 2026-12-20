@@ -45,7 +45,12 @@ export const TILES = {
     CORAL: 35,            // Coral decorativo - not walkable
     RUINS_WALL: 36,       // Muro derruido - not walkable
     COLUMN: 37,           // Columna de ruinas - not walkable
-    BRIDGE: 38            // Puente de madera - walkable
+    BRIDGE: 38,           // Puente de madera - walkable
+    // Flora canaria (el Trampantojo también puede imitarla)
+    DRAGO: 39,            // Drago - not walkable
+    CANARY_PINE: 40,      // Pino canario - not walkable
+    CARDON: 41,           // Cardón - not walkable
+    TABAIBA: 42           // Tabaiba - not walkable
 };
 
 // Por compatibilidad con el código existente

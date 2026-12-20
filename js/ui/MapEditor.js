@@ -163,6 +163,10 @@ function getTileTypeFromSpriteName(name, category) {
             lava: TILES.LAVA,
             palmTree: TILES.PALM_TREE,
             cactus: TILES.CACTUS,
+            drago: TILES.DRAGO,
+            canaryPine: TILES.CANARY_PINE,
+            cardon: TILES.CARDON,
+            tabaiba: TILES.TABAIBA,
             seashell: TILES.SEASHELL,
             volcano: TILES.VOLCANO,
             // New volcanic/mountain tiles
@@ -1149,6 +1153,10 @@ function getSpriteForTile(tileType, layerName) {
         [TILES.LAVA]: terrainSprites.lava,
         [TILES.PALM_TREE]: terrainSprites.palmTree,
         [TILES.CACTUS]: terrainSprites.cactus,
+        [TILES.DRAGO]: terrainSprites.drago,
+        [TILES.CANARY_PINE]: terrainSprites.canaryPine,
+        [TILES.CARDON]: terrainSprites.cardon,
+        [TILES.TABAIBA]: terrainSprites.tabaiba,
         [TILES.SEASHELL]: terrainSprites.seashell,
         [TILES.VOLCANO]: terrainSprites.volcano,
         // New volcanic/mountain sprites

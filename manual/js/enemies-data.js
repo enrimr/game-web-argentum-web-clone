@@ -307,6 +307,29 @@ export const enemiesData = [
   ]
  },
  {
+  "id": 38,
+  "name": "Lagarto Gigante",
+  "description": "Un lagarto canario enorme y lento que toma el sol en barrancos y laderas; muerde fuerte",
+  "look": "giant_lizard",
+  "level": 14,
+  "hp": 280,
+  "minHit": 7,
+  "maxHit": 12,
+  "defense": 11,
+  "evasion": 4,
+  "experience": 240,
+  "gold": 55,
+  "respawn": 30,
+  "boss": false,
+  "poison": 0,
+  "zones": [
+   "🏝️ Dunas de Maspalomas",
+   "🌿 Laurisilva de Garajonay",
+   "🗿 Cumbres del Roque Nublo",
+   "🏞️ Barranco de Masca"
+  ]
+ },
+ {
   "id": 31,
   "name": "Esqueleto",
   "description": "Huesos animados que custodian criptas y mazmorras con una espada oxidada",

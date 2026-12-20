@@ -4,9 +4,11 @@
  */
 
 import { createSprite } from './SpriteCore.js';
+import { generateCanaryFloraSprites } from './CanaryFlora.js';
 
 export function generateTerrainSprites(TILE_SIZE) {
     return {
+        ...generateCanaryFloraSprites(TILE_SIZE),
         grass: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             ctx.fillStyle = '#2d5016';
             ctx.fillRect(0, 0, w, h);

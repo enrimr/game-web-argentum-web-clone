@@ -374,6 +374,10 @@ export const BASE_ITEM_TYPES = {
         description: 'Pez raro que restaura 50 HP (vende: 50 oro)'
     },
     // Cocinero: el pescado cocinado cura más que el crudo
+    // Comida canaria
+    GOFIO: { name: 'Gofio', icon: '🌾', stackable: true, maxStack: 100, sprite: 'wool', type: 'consumable', effect: 'heal_hp', value: 35, sellPrice: 6, description: 'Harina de millo tostado de Canarias; restaura 35 HP (vende: 6 oro)' },
+    PAPAS_MOJO: { name: 'Papas con Mojo', icon: '🥔', stackable: true, maxStack: 100, sprite: 'coal', type: 'consumable', effect: 'heal_hp', value: 70, sellPrice: 14, description: 'Papas arrugadas con mojo picón; restaura 70 HP (vende: 14 oro)' },
+    QUESO_MAJORERO: { name: 'Queso Majorero', icon: '🧀', stackable: true, maxStack: 100, sprite: 'goldOre', type: 'consumable', effect: 'heal_hp', value: 50, sellPrice: 10, description: 'Queso de cabra majorera de Fuerteventura; restaura 50 HP (vende: 10 oro)' },
     FISH_COOKED: { name: 'Pez Asado', icon: '🍢', stackable: true, maxStack: 100, sprite: 'fish', type: 'consumable', effect: 'heal_hp', value: 30, sellPrice: 18, description: 'Pez asado que restaura 30 HP (vende: 18 oro)' },
     FISH_BIG_COOKED: { name: 'Pez Grande Asado', icon: '🍲', stackable: true, maxStack: 100, sprite: 'fishBig', type: 'consumable', effect: 'heal_hp', value: 60, sellPrice: 40, description: 'Pez grande asado que restaura 60 HP (vende: 40 oro)' },
     FISH_RARE_COOKED: { name: 'Pez Raro Asado', icon: '🍛', stackable: true, maxStack: 100, sprite: 'fishRare', type: 'consumable', effect: 'heal_hp', value: 100, sellPrice: 80, description: 'Pez raro asado que restaura 100 HP (vende: 80 oro)' },

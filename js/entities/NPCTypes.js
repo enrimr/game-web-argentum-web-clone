@@ -49,6 +49,9 @@ export const NPC_DEFINITIONS = {
             farewell: '¡Vuelve pronto!'
         },
         inventory: [
+            { itemType: 'GOFIO', quantity: 80, price: 8 },
+            { itemType: 'PAPAS_MOJO', quantity: 40, price: 18 },
+            { itemType: 'QUESO_MAJORERO', quantity: 50, price: 14 },
             { itemType: 'POTION_RED', quantity: 50, price: 20 },
             { itemType: 'POTION_BLUE', quantity: 50, price: 20 },
             { itemType: 'POTION_GREEN', quantity: 30, price: 15 },

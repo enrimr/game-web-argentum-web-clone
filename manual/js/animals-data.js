@@ -170,6 +170,29 @@ export const animalsData = [
   ]
  },
  {
+  "id": 39,
+  "name": "Cabra Majorera",
+  "description": "Una cabra de Fuerteventura de pelaje pinto que ramonea entre tabaibas",
+  "look": "majorera_goat",
+  "level": 2,
+  "hp": 35,
+  "minHit": 1,
+  "maxHit": 2,
+  "defense": 1,
+  "evasion": 8,
+  "experience": 3,
+  "respawn": 30,
+  "flies": false,
+  "zones": [
+   "🏜️🏘️ Ciudad de Arenaria",
+   "🗿 Cumbres del Roque Nublo",
+   "🏝️ Dunas de Maspalomas",
+   "🏞️ Barranco de Masca",
+   "🌾 Tierras de Secano",
+   "🌵 Campos de Tuneras"
+  ]
+ },
+ {
   "id": 25,
   "name": "Caballo",
   "description": "Un caballo tranquilo que pasta en prados y caminos; si le molestas, cocea",
@@ -199,6 +222,28 @@ export const animalsData = [
    "🍇 Viñedos del Suroeste",
    "🌳 Robledal del Este",
    "🌾 Tierras de Secano",
+   "🌵 Campos de Tuneras"
+  ]
+ },
+ {
+  "id": 40,
+  "name": "Camello",
+  "description": "Un dromedario canario de paso tranquilo, acostumbrado a las dunas y al malpaís",
+  "look": "camel",
+  "level": 4,
+  "hp": 60,
+  "minHit": 1,
+  "maxHit": 3,
+  "defense": 3,
+  "evasion": 4,
+  "experience": 7,
+  "respawn": 30,
+  "flies": false,
+  "zones": [
+   "🏜️🏘️ Ciudad de Arenaria",
+   "🏝️ Dunas de Maspalomas",
+   "🌾 Tierras de Secano",
+   "🌾 Llanos de Arenaria",
    "🌵 Campos de Tuneras"
   ]
  }

@@ -19,6 +19,10 @@ export function disguiseTopSprite(sprites, tile, x, y) {
             return pickTreeSprite(sprites, tile, x, y) || (tile === TILES.TREE ? sprites.cozyTree || sprites.tree : sprites.deadTree) || null;
         case TILES.PALM_TREE: return sprites.cozyPalms?.[i2] || sprites.palmTree || null;
         case TILES.CACTUS: return sprites.cozyCacti?.[i2] || sprites.cactus || null;
+        case TILES.DRAGO: return sprites.drago || null;
+        case TILES.CANARY_PINE: return sprites.canaryPine || null;
+        case TILES.CARDON: return sprites.cardon || null;
+        case TILES.TABAIBA: return sprites.tabaiba || null;
         case TILES.ROCK: return sprites.cozyRocks?.[i3(41)] || sprites.rock || null;
         case TILES.STONE: return sprites.cozyStones?.[i3(41)] || sprites.cozyBoulder || sprites.stone || null;
         case TILES.VOLCANIC_ROCK: return sprites.cozyBasalt?.[i3(45)] || sprites.volcanicRock || null;
