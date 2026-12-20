@@ -28,6 +28,7 @@ import { getCanopyRevealTiles } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
 import { isPlayerHidden } from '../../systems/Hiding.js';
+import { getShapeshiftSprite } from '../../systems/Shapeshift.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -67,6 +68,15 @@ export function isSailingAt(x, y) {
     return gameState.map?.[y]?.[x] === TILES.WATER;
 }
 
+/**
+ * 🎭 Forma de un Trampantojo: el sprite, apoyado en el suelo de su casilla y centrado
+ * (el lobo es del tamaño de la casilla; el árbol puede ser más alto).
+ */
+export function drawShapeshiftForm(ctx, sprite, x, y) {
+    const w = sprite.width || TILE_SIZE, h = sprite.height || TILE_SIZE;
+    drawOutlinedSprite(ctx, sprite, x + Math.round((TILE_SIZE - w) / 2), y + TILE_SIZE - h, Math.min(w, TILE_SIZE));
+}
+
 export function renderPlayer(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.player) return;
@@ -84,6 +94,12 @@ export function renderPlayer(camera, ctx) {
     const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
+ // 🎭 Trampantojo transformado: se dibuja la forma (lobo, árbol o piedra) en vez del personaje
+    const shapeSprite = !gameState.player.isGhost && getShapeshiftSprite(sprites, gameState.player.shapeshift);
+    if (shapeSprite) {
+        drawShapeshiftForm(ctx, shapeSprite, playerScreenPos.x, playerScreenPos.y);
+        if (hidden) ctx.restore();
+    } else {
     // Draw the base sprite
     drawOutlinedSprite(ctx, playerSprite, playerScreenPos.x, playerScreenPos.y, TILE_SIZE);
     
@@ -97,6 +113,7 @@ export function renderPlayer(camera, ctx) {
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     if (hidden) ctx.restore();
+    }
     
     // El efecto de meditación del jugador se pinta en RendererCore (capa superior)
 

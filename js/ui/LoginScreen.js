@@ -746,7 +746,8 @@ export class LoginScreen {
             'cazador': 'hunter',
             'druida': 'druid',
             'trabajador': 'worker',
-            'pirata': 'pirate'
+            'pirata': 'pirate',
+            'trampantojo': 'shapeshifter'
         };
 
         const clientClass = classMapReverse[serverChar.class] || 'warrior';
@@ -1420,7 +1421,8 @@ export class LoginScreen {
                 'hunter': 'cazador',
                 'druid': 'druida',
                 'worker': 'trabajador',
-                'pirate': 'pirata'
+                'pirate': 'pirata',
+                'shapeshifter': 'trampantojo'
             };
 
             const serverClass = classMap[data.class] || data.class;

@@ -12,6 +12,7 @@ import { gameState } from '../state.js';
 import socketClient from '../api/SocketClient.js';
 import { requestHide } from '../systems/Hiding.js';
 import { syncMeditationState } from '../systems/MeditationSync.js';
+import { toggleShapeshift, breakStillForm, syncShapeshiftState, updateShapeshiftButton } from '../systems/Shapeshift.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
@@ -62,6 +63,9 @@ export function gameLoop(timestamp) {
     if (gameState.isOnline) applyServerDoors(gameState);
     // Online: los demás ven si estamos meditando (solo se envía al cambiar)
     if (gameState.isOnline) syncMeditationState(socketClient, gameState.player, isPlayerAlive());
+    // 🎭 Trampantojo: forma actual a los demás (y vuelve a la normal al morir)
+    syncShapeshiftState(gameState.isOnline ? socketClient : null, gameState.player, isPlayerAlive());
+    if (typeof document !== 'undefined') updateShapeshiftButton(document, gameState.player);
 
     // Only process game logic if player is alive
     if (isPlayerAlive()) {
@@ -170,6 +174,12 @@ function handleMovement(timestamp) {
         gameState.player.meditating = false; // Cancelar meditación directamente
         setPlayerAnimationState('idle'); // Restaurar animación normal
         addChatMessage('system', '🧘 Has dejado de meditar para moverte.');
+    }
+
+    // 🎭 Árbol y piedra no andan: al intentar moverse el Trampantojo vuelve a su forma
+    if (moved) {
+        const msg = breakStillForm(gameState.player);
+        if (msg) addChatMessage('system', msg);
     }
 
     // Comprobar si el jugador está intentando moverse mientras recolecta recursos
@@ -304,6 +314,14 @@ function handleMovement(timestamp) {
         if (msg) addChatMessage('system', msg);
         clearKey('h');
         clearKey('H');
+    }
+
+    // 🎭 Trampantojo: T (o el botón Forma del móvil) cambia de forma: lobo → árbol → piedra → normal
+    if (isKeyPressed('t') || isKeyPressed('T')) {
+        const msg = toggleShapeshift(gameState.player);
+        if (msg) addChatMessage('system', msg);
+        clearKey('t');
+        clearKey('T');
     }
 
     // Toggle spells panel with M key

@@ -106,6 +106,11 @@ class SocketClient {
             if (data.socketId === this.mySocketId) return;
             this.emit('player_meditating', data);
         });
+        // 🎭 Otro jugador (Trampantojo) se transforma o vuelve a su forma
+        this.socket.on('player_shapeshifted', (data) => {
+            if (data.socketId === this.mySocketId) return;
+            this.emit('player_shapeshifted', data);
+        });
         this.socket.on('player_hidden', (data) => this.emit('player_hidden', data));
         this.socket.on('hide_result', (data) => this.emit('hide_result', data));
 
@@ -431,6 +436,15 @@ class SocketClient {
     sendMeditationState(meditation) {
         if (!this.socket || !this.socket.connected) return;
         this.socket.emit('meditate_state', meditation ? { active: true, ...meditation } : { active: false });
+    }
+
+    /**
+     * 🎭 Forma del Trampantojo (los demás lo ven como lobo, árbol o piedra)
+     * @param {Object|null} shapeshift - { form } o null al volver a su forma
+     */
+    sendShapeshiftState(shapeshift) {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('shapeshift_state', shapeshift ? { active: true, ...shapeshift } : { active: false });
     }
 
     tutorialAction(action) {
