@@ -7,7 +7,7 @@ import { CHARACTER_CLASSES, AVAILABLE_CLASSES } from '../js/systems/Classes.js';
 const SERVER_TO_CLIENT = {
     guerrero: 'warrior', mago: 'mage', arquero: 'archer', clerigo: 'cleric', asesino: 'assassin',
     paladin: 'paladin', bardo: 'bard', ladron: 'thief', bandido: 'bandit', cazador: 'hunter',
-    druida: 'druid', trabajador: 'worker', pirata: 'pirate'
+    druida: 'druid', trabajador: 'worker', pirata: 'pirate', trampantojo: 'shapeshifter'
 };
 for (const [srv, cli] of Object.entries(SERVER_TO_CLIENT)) {
     const data = CHARACTER_CLASSES[cli.toUpperCase()];

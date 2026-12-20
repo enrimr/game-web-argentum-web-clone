@@ -571,6 +571,50 @@ export const CHARACTER_CLASSES = {
         canUseMagic: false,
         navalBonus: 1.5,
         canHideInWater: true
+    },
+
+    SHAPESHIFTER: {
+        id: 'shapeshifter',
+        name: 'Trampantojo',
+        description: 'Ser mágico que adopta la forma de un animal, un árbol o una piedra (tecla T), pero muy frágil: poca vida y recibe un 25% más de daño',
+        icon: '🎭',
+        color: '#65a30d',
+        stats: {
+            hpMultiplier: 0.5,      // La mitad de vida: la clase más frágil
+            manaMultiplier: 1.0,
+            strengthBonus: 0,
+            dexterityBonus: 2,
+            constitutionBonus: -2,  // Única clase con constitución negativa
+            intelligenceBonus: 2,
+            charismaBonus: 1
+        },
+        skillModifiers: {
+            COMBAT: 2.0,
+            DEFENSE: 3.0,           // Le cuesta muchísimo aprender a defenderse
+            RANGED: 2.0,
+            WRESTLING: 2.5,
+            TACTICS: 2.0,
+            MAGIC: 1.8,
+            MEDITATE: 1.5,
+            MINING: 2.0,
+            WOODCUTTING: 2.0,
+            FISHING: 2.0,
+            BLACKSMITHING: 2.5,
+            CARPENTRY: 2.5,
+            TRADING: 1.5,
+            LEADERSHIP: 2.0,
+            STEALING: 1.5,
+            HIDING: 1.2,
+            STABBING: 2.0,
+            TAMING: 1.5,
+            SURVIVAL: 1.5,
+            NAVIGATION: 2.0
+        },
+        startingItems: ['SWORD', 'POTION_RED'],
+        canUseHeavyArmor: false,
+        canUseMagic: false,
+        canShapeshift: true,        // Se transforma en lobo, árbol o piedra (js/systems/Shapeshift.js)
+        damageTakenMultiplier: 1.25 // Recibe un 25% más de daño (servidor: CLASS_DAMAGE_TAKEN)
     }
 };
 
@@ -642,5 +686,6 @@ export const AVAILABLE_CLASSES = [
     'DRUID',
     'BARD',
     'WORKER',
-    'PIRATE'
+    'PIRATE',
+    'SHAPESHIFTER'
 ];

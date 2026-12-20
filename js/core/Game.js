@@ -504,6 +504,11 @@ function setupMultiplayerListeners() {
     });
 
     // Otro jugador empieza/deja de meditar
+    socketClient.on('player_shapeshifted', (data) => {
+        const player = gameState.onlinePlayers.get(data.socketId);
+        if (player) player.setShapeshift(data);
+    });
+
     socketClient.on('player_meditating', (data) => {
         const player = gameState.onlinePlayers.get(data.socketId);
         if (player) player.setMeditation(data);

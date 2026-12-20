@@ -2,6 +2,7 @@
  * OnlinePlayer.js
  * Representa a un jugador online (otro usuario conectado)
  */
+import { normalizeForm, STILL_FORMS } from '../systems/Shapeshift.js';
 
 const HEADING_TO_FACING = { 1: 'up', 2: 'right', 3: 'down', 4: 'left' };
 
@@ -36,6 +37,9 @@ export class OnlinePlayer {
         // Meditando: { level, startTime } (el aura crece con el nivel de Meditación)
         this.meditation = null;
         this.setMeditation(data.meditation);
+        // 🎭 Trampantojo transformado: 'wolf' | 'tree' | 'rock' | null
+        this.shapeshift = null;
+        this.setShapeshift(data.shapeshift);
         this.race = data.race || 'human';
         
         // Stats para mostrar barras de vida
@@ -67,6 +71,7 @@ export class OnlinePlayer {
         if (x !== this.targetX || y !== this.targetY) {
             this.work = null;
             this.meditation = null; // al moverse deja de meditar
+            if (STILL_FORMS.includes(this.shapeshift)) this.shapeshift = null; // árbol y piedra no andan
             this.facing = facingFromDelta(x - this.targetX, y - this.targetY) || this.facing;
         }
         if (heading != null) this.facing = facingFromHeading(heading) || this.facing;
@@ -82,6 +87,14 @@ export class OnlinePlayer {
         if (!meditation || meditation.active === false) { this.meditation = null; return; }
         const level = Math.max(0, Math.min(100, Math.round(Number(meditation.level) || 0)));
         this.meditation = { level, startTime: this.meditation?.startTime || Date.now() };
+    }
+
+    /**
+     * Transformarse / volver a su forma (evento player_shapeshifted del servidor)
+     * @param {Object|null} shapeshift - { active, form }
+     */
+    setShapeshift(shapeshift) {
+        this.shapeshift = shapeshift && shapeshift.active !== false ? normalizeForm(shapeshift.form) : null;
     }
 
     /**

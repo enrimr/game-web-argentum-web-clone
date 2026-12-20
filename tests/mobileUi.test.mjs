@@ -28,7 +28,8 @@ assert.strictEqual(canvasPointFromClient(1, 1, { left: 0, top: 0, width: 0, heig
 assert.deepStrictEqual(Object.values(DPAD_KEYS), ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 assert.strictEqual(ACTION_KEYS.attack, ' ');
 assert.strictEqual(ACTION_KEYS.action, 'Action');
-assert.deepStrictEqual(Object.keys(ACTION_KEYS).sort(), ['action', 'attack', 'hide', 'shoot'], 'cuatro botones redondos');
+assert.deepStrictEqual(Object.keys(ACTION_KEYS).sort(), ['action', 'attack', 'hide', 'shapeshift', 'shoot'], 'cuatro botones redondos (+ Forma solo para Trampantojos)');
+assert.strictEqual(ACTION_KEYS.shapeshift, 't');
 assert.strictEqual(ACTION_KEYS.hide, 'h', 'el botón Ocultar pulsa la tecla H');
 const gl = fs.readFileSync(new URL('../js/core/GameLoop.js', import.meta.url), 'utf8');
 assert.ok(/isKeyPressed\('Action'\)[\s\S]{0,200}getDoorInFrontOfPlayer[\s\S]{0,200}handleDoorToggle\(\)[\s\S]{0,120}handleInteractions\(\)/.test(gl), 'ACCIÓN abre la puerta o interactúa');

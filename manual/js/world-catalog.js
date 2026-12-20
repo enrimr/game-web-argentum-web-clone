@@ -43,7 +43,8 @@ const CLASS_INFO = {
     clerigo:    { web: 'CLERIC',   tunic: 'white',  group: 'magic' },
     druida:     { web: 'DRUID',    tunic: 'green',  group: 'magic' },
     bardo:      { web: 'BARD',     tunic: 'pink',   group: 'magic' },
-    trabajador: { web: 'WORKER',   tunic: 'brown',  group: 'work' }
+    trabajador: { web: 'WORKER',   tunic: 'brown',  group: 'work' },
+    trampantojo: { web: 'SHAPESHIFTER', tunic: 'green', group: 'magic' }
 };
 const CLASS_GROUPS = [
     ['combat', '⚔️ Cuerpo a cuerpo'],

@@ -180,7 +180,7 @@
         // Classes, races, professions, factions
         'Guerrero': 'Warrior', 'Mago': 'Mage', 'Pícaro': 'Rogue', 'Clérigo': 'Cleric', 'Paladín': 'Paladin',
         'Cazador': 'Hunter', 'Bardo': 'Bard', 'Druida': 'Druid', 'Asesino': 'Assassin', 'Arquero': 'Archer',
-        'Ladrón': 'Thief', 'Bandido': 'Bandit', 'Pirata': 'Pirate', 'Trabajador': 'Worker',
+        'Ladrón': 'Thief', 'Bandido': 'Bandit', 'Pirata': 'Pirate', 'Trampantojo': 'Shapeshifter', 'Trabajador': 'Worker',
         'Humano': 'Human', 'Elfo': 'Elf', 'Enano': 'Dwarf', 'Elfo Oscuro': 'Dark Elf', 'Gnomo': 'Gnome',
         'Herrero': 'Blacksmith', 'Carpintero': 'Carpenter', 'Leñador': 'Lumberjack', 'Minero': 'Miner',
         'Pescador': 'Fisher', 'Sastre': 'Tailor', 'Alquimista': 'Alchemist', 'Cocinero': 'Cook',
