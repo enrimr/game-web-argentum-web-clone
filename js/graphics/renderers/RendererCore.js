@@ -13,6 +13,7 @@ import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
 import { renderBreathFx } from './DragonBreath.js';
+import { renderCloudSea } from './CloudSea.js';
 import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
@@ -127,6 +128,9 @@ export function render() {
 
     // Draw roof layer last, so it appears on top of everything
     renderRoofLayer(camera, ctx);
+
+    // Mar de nubes en los mapas altos
+    renderCloudSea(ctx, gameState.currentMap, camera, TILE_SIZE);
 
     // Draw meditation effects on top of everything else (highest layer)
     // Verificamos tanto el estado de animación como la propiedad meditating

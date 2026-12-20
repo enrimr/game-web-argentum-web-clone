@@ -22,7 +22,7 @@ const STALE_MS = 10000;
 const MOTION_BY_LOOK = {
     bat: 'hover', elemental: 'hover', dragon: 'hover', great_dragon: 'hover', magma_dragon: 'hover', wyrmling: 'hover',
     slime: 'blob',
-    spider: 'scuttle', giant_lizard: 'scuttle', scorpion: 'scuttle', crab: 'scuttle',
+    spider: 'scuttle', giant_lizard: 'scuttle', tibicena: 'gallop', scorpion: 'scuttle', crab: 'scuttle',
     wolf: 'gallop', bear: 'gallop', mountain_goat: 'gallop', majorera_goat: 'gallop', camel: 'gallop', monoloco: 'gallop',
     // Animales no hostiles
     horse: 'gallop', sheep: 'gallop', chicken: 'scuttle', worm: 'blob', bird: 'fly'

@@ -168,6 +168,15 @@ export const MAP_DEFINITIONS = {
     },
 
     // ===== MAZMORRAS =====
+    'lava_tube': {
+        name: '🕳️ Tubo Volcánico de Echeyde',
+        description: 'Galería de lava bajo el cráter: guarida del Tibicena y de Guayota. Niveles 22-28.',
+        zone: 'dungeon',
+        isDungeon: true,
+        portals: [
+            { x: 8, y: 35, targetMap: 'volcano_crater', targetX: 46, targetY: 10, name: 'Salida al cráter' }
+        ]
+    },
     'forest_cave': {
         name: '🏔️ Cueva del Bosque Oscuro',
         description: 'Una mazmorra subterránea llena de peligros. Corredores estrechos conectan varias salas grandes.',
@@ -268,6 +277,7 @@ export const WORLD_CONNECTIONS = [
 
     // ===== MAZMORRAS =====
     ['dark_forest_center', 'forest_cave'],
+    ['volcano_crater', 'lava_tube'],
     ['mountain_pass_upper', 'mountain_dungeon'],
 
     // ===== CAMPOS ALREDEDOR DE ULLATHORPE =====

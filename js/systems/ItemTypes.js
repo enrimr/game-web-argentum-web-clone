@@ -403,6 +403,7 @@ export const BASE_ITEM_TYPES = {
     GOBLIN_EAR:   { name: 'Oreja de Goblin', icon: '👂', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 10, description: 'Trofeo de caza de goblins (vende: 10 oro)' },
     TROLL_HIDE:   { name: 'Cuero de Troll', icon: '🟤', sprite: 'wool', stackable: true, maxStack: 100, type: 'loot', sellPrice: 35, description: 'Cuero grueso y duro de troll (vende: 35 oro)' },
     STONE_CORE:   { name: 'Núcleo de Piedra', icon: '💠', sprite: 'silverOre', stackable: true, maxStack: 100, type: 'loot', sellPrice: 60, description: 'Corazón mágico de un gólem (vende: 60 oro)' },
+    LEGEND_SCEPTER: { name: 'Cetro de los Silbadores', icon: '🪄', sprite: 'goldOre', stackable: false, maxStack: 1, type: 'loot', sellPrice: 500, description: 'Cetro de sabina con espirales guanches. Cuenta la leyenda que quienes lo empuñaban se hacían oír de un barranco a otro, a leguas de distancia. Hoy guarda silencio... por ahora (vende: 500 oro)' },
     DRAGON_SCALE: { name: 'Escama de Dragón', icon: '🐉', sprite: 'goldOre', stackable: true, maxStack: 100, type: 'loot', sellPrice: 250, description: 'Escama casi indestructible (vende: 250 oro)' },
 
     // Armas (aumentan daño)
