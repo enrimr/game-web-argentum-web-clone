@@ -44,6 +44,10 @@ export function getTileSprite(tileType) {
         case TILES.LAVA: return sprites.lava;
         case TILES.PALM_TREE: return sprites.palmTree;
         case TILES.CACTUS: return sprites.cactus;
+        case TILES.DRAGO: return sprites.drago;
+        case TILES.CANARY_PINE: return sprites.canaryPine;
+        case TILES.CARDON: return sprites.cardon;
+        case TILES.TABAIBA: return sprites.tabaiba;
         case TILES.SEASHELL: return sprites.seashell;
         case TILES.VOLCANO: return sprites.volcano;
         

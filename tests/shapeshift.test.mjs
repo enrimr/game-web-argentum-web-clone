@@ -38,7 +38,7 @@ p.shapeshift = 'tree';
 assert.match(breakStillForm(p), /árbol/); assert.strictEqual(p.shapeshift, null, 'al moverse deja de ser árbol');
 
 // Mismo catálogo y orden que el servidor (calima-online-server/src/systems/ShapeshiftState.js)
-assert.deepStrictEqual(SHAPESHIFT_ANIMALS, ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep', 'wolf', 'bear', 'mountain_goat', 'lion', 'crab', 'scorpion', 'spider', 'bat']);
+assert.deepStrictEqual(SHAPESHIFT_ANIMALS, ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep', 'wolf', 'bear', 'mountain_goat', 'lion', 'crab', 'scorpion', 'spider', 'bat', 'giant_lizard', 'majorera_goat', 'camel']);
 // Animal al azar (generador inyectado): distintos animales, solo los del juego, no repite el anterior
 for (const a of SHAPESHIFT_ANIMALS) assert.ok(GODOT_ENEMY_TYPES.includes(a), `${a} tiene sprite`);
 assert.ok(['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep', 'wolf', 'bear'].every(a => SHAPESHIFT_ANIMALS.includes(a)));

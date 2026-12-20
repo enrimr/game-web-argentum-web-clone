@@ -36,7 +36,10 @@ export const ANIMAL_INFO = {
     crab: { name: 'cangrejo', article: 'un', emoji: '🦀' },
     scorpion: { name: 'escorpión', article: 'un', emoji: '🦂' },
     spider: { name: 'araña', article: 'una', emoji: '🕷️' },
-    bat: { name: 'murciélago', article: 'un', emoji: '🦇' }
+    bat: { name: 'murciélago', article: 'un', emoji: '🦇' },
+    giant_lizard: { name: 'lagarto gigante', article: 'un', emoji: '🦎' },
+    majorera_goat: { name: 'cabra majorera', article: 'una', emoji: '🐐' },
+    camel: { name: 'camello', article: 'un', emoji: '🐪' }
 };
 export const SHAPESHIFT_ANIMALS = Object.keys(ANIMAL_INFO);
 
@@ -85,7 +88,7 @@ export function mapShapeshiftAnimals(npcs) {
 
 /** Casillas que imitan cada forma quieta (mismos tiles que dibuja el mapa) */
 export const DISGUISE_TILES = {
-    tree: [3, 34, 26, 27],      // TREE, DEAD_TREE, PALM_TREE, CACTUS
+    tree: [3, 34, 26, 27, 39, 40, 41, 42], // TREE, DEAD_TREE, PALM_TREE, CACTUS, DRAGO, CANARY_PINE, CARDON, TABAIBA
     rock: [23, 2, 24]           // ROCK, STONE, VOLCANIC_ROCK
 };
 

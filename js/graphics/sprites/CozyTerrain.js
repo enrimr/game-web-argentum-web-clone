@@ -501,6 +501,18 @@ export function getCozyBaseSprite(sprites, tile, x, y) {
             const i = sprites.sandVariants ? sprites.sandVariants.indexOf(base) : 0;
             return composite(`${tile}:s${i}`, base, tile === TILES.PALM_TREE ? sprites.palmTree : sprites.cactus);
         }
+        // Flora canaria: pino y drago sobre hierba, cardón y tabaiba sobre arena
+        case TILES.DRAGO:
+        case TILES.CANARY_PINE:
+        case TILES.CARDON:
+        case TILES.TABAIBA: {
+            const top = { [TILES.DRAGO]: sprites.drago, [TILES.CANARY_PINE]: sprites.canaryPine, [TILES.CARDON]: sprites.cardon, [TILES.TABAIBA]: sprites.tabaiba }[tile];
+            const grass = tile === TILES.DRAGO || tile === TILES.CANARY_PINE;
+            const variants = grass ? sprites.grassVariants : sprites.sandVariants;
+            const base = pickVariant(variants, x, y);
+            const i = variants ? variants.indexOf(base) : 0;
+            return top ? composite(`${tile}:${grass ? 'g' : 's'}${i}`, base, top) : null;
+        }
         default: return null;
     }
 }
