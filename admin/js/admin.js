@@ -22,6 +22,13 @@ const API_URL = window.ENV?.API_URL || 'http://localhost:3000/api';
 const AUTH_TOKEN_KEY = sessionKeys(API_URL).token;
 let currentUser = null;
 
+// Versiones de sprite de personaje (mismo registro que js/graphics/sprites/versions/index.js y el servidor)
+const SPRITE_VERSION_OPTIONS = [
+    ['', 'Actual'],
+    ['v2', 'v2 · 28 ene 2026 (simplificado, sin pelo)'],
+    ['v1', 'v1 · 27 ene 2026 (primeros sprites personalizados)'],
+];
+
 // Log para debugging
 console.log('Admin Panel - Using API_URL:', API_URL);
 let currentToken = null;
@@ -1235,6 +1242,16 @@ function showEditCharacterModal(char) {
                 </div>
             </div>
 
+            ${currentUser?.role === 'admin' ? `
+            <!-- Versión de sprite (vídeos comparativos): solo admin -->
+            <div class="form-group">
+                <label for="editSpriteVersion"><strong>Versión de sprite</strong></label>
+                <select id="editSpriteVersion">
+                    ${SPRITE_VERSION_OPTIONS.map(([v, label]) => `<option value="${v}" ${(char.appearance?.spriteVersion || '') === v ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
+                <small style="display:block; color:#718096; margin-top:4px;">Los demás jugadores verán a este personaje con el dibujo de esa época. Si está conectado, se le desconecta para aplicarlo.</small>
+            </div>` : ''}
+
             <!-- Estado -->
             <h3 style="color: #667eea; margin: 15px 0 10px 0;">Estado</h3>
             <div class="form-group">
@@ -1549,7 +1566,8 @@ async function saveCharacterChanges(characterId) {
         appearance: {
             body: parseInt(tunicColorInput.value),
             head: parseInt(skinColorInput.value),
-            race: parseInt(raceInput.value)
+            race: parseInt(raceInput.value),
+            ...(document.getElementById('editSpriteVersion') ? { spriteVersion: document.getElementById('editSpriteVersion').value } : {})
         },
         state: {
             isAlive: document.getElementById('editIsAlive').checked

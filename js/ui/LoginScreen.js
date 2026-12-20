@@ -772,7 +772,9 @@ export class LoginScreen {
                 skinColor: appearance.skinColor,
                 hairColor: appearance.hairColor,
                 hairStyle: appearance.hairStyle,
-                gender: appearance.gender
+                gender: appearance.gender,
+                // Versión de sprite fijada por un admin (vacía = actual)
+                spriteVersion: serverChar.appearance?.spriteVersion || ''
             },
             // IMPORTANTE: Incluir posición del servidor
             position: serverChar.position || { map: 'newbie_city', x: 50, y: 50 },
