@@ -61,4 +61,7 @@ console.log('✅ equippedItems: OK');
 const { normalizeHairStyle } = await import('../js/graphics/sprites/CustomCharacterSprites.js');
 assert.strictEqual(normalizeHairStyle(3), 'bald');
 assert.strictEqual(normalizeHairStyle('braids'), 'braids');
+assert.strictEqual(normalizeHairStyle('buzz'), 'buzz');
+assert.strictEqual(normalizeHairStyle(6), 'buzz');
+assert.strictEqual(normalizeHairStyle(7), 'crest');
 assert.strictEqual(normalizeHairStyle(undefined), 'short');

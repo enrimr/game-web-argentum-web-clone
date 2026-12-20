@@ -7,12 +7,12 @@ import { createSprite } from './SpriteCore.js';
 import { SKIN_COLORS, TUNIC_COLORS, HAIR_COLORS } from '../../systems/CharacterManager.js';
 
 /** Peinados que guarda el servidor como número (mismo orden que LoginScreen) */
-const HAIR_STYLE_BY_NUMBER = { 1: 'short', 2: 'long', 3: 'bald', 4: 'ponytail', 5: 'braids' };
+const HAIR_STYLE_BY_NUMBER = { 1: 'short', 2: 'long', 3: 'bald', 4: 'ponytail', 5: 'braids', 6: 'buzz', 7: 'crest' };
 
 /** Id de peinado ('short', 'long'...) a partir de id o número del servidor */
 export function normalizeHairStyle(style) {
     const id = HAIR_STYLE_BY_NUMBER[style] || String(style ?? '').toLowerCase();
-    return ['short', 'long', 'bald', 'ponytail', 'braids'].includes(id) ? id : 'short';
+    return ['short', 'long', 'bald', 'ponytail', 'braids', 'buzz', 'crest'].includes(id) ? id : 'short';
 }
 
 /**
@@ -159,11 +159,22 @@ function drawHairBack(ctx, w, h, r, direction, hair) {
 function drawHairTop(ctx, w, h, r, direction, hair) {
     if (hair.style === 'bald') return;
     const cx = w / 2, cy = h / 4;
+    if (hair.style === 'crest') return drawCrest(ctx, cx, cy, r, direction, hair);
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, r + 0.5, 0, Math.PI * 2);
     ctx.clip();
     ctx.fillStyle = hair.color;
+    if (hair.style === 'buzz') {
+        // Rapado: capa fina pegada al cráneo, sin flequillo ni patillas
+        ctx.globalAlpha = 0.7;
+        if (direction === 'up') ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 1.7);
+        else ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 0.4);
+        if (direction === 'left') ctx.fillRect(cx + r * 0.4, cy - r, r, r * 0.9);
+        if (direction === 'right') ctx.fillRect(cx - r * 1.4, cy - r, r, r * 0.9);
+        ctx.restore();
+        return;
+    }
     if (direction === 'up') {
         ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2); // de espaldas: toda la cabeza es pelo
     } else {
@@ -175,6 +186,57 @@ function drawHairTop(ctx, w, h, r, direction, hair) {
     ctx.fillStyle = 'rgba(255,255,255,0.18)'; // brillo
     ctx.fillRect(cx - r * 0.5, cy - r * 0.85, r * 0.6, 1);
     ctx.restore();
+}
+
+/** Cresta: laterales rapados y una franja central de pelo en punta de la frente a la nuca */
+function drawCrest(ctx, cx, cy, r, direction, hair) {
+    ctx.save();
+    ctx.fillStyle = hair.color;
+    ctx.globalAlpha = 0.3; // laterales rapados (sombra de pelo)
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 0.5, 0, Math.PI * 2);
+    ctx.clip();
+    if (direction === 'up') ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 1.7);
+    else ctx.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 0.45);
+    ctx.restore();
+    ctx.fillStyle = hair.color;
+    if (direction === 'left' || direction === 'right') {
+        // De perfil: aleta de púas siguiendo el contorno superior de la cabeza
+        const dir = direction === 'left' ? 1 : -1; // hacia la nuca
+        ctx.lineWidth = Math.max(2, r * 0.45);
+        ctx.strokeStyle = hair.color;
+        ctx.beginPath();
+        const a0 = dir > 0 ? -Math.PI * 0.75 : -Math.PI * 0.95, a1 = dir > 0 ? Math.PI * 0.05 : -Math.PI * 0.25;
+        ctx.arc(cx, cy, r * 0.8, a0, a1);
+        ctx.stroke();
+        for (let i = 0; i < 5; i++) {
+            const a = a0 + (a1 - a0) * (i + 0.5) / 5;
+            const bx = cx + Math.cos(a) * r, by = cy + Math.sin(a) * r;
+            const px = -Math.sin(a) * r * 0.2, py = Math.cos(a) * r * 0.2;
+            ctx.beginPath();
+            ctx.moveTo(bx - px, by - py);
+            ctx.lineTo(cx + Math.cos(a) * r * 1.45, cy + Math.sin(a) * r * 1.45);
+            ctx.lineTo(bx + px, by + py);
+            ctx.fill();
+        }
+    } else {
+        // De frente / espaldas: franja estrecha en el centro, con punta en la frente
+        const bw = Math.max(3, r * 0.6);
+        const len = direction === 'up' ? r * 1.9 : r * 0.55;
+        ctx.fillRect(cx - bw / 2, cy - r, bw, len);
+        if (direction !== 'up') {
+            ctx.beginPath(); // pico sobre la frente
+            ctx.moveTo(cx - bw / 2, cy - r + len);
+            ctx.lineTo(cx, cy - r + len + r * 0.3);
+            ctx.lineTo(cx + bw / 2, cy - r + len);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = 'rgba(0,0,0,0.25)'; // mechones de la cresta
+            for (let y = cy - r + 2; y < cy - r + len; y += Math.max(2, r * 0.4)) ctx.fillRect(cx - bw / 2, y, bw, 1);
+        }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; // brillo
+    ctx.fillRect(cx - 0.5, cy - r + 1, 1, r * 0.3);
 }
 
 /**

@@ -706,7 +706,9 @@ export class LoginScreen {
             2: 'long',
             3: 'bald',
             4: 'ponytail',
-            5: 'braids'
+            5: 'braids',
+            6: 'buzz',
+            7: 'crest'
         };
 
         // Mapeo inverso: números a IDs de razas
@@ -1327,7 +1329,9 @@ export class LoginScreen {
             'long': 2,
             'bald': 3,
             'ponytail': 4,
-            'braids': 5
+            'braids': 5,
+            'buzz': 6,
+            'crest': 7
         };
 
         // Mapeo de razas a números (extensión futura)
