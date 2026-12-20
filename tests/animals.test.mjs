@@ -37,3 +37,23 @@ assert.ok(!end.flying && end.x === 15, 'aterriza');
 getEnemyPose('wolf-1', 5, 5, 10, 0, 'wolf');
 assert.strictEqual(getEnemyPose('wolf-1', 15, 5, 10, 10, 'wolf').x, 15);
 console.log('animals: OK');
+
+// Variantes: caballos con distintos pelajes y pájaros de distintos colores, iguales para todos
+{
+    const { getLookVariant, hashString, LOOK_VARIANTS } = await import('../js/entities/MonsterLook.js');
+    const { HORSE_COATS, BIRD_COLORS, VARIANT_LOOKS } = await import('../js/graphics/sprites/GodotEnemySprites.js');
+    assert.strictEqual(hashString('abc'), 440920331, 'misma FNV-1a que el servidor');
+    assert.deepStrictEqual(LOOK_VARIANTS, VARIANT_LOOKS);
+    assert.strictEqual(getLookVariant({ look: 'horse', variant: 3 }), 3);
+    assert.strictEqual(getLookVariant({ look: 'horse', instanceId: 'abc' }), 440920331 % 6, 'sin variant se deduce del instanceId');
+    assert.strictEqual(getLookVariant({ look: 'cow', variant: 2 }), null);
+    const fillsOf = (lk, v) => {
+        const fills = [];
+        drawCreature({ set fillStyle(x) { fills.push(x); }, fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, arc() {}, stroke() {}, set strokeStyle(x) {}, set lineWidth(x) {} }, lk, v);
+        return fills;
+    };
+    HORSE_COATS.forEach(([body], v) => assert.ok(fillsOf('horse', v).includes(body), `pelaje ${v}`));
+    BIRD_COLORS.forEach(([body], v) => assert.ok(fillsOf('bird', v).includes(body), `color ${v}`));
+    assert.strictEqual(new Set(HORSE_COATS.map(c => c[0])).size, HORSE_COATS.length);
+    assert.strictEqual(new Set(BIRD_COLORS.map(c => c[0])).size, BIRD_COLORS.length);
+}
