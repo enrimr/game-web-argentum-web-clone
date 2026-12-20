@@ -19,6 +19,7 @@ import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
+import { drawWithStatusFx } from './StatusFx.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { equipmentFromServer } from '../../systems/CharacterFormat.js';
 import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
@@ -380,8 +381,10 @@ function renderOnlinePlayers(camera, ctx) {
                     onlineSpriteCache.set(spriteKey, playerSprites);
                 }
                 
-                // Dibujar sprite del jugador
-                drawOutlinedSprite(ctx, spriteForFacing(playerSprites, player.facing), screenPos.x, screenPos.y, TILE_SIZE);
+                // Dibujar sprite del jugador (con daño/parálisis/veneno encima, ver StatusFx)
+                const bodySprite = spriteForFacing(playerSprites, player.facing);
+                drawWithStatusFx(ctx, player, bodySprite, screenPos.x, screenPos.y, () => {
+                drawOutlinedSprite(ctx, bodySprite, screenPos.x, screenPos.y, TILE_SIZE);
                 
                 // Equipamiento visible (armadura, casco, arma, escudo), ajustado a su raza
                 if (player.equipment) {
@@ -392,6 +395,7 @@ function renderOnlinePlayers(camera, ctx) {
                 }
                 // 🪓 Trabajando: herramienta en la mano con animación
                 if (player.work) drawWorkAnimation(ctx, screenPos, TILE_SIZE, player.work);
+                });
                 // 🧘 Meditando: el mismo aura que ve uno mismo, según su nivel de Meditación
                 if (player.meditation && !isGhost) drawDBZMeditationEffects(screenPos, ctx, player.meditation.level);
             } catch (error) {

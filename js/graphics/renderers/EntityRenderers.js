@@ -7,7 +7,8 @@ import { TILES } from '../../world/TileTypes.js';
 import { drawBonfire } from '../../systems/Bonfire.js';
 import { getMonsterLook, getLookVariant, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { getVariantEnemySprite } from '../sprites/GodotEnemySprites.js';
-import { isGuardParalyzed } from '../../systems/GuardStatus.js';
+import { isGuardParalyzed, isGuardPoisoned } from '../../systems/GuardStatus.js';
+import { drawWithStatusFx } from './StatusFx.js';
 import { gameState } from '../../state.js';
 import { CONFIG } from '../../config.js';
 import { ITEM_TYPES } from '../../systems/ItemTypes.js';
@@ -123,17 +124,20 @@ export function renderPlayer(camera, ctx) {
     if (drawShapeshiftedPlayer(ctx, gameState.player, playerScreenPos.x, playerScreenPos.y)) {
         if (hidden) ctx.restore();
     } else {
+    const work = getLocalWork();
+    // Daño, parálisis y veneno se dibujan encima del sprite actual (StatusFx)
+    drawWithStatusFx(ctx, gameState.player.isGhost ? null : gameState.player, playerSprite, playerScreenPos.x, playerScreenPos.y, () => {
     // Draw the base sprite
     drawOutlinedSprite(ctx, playerSprite, playerScreenPos.x, playerScreenPos.y, TILE_SIZE);
     
     // Draw equipment layers (armor, helmet, weapon, shield)
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
-    const work = getLocalWork();
     renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites, TILE_SIZE, {
         race: gameState.player.race, facing: gameState.player.facing, working: !!work,
     });
     // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
+    });
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     if (hidden) ctx.restore();
     }
@@ -265,7 +269,10 @@ export function renderNPCs(camera, ctx) {
             }
             const npcSprite = sprites[npc.sprite];
             if (npcSprite) {
-                drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE);
+                // Guardia paralizado/envenenado (online) o golpeado: efectos encima del sprite
+                drawWithStatusFx(ctx, npc, npcSprite, screenPos.x, screenPos.y,
+                    () => drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE),
+                    { paralyzed: isGuardParalyzed(npc), poisoned: isGuardPoisoned(npc) });
 
                 // Draw NPC name below sprite
                 ctx.fillStyle = '#fbbf24';
@@ -273,11 +280,6 @@ export function renderNPCs(camera, ctx) {
                 ctx.textAlign = 'center';
                 drawOutlinedText(ctx, npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 
-                // Guardia paralizado (online): aura azul y etiqueta
-                if (isGuardParalyzed(npc)) {
-                    drawParalyzedEffect(screenPos, ctx);
-                }
-
                 // Si el NPC está meditando, mostrar el efecto de meditación
                 if (npc.meditating) {
                     drawDBZMeditationEffects(screenPos, ctx, npc.meditationLevel ?? 50);
@@ -285,23 +287,6 @@ export function renderNPCs(camera, ctx) {
             }
         }
     }
-}
-
-function drawParalyzedEffect(screenPos, ctx) {
-    const t = Date.now() / 200;
-    ctx.save();
-    ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t);
-    ctx.fillStyle = '#60a5fa';
-    ctx.fillRect(screenPos.x, screenPos.y, TILE_SIZE, TILE_SIZE);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = '#93c5fd';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(screenPos.x + 1, screenPos.y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-    ctx.fillStyle = '#93c5fd';
-    ctx.font = 'bold 9px monospace';
-    ctx.textAlign = 'center';
-    drawOutlinedText(ctx, 'PARALIZADO', screenPos.x + TILE_SIZE / 2, screenPos.y - 3);
-    ctx.restore();
 }
 
 /**
@@ -519,13 +504,16 @@ export function renderSyncedNPCs(camera, ctx) {
                 // Usar sprite de NPC estándar
                 const npcSprite = sprites.npc || sprites.player;
                 if (npcSprite) {
-                    drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE);
+                    drawWithStatusFx(ctx, npc, npcSprite, screenPos.x, screenPos.y,
+                        () => drawOutlinedSprite(ctx, npcSprite, screenPos.x, screenPos.y, TILE_SIZE));
                 }
             } else if (enemyType) {
                 // Usar sprite de enemigo
                 const enemySprite = getVariantEnemySprite(enemyType, getLookVariant(npc, look), TILE_SIZE) || getEnemySprite(enemyType);
                 if (enemySprite) {
-                    drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose);
+                    // Daño, parálisis y veneno encima (la pose animada deforma el sprite: sin tinte de silueta)
+                    drawWithStatusFx(ctx, npc, enemySprite, screenPos.x, screenPos.y,
+                        () => drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose), { tint: false });
                 }
             }
             
