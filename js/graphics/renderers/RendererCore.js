@@ -324,9 +324,9 @@ function renderOnlinePlayers(camera, ctx) {
             } else {
                 renderPlayerFallback(ctx, screenPos, isGhost);
             }
-        } else if (getShapeshiftSprite(sprites, player.shapeshift)) {
-            // 🎭 Trampantojo transformado: se ve como lobo, árbol o piedra
-            drawShapeshiftForm(ctx, getShapeshiftSprite(sprites, player.shapeshift), screenPos.x, screenPos.y);
+        } else if (getShapeshiftSprite(sprites, player.shapeshift, player.shapeshiftAnimal)) {
+            // 🎭 Trampantojo transformado: se ve como su animal, árbol o piedra
+            drawShapeshiftForm(ctx, getShapeshiftSprite(sprites, player.shapeshift, player.shapeshiftAnimal), screenPos.x, screenPos.y);
         } else if (player.appearance && player.race) {
             // Generar sprite personalizado si hay apariencia
             try {

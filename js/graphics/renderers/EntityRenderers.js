@@ -70,7 +70,7 @@ export function isSailingAt(x, y) {
 
 /**
  * 🎭 Forma de un Trampantojo: el sprite, apoyado en el suelo de su casilla y centrado
- * (el lobo es del tamaño de la casilla; el árbol puede ser más alto).
+ * (los animales grandes y el árbol pueden ser más altos que la casilla).
  */
 export function drawShapeshiftForm(ctx, sprite, x, y) {
     const w = sprite.width || TILE_SIZE, h = sprite.height || TILE_SIZE;
@@ -94,8 +94,8 @@ export function renderPlayer(camera, ctx) {
     const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
     if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
- // 🎭 Trampantojo transformado: se dibuja la forma (lobo, árbol o piedra) en vez del personaje
-    const shapeSprite = !gameState.player.isGhost && getShapeshiftSprite(sprites, gameState.player.shapeshift);
+ // 🎭 Trampantojo transformado: se dibuja la forma (su animal, árbol o piedra) en vez del personaje
+    const shapeSprite = !gameState.player.isGhost && getShapeshiftSprite(sprites, gameState.player.shapeshift, gameState.player.shapeshiftAnimal);
     if (shapeSprite) {
         drawShapeshiftForm(ctx, shapeSprite, playerScreenPos.x, playerScreenPos.y);
         if (hidden) ctx.restore();

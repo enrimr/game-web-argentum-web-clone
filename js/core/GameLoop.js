@@ -316,9 +316,9 @@ function handleMovement(timestamp) {
         clearKey('H');
     }
 
-    // 🎭 Trampantojo: T (o el botón Forma del móvil) cambia de forma: lobo → árbol → piedra → normal
+    // 🎭 Trampantojo: T (o el botón Forma del móvil) cambia de forma: animal al azar → árbol → piedra → normal
     if (isKeyPressed('t') || isKeyPressed('T')) {
-        const msg = toggleShapeshift(gameState.player);
+        const msg = toggleShapeshift(gameState.player, { online: !!(gameState.isOnline && socketClient?.socket?.connected) });
         if (msg) addChatMessage('system', msg);
         clearKey('t');
         clearKey('T');

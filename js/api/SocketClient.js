@@ -111,6 +111,8 @@ class SocketClient {
             if (data.socketId === this.mySocketId) return;
             this.emit('player_shapeshifted', data);
         });
+        // 🎭 El servidor ha elegido el animal de mi transformación
+        this.socket.on('shapeshift_result', (data) => this.emit('shapeshift_result', data));
         this.socket.on('player_hidden', (data) => this.emit('player_hidden', data));
         this.socket.on('hide_result', (data) => this.emit('hide_result', data));
 

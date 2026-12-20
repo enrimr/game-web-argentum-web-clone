@@ -1,50 +1,118 @@
 /**
  * Shapeshift.js
  * 🎭 Transformación de los Trampantojos (tecla T o botón «Forma» del móvil).
- * Cada pulsación pasa a la siguiente forma: normal → lobo → árbol → piedra → normal.
- * Solo cambia el aspecto: el servidor la reenvía al mapa ('shapeshift_state' → 'player_shapeshifted').
- * El árbol y la piedra no andan: al moverse se vuelve a la forma normal. El lobo sí anda.
- * Morir también devuelve la forma normal.
+ * Cada pulsación pasa a la siguiente forma: normal → animal → árbol → piedra → normal.
+ * El animal sale al azar entre los animales del juego (SHAPESHIFT_ANIMALS). Online lo elige
+ * el servidor ('shapeshift_state' → 'shapeshift_result' / 'player_shapeshifted'); sin conexión, el cliente.
+ * Solo cambia el aspecto. El árbol y la piedra no andan: al moverse se vuelve a la forma normal.
+ * El animal sí anda. Morir también devuelve la forma normal.
  */
 
-export const SHAPESHIFT_FORMS = ['wolf', 'tree', 'rock'];
+export const SHAPESHIFT_FORMS = ['animal', 'tree', 'rock'];
 export const STILL_FORMS = ['tree', 'rock'];
 export const FORM_INFO = {
-    wolf: { name: 'lobo', kind: 'animal', emoji: '🐺' },
+    animal: { name: 'animal', kind: 'animal', emoji: '🐾' },
     tree: { name: 'árbol', kind: 'tree', emoji: '🌳' },
     rock: { name: 'piedra', kind: 'rock', emoji: '🪨' }
 };
+
+/**
+ * Animales en los que se puede convertir (mismo catálogo que el servidor, ShapeshiftState.js):
+ * los animales de ambiente y las fieras animales. Se dibujan con sus sprites de enemigo (sprites[clave]).
+ */
+export const ANIMAL_INFO = {
+    horse: { name: 'caballo', article: 'un', emoji: '🐴' },
+    chicken: { name: 'gallina', article: 'una', emoji: '🐔' },
+    bird: { name: 'pájaro', article: 'un', emoji: '🐦' },
+    worm: { name: 'gusano', article: 'un', emoji: '🪱' },
+    cow: { name: 'vaca', article: 'una', emoji: '🐄' },
+    sheep: { name: 'oveja', article: 'una', emoji: '🐑' },
+    wolf: { name: 'lobo', article: 'un', emoji: '🐺' },
+    bear: { name: 'oso', article: 'un', emoji: '🐻' },
+    mountain_goat: { name: 'cabra montés', article: 'una', emoji: '🐐' },
+    lion: { name: 'león', article: 'un', emoji: '🦁' },
+    crab: { name: 'cangrejo', article: 'un', emoji: '🦀' },
+    scorpion: { name: 'escorpión', article: 'un', emoji: '🦂' },
+    spider: { name: 'araña', article: 'una', emoji: '🕷️' },
+    bat: { name: 'murciélago', article: 'un', emoji: '🦇' }
+};
+export const SHAPESHIFT_ANIMALS = Object.keys(ANIMAL_INFO);
 
 /** ¿Es Trampantojo? (local 'shapeshifter', servidor 'trampantojo') */
 export function isShapeshifterClass(player) {
     return [player?.class, player?.characterClass].some(c => /^(shapeshifter|trampantojo)$/i.test(String(c || '')));
 }
 
-/** Forma válida o null */
+/** Forma válida o null ('wolf' de servidores antiguos = forma animal) */
 export function normalizeForm(form) {
+    if (form === 'wolf') return 'animal';
     return SHAPESHIFT_FORMS.includes(form) ? form : null;
+}
+
+/** Animal válido o null */
+export function normalizeAnimal(animal) {
+    return SHAPESHIFT_ANIMALS.includes(animal) ? animal : null;
+}
+
+/**
+ * Animal al azar; no repite el anterior para que cada transformación sea distinta.
+ * @param {() => number} rng - generador [0, 1) (Math.random por defecto; inyectable en tests)
+ */
+export function pickShapeshiftAnimal(rng = Math.random, previous = null) {
+    const pool = SHAPESHIFT_ANIMALS.filter(a => a !== previous);
+    const r = Number(rng());
+    const i = Math.min(pool.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * pool.length)));
+    return pool[i];
 }
 
 /** Siguiente forma del ciclo (null = forma normal) */
 export function nextForm(current) {
-    const i = SHAPESHIFT_FORMS.indexOf(current);
+    const i = SHAPESHIFT_FORMS.indexOf(normalizeForm(current));
     return i === SHAPESHIFT_FORMS.length - 1 ? null : SHAPESHIFT_FORMS[i + 1];
+}
+
+function animalMessage(animal) {
+    const a = ANIMAL_INFO[animal];
+    return `${a.emoji} Te transformas en ${a.article} ${a.name}.`;
 }
 
 /**
  * Pasa a la siguiente forma.
+ * @param {Object} [opts] - { online: el servidor elige el animal; rng: generador para el modo local }
  * @returns {string} mensaje para el chat
  */
-export function toggleShapeshift(player) {
+export function toggleShapeshift(player, { online = false, rng = Math.random } = {}) {
     if (!player) return '';
     if (!isShapeshifterClass(player)) return '🎭 Solo los Trampantojos pueden transformarse.';
     if (player.isGhost) return '👻 Como fantasma no puedes transformarte.';
-    const form = nextForm(normalizeForm(player.shapeshift));
+    const form = nextForm(player.shapeshift);
     player.shapeshift = form;
+    if (form !== 'animal') player.shapeshiftAnimal = null;
     if (!form) return '🎭 Vuelves a tu forma normal.';
+    if (form === 'animal') {
+        // Online, el animal llega en 'shapeshift_result' (applyShapeshiftResult); mientras, sigue con su aspecto
+        if (online) { player.shapeshiftAnimal = null; return ''; }
+        player.shapeshiftAnimal = pickShapeshiftAnimal(rng, player.lastShapeshiftAnimal);
+        player.lastShapeshiftAnimal = player.shapeshiftAnimal;
+        return animalMessage(player.shapeshiftAnimal);
+    }
     const info = FORM_INFO[form];
-    const still = STILL_FORMS.includes(form) ? ' Si te mueves, vuelves a tu forma.' : '';
-    return `${info.emoji} Te transformas en ${info.name}.${still}`;
+    return `${info.emoji} Te transformas en ${info.name}. Si te mueves, vuelves a tu forma.`;
+}
+
+/**
+ * Respuesta del servidor a 'shapeshift_state' (el animal que ha elegido al azar).
+ * @returns {string|null} mensaje para el chat si ahora es un animal nuevo
+ */
+export function applyShapeshiftResult(player, data) {
+    if (!player || !data) return null;
+    const form = data.active === false ? null : normalizeForm(data.form);
+    if (form !== 'animal' || normalizeForm(player.shapeshift) !== 'animal') return null;
+    const animal = normalizeAnimal(data.animal) || (data.form === 'wolf' ? 'wolf' : null);
+    if (!animal || animal === player.shapeshiftAnimal) return null;
+    player.shapeshiftAnimal = animal;
+    player.lastShapeshiftAnimal = animal;
+    return animalMessage(animal);
 }
 
 /**
@@ -58,11 +126,17 @@ export function breakStillForm(player) {
     return `🎭 Al moverte dejas de ser ${info.name === 'árbol' ? 'un árbol' : 'una piedra'}.`;
 }
 
-/** Sprite de una forma (ya generados en sprites: lobo de los enemigos, árbol y roca del mapa) */
-export function getShapeshiftSprite(sprites, form) {
+/**
+ * Sprite de una forma (ya generados en sprites: los animales con sus sprites de enemigo,
+ * árbol y roca del mapa). Animal aún sin elegir (esperando al servidor): null.
+ */
+export function getShapeshiftSprite(sprites, form, animal = null) {
     if (!sprites) return null;
-    switch (form) {
-        case 'wolf': return sprites.wolf || null;
+    switch (form === 'wolf' ? 'animal' : form) {
+        case 'animal': {
+            const a = normalizeAnimal(animal) || (form === 'wolf' ? 'wolf' : null);
+            return a ? (sprites[a] || null) : null;
+        }
         case 'tree': return sprites.cozyTree || sprites.tree || null;
         case 'rock': return sprites.cozyRocks?.[0] || sprites.rock || null;
         default: return null;
@@ -87,7 +161,7 @@ export function shapeshiftPayload(player, alive = true) {
  * @returns {boolean} true si ha enviado algo
  */
 export function syncShapeshiftState(client, player, alive = true) {
-    if (player && (!alive || player.isGhost)) player.shapeshift = null;
+    if (player && (!alive || player.isGhost)) { player.shapeshift = null; player.shapeshiftAnimal = null; }
     if (!client?.socket?.connected || !client.sendShapeshiftState) return false;
     const payload = shapeshiftPayload(player, alive);
     const key = payload ? `on:${payload.form}` : 'off';
@@ -115,9 +189,11 @@ export function updateShapeshiftButton(doc, player) {
     const show = isShapeshifterClass(player);
     if (btn.hidden === show) btn.hidden = !show;
     const form = normalizeForm(player?.shapeshift);
+    const animal = form === 'animal' ? normalizeAnimal(player?.shapeshiftAnimal) : null;
     btn.classList.toggle('active', !!form);
     btn.setAttribute('aria-pressed', form ? 'true' : 'false');
     const label = btn.querySelector('.action-label');
-    const text = form ? FORM_INFO[form].name[0].toUpperCase() + FORM_INFO[form].name.slice(1) : 'Forma';
+    const name = animal ? ANIMAL_INFO[animal].name : form ? FORM_INFO[form].name : null;
+    const text = name ? name[0].toUpperCase() + name.slice(1) : 'Forma';
     if (label && label.textContent !== text) label.textContent = text;
 }
