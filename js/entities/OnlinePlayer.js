@@ -34,6 +34,8 @@ export class OnlinePlayer {
         this.facing = facingFromHeading(data.position.heading) || 'down';
         this.work = null;
         this.setWork(data.work);
+        // ☠️ Envenenado (lo avisa el servidor a todo el mapa: player_status_broadcast)
+        this.poisoned = !!data.poisoned;
         // Meditando: { level, startTime } (el aura crece con el nivel de Meditación)
         this.meditation = null;
         this.setMeditation(data.meditation);

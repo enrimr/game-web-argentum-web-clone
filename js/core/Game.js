@@ -49,6 +49,7 @@ import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
+import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
 
@@ -954,6 +955,10 @@ function setupMultiplayerListeners() {
     socketClient.on('npc_hp_changed', (data) => {
         const npc = gameState.syncedNPCs.get(data.instanceId);
         if (npc) {
+            // Golpe: efecto de daño encima del sprite (mágico si viene de un hechizo)
+            if ((Number(data.damage) || 0) > 0 || (typeof data.hp === 'number' && data.hp < npc.hp)) {
+                triggerHit(npc, data.spellId || data.isSpell || data.damageType === 'magic' ? 'magic' : 'physical');
+            }
             npc.hp = data.hp;
             npc.maxHp = data.maxHp;
             console.log(`💔 NPC recibió ${data.damage} de daño (HP: ${data.hp}/${data.maxHp})`);
@@ -968,6 +973,8 @@ function setupMultiplayerListeners() {
         if (npc) {
             npc.isAlive = false;
             npc.hp = 0;
+            npc.poisoned = false;
+            npc.paralyzedUntil = 0;
             console.log(`💀 NPC ${data.npcName} ha muerto`);
             
             // Eliminar NPC después de un breve delay para mostrar animación de muerte
@@ -1155,6 +1162,7 @@ function setupMultiplayerListeners() {
     socketClient.on('guard_died', (data) => {
         hideGuard(data.map, data.index);
         setGuardParalyzed(data.map, data.index, 0);
+        setGuardPoisoned(data.map, data.index, false);
     });
     // Guardias paralizados (por hechizos de cualquier jugador): se dibujan con un aura azul
     const setGuardParalyzed = (map, index, ms) => {
@@ -1166,14 +1174,35 @@ function setupMultiplayerListeners() {
     socketClient.on('guards_state', (data) => {
         for (const g of data.guards || []) setGuardParalyzed(data.map, g.index, g.paralyzedMs || 0);
     });
+    const setGuardPoisoned = (map, index, active) => {
+        gameState.poisonedGuards = gameState.poisonedGuards || new Set();
+        if (active) gameState.poisonedGuards.add(`${map}:${index}`);
+        else gameState.poisonedGuards.delete(`${map}:${index}`);
+    };
+    // Parálisis y veneno de cualquier PNJ (guardias y NPCs del servidor); se dibujan con StatusFx
     socketClient.on('npc_status_changed', (data) => {
-        if (!data || !data.isGuard || data.effect !== 'paralyzed') return;
-        // Sin duración (versiones antiguas del servidor): 5 s, como el hechizo
-        setGuardParalyzed(data.map, data.index, data.active ? (data.duration || 5000) : 0);
-        if (data.active && data.map === gameState.currentMap) {
-            const npc = gameState.npcs.find(n => n.mapIndex === data.index && String(n.type).startsWith('guard'));
-            if (npc) addChatMessage('combat', `✨ ${npc.name} queda paralizado.`);
+        if (!data || (data.effect !== 'paralyzed' && data.effect !== 'poisoned')) return;
+        if (data.isGuard) {
+            if (data.effect === 'paralyzed') {
+                // Sin duración (versiones antiguas del servidor): 5 s, como el hechizo
+                setGuardParalyzed(data.map, data.index, data.active ? (data.duration || 5000) : 0);
+                if (data.active && data.map === gameState.currentMap) {
+                    const npc = gameState.npcs.find(n => n.mapIndex === data.index && String(n.type).startsWith('guard'));
+                    if (npc) addChatMessage('combat', `✨ ${npc.name} queda paralizado.`);
+                }
+            } else {
+                setGuardPoisoned(data.map, data.index, !!data.active);
+            }
+            return;
         }
+        const npc = gameState.syncedNPCs?.get(data.instanceId);
+        if (npc) applyStatusChange(npc, data);
+    });
+    // Otro jugador del mapa se envenena o se cura (el propio llega por player_status_changed)
+    socketClient.on('player_status_broadcast', (data) => {
+        if (!data || data.socketId === socketClient.socket?.id) return;
+        const player = gameState.onlinePlayers?.get(data.socketId);
+        if (player) applyStatusChange(player, data);
     });
     // Vida de los guardias (atacados por cualquier jugador web o Godot)
     socketClient.on('guard_hp_changed', (data) => {
@@ -1239,6 +1268,7 @@ function setupMultiplayerListeners() {
         
         // Actualizar HP del jugador local
         if (gameState.player) {
+            if (data.damage > 0) triggerHit(gameState.player, ABILITY_FX[data.ability] ? 'magic' : 'physical');
             gameState.player.hp = Math.max(0, gameState.player.hp - data.damage);
             updateUI();
             
