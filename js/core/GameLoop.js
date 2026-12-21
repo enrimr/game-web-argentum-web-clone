@@ -4,7 +4,7 @@
  */
 
 import { canAttackSyncedNPC, getMonsterLook } from '../entities/MonsterLook.js';
-import { canPlayerEnter, trainNavigation, isWaterAt } from '../systems/Boat.js';
+import { canPlayerEnter, trainNavigation, isWaterAt, isSwimming } from '../systems/Boat.js';
 import { gainSkillExperience } from '../systems/Skills.js';
 import { predictSkillExp } from '../systems/SkillPrediction.js';
 import { updateBoatButton } from '../ui/BoatButton.js';
@@ -213,7 +213,9 @@ function handleMovement(timestamp) {
     // Only move if not on cooldown and position is valid
     // Aplicar super velocidad al delay de movimiento si está activada
     // 🐎 A caballo se anda más rápido (sin caballo en el inventario se baja)
-    if (dismountIfNoHorse(gameState.player)) addChatMessage('system', '🐎 Ya no tienes caballo: vas a pie.');
+    const onWater = isWaterAt(gameState.player.x, gameState.player.y);
+    // 🌊 El caballito de mar no sale del agua y el caballo no entra: al cruzar la orilla se baja
+    if (dismountIfNoHorse(gameState.player, onWater)) addChatMessage('system', onWater ? '🌊 Bajas del caballo: ahora nadas.' : '🐎 Bajas de la montura: vas a pie.');
     const baseDelay = moveDelayFor(gameState.player, MOVE_DELAY, isWaterAt(gameState.player.x, gameState.player.y));
     const moveDelay = superSpeedEnabled ? baseDelay / superSpeedMultiplier : baseDelay;
     if (moved && timestamp - lastMoveTime >= moveDelay && canPlayerEnter(isWalkable(gameState.map, newX, newY), newX, newY)) {

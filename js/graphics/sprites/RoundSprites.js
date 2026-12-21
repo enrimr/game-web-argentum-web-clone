@@ -115,6 +115,10 @@ const SP = {
   chicken: { kind: 'chicken', g: 'ani', name: 'Gallina', k: 1 },
   bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
+  // 🌊 Criaturas marinas (solo van por el agua): flotan con el agua dibujada hasta media altura
+  seahorse: { kind: 'seahorse', g: 'ani', name: 'Caballito de mar', k: 1.2, col: '#f0a040', fin: '#f6d27a' },
+  jellyfish: { kind: 'jelly', g: 'ani', name: 'Medusa', k: 1, col: 'rgba(220,150,240,.85)', light: { x: 0, y: -12, r: 26, i: .55, c: [220, 150, 255] } },
+  sea_turtle: { kind: 'turtle', g: 'ani', name: 'Tortuga marina', k: 1.1, col: '#6f9a4a', shell: '#7a5a32' },
 };
 // 🎭 Trampantojo (clase 'shapeshifter' del juego) y sus formas: lobo, árbol y piedra (js/systems/Shapeshift.js)
 SP.shapeshifter = H({ name: 'Trampantojo', g: 'cls', act: 'cast', fx: [170, 240, 110], body: '#65a30d', belt: '#7a4a8a', hat: 'band', hatCol: '#9b5fc0', hair: '#4f7a2a', eyes: 'round', smile: 1, skin: '#e8b48e' });
@@ -134,8 +138,8 @@ const RACE = {
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
-const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
-const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
+const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40], seahorse: [28, 34], jelly: [28, 30], turtle: [36, 22] };
+const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0, seahorse: 0, jelly: 0, turtle: 0 };
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 // ---------- Humanoides ----------
@@ -510,12 +514,28 @@ const KIND = {
   worm(P, Q, D, dir, anim, f) { const ph = (anim === 'walk' ? f : anim === 'idle' ? f * .5 : f * 1.5) / 6 * 6.283;
     for (let i = 0; i < 6; i++) { const x = -7 + i * 2.6, y = -2.4 - Math.max(0, Math.sin(ph + i * .9)) * 1.6; P.b(x, y, 2.4, 2.3, i === 5 ? lt(D.col) : D.col); }
     const hy = -2.4 - Math.max(0, Math.sin(ph + 4.5)) * 1.6; P.p(7, hy - 1.2, 1, 1, '#1c1424'); },
+  seahorse(P, Q, D, dir, anim, f) { const b = [0, -.5, -1, -.5, 0, .5][f % 6] + (anim === 'walk' ? -1 : 0), c = D.col, fw = f % 2 ? 1 : 0;
+    seaBelow(P, f, 9); P.b(-1.5, -3 + b, 2.6, 2.4, c); P.b(.2, -1.6 + b, 1.2, 1.2, dk(c));
+    P.e(0, -9 + b, 4, 6, c); P.e(1.6, -8.5 + b, 1.8, 4.6, lt(c)); for (let y = -13; y <= -5; y += 2) P.p(-.6, y + b, 3, 1, dk(c));
+    P.e(-4, -10 + b, 1.4 + fw * .4, 3, D.fin); P.b(1, -16 + b, 3.4, 3, c); P.p(3, -16.6 + b, 4.6, 2, c); P.p(7, -16.8 + b, 1, 2.4, dk(c));
+    P.p(-.4, -20 + b, 1, 2, D.fin); P.p(1.2, -20.4 + b, 1, 2, D.fin); P.p(1.6, -17 + b, 1.2, 1.2, '#1c1424'); seaFront(P, f, 9); },
+  jelly(P, Q, D, dir, anim, f) { const b = [0, -1, -2, -1, 0, 1][f % 6], sq = f % 3 === 1 ? .6 : 0;
+    seaBelow(P, f, 8); for (let i = -2; i <= 2; i++) P.l(i * 2, -9 + b, i * 2 + Math.sin(f + i) * 1.5, -2 + b, 'rgba(230,170,250,.9)');
+    P.e(0, -12 + b, 6 + sq, 4.4 - sq * .5, D.col); P.e(-1.6, -13.4 + b, 2, 1.2, 'rgba(255,240,255,.9)');
+    Q.e(0, -12 + b, 4.5, 3, 'rgba(230,160,255,.45)'); Q.p(-1, -11 + b, 2, 1, 'rgba(255,220,255,.9)'); seaFront(P, f, 8); },
+  turtle(P, Q, D, dir, anim, f) { const fl = anim === 'walk' ? Math.sin(f / 6 * 6.283) * 1.6 : Math.sin(f / 4 * 6.283) * .6;
+    seaBelow(P, f, 12); P.e(-6, -3 + fl, 3, 1.4, D.col); P.e(5, -3 - fl, 3, 1.4, D.col);
+    P.e(0, -5, 8, 3.6, D.shell); for (const x of [-4, 0, 4]) P.b(x, -6.4, 1.6, 1.2, lt(D.shell)); P.p(-8, -5, 16, 1, dk(D.shell));
+    P.b(9, -5.6, 2.6, 2.2, D.col); P.p(10, -6.6, 1, 1, '#1c1424'); seaFront(P, f, 12); },
   fire(P, Q, D, dir, anim, f) { const fl = [0, 1, 2, 1, 0, -1][f % 6];
     for (let i = -3; i <= 3; i++) P.b(i * 2.5, -1 - (Math.abs(i) < 3 ? 0 : .3), 1.6, 1.2, i % 2 ? '#6b6f7d' : '#7b8090');
     P.b(-4, -2.6, 4.6, 1.7, '#6b4426'); P.b(4, -2.4, 4.6, 1.7, '#5a3a22');
     P.e(0, -7 - fl * .4, 4, 6 + fl * .4, '#f07a2a'); P.e(0, -5.6, 2.4, 3.6, '#ffd06a');
     Q.e(0, -8 - fl * .5, 4.5, 7 + fl * .5, 'rgba(255,110,30,.95)'); Q.e(-1.4 + fl * .5, -7, 2.8, 4.6, 'rgba(255,180,60,1)'); Q.e(0, -5, 1.6, 2.6, '#fff2c0'); },
 };
+// Agua alrededor de las criaturas marinas (detrás y la ola de delante)
+function seaBelow(P, f, r) { P.e(0, -2, r + 2, 3, '#244e7a'); P.e(0, -2.4, r + 1, 2.4, '#3a7ab0'); }
+function seaFront(P, f, r) { P.e(0, -.6, r + 1, 1.4, '#3a7ab0'); for (let i = 0; i < 3; i++) P.p(-r + 1 + i * r * .7 + (f % 2), -1.6 + (i % 2), 2, 1, '#8ac8f0'); }
 function outline(cv) {
   const W = cv.width, Hh = cv.height, c = cv.getContext('2d'), d = c.getImageData(0, 0, W, Hh), a = d.data, o = new Uint8ClampedArray(a);
   // Contorno de color: un tono más oscuro (y algo más saturado) de la pieza que toca, no negro
@@ -566,14 +586,40 @@ function post(fr, pad, dx, dy, tc, ta) {
 const note = (g, x, y, c) => { px(g, x, y, 2, 2, c); px(g, x + 1, y - 4, 1, 4, c); px(g, x + 2, y - 4, 1, 1, c); px(g, x + 3, y - 3, 1, 1, c); };
 const zee = (g, x, y, n, c) => { px(g, x, y, n, 1, c); for (let i = 1; i < n - 1; i++) px(g, x + n - 1 - i, y + i, 1, 1, c); px(g, x, y + n - 1, n, 1, c); };
 const SFC = new Map();
-const STATES = ['sleep', 'rest', 'play', 'ride', 'boat'];
+const STATES = ['sleep', 'rest', 'play', 'ride', 'boat', 'swim', 'sride'];
 function stateFrame(id, dir, st, f, sub) {
   const key = id + dir + st + f + (sub || ''); let r = SFC.get(key); if (r) return r;
-  if (dir === 'left' && (st === 'ride' || st === 'boat' || st === 'sleep')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
+  if (dir === 'left' && (st === 'ride' || st === 'boat' || st === 'sleep' || st === 'sride')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
   else r = makeState(id, dir, st, f, sub);
   SFC.set(key, r); return r;
 }
+// 🌊 Tritón nadando: solo asoman cabeza y hombros; el cuerpo se balancea con brazadas y salpicaduras
+function swimState(id, dir, f) {
+  const rd = frame(vid(id, 0), dir, 'walk', f % 6), sink = Math.round(13 * (SP[id].k || 1)), w = Math.max(44, rd.w + 10), ay = rd.oy - sink + 6, h = ay + 6;
+  const bob = [0, -1, -1, 0, 1, 1][f % 6], B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d'), ax = w / 2, side = dir === 'left' || dir === 'right';
+  ell(b, ax, ay, 15, 4.5, '#244e7a'); ell(b, ax, ay - .4, 13.5, 3.6, '#3a7ab0');
+  const C = mk(w, h), cc = C.getContext('2d'), G = mk(w, h), gg = G.getContext('2d'), yy = ay + sink - rd.oy + bob;
+  cc.drawImage(rd.base, ax - rd.ox, yy); gg.drawImage(rd.emis, ax - rd.ox, yy);
+  for (const k of [cc, gg]) { k.globalCompositeOperation = 'destination-out'; k.fillRect(0, ay - 1, w, h); }
+  b.drawImage(C, 0, 0); g.drawImage(G, 0, 0);
+  ell(b, ax, ay - .6, 12, 1.6, '#3a7ab0'); for (let i = 0; i < 4; i++) px(b, ax - 11 + i * 6 + (f % 2), ay - 1 + (i % 2), 3, 1, '#8ac8f0');
+  const st = f % 6 < 3 ? -1 : 1, sx = side ? (dir === 'right' ? 9 : -9) : st * 10; // brazada: salpica a un lado y al otro
+  px(b, ax + sx - 1, ay - 4 - (f % 3), 2, 2, '#d8f0ff'); px(b, ax + sx + (side ? 0 : st * 2), ay - 6 - (f % 2), 1, 1, '#ffffff');
+  if (side) px(b, ax - sx * .9, ay - 1, 4, 1, '#d8f0ff');
+  return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, swim: 1 };
+}
+// 🌊 Tritón a lomos del caballito de mar (de lado, el izquierdo es el espejo)
+function seaRideState(id, f, sub) {
+  const walk = sub === 'walk', hs = frame('seahorse', 'right', walk ? 'walk' : 'idle', f % 6), rd = frame(vid(id, 0), 'right', 'ride', 0), bob = [0, -1, -1, 0, 1, 1][f % 6];
+  const w = Math.max(48, hs.w + 16), h = Math.max(hs.h, rd.h) + 16, ax = w / 2, ay = h - 4, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+  b.drawImage(hs.base, ax - hs.ox, ay - hs.oy + bob); g.drawImage(hs.emis, ax - hs.ox, ay - hs.oy + bob);
+  const ry = ay - 13 * 1.2 + bob, rx = ax - 4; b.drawImage(rd.base, rx - rd.ox, ry - rd.oy); g.drawImage(rd.emis, rx - rd.ox, ry - rd.oy);
+  if (walk) for (let i = 0; i < 3; i++) px(b, ax - 14 - i * 4 - (f % 2) * 2, ay - 2 - (i % 2), 3, 1, '#d8f0ff'); // estela
+  return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, swim: 1 };
+}
 function makeState(id, dir, st, f, sub) {
+  if (st === 'swim') return swimState(id, dir, f);
+  if (st === 'sride') return seaRideState(id, f, sub);
   if (st === 'sleep' && dir !== 'right') { const fr = frame(vid(id, 1), dir, 'idle', f % 4), NW = 2 * Math.ceil(Math.max(30, fr.w) / 2), hd = 20 * (SP[id].k || 1), NH = Math.ceil(fr.h - 6 + 28), B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), cx = NW / 2, top = NH - fr.h + 2;
     const hy = top + fr.oy - hd; ell(b, cx + 1, (hy - 8 + NH - 2) / 2, 12, (NH - 2 - hy + 8) / 2, '#2c3350'); ball(b, cx, hy + 2, 8, 4.5, '#e8e4ec');
     b.drawImage(fr.base, cx - fr.ox, top); E.getContext('2d').drawImage(fr.emis, cx - fr.ox, top);
@@ -802,7 +848,7 @@ export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) 
  */
 export const ROUND_ANIMS = {
   idle: [4, 260], walk: [6, 95], act: [6, 70], med: [8, 160], sleep: [8, 260], rest: [6, 110],
-  play: [8, 150], ride: [4, 220], 'ride:walk': [6, 60], boat: [8, 180],
+  play: [8, 150], ride: [4, 220], 'ride:walk': [6, 60], boat: [8, 180], swim: [6, 150], 'swim:walk': [6, 90], sride: [6, 200], 'sride:walk': [6, 90],
 };
 export const ROUND_ACT_MS = ROUND_ANIMS.act[0] * ROUND_ANIMS.act[1];
 
@@ -815,6 +861,8 @@ export const ROUND_ACT_MS = ROUND_ANIMS.act[0] * ROUND_ANIMS.act[1];
 export function roundAnimState(s = {}, now = Date.now()) {
   const loop = anim => { const [n, ms] = ROUND_ANIMS[anim]; return { anim, f: Math.floor(now / ms) % n }; };
   if (s.sailing) return loop('boat');
+  // 🌊 Tritón en el agua sin barca: nada (o cabalga su caballito de mar)
+  if (s.swimming) return loop(s.pose === 'ride' ? (s.moving ? 'sride:walk' : 'sride') : (s.moving ? 'swim:walk' : 'swim'));
   if (s.pose === 'ride') return loop(s.moving ? 'ride:walk' : 'ride');
   if (s.attackAge != null && s.attackAge >= 0 && s.attackAge < ROUND_ACT_MS) return { anim: 'act', f: Math.floor(s.attackAge / ROUND_ANIMS.act[1]) };
   if (s.moving) return loop('walk');
@@ -853,7 +901,7 @@ export const ROUND_NPCS = {
 // Enemigos y animales del juego → misma clave en la propuesta
 export const ROUND_MOBS = ['goblin', 'bandit', 'orc', 'skeleton', 'troll', 'cave_troll', 'mountain_troll', 'mountain_giant', 'demon',
   'cave_golem', 'ancient_guardian', 'wolf', 'lion', 'bear', 'mountain_goat', 'monoloco', 'spider', 'scorpion', 'crab', 'slime', 'bat',
-  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'chicken', 'bird', 'worm'];
+  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'chicken', 'bird', 'worm', 'seahorse', 'jellyfish', 'sea_turtle'];
 
 /**
  * Sprites de PNJ y enemigos en el estilo de la propuesta 5 (sustituyen a los de las

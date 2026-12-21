@@ -325,7 +325,9 @@ function renderOnlinePlayers(camera, ctx) {
         }
         
         // ⛵ Solo se puede estar en el agua con barca: se dibuja dentro de ella
-        const sailing = !isGhost && isSailingAt(player.x, player.y);
+        // 🌊 Un tritón en el agua va nadando (no necesita barca)
+        const swimming = !isGhost && isSailingAt(player.x, player.y) && String(player.race || '').toLowerCase() === 'triton';
+        const sailing = !isGhost && !swimming && isSailingAt(player.x, player.y);
         // Con el muñeco redondeado la barca va en el propio sprite (pose «boat»)
         const roundLook = !!player.appearance && !player.shapeshift && resolveSpriteVersion(player.appearance.spriteVersion || '') === CURRENT_SPRITE_VERSION;
         const oldBoat = sailing && !roundLook;
@@ -396,7 +398,7 @@ function renderOnlinePlayers(camera, ctx) {
                 // Propuesta 5: el muñeco redondeado se dibuja con su clase y su equipo puestos
                 const roundBody = !!bodySprite?.round;
                 const equipped = player.equipment ? equipmentFromServer(player.equipment) : {};
-                if (roundBody) bodySprite = roundPlayerAnimSprite({ ...appearanceData, class: player.class }, equipped, player.facing, TILE_SIZE, onlinePlayerAnim(player, sailing)) || bodySprite;
+                if (roundBody) bodySprite = roundPlayerAnimSprite({ ...appearanceData, class: player.class }, equipped, player.facing, TILE_SIZE, onlinePlayerAnim(player, sailing, Date.now(), swimming)) || bodySprite;
                 drawWithStatusFx(ctx, player, bodySprite, screenPos.x, screenPos.y, () => {
                 drawOutlinedSprite(ctx, bodySprite, screenPos.x, screenPos.y, TILE_SIZE);
                 

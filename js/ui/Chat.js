@@ -265,9 +265,9 @@ async function handleChatCommand(message) {
     if (handleSocialCommand(command, parts.slice(1).filter(Boolean))) return true;
 
     const { POSE_COMMANDS, togglePose } = await import('../systems/PoseSync.js');
-    const { isWaterAt } = await import('../systems/Boat.js');
+    const { isWaterAt, isSwimming } = await import('../systems/Boat.js');
     if (POSE_COMMANDS[command]) {
-        const msg = togglePose(gameState.player, POSE_COMMANDS[command], { sailing: isWaterAt(gameState.player.x, gameState.player.y) });
+        const msg = togglePose(gameState.player, POSE_COMMANDS[command], { sailing: isWaterAt(gameState.player.x, gameState.player.y), swimming: isSwimming(gameState.player) });
         if (msg) addChatMessage('system', msg);
         return true;
     }

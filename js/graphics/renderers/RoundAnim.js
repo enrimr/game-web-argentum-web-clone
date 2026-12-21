@@ -18,12 +18,13 @@ export function isEntityMoving(ent, now = Date.now()) {
 }
 
 /** Estado de animación del jugador local */
-export function localPlayerAnim(player, sailing, now = Date.now()) {
+export function localPlayerAnim(player, sailing, now = Date.now(), swimming = false) {
     const a = player.animation || {};
     const moving = a.state === 'walking' || isEntityMoving(player, now);
     if (moving && player.pose && player.pose !== 'ride') player.pose = null; // al andar (también tocando la pantalla) se levanta
     return {
         sailing,
+        swimming,
         pose: player.pose,
         moving,
         attackAge: a.attackAt ? now - a.attackAt : null,
@@ -32,9 +33,10 @@ export function localPlayerAnim(player, sailing, now = Date.now()) {
 }
 
 /** Estado de animación de otro jugador (online) */
-export function onlinePlayerAnim(player, sailing, now = Date.now()) {
+export function onlinePlayerAnim(player, sailing, now = Date.now(), swimming = false) {
     return {
         sailing,
+        swimming,
         pose: player.pose,
         moving: isEntityMoving(player, now),
         attackAge: player.swingAt ? now - player.swingAt : null,

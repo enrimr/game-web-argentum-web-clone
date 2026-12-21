@@ -157,6 +157,16 @@ export const BASE_ITEM_TYPES = {
         sellPrice: 600,
         description: 'Caballo de monta. Escribe /cabalgar (en móvil, botón del caballo) para subirte: a caballo andas más rápido. Otra vez para bajarte'
     },
+    SEAHORSE: {
+        name: 'Caballito de mar',
+        icon: '🌊',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'seahorse',
+        type: 'tool',
+        sellPrice: 600,
+        description: 'Montura del tritón. En el mar, escribe /cabalgar (en móvil, botón del caballo) para montarlo y nadar más rápido. Solo nada por el agua'
+    },
     LUTE: {
         name: 'Laúd',
         icon: '🪕',
