@@ -190,6 +190,10 @@ function onTameResult(data) {
 function onHorseTameResult(data, name) {
     const p = gameState.player;
     if (data.reason === 'has_horse') { notify('🐴 Ya tienes un caballo. No puedes llevar otro.'); return; }
+    if (data.reason === 'class_cannot') {
+        notify('🐴 Tu clase no sabe domar caballos. Cómpralo al Mercader general o pide a otro jugador que te lo dé por comercio.');
+        return;
+    }
     if (data.reason === 'low_skill') {
         notify(`🐴 Necesitas Domar ${data.required} para domar un caballo (tienes ${data.taming ?? p?.skills?.TAMING ?? 0}). Practica con otros animales o cómpralo al Mercader general.`);
         return;

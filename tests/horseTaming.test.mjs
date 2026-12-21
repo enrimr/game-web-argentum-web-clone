@@ -28,6 +28,11 @@ assert.ok(Array.isArray(sent[0][1].inventory), 'manda el inventario');
 handlers.tame_result({ instanceId: 'npc_h', success: false, horse: true, reason: 'low_skill', required: 30, taming: 5, name: 'Caballo' });
 assert.ok(!hasHorse(p));
 
+// Clase que no puede domar caballos: tampoco cambia el inventario
+tryTame();
+handlers.tame_result({ instanceId: 'npc_h', success: false, horse: true, reason: 'class_cannot', name: 'Caballo' });
+assert.ok(!hasHorse(p));
+
 // Domado: el caballo llega en el inventario del servidor
 tryTame();
 handlers.tame_result({ instanceId: 'npc_h', success: true, horse: true, name: 'Caballo', itemId: 'HORSE',
