@@ -7,6 +7,7 @@ import { gameState } from '../state.js';
 import { SKILLS, SERVER_SKILL_KEYS, calculateSkillExpRequired, getPlayerProfessions } from '../systems/Skills.js';
 import { getSkillModifier } from '../systems/Classes.js';
 import { onlineSocket, requestSpendSkillPoint } from '../systems/ServerEconomy.js';
+import { canClassTame } from '../systems/ProfessionCrafting.js';
 
 let isPanelVisible = false;
 
@@ -172,7 +173,8 @@ export function updateSkillsPanel() {
             + `<span class="profession-name">${prof.name}</span>`
             + `<span class="profession-rank">${prof.rank} · Nv ${prof.level || 1}</span>`;
         // Sastre, Cocinero y Alquimista fabrican; el Domador doma; el Mercader sube comerciando
-        const action = PROFESSION_ACTIONS[key];
+        // Pirata, trampantojo, ladrón y bandido no doman: sin botón Domar
+        const action = key === 'TAMER' && !canClassTame(gameState.player?.class) ? null : PROFESSION_ACTIONS[key];
         if (action) {
             const btn = document.createElement('button');
             btn.type = 'button';

@@ -39,7 +39,15 @@ for (const cls of ['PIRATE', 'shapeshifter', 'Ladrón', 'bandido']) {
     p.class = cls;
     assert.strictEqual(tryTame(), 'class_cannot', cls);
 }
+// Tampoco doman otros animales o criaturas (ni sin nada cerca)
+gameState.syncedNPCs.set('npc_w', { instanceId: 'npc_w', name: 'Perro salvaje', x: 9, y: 10, map: 1, hp: 30 });
+p.class = 'pirata';
+assert.strictEqual(tryTame(), 'class_cannot', 'pirata con perro cerca');
+gameState.syncedNPCs.delete('npc_w');
 assert.strictEqual(sent.length, nSent, 'no manda tame_npc');
+const { canClassTame } = await import('../js/systems/ProfessionCrafting.js');
+for (const cls of ['PIRATE', 'trampantojo', 'THIEF', 'bandido']) assert.ok(!canClassTame(cls), cls);
+for (const cls of ['MAGE', 'druida', 'ASSASSIN', 'WARRIOR']) assert.ok(canClassTame(cls), cls);
 p.class = 'MAGE';
 assert.strictEqual(tryTame(), 'sent', 'el mago sí puede intentarlo');
 handlers.tame_result({ instanceId: 'npc_h', success: false, horse: true, reason: 'low_skill', required: 30, taming: 5, name: 'Caballo' });
