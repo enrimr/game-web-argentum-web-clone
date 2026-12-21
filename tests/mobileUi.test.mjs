@@ -174,7 +174,13 @@ console.log('✓ menú centrado');
     assert.ok(spells.includes('id="mobileMeditateBtn"'), 'botón Meditar dentro de la barra de hechizos móvil');
     const spellsUi = fs.readFileSync(new URL('../js/ui/SpellsUI.js', import.meta.url), 'utf8');
     assert.ok(/getElementById\('mobileMeditateBtn'\)[\s\S]*toggleMeditation\(\)/.test(spellsUi), 'el botón móvil alterna la meditación');
-    assert.ok(spellsUi.includes('setInterval(syncMeditateButtons'), 'el botón refleja cuando la meditación se corta al moverse');
+    assert.ok(/setInterval\([^\n]*syncMeditateButtons/.test(spellsUi), 'el botón refleja cuando la meditación se corta al moverse');
+    // 💤 🎵 🐎 junto a 🧘: tocar y cabalgar ocultos hasta tener laúd o caballo
+    const mc = fs.readFileSync(new URL('../js/ui/MobileControls.js', import.meta.url), 'utf8');
+    const poses = mc.slice(mc.indexOf('class="touch-poses"'));
+    for (const pose of ['sleep', 'play', 'ride']) assert.ok(poses.includes(`data-pose="${pose}"`), `botón de pose ${pose}`);
+    assert.ok(/data-pose="play"[^>]*hidden/.test(poses) && /data-pose="ride"[^>]*hidden/.test(poses), 'tocar/cabalgar ocultos al empezar');
+    assert.ok(/setInterval\([^\n]*syncPoseButtons/.test(spellsUi), 'los botones de pose se actualizan con el inventario');
     const ui = fs.readFileSync(new URL('../js/ui/UI.js', import.meta.url), 'utf8');
     const touch = ui.slice(ui.indexOf("addEventListener('touchstart'"), ui.indexOf("addEventListener('touchcancel'"));
     assert.ok(touch.includes('showItemInfo(item, actualIndex)'), 'pulsación larga muestra la descripción');

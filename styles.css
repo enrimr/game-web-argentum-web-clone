@@ -2377,6 +2377,11 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     .touch-actions { position: relative; }
     .action-shapeshift { position: absolute; left: 0; top: -64px; border-color: rgba(132, 204, 22, 0.95); background: radial-gradient(circle, rgba(36, 66, 10, 0.92) 0%, rgba(8, 16, 4, 0.94) 100%); color: #bef264; }
     .action-shapeshift[hidden] { display: none; }
+    /* 💤 🎵 🐎 Poses: columna encima de Disparar (🎵 y 🐎 solo con laúd o caballo) */
+    .touch-poses { position: absolute; right: 7px; bottom: calc(100% + 8px); display: flex; flex-direction: column; gap: 6px; }
+    .pose-btn { width: 44px; height: 44px; padding: 11px; touch-action: manipulation; border-color: rgba(139, 92, 246, 0.9); color: #c4b5fd; }
+    .pose-btn[hidden] { display: none; }
+    .pose-btn.active { border-color: #a78bfa; color: #ede9fe; background: rgba(91, 33, 182, 0.95); box-shadow: 0 0 12px rgba(167, 139, 250, 0.75); }
     .action-shapeshift.active { border-color: #a3e635; box-shadow: 0 0 12px rgba(163, 230, 53, 0.75); }
     .action-hide.active { border-color: #a78bfa; box-shadow: 0 0 12px rgba(167, 139, 250, 0.75); background: radial-gradient(circle, rgba(91, 33, 182, 0.95) 0%, rgba(30, 10, 60, 0.95) 100%); color: #ede9fe; }
     .action-attack {

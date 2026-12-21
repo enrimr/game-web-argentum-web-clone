@@ -2,7 +2,7 @@
  * PoseSync.js
  * Poses de los personajes con los sprites de la propuesta 5: dormir, tocar el laúd, cabalgar y
  * descansar junto a la hoguera (navegar se deduce del agua). Se activan con /dormir, /tocar y
- * /cabalgar (hace falta un caballo, objeto HORSE, y se anda más rápido); «rest» la pone el
+ * /cabalgar (hace falta un caballo, objeto HORSE, y se anda más rápido; /tocar pide un laúd, LUTE); «rest» la pone el
  * descanso en una hoguera (js/systems/Bonfire.js) y se quita al moverse. Los demás las ven
  * por 'pose_state' → 'player_pose'. Los golpes se reenvían con 'attack_swing' → 'player_swing'
  * para que los demás vean la animación de ataque.
@@ -15,7 +15,36 @@ export const HORSE_SPEED = 1.6;
 
 /** ¿Lleva un caballo en el inventario? */
 export function hasHorse(player) {
-    return (player?.inventory || []).some(it => it && (it.type || it.itemType || it.itemId) === HORSE_ITEM && (it.quantity ?? 1) > 0);
+    return hasItem(player, HORSE_ITEM);
+}
+
+/** Objeto «Laúd» (mismo id en el servidor): sin él no se puede tocar */
+export const LUTE_ITEM = 'LUTE';
+/** ¿Lleva un laúd en el inventario? */
+export function hasLute(player) {
+    return hasItem(player, LUTE_ITEM);
+}
+
+function hasItem(player, id) {
+    return (player?.inventory || []).some(it => it && (it.type || it.itemType || it.itemId) === id && (it.quantity ?? 1) > 0);
+}
+
+/** Mensaje si falta el objeto de la pose (también lo usa el rechazo del servidor) */
+export const POSE_MISSING_MSG = {
+    no_horse: '🐎 No tienes caballo. El Mercader general vende caballos.',
+    no_lute: '🎵 No tienes laúd. El Mercader general vende laúdes.',
+};
+
+/**
+ * Botones de pose en móvil: dormir siempre; tocar y cabalgar solo si llevas laúd o caballo.
+ * @returns {string[]} poses cuyo botón se ve
+ */
+export function availablePoseButtons(player) {
+    if (!player || player.isGhost) return [];
+    const out = ['sleep'];
+    if (hasLute(player)) out.push('play');
+    if (hasHorse(player)) out.push('ride');
+    return out;
 }
 
 /** Retardo entre pasos: a caballo (y fuera del agua) se anda más rápido */
@@ -49,7 +78,8 @@ export function togglePose(player, pose, opts = {}) {
     if (!player || !POSES.includes(pose)) return '';
     if (player.isGhost) return '👻 Los fantasmas no pueden hacer eso.';
     const on = player.pose !== pose;
-    if (on && pose === 'ride' && !hasHorse(player)) return '🐎 No tienes caballo. El Mercader general vende caballos.';
+    if (on && pose === 'ride' && !hasHorse(player)) return POSE_MISSING_MSG.no_horse;
+    if (on && pose === 'play' && !hasLute(player)) return POSE_MISSING_MSG.no_lute;
     if (on && pose === 'ride' && opts.sailing) return '🐎 No puedes montar a caballo en la barca.';
     player.pose = on ? pose : null;
     if (on) player.meditating = false;
