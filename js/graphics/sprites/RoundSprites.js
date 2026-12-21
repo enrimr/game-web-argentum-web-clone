@@ -166,7 +166,8 @@ function item(P, Q, D, dir, W, ang, af, act, bob) {
     P.l(x - ca * b0, y - sa * b0, ex, ey, blade ? D.blade || MET : WOOD, it === 'club');
     if (it === 'scimitar') P.b(ex - sa * 1.2, ey + ca * 1.2, 1.6, 1.6, D.blade || MET);
     if (blade) P.b(x, y, 1.4, 1.4, '#d9a441');
-    if (it === 'spear') P.b(ex, ey, 1.4, 1.8, MET);
+    if (it === 'spear') { P.b(ex, ey, 1.4, 1.8, D.blade || MET); // punta (de tea, bronce u oricalco)
+      if (D.prongs) for (const k of [-2, 2]) P.b(ex - sa * k - ca * 1.2, ey + ca * k - sa * 1.2, .9, 1.5, D.blade || MET); } // tridente
     if (it === 'club') P.b(ex, ey, 2.6, 2.6, '#7a5230');
     if (it === 'mace') P.b(ex, ey, 1.9, 1.9, '#d9a441');
     if (it === 'hammer') P.b(ex, ey, 2.8, 2, '#7b8aa3');
@@ -296,7 +297,8 @@ function headH(P, Q, D, dir, hy) {
       P.e(lean, hy - 7 - i * 1.15, w, 1.2, dk(b)); P.e(lean - w * .18, hy - 7 - i * 1.15, w * .8, 1.2, i === 1 ? D.belt : b); }
     P.b(lean, hy - 18.6, 1.4, 1.4, b); Q.p(side ? -2 : 2.5, hy - 11, 1, 1, '#fff6b0'); }
   if (hat === 'cap') { P.e(0, hy - 1.6, 8, 7.2, hc, hy - 9, hy - 3.4); P.e(-2, hy - 6, 2.6, 1, lt(hc));
-    if (side) P.e(5, hy - 3.2, 4.4, 1.3, dk(hc)); else if (!up) P.e(0, hy - 3.2, 7, 1.4, dk(hc)); }
+    if (side) P.e(5, hy - 3.2, 4.4, 1.3, dk(hc)); else if (!up) P.e(0, hy - 3.2, 7, 1.4, dk(hc));
+    if (D.plume) for (const x of side ? [-1, 1] : [-2.5, 0, 2.5]) { P.p(x - .5, hy - 11.2, 1, 3, D.plume); P.p(x - .5, hy - 12, 1, 1, dk(D.plume)); } } // plumas del bonete maho
   if (hat === 'tophat') { P.e(0, hy - 5.4, 9.2, 1.9, dk(hc)); P.b(0, hy - 10.5, 4.8, 5.4, hc); P.e(0, hy - 10.5, 4.8, 5.4, '#8a2a3a', hy - 7.6, hy - 6.6); }
   if (hat === 'band') { P.e(0, hy, 7.8, 7.2, hc, hy - 5, hy - 3.6); if (!side && !up) { } else P.b(side ? -8 : 2, hy - 3.5, 2.4, 1, hc); }
   if (hat === 'goggles' && !up) for (const x of side ? [3.5] : [-3, 3]) { P.b(x, hy - 4.8, 2, 1.8, '#c98a3a'); Q.p(x - .5, hy - 5.2, 1, 1, 'rgba(170,255,200,.8)'); }
@@ -827,10 +829,29 @@ const GEAR = {
   SHIELD: ['shield', { shield: 1 }],
   SHIELD_IRON: ['shield', { shield: 1, shCol: '#8a96a8', shRim: '#c7d2de' }],
   SHIELD_BRONZE: ['shield', { shield: 1, shCol: '#b0703a', shRim: '#d9a441' }],
+  // Civilizaciones de Calima (mismos colores que su icono en CozyItems)
+  TEZEZE_MAHO: ['weapon', { item: 'club', act: 'slash' }],
+  PELLICO_MAHO: ['body', { body: '#b89a6a', robe: 1, belt: '#5a3a1e' }],
+  BONETE_MAHO: ['head', { hat: 'cap', hatCol: '#9a6a3a', plume: '#f4f1de' }],
+  BANOT_GUANCHE: ['weapon', { item: 'spear', blade: '#5a3c22', act: 'slash' }],
+  TAMARCO_MENCEY: ['body', { body: '#a9763f', robe: 1, belt: '#b8343a' }],
+  TARJA_DRAGO: ['shield', { shield: 1, shCol: '#9a4a32', shRim: '#c9785a' }],
+  ESPADA_CASTELLANA: ['weapon', { item: 'sword', blade: '#f0f4f8', act: 'slash' }],
+  COTA_CASTELLANA: ['body', { body: '#9aa3ad', belt: '#6e4526', plate: 1, plateCol: '#c8343a' }],
+  CELADA_CASTELLANA: ['head', { hat: 'helm', helmCol: '#a8b0b8', crest: '#e0a526' }],
+  TRIDENTE_ATLANTE: ['weapon', { item: 'spear', blade: '#f0a070', prongs: 1, act: 'slash' }],
+  CORAZA_ORICALCO: ['body', { body: '#d8904a', belt: '#2f6f9a', plate: 1, plateCol: '#f8c890' }],
+  JOPESH_TIRO: ['weapon', { item: 'scimitar', blade: '#f0c27a', act: 'slash' }],
+  TUNICA_PURPURA: ['body', { body: '#8a3a9a', robe: 1, belt: '#e0a526' }],
+  ARCO_TEJO_BRETON: ['weapon', { item: 'bow', bowCol: '#b06a3a', act: 'shoot' }],
+  BRIGANTINA_BRETONA: ['body', { body: '#4a3e36', belt: '#c9cbc4', plate: 1, plateCol: '#7a6a5a' }],
+  FRANCISCA_FRANCA: ['weapon', { item: 'axe', blade: '#e6edf5', act: 'slash' }],
+  LORIGA_FRANCA: ['body', { body: '#8a96a3', belt: '#7a5129', plate: 1, plateCol: '#2f4fa8' }],
+  ESCUDO_UMBO_FRANCO: ['shield', { shield: 1, shCol: '#2f4fa8', shRim: '#c9d2dc' }],
 };
 const RACE_LIGHT = { creature: { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] }, triton: { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } };
-const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null },
-  body: { robe: null, plate: null, plateCol: null, apron: null }, weapon: { item: null, blade: null, bowCol: null, orb: null, light: null },
+const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null, plume: null },
+  body: { robe: null, plate: null, plateCol: null, apron: null }, weapon: { item: null, blade: null, bowCol: null, orb: null, light: null, prongs: null },
   shield: { shield: null, shCol: null, shRim: null } };
 
 /** Id base de un objeto ('SWORD_IRON~R~str4' → 'SWORD_IRON') */
