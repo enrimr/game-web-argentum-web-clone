@@ -169,6 +169,7 @@ function onTameResult(data) {
     pendingTame = null;
     const p = gameState.player;
     const name = data.name || 'el animal';
+    if (data.horse) { onHorseTameResult(data, name); return; }
     if (data.reason === 'is_pet') { notify(`🐾 ${name} ya es la mascota de ${data.owner || 'otro jugador'}.`); return; }
     if (data.reason === 'has_pet') {
         notify(`🐾 Ya tienes una mascota (${data.pet || 'tu animal'}). Libérala en el panel de habilidades para domar otra.`);
@@ -182,6 +183,26 @@ function onTameResult(data) {
     // Domar entrena aunque falle (menos experiencia): la sube el servidor y manda el resultado
     const up = applyServerTraining(data.training);
     notify(data.success ? `🐾 ¡Has domado a ${name}! Ahora es tu mascota: te sigue y lucha a tu lado.` : `🐺 ${name} se resiste y se revuelve contra ti.`);
+    if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
+}
+
+/** Caballo salvaje: si sale bien, el servidor manda el inventario con el objeto «Caballo» (para /cabalgar) */
+function onHorseTameResult(data, name) {
+    const p = gameState.player;
+    if (data.reason === 'has_horse') { notify('🐴 Ya tienes un caballo. No puedes llevar otro.'); return; }
+    if (data.reason === 'low_skill') {
+        notify(`🐴 Necesitas Domar ${data.required} para domar un caballo (tienes ${data.taming ?? p?.skills?.TAMING ?? 0}). Practica con otros animales o cómpralo al Mercader general.`);
+        return;
+    }
+    if (data.reason === 'inventory_full') { notify('🐴 No te cabe el caballo: libera un hueco en el inventario.'); return; }
+    if (data.success && Array.isArray(data.inventory)) {
+        p.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
+        updateUI();
+    }
+    const up = applyServerTraining(data.training);
+    notify(data.success
+        ? `🐴 ¡Has domado a ${name}! Ya es tuyo: está en tu inventario y puedes cabalgar.`
+        : `🐴 ${name} se encabrita y te cocea. Inténtalo otra vez.`);
     if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
 }
 
@@ -199,7 +220,8 @@ export function tryTame() {
     }
     if (!tameListener) { socket.on('tame_result', onTameResult); tameListener = true; }
     pendingTame = target.instanceId;
-    socket.emit('tame_npc', { instanceId: target.instanceId });
+    // El inventario va con la petición: si es un caballo, el servidor lo añade a lo más reciente
+    socket.emit('tame_npc', { instanceId: target.instanceId, inventory: inventoryToServer(gameState.player?.inventory) });
     notify(`🐺 Intentas domar a ${target.name}…`);
     return 'sent';
 }
