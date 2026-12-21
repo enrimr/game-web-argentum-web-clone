@@ -54,23 +54,32 @@ assert.strictEqual(A.shapeshiftAnimalSprite(other, base, 32, 2000), R.roundSprit
 
 // Sprites antiguos o animal sin fotogramas propios: animación procedural de los animales del mapa
 assert.strictEqual(A.shapeshiftAnimalSprite(wolf(), { width: 32, height: 32 }, 32, 0), null);
-const camel = wolf({ shapeshiftAnimal: 'camel' });
-assert.strictEqual(A.hasRoundAnimalFrames('camel'), false);
-A.animateShapeshiftPose(camel, 0);
-camel.x = 6; camel.facing = 'right';
-A.animateShapeshiftPose(camel, 100);
-const moving = A.animateShapeshiftPose(camel, 240);
-assert.ok(moving.moving && moving.offsetY < 0, 'galopa al moverse');
+// Animal sin fotogramas propios: animación procedural de los animales del mapa
+const blob = wolf({ shapeshiftAnimal: 'not_an_animal' });
+assert.strictEqual(A.hasRoundAnimalFrames('not_an_animal'), false);
+A.animateShapeshiftPose(blob, 0);
+blob.x = 6; blob.facing = 'right';
+A.animateShapeshiftPose(blob, 100);
+const moving = A.animateShapeshiftPose(blob, 240);
+assert.ok(moving.moving, 'se anima al moverse');
 assert.strictEqual(moving.facing, 1);
-const still = A.animateShapeshiftPose(camel, 100 + 270);
-assert.strictEqual(still.moving, false, 'parado: sin galope residual');
+const still = A.animateShapeshiftPose(blob, 100 + 270);
+assert.strictEqual(still.moving, false, 'parado: sin paso residual');
 assert.strictEqual(still.offsetY, 0);
 
-// Qué animales tienen fotogramas propios (los demás reutilizan la animación procedural)
-const missing = SHAPESHIFT_ANIMALS.filter(a => !A.hasRoundAnimalFrames(a));
-assert.deepStrictEqual(missing, ['giant_lizard', 'majorera_goat', 'camel']);
-for (const a of SHAPESHIFT_ANIMALS.filter(A.hasRoundAnimalFrames)) {
+// Todos los animales del Trampantojo tienen fotogramas propios (camello, cabra majorera y lagarto incluidos)
+assert.deepStrictEqual(SHAPESHIFT_ANIMALS.filter(a => !A.hasRoundAnimalFrames(a)), []);
+for (const a of SHAPESHIFT_ANIMALS) {
     assert.ok(R.roundSprite(a, 'right', 32, 'walk', 3), `${a} tiene fotogramas de andar`);
+    assert.ok(R.roundSprite(a, 'left', 32, 'idle', 2), `${a} tiene fotogramas de reposo`);
+}
+for (const a of ['camel', 'majorera_goat', 'giant_lizard']) {
+    assert.ok(R.ROUND_MOBS.includes(a), `${a} usa el mismo dibujo como animal del mapa`);
+    const c = wolf({ shapeshiftAnimal: a }), b = R.roundSprite(a, 'right', 32);
+    assert.strictEqual(A.shapeshiftAnimalSprite(c, b, 32, 0), R.roundSprite(a, 'right', 32, 'idle', 0), `${a} quieto: reposo`);
+    c.x = 6; c.facing = 'left';
+    assert.strictEqual(A.shapeshiftAnimalSprite(c, b, 32, 5000), R.roundSprite(a, 'left', 32, 'walk', R.roundAnimState({ moving: true }, 5000).f), `${a} anda`);
+    assert.strictEqual(A.shapeshiftAnimalSprite(c, b, 32, 5400), R.roundSprite(a, 'left', 32, 'idle', 0), `${a} al pararse: reposo enseguida`);
 }
 
 console.log('✅ shapeshiftAnim: OK');
