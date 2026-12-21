@@ -10,7 +10,7 @@ import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { countItem } from '../systems/Carpentry.js';
 import {
     getProfessionRecipes, professionLevel, maxCraftableRecipe, recipeMaterialsText, itemName,
-    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, isWildHorseNpc, canClassTameHorse, tameAttemptExp, petCombatTamingExp
+    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, canClassTame, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
 import { onlineSocket, serverCraft, applyServerTraining } from '../systems/ServerEconomy.js';
@@ -161,7 +161,7 @@ export function hideProfessionMenu() {
 
 // ==================== DOMADOR ====================
 
-const HORSE_CLASS_CANNOT_MSG = '🐴 Tu clase no sabe domar caballos. Cómpralo al Mercader general o pide a otro jugador que te lo dé por comercio.';
+const CLASS_CANNOT_TAME_MSG = '🐺 Tu clase no sabe domar animales. Si quieres un caballo, cómpralo al Mercader general o pide a otro jugador que te lo dé por comercio.';
 let tameListener = false;
 let pendingTame = null;
 
@@ -171,6 +171,7 @@ function onTameResult(data) {
     const p = gameState.player;
     const name = data.name || 'el animal';
     if (data.horse) { onHorseTameResult(data, name); return; }
+    if (data.reason === 'class_cannot') { notify(CLASS_CANNOT_TAME_MSG); return; }
     if (data.reason === 'is_pet') { notify(`🐾 ${name} ya es la mascota de ${data.owner || 'otro jugador'}.`); return; }
     if (data.reason === 'has_pet') {
         notify(`🐾 Ya tienes una mascota (${data.pet || 'tu animal'}). Libérala en el panel de habilidades para domar otra.`);
@@ -192,7 +193,7 @@ function onHorseTameResult(data, name) {
     const p = gameState.player;
     if (data.reason === 'has_horse') { notify('🐴 Ya tienes un caballo. No puedes llevar otro.'); return; }
     if (data.reason === 'class_cannot') {
-        notify(HORSE_CLASS_CANNOT_MSG);
+        notify(CLASS_CANNOT_TAME_MSG);
         return;
     }
     if (data.reason === 'low_skill') {
@@ -218,14 +219,15 @@ export function tryTame() {
         notify('🐺 Domar solo funciona en el mundo online.');
         return 'offline';
     }
+    // Pirata, trampantojo, ladrón y bandido no doman nada: ni se pide al servidor
+    if (!canClassTame(gameState.player?.class)) {
+        notify(CLASS_CANNOT_TAME_MSG);
+        return 'class_cannot';
+    }
     const target = findTameTarget();
     if (!target) {
         notify('🐺 No hay ningún animal a 2 casillas. Acércate a uno para domarlo.');
         return 'none';
-    }
-    if (isWildHorseNpc(target) && !canClassTameHorse(gameState.player?.class)) {
-        notify(HORSE_CLASS_CANNOT_MSG);
-        return 'class_cannot';
     }
     if (!tameListener) { socket.on('tame_result', onTameResult); tameListener = true; }
     pendingTame = target.instanceId;

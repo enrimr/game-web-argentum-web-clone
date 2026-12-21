@@ -218,14 +218,17 @@ export function tradingExp(gold) {
 
 export const TAME_RANGE = 2;
 
-// Copia de HORSE_UNTAMABLE_CLASSES del servidor (Professions.js): el servidor sigue siendo quien decide
-export const HORSE_UNTAMABLE_CLASSES = ['PIRATE', 'SHAPESHIFTER', 'THIEF', 'BANDIT'];
+// Copia de UNTAMABLE_CLASSES del servidor (Professions.js): el servidor sigue siendo quien decide.
+// Estas clases no doman nada: ni caballos ni otros animales o criaturas.
+export const UNTAMABLE_CLASSES = ['PIRATE', 'SHAPESHIFTER', 'THIEF', 'BANDIT'];
+export const HORSE_UNTAMABLE_CLASSES = UNTAMABLE_CLASSES;
 const CLASS_ES_TO_KEY = { pirata: 'PIRATE', trampantojo: 'SHAPESHIFTER', ladron: 'THIEF', 'ladrón': 'THIEF', bandido: 'BANDIT' };
 
-export function canClassTameHorse(cls) {
+export function canClassTame(cls) {
     const c = String(cls || '').toLowerCase();
-    return !HORSE_UNTAMABLE_CLASSES.includes(CLASS_ES_TO_KEY[c] || c.toUpperCase());
+    return !UNTAMABLE_CLASSES.includes(CLASS_ES_TO_KEY[c] || c.toUpperCase());
 }
+export const canClassTameHorse = canClassTame;
 
 /** ¿Es un caballo salvaje? (mismo criterio que isWildHorse del servidor) */
 export function isWildHorseNpc(npc) {
