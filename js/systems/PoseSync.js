@@ -31,7 +31,7 @@ function hasItem(player, id) {
 
 /** Mensaje si falta el objeto de la pose (también lo usa el rechazo del servidor) */
 export const POSE_MISSING_MSG = {
-    no_horse: '🐎 No tienes caballo. El Mercader general vende caballos.',
+    no_horse: '🐎 No tienes caballo. Cómpralo al Mercader general o doma uno salvaje (habilidad Domar).',
     no_lute: '🎵 No tienes laúd. El Mercader general vende laúdes.',
 };
 
