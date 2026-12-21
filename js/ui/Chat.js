@@ -299,7 +299,7 @@ async function handleChatCommand(message) {
             addChatMessage('system', '📋 Comandos disponibles:');
             addChatMessage('system', '/admin - Panel de administración (solo admin/moderator)');
             addChatMessage('system', '/help - Mostrar esta ayuda');
-            addChatMessage('system', '/dormir, /tocar, /cabalgar - Dormir, tocar el laúd o ir a caballo (necesitas un caballo; otra vez para dejarlo)');
+            addChatMessage('system', '/dormir, /tocar, /cabalgar - Dormir, tocar el laúd o ir a caballo (necesitas laúd o caballo; otra vez para dejarlo). En móvil, botones de dormir, tocar y cabalgar encima de Disparar');
             (await import('./Social.js')).socialHelpLines().forEach(l => addChatMessage('system', l));
             return true;
             

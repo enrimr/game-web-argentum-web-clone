@@ -9,6 +9,8 @@ import { addChatMessage } from './UI.js';
 import { isInHiddenSidebar, openPopout, closePopout, isPopoutOpen } from './Popout.js';
 import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from '../systems/SpellTypes.js';
 import { createSpellIconImg } from '../graphics/sprites/SpellIcons.js';
+import { togglePose, availablePoseButtons } from '../systems/PoseSync.js';
+import { isWaterAt } from '../systems/Boat.js';
 
 // Estado de la UI de hechizos
 const uiState = {
@@ -56,9 +58,21 @@ export function initSpellsUI() {
             syncMeditateButtons();
         });
     }
+    // 💤 🎵 🐎 Poses en móvil (lo mismo que /dormir, /tocar y /cabalgar)
+    // (delegado: los botones los crea MobileControls.js)
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('.mobile-pose-btn');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const p = gameState.player;
+        const msg = togglePose(p, btn.dataset.pose, { sailing: !!p && isWaterAt(p.x, p.y) });
+        if (msg) addChatMessage('system', msg);
+        syncPoseButtons();
+    });
     // La meditación también se corta al moverse, atacar o lanzar hechizos:
     // mantener los botones al día sin acoplar esos sistemas a la UI
-    setInterval(syncMeditateButtons, 250);
+    setInterval(() => { syncMeditateButtons(); syncPoseButtons(); }, 250);
     
     // Inicializar event listeners de la barra móvil
     initMobileSpellsBarEvents();
@@ -80,6 +94,20 @@ export function syncMeditateButtons() {
         mobileBtn.setAttribute('aria-pressed', String(meditating));
         mobileBtn.setAttribute('aria-label', meditating ? 'Dejar de meditar' : 'Meditar');
     }
+}
+
+/**
+ * Botones de pose: 🎵 solo con laúd y 🐎 solo con caballo en el inventario; resaltado si está activa
+ */
+export function syncPoseButtons() {
+    const show = availablePoseButtons(gameState.player);
+    document.querySelectorAll('.mobile-pose-btn').forEach(btn => {
+        const pose = btn.dataset.pose;
+        btn.hidden = !show.includes(pose);
+        const on = gameState.player?.pose === pose;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+    });
 }
 
 /**

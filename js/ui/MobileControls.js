@@ -63,6 +63,12 @@ const ICONS = {
     shoot: svg('<path d="M5 3 Q21 3 21 19"/><path d="M5 3 L21 19" stroke-width="1"/><path d="M4 20 L17 7"/><path d="M17 7 L13 7.5 M17 7 L16.5 11"/><path d="M4 20 L4 16.5 M4 20 L7.5 20"/>'),
     // Bocadillo de chat con tres puntos
     chat: svg('<path d="M4 5 H20 V16 H10 L5 20 V16 H4 Z"/><circle cx="8.5" cy="10.5" r="0.6" fill="currentColor"/><circle cx="12" cy="10.5" r="0.6" fill="currentColor"/><circle cx="15.5" cy="10.5" r="0.6" fill="currentColor"/>'),
+    // Dormir: luna creciente y zetas
+    sleep: svg('<path d="M14 4 A8 8 0 1 0 20 15 A6.5 6.5 0 0 1 14 4 Z"/><path d="M15 3 H19 L15 8 H19" stroke-width="1.5"/>'),
+    // Tocar: laúd (caja redonda, boca y mástil)
+    play: svg('<circle cx="9" cy="15" r="6"/><circle cx="9" cy="15" r="1.6"/><path d="M13.2 10.8 L20 4"/><path d="M18.5 3 L21 5.5"/>'),
+    // Cabalgar: cabeza de caballo con crin
+    ride: svg('<path d="M7 21 L9 13 L5 11 L6 8 L11 5 L13 2 L14 5 C18 6 20 10 19 14 L18 21"/><path d="M11 5 C13 7 15 9 15 13" stroke-width="1.5"/><circle cx="9" cy="8.5" r="0.7" fill="currentColor"/>'),
     // Ocultarse: ojo tachado
     shapeshift: svg('<path d="M12 3 L19 10 L12 21 L5 10 Z"/><path d="M5 10 H19"/><path d="M9 10 L12 21 L15 10"/>'),
     hide: svg('<path d="M2 12 C5 6.5 8.5 4.5 12 4.5 C15.5 4.5 19 6.5 22 12 C19 17.5 15.5 19.5 12 19.5 C8.5 19.5 5 17.5 2 12 Z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 L20 4"/>'),
@@ -79,6 +85,12 @@ const DPAD_HTML = `
         </div>
     </div>
     <div class="touch-actions">
+        <!-- Dormir siempre; tocar y cabalgar solo si llevas laúd o caballo (syncPoseButtons en js/ui/SpellsUI.js) -->
+        <div class="touch-poses">
+            <button type="button" class="round-btn pose-btn mobile-pose-btn" data-pose="ride" aria-label="Cabalgar" aria-pressed="false" hidden>${ICONS.ride}</button>
+            <button type="button" class="round-btn pose-btn mobile-pose-btn" data-pose="play" aria-label="Tocar el laúd" aria-pressed="false" hidden>${ICONS.play}</button>
+            <button type="button" class="round-btn pose-btn mobile-pose-btn" data-pose="sleep" aria-label="Dormir" aria-pressed="false">${ICONS.sleep}</button>
+        </div>
         <button type="button" class="touch-btn round-btn action-shapeshift" data-action="shapeshift" aria-label="Trampantojo: cambiar de forma" aria-pressed="false" hidden><span class="action-icon">${ICONS.shapeshift}</span><span class="action-label">Forma</span></button>
         <button type="button" class="touch-btn round-btn action-hide" data-action="hide" aria-label="Ocultarse" aria-pressed="false"><span class="action-icon">${ICONS.hide}</span><span class="action-label">Ocultar</span></button>
         <button type="button" class="touch-btn round-btn action-attack" data-action="attack" aria-label="Atacar"><span class="action-icon">${ICONS.attack}</span><span class="action-label">Atacar</span></button>

@@ -52,6 +52,7 @@ import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
 import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
+import { POSE_MISSING_MSG } from '../systems/PoseSync.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -519,11 +520,11 @@ function setupMultiplayerListeners() {
     });
 
     socketClient.on('player_pose', (data) => {
-        // El servidor rechaza montar sin caballo: se baja también aquí
+        // El servidor rechaza montar sin caballo o tocar sin laúd: se quita también aquí
         if (data.socketId && data.socketId === (socketClient.mySocketId || socketClient.socket?.id)) {
-            if (gameState.player && data.reason === 'no_horse') {
+            if (gameState.player && POSE_MISSING_MSG[data.reason]) {
                 gameState.player.pose = null;
-                addChatMessage('system', '🐎 No tienes caballo. El Mercader general vende caballos.');
+                addChatMessage('system', POSE_MISSING_MSG[data.reason]);
             }
             return;
         }

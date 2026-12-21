@@ -95,3 +95,20 @@ assert.strictEqual(P.poseAfterMove('rest'), null);
 const camper = { x: 0, y: 0, pose: 'rest', animation: { state: 'walking' } };
 localPlayerAnim(camper, false, 0); assert.strictEqual(camper.pose, null);
 console.log('✅ roundAnims OK');
+
+// 🎵 Laúd para tocar y botones de pose en móvil (dormir siempre; tocar/cabalgar con su objeto)
+{
+    const bard = { inventory: [] };
+    assert.ok(P.togglePose(bard, 'play').includes('No tienes laúd')); assert.ok(bard.pose !== 'play');
+    assert.deepStrictEqual(P.availablePoseButtons(bard), ['sleep']);
+    bard.inventory.push({ type: 'LUTE', quantity: 1 });
+    assert.deepStrictEqual(P.availablePoseButtons(bard), ['sleep', 'play']);
+    P.togglePose(bard, 'play'); assert.strictEqual(bard.pose, 'play');
+    bard.inventory.push({ type: 'HORSE', quantity: 1 });
+    assert.deepStrictEqual(P.availablePoseButtons(bard), ['sleep', 'play', 'ride']);
+    assert.deepStrictEqual(P.availablePoseButtons({ ...bard, isGhost: true }), []);
+    assert.ok(P.POSE_MISSING_MSG.no_lute.includes('laúd'));
+    const { BASE_ITEM_TYPES } = await import('../js/systems/ItemTypes.js');
+    assert.strictEqual(BASE_ITEM_TYPES.LUTE.sprite, 'lute');
+    console.log('✅ roundAnims (laúd y botones de pose) OK');
+}

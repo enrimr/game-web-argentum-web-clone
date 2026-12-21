@@ -155,7 +155,17 @@ export const BASE_ITEM_TYPES = {
         sprite: 'horse',
         type: 'tool',
         sellPrice: 600,
-        description: 'Caballo de monta. Escribe /cabalgar para subirte: a caballo andas más rápido. Otra vez /cabalgar para bajarte'
+        description: 'Caballo de monta. Escribe /cabalgar (en móvil, botón del caballo) para subirte: a caballo andas más rápido. Otra vez para bajarte'
+    },
+    LUTE: {
+        name: 'Laúd',
+        icon: '🪕',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'lute',
+        type: 'tool',
+        sellPrice: 100,
+        description: 'Instrumento de cuerda. Escribe /tocar (en móvil, botón del laúd) para tocarlo. Otra vez para parar'
     },
     CARPENTER_SAW: {
         name: 'Serrucho de Carpintero',

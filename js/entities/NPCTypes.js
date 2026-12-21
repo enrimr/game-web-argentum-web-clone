@@ -59,7 +59,9 @@ export const NPC_DEFINITIONS = {
             // Herramienta para construir la barca (js/systems/Boat.js)
             { itemType: 'CARPENTER_SAW', quantity: 10, price: 150 },
             // Caballo de monta: /cabalgar para ir más rápido (js/systems/PoseSync.js)
-            { itemType: 'HORSE', quantity: 5, price: 1500 }
+            { itemType: 'HORSE', quantity: 5, price: 1500 },
+            // Laúd: /tocar (js/systems/PoseSync.js)
+            { itemType: 'LUTE', quantity: 5, price: 250 }
         ]
     },
     

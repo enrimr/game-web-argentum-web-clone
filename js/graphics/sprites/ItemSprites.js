@@ -184,6 +184,16 @@ export function generateItemSprites(TILE_SIZE) {
             ctx.strokeRect(w/2-9, h/2-4, 13, 6);
         }),
 
+        // Laúd: caja redonda de madera con mástil (el inventario usa el de CozyItems)
+        lute: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
+            ctx.fillStyle = '#c99a5e';
+            ctx.beginPath(); ctx.arc(w/2-2, h/2+3, 6, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#6e4526';
+            ctx.beginPath(); ctx.arc(w/2-2, h/2+3, 2, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#553820';
+            ctx.fillRect(w/2+2, h/2-9, 2, 9);
+        }),
+
         // Barca: casco de madera con vela
         boat: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             ctx.fillStyle = '#6b4423';
