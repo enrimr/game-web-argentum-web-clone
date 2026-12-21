@@ -4,6 +4,8 @@
  * contorno oscuro alrededor de los sprites, sombra en el suelo y texto con borde.
  */
 
+import { addSpriteLight } from './NightLight.js';
+
 const OUTLINE_COLOR = 'rgba(15, 12, 10, 0.85)';
 const silhouetteCache = new WeakMap();
 
@@ -66,6 +68,7 @@ export function drawOutlinedSprite(ctx, sprite, x, y, size) {
     if (sprite.round) {
         drawGroundShadow(ctx, x, y, size || 32);
         ctx.drawImage(sprite, x - sprite.ax, y - sprite.ay);
+        addSpriteLight(sprite, x - sprite.ax, y - sprite.ay); // luz de noche de lo que brilla
         return;
     }
     drawGroundShadow(ctx, x, y, size || sprite.width || 32);

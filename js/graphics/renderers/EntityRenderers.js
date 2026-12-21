@@ -7,6 +7,7 @@ import { TILES } from '../../world/TileTypes.js';
 import { drawBonfire } from '../../systems/Bonfire.js';
 import { getMonsterLook, getLookVariant, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { getVariantEnemySprite } from '../sprites/GodotEnemySprites.js';
+import { roundVariantSprite } from '../sprites/RoundSprites.js';
 import { isGuardParalyzed, isGuardPoisoned } from '../../systems/GuardStatus.js';
 import { drawWithStatusFx } from './StatusFx.js';
 import { gameState } from '../../state.js';
@@ -536,7 +537,11 @@ export function renderSyncedNPCs(camera, ctx) {
                 }
             } else if (enemyType) {
                 // Usar sprite de enemigo
-                const enemySprite = getVariantEnemySprite(enemyType, getLookVariant(npc, look), TILE_SIZE) || getEnemySprite(enemyType);
+                // Variante del servidor (pelaje, color): en el estilo redondo si el dibujo base lo es
+                const baseSprite = getEnemySprite(enemyType), variant = getLookVariant(npc, look);
+                const enemySprite = (baseSprite && baseSprite.round
+                    ? roundVariantSprite(enemyType, variant, TILE_SIZE)
+                    : getVariantEnemySprite(enemyType, variant, TILE_SIZE)) || baseSprite;
                 if (enemySprite) {
                     // Daño, parálisis y veneno encima (la pose animada deforma el sprite: sin tinte de silueta)
                     drawWithStatusFx(ctx, npc, enemySprite, screenPos.x, screenPos.y,

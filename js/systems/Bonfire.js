@@ -1,3 +1,4 @@
+import { addLight } from '../graphics/renderers/NightLight.js';
 /**
  * Bonfire.js — Hogueras (idea de Dark Souls).
  *
@@ -107,6 +108,7 @@ export function drawBonfire(ctx, sx, sy, size, t = Date.now()) {
     glow.addColorStop(1, 'rgba(255, 120, 20, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(cx - size * 1.1, base - size * 1.3, size * 2.2, size * 2.2);
+    addLight(cx, base - size * 0.25, size * 2.6, 1, [255, 150, 70]); // de noche ilumina alrededor
     // Piedras y troncos cruzados
     ctx.fillStyle = '#6b6b6b';
     for (let i = 0; i < 6; i++) {

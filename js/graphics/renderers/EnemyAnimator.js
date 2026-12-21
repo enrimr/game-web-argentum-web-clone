@@ -10,6 +10,7 @@
  * La lógica de pose es pura (recibe `now`) para poder probarla en Node.
  */
 
+import { addSpriteLight } from './NightLight.js';
 import { drawGroundShadow, drawSpriteOutline, getSilhouette } from './EntityOutline.js';
 
 export const MOVE_DURATION = 280;   // ms para cruzar una casilla
@@ -268,6 +269,8 @@ export function drawAnimatedEnemy(ctx, sprite, x, y, size, pose) {
     if (pose.rotation) ctx.rotate(pose.rotation);
     ctx.scale(pose.scaleX * (pose.facing < 0 ? -1 : 1), pose.scaleY);
     const dx = -w / 2, dy = -h;
+    // Luz de noche (ojos, runas, llamas): en pantalla, sin la deformación de la pose
+    addSpriteLight(sprite, Math.round(x + size / 2 + pose.offsetX) - w / 2, Math.round(y + size + pose.offsetY) - h, pose.facing < 0);
     drawSpriteOutline(ctx, sprite, dx, dy);
     ctx.drawImage(sprite, dx, dy);
     if (pose.flash > 0) {
