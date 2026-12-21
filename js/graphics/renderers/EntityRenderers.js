@@ -39,6 +39,7 @@ import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
 import { isPlayerHidden } from '../../systems/Hiding.js';
 import { getShapeshiftSprite } from '../../systems/Shapeshift.js';
+import { shapeshiftAnimalSprite, animateShapeshiftPose } from './ShapeshiftAnim.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -101,6 +102,14 @@ export function drawShapeshiftedPlayer(ctx, player, x, y) {
     }
     const sprite = getShapeshiftSprite(sprites, player.shapeshift, player.shapeshiftAnimal);
     if (!sprite) return false;
+    if (player.shapeshift === 'animal' || player.shapeshift === 'wolf') {
+        // Animal: anda y reposa como ese animal (sus fotogramas, o la animación de los animales del mapa)
+        const now = Date.now();
+        const frame = shapeshiftAnimalSprite(player, sprite, TILE_SIZE, now);
+        if (frame) drawOutlinedSprite(ctx, frame, x, y, TILE_SIZE);
+        else drawAnimatedEnemy(ctx, sprite, x, y, TILE_SIZE, animateShapeshiftPose(player, now));
+        return true;
+    }
     drawShapeshiftForm(ctx, sprite, x, y);
     return true;
 }
