@@ -21,6 +21,19 @@ for (const ev of ['player_status_changed', 'player_poison_tick', 'npc_status_cha
     handlers[ev]({ ok: ev });
     assert.deepStrictEqual(got, { ok: ev }, ev);
 }
+// Poses: las mías se ignoran (ya las dibujo yo) salvo el rechazo del servidor (montar sin caballo)
+{
+    const poses = [], swings = [];
+    socketClient.on('player_pose', d => poses.push(d));
+    socketClient.on('player_swing', d => swings.push(d));
+    socketClient.mySocketId = 'me';
+    handlers.player_pose({ socketId: 'me', pose: 'sleep' });
+    handlers.player_swing({ socketId: 'me', facing: 'up' });
+    handlers.player_pose({ socketId: 'me', pose: null, reason: 'no_horse' });
+    handlers.player_pose({ socketId: 'otro', pose: 'play' });
+    assert.deepStrictEqual(poses.map(p => p.reason || p.pose), ['no_horse', 'play']);
+    assert.strictEqual(swings.length, 0);
+}
 
 // 2) Dibujo de monstruos: manda el campo look del servidor; sin él, tabla por tipo
 assert.strictEqual(getMonsterLook({ npcTypeId: 1, look: 'orc' }), 'orc');

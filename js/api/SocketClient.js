@@ -108,7 +108,8 @@ class SocketClient {
         });
         // Otro jugador duerme, toca o cabalga; o da un golpe (animaciones de la propuesta 5)
         for (const ev of ['player_pose', 'player_swing']) this.socket.on(ev, (data) => {
-            if (!data || data.socketId === this.mySocketId) return;
+            // Lo mío solo pasa si el servidor lo rechaza (montar sin caballo: reason 'no_horse')
+            if (!data || (data.socketId === this.mySocketId && !(ev === 'player_pose' && data.reason))) return;
             this.emit(ev, data);
         });
         // 🎭 Otro jugador (Trampantojo) se transforma o vuelve a su forma
