@@ -10,7 +10,7 @@ import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { countItem } from '../systems/Carpentry.js';
 import {
     getProfessionRecipes, professionLevel, maxCraftableRecipe, recipeMaterialsText, itemName,
-    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, canClassTame, tameAttemptExp, petCombatTamingExp
+    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, isWildSeahorseNpc, canClassTame, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
 import { onlineSocket, serverCraft, applyServerTraining } from '../systems/ServerEconomy.js';
@@ -191,6 +191,7 @@ function onTameResult(data) {
 /** Caballo salvaje: si sale bien, el servidor manda el inventario con el objeto «Caballo» (para /cabalgar) */
 function onHorseTameResult(data, name) {
     const p = gameState.player;
+    if (data.mount === 'SEAHORSE') { onSeahorseTameResult(data, name); return; }
     if (data.reason === 'has_horse') { notify('🐴 Ya tienes un caballo. No puedes llevar otro.'); return; }
     if (data.reason === 'class_cannot') {
         notify(CLASS_CANNOT_TAME_MSG);
@@ -212,6 +213,29 @@ function onHorseTameResult(data, name) {
     if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
 }
 
+/** 🌊 Caballito de mar: solo lo doma un tritón; va al inventario como «Caballito de mar» */
+function onSeahorseTameResult(data, name) {
+    const p = gameState.player;
+    if (data.reason === 'not_triton') { notify(SEAHORSE_TRITON_MSG); return; }
+    if (data.reason === 'has_horse') { notify('🌊 Ya tienes un caballito de mar. No puedes llevar otro.'); return; }
+    if (data.reason === 'class_cannot') { notify(CLASS_CANNOT_TAME_MSG); return; }
+    if (data.reason === 'low_skill') {
+        notify(`🌊 Necesitas Domar ${data.required} para domar un caballito de mar (tienes ${data.taming ?? p?.skills?.TAMING ?? 0}). Practica con otros animales.`);
+        return;
+    }
+    if (data.reason === 'inventory_full') { notify('🌊 No te cabe el caballito de mar: libera un hueco en el inventario.'); return; }
+    if (data.success && Array.isArray(data.inventory)) {
+        p.inventory = inventoryFromServer(data.inventory, id => !!ITEM_TYPES[id]);
+        updateUI();
+    }
+    const up = applyServerTraining(data.training);
+    notify(data.success
+        ? `🌊 ¡Has domado a ${name}! Está en tu inventario: en el mar usa /cabalgar para montarlo.`
+        : `🌊 ${name} se escabulle entre las olas. Inténtalo otra vez.`);
+    if (up) notify(`⭐ ¡Tu Domar ha subido a nivel ${p.skills.TAMING}!`);
+}
+const SEAHORSE_TRITON_MSG = '🌊 Solo un tritón sabe domar y montar el caballito de mar.';
+
 /** Intenta domar al animal o bestia más cercano (a 2 casillas). Solo en el modo online. */
 export function tryTame() {
     const socket = socketClient?.socket;
@@ -228,6 +252,11 @@ export function tryTame() {
     if (!target) {
         notify('🐺 No hay ningún animal a 2 casillas. Acércate a uno para domarlo.');
         return 'none';
+    }
+    // 🌊 El caballito de mar solo lo doma un tritón: ni se pide al servidor
+    if (isWildSeahorseNpc(target) && String(gameState.player?.race || '').toLowerCase() !== 'triton') {
+        notify(SEAHORSE_TRITON_MSG);
+        return 'not_triton';
     }
     if (!tameListener) { socket.on('tame_result', onTameResult); tameListener = true; }
     pendingTame = target.instanceId;

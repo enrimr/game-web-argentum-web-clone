@@ -246,6 +246,77 @@ export const animalsData = [
    "🌾 Llanos de Arenaria",
    "🌵 Campos de Tuneras"
   ]
+ },
+ {
+  "id": 43,
+  "name": "Caballito de mar",
+  "description": "Un caballito de mar enorme que cabalga las olas; solo un tritón sabe domarlo y montarlo",
+  "look": "seahorse",
+  "level": 3,
+  "hp": 50,
+  "minHit": 1,
+  "maxHit": 3,
+  "defense": 2,
+  "evasion": 12,
+  "experience": 6,
+  "respawn": 30,
+  "flies": false,
+  "aquatic": true,
+  "zones": [
+   "🏖️ Playa de las Caracolas",
+   "🐉 Isla del Dragón",
+   "🏝️ Dunas de Maspalomas",
+   "🏖️ Prados de la Costa",
+   "🏖️ Calas de Poniente",
+   "🌊 Acantilados del Molino"
+  ]
+ },
+ {
+  "id": 44,
+  "name": "Medusa",
+  "description": "Una medusa translúcida que brilla bajo el agua; si la tocas, pica",
+  "look": "jellyfish",
+  "level": 2,
+  "hp": 25,
+  "minHit": 1,
+  "maxHit": 3,
+  "defense": 0,
+  "evasion": 6,
+  "experience": 4,
+  "respawn": 30,
+  "flies": false,
+  "aquatic": true,
+  "zones": [
+   "🏖️ Playa de las Caracolas",
+   "🐉 Isla del Dragón",
+   "🏝️ Dunas de Maspalomas",
+   "🏖️ Prados de la Costa",
+   "🏖️ Calas de Poniente",
+   "🌊 Acantilados del Molino"
+  ]
+ },
+ {
+  "id": 45,
+  "name": "Tortuga marina",
+  "description": "Una tortuga boba que nada despacio entre las olas",
+  "look": "sea_turtle",
+  "level": 3,
+  "hp": 55,
+  "minHit": 1,
+  "maxHit": 2,
+  "defense": 5,
+  "evasion": 2,
+  "experience": 6,
+  "respawn": 30,
+  "flies": false,
+  "aquatic": true,
+  "zones": [
+   "🏖️ Playa de las Caracolas",
+   "🐉 Isla del Dragón",
+   "🏝️ Dunas de Maspalomas",
+   "🏖️ Prados de la Costa",
+   "🏖️ Calas de Poniente"
+  ]
  }
 ];
 

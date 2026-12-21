@@ -12,7 +12,7 @@ import { toggleDoor } from '../systems/BuildingSystem.js';
 import { updatePlayerFacingTowardsTarget } from './CoordinateUtils.js';
 import { setPlayerAnimationState } from './Renderer.js';
 import { nextStepTowards, closestReachable } from './Pathfinding.js';
-import { isWaterAt } from '../systems/Boat.js';
+import { isWaterAt, isSwimmer, canSail } from '../systems/Boat.js';
 import { moveDelayFor } from '../systems/PoseSync.js';
 
 const { TILE_SIZE } = CONFIG;
@@ -85,7 +85,9 @@ export function updateAutoMovement(timestamp) {
 
     const bounds = { width: CONFIG.MAP_WIDTH, height: CONFIG.MAP_HEIGHT };
     const occupied = getOccupiedTiles();
-    const isFree = (x, y) => !occupied.has(`${x},${y}`) && isWalkable(gameState.map, x, y);
+    // 🌊 El tritón (sin barca) nada: el agua también cuenta como casilla libre al hacer clic en ella
+    const swims = !player.isGhost && isSwimmer(player) && !canSail(player);
+    const isFree = (x, y) => !occupied.has(`${x},${y}`) && (isWalkable(gameState.map, x, y) || (swims && isWaterAt(x, y)));
     const isGoal = ADJACENT_TARGET_TYPES.has(target.type)
         ? (x, y) => Math.abs(target.x - x) + Math.abs(target.y - y) === 1
         : (x, y) => x === target.x && y === target.y;

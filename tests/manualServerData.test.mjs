@@ -58,7 +58,8 @@ if (!serverDir) {
             { name: a.name, look: a.look, level: a.level, hp: a.hp, minHit: a.minHit, maxHit: a.maxHit, defense: a.defense, evasion: a.evasion, experience: a.experience, respawn: a.respawn, flies: a.flies },
             { name: t.name, look: spawns.MONSTER_LOOKS[t.npcTypeId], level: s.level, hp: s.hp, minHit: s.minHit, maxHit: s.maxHit, defense: s.defense, evasion: s.evasion, experience: t.rewards.experience, respawn: t.spawnConfig.respawnTime / 1000, flies: !!t.behavior.flies },
             `${a.name}: cifras iguales que el servidor`);
-        const maps = Object.entries(spawns.ANIMAL_SPAWN_TABLE).filter(([, l]) => l.some(([id]) => id === t.npcTypeId));
+        const table = spawns.isAquaticType(t) ? spawns.SEA_SPAWN_TABLE : spawns.ANIMAL_SPAWN_TABLE;
+        const maps = Object.entries(table).filter(([, l]) => l.some(([id]) => id === t.npcTypeId));
         assert.strictEqual(a.zones.length, maps.length, `${a.name}: mismas zonas que el servidor`);
     }
     console.log('manualServerData: OK (comparado con el servidor)');

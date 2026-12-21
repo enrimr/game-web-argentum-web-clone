@@ -4,6 +4,7 @@ import { TILES } from '../../world/TileTypes.js';
  * Renderiza entidades del juego (jugador, NPCs, enemigos, objetos, etc.)
  */
 
+import { isSwimming } from '../../systems/Boat.js';
 import { drawBonfire } from '../../systems/Bonfire.js';
 import { getMonsterLook, getLookVariant, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { getVariantEnemySprite } from '../sprites/GodotEnemySprites.js';
@@ -120,9 +121,10 @@ export function renderPlayer(camera, ctx) {
     // Propuesta 5: el muñeco redondeado lleva el equipo dibujado (no se ponen capas encima)
     const round = !!playerSprite?.round && !gameState.player.isGhost && !!sprites.playerAppearance;
     // ⛵ Navegando: con el muñeco redondeado la barca va en el propio sprite (pose «boat»)
-    const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
+    const swimming = isSwimming(gameState.player); // 🌊 tritón en el agua sin barca
+    const sailing = !swimming && gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
     if (round) playerSprite = roundPlayerAnimSprite({ ...sprites.playerAppearance, class: gameState.player.class },
-        gameState.player.equipped, gameState.player.facing, TILE_SIZE, localPlayerAnim(gameState.player, sailing)) || playerSprite;
+        gameState.player.equipped, gameState.player.facing, TILE_SIZE, localPlayerAnim(gameState.player, sailing, Date.now(), swimming)) || playerSprite;
 
     // 🥷 Oculto: te ves translúcido (los demás no te ven)
     const hidden = isPlayerHidden();

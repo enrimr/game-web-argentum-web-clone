@@ -54,7 +54,7 @@ export const BIRD_COLORS = [
 /** Dibujos con variantes de color: look -> nº de variantes */
 export const VARIANT_LOOKS = { horse: HORSE_COATS.length, bird: BIRD_COLORS.length };
 
-export const ANIMAL_LOOKS = ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep', 'majorera_goat', 'camel'];
+export const ANIMAL_LOOKS = ['horse', 'chicken', 'bird', 'worm', 'cow', 'sheep', 'majorera_goat', 'camel', 'seahorse', 'jellyfish', 'sea_turtle'];
 export const CREATURE_LOOKS = [...ANIMAL_LOOKS, 'wolf', 'bear', 'mountain_goat', 'spider', 'bat', 'slime', 'dragon', 'great_dragon', 'lion', 'monoloco', 'elemental', 'cave_golem', 'skeleton', 'scorpion', 'crab', 'wyrmling', 'magma_dragon', 'giant_lizard', 'tibicena', 'guayota'];
 /** Monstruos grandes: su sprite ocupa varias casillas (anclado a los pies) */
 export const BIG_LOOKS = { great_dragon: 2.4, magma_dragon: 1.9, dragon: 1.5, lion: 1.4, horse: 1.15, cow: 1.1, camel: 1.3, guayota: 1.8, tibicena: 1.2 };
@@ -356,6 +356,31 @@ export function drawCreature(ctx, lk, variant = 0) {
             poly([[26, 14], [31, 15], [28, 18]], darken(c, 0.15)); poly([[27, 23], [32, 25], [28, 27]], darken(c, 0.15));
             r(22, 19, 2, 2, '#000'); r(22, 22, 1.5, 1.5, '#000');
             break;
+        case 'seahorse':
+            c = '#f0a040';
+            poly([[14, 4], [22, 6], [26, 10], [20, 11], [18, 14]], c);
+            r(23, 8, 6, 3, darken(c, 0.15));
+            poly([[13, 10], [20, 12], [21, 20], [17, 26], [12, 28], [10, 22], [12, 16]], c);
+            for (let y = 13; y < 26; y += 3) r(13, y, 7, 1, darken(c, 0.2));
+            poly([[12, 16], [6, 18], [11, 22]], '#f6d27a');
+            line(12, 28, 16, 30, darken(c, 0.2), 2); line(16, 30, 18, 27, darken(c, 0.2), 2);
+            r(19, 7, 2, 2, '#000');
+            break;
+        case 'jellyfish':
+            c = 'rgba(220,150,240,0.9)';
+            poly([[5, 16], [7, 8], [16, 4], [25, 8], [27, 16]], c);
+            r(5, 15, 22, 3, darken('#dc96f0', 0.2));
+            for (const tx of [8, 12, 16, 20, 24]) line(tx, 18, tx + (tx % 8 ? 1 : -1), 29, '#e8b8f8', 1.4);
+            circle(12, 10, 1.5, '#fff'); circle(20, 10, 1.5, '#fff');
+            break;
+        case 'sea_turtle':
+            c = '#6f9a4a';
+            poly([[2, 14], [8, 10], [6, 16]], c); poly([[2, 26], [8, 22], [7, 27]], c);
+            poly([[28, 14], [22, 10], [24, 16]], c); poly([[28, 26], [22, 22], [23, 27]], c);
+            circle(15, 19, 9, '#7a5a32');
+            poly([[11, 14], [19, 14], [21, 20], [15, 25], [9, 20]], lighten('#7a5a32', 0.15));
+            circle(26, 19, 4, c); r(27, 17, 1.5, 1.5, '#000');
+            break;
         case 'crab':
             c = '#d8482a';
             for (let i = 0; i < 3; i++) {
@@ -500,6 +525,7 @@ export const GODOT_ENEMY_TYPES = [
     'scorpion', 'crab', 'wyrmling', 'magma_dragon',
     'horse', 'chicken', 'bird', 'worm', 'cow', 'sheep',
     'giant_lizard', 'majorera_goat', 'camel', 'tibicena', 'guayota',
+    'seahorse', 'jellyfish', 'sea_turtle',
 ];
 
 /** Sprites de todos los enemigos con aspecto Godot: { goblin: canvas, ... , enemy: genérico } */

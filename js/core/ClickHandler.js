@@ -3,6 +3,7 @@
  * Manejo de clics en el canvas y lógica de interacción
  */
 
+import { isSwimmer, canSail } from '../systems/Boat.js';
 import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { isWalkable } from '../world/MapGenerator.js';
@@ -127,7 +128,11 @@ export function handleCanvasClick(event) {
         // Verificar si es un tile de agua para pescar
         import('../world/TileTypes.js').then(({ TILES }) => {
             const tile = gameState.map[worldCoords.y][worldCoords.x];
-            if (tile === TILES.WATER) {
+            if (tile === TILES.WATER && wantsToSwim(gameState.player)) {
+                // 🌊 El tritón entra al agua nadando (sin barca): se sumerge al pisar la orilla
+                setAutoMoveTarget(worldCoords.x, worldCoords.y, 'position', null);
+                addChatMessage('system', `🌊 Nadando hacia (${worldCoords.x}, ${worldCoords.y})`);
+            } else if (tile === TILES.WATER) {
                 console.log(`🎣 Tile de agua detectado`);
                 handleWaterTileClick(worldCoords.x, worldCoords.y);
             } else {
@@ -179,6 +184,12 @@ function handleEntityClick(clickedEntity, worldCoords) {
  * @param {number} waterX - Coordenada X del agua
  * @param {number} waterY - Coordenada Y del agua
  */
+/** 🌊 Clic en el agua: el tritón (sin barca ni caña en la mano) va nadando; los demás, a pescar */
+export function wantsToSwim(player) {
+    const w = player?.equipped?.weapon;
+    return !!player && !player.isGhost && isSwimmer(player) && !canSail(player) && w !== 'FISHING_ROD' && w !== 'FISHING_ROD_GOOD';
+}
+
 function handleWaterTileClick(waterX, waterY) {
     // Verificar que el jugador no sea fantasma
     if (gameState.player.isGhost) {

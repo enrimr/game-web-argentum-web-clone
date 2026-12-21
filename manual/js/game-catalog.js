@@ -255,7 +255,7 @@ function animalCard(a, i) {
             ${stat('Golpe (si le atacas)', `${a.minHit}-${a.maxHit}`)}
             ${stat('Defensa / Evasión', `${a.defense} / ${a.evasion}`)}
             ${stat('Experiencia', fmt(a.experience))}
-            ${stat('Movimiento', a.flies ? 'Vuela (huye si te acercas)' : (MOTION_NAMES[getMotionStyle(a.look)] || 'Camina'))}
+            ${stat('Movimiento', a.flies ? 'Vuela (huye si te acercas)' : a.aquatic ? 'Nada (solo por el mar)' : (MOTION_NAMES[getMotionStyle(a.look)] || 'Camina'))}
             ${stat('Reaparece', `${a.respawn} s`)}
             <div class="description">${esc(a.description)}.<br><strong>Dónde:</strong> ${a.zones.map(esc).join(', ')}</div>
         </div>`;

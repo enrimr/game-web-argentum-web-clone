@@ -126,6 +126,16 @@ export function equipBoat(player = gameState.player, type = null) {
     return true;
 }
 
+/** 🌊 Raza que nada sin barca: el tritón */
+export function isSwimmer(player = gameState.player) {
+    return String(player?.race || '').toLowerCase() === 'triton';
+}
+
+/** ¿Va nadando? Tritón en el agua y sin ir en barca */
+export function isSwimming(player = gameState.player) {
+    return !!player && !player.isGhost && isSwimmer(player) && isWaterAt(player.x, player.y) && !canSail(player);
+}
+
 export function isWaterAt(x, y) {
     return gameState.map?.[y]?.[x] === TILES.WATER;
 }
@@ -144,6 +154,8 @@ export function isAboard(player = gameState.player) {
  */
 export function canPlayerEnter(walkable, x, y) {
     const p = gameState.player;
+    // 🌊 El tritón nada: sin barca entra y sale del agua andando (no se le monta en la barca solo)
+    if (!canSail(p) && isSwimmer(p)) return walkable || isWaterAt(x, y);
     if (p && isWaterAt(p.x, p.y) && !p.equipped?.boat && hasAnyVessel(p.inventory)) equipBoat(p);
     if (!canSail(p)) return walkable;
     if (isWaterAt(p.x, p.y)) return isWaterAt(x, y);

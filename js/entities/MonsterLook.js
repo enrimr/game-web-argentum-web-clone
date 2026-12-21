@@ -12,6 +12,7 @@ const LOOK_BY_TYPE = {
     31: 'skeleton', 32: 'scorpion', 33: 'crab', 34: 'elemental', 35: 'demon', 36: 'wyrmling', 37: 'magma_dragon',
     38: 'giant_lizard', 39: 'majorera_goat', 40: 'camel', 41: 'tibicena', 42: 'guayota',
     25: 'horse', 26: 'chicken', 27: 'bird', 28: 'worm', 29: 'cow', 30: 'sheep',
+    43: 'seahorse', 44: 'jellyfish', 45: 'sea_turtle',
     100: 'priest'
 };
 

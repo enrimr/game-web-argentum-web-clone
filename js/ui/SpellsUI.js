@@ -10,7 +10,7 @@ import { isInHiddenSidebar, openPopout, closePopout, isPopoutOpen } from './Popo
 import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from '../systems/SpellTypes.js';
 import { createSpellIconImg } from '../graphics/sprites/SpellIcons.js';
 import { togglePose, availablePoseButtons } from '../systems/PoseSync.js';
-import { isWaterAt } from '../systems/Boat.js';
+import { isWaterAt, isSwimming } from '../systems/Boat.js';
 
 // Estado de la UI de hechizos
 const uiState = {
@@ -66,7 +66,7 @@ export function initSpellsUI() {
         e.preventDefault();
         e.stopPropagation();
         const p = gameState.player;
-        const msg = togglePose(p, btn.dataset.pose, { sailing: !!p && isWaterAt(p.x, p.y) });
+        const msg = togglePose(p, btn.dataset.pose, { sailing: !!p && isWaterAt(p.x, p.y), swimming: isSwimming(p) });
         if (msg) addChatMessage('system', msg);
         syncPoseButtons();
     });

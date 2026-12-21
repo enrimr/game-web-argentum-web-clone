@@ -18,6 +18,16 @@ export function hasHorse(player) {
     return hasItem(player, HORSE_ITEM);
 }
 
+/** 🌊 Objeto «Caballito de mar» (mismo id en el servidor): montura del tritón, solo en el agua */
+export const SEAHORSE_ITEM = 'SEAHORSE';
+export function hasSeahorse(player) {
+    return hasItem(player, SEAHORSE_ITEM) && String(player?.race || '').toLowerCase() === 'triton';
+}
+/** ¿Tiene montura para el terreno? En el agua, caballito de mar; en tierra, caballo */
+export function hasMountFor(player, onWater) {
+    return onWater ? hasSeahorse(player) : hasHorse(player);
+}
+
 /** Objeto «Laúd» (mismo id en el servidor): sin él no se puede tocar */
 export const LUTE_ITEM = 'LUTE';
 /** ¿Lleva un laúd en el inventario? */
@@ -43,18 +53,19 @@ export function availablePoseButtons(player) {
     if (!player || player.isGhost) return [];
     const out = ['sleep'];
     if (hasLute(player)) out.push('play');
-    if (hasHorse(player)) out.push('ride');
+    if (hasHorse(player) || hasSeahorse(player)) out.push('ride');
     return out;
 }
 
 /** Retardo entre pasos: a caballo (y fuera del agua) se anda más rápido */
 export function moveDelayFor(player, base, sailing = false) {
-    return player?.pose === 'ride' && !player.isGhost && !sailing ? base / HORSE_SPEED : base;
+    // En el agua solo se va montado en el caballito de mar (el tritón), nunca en la barca
+    return player?.pose === 'ride' && !player.isGhost && (!sailing || hasSeahorse(player)) ? base / HORSE_SPEED : base;
 }
 
 /** Si ha vendido o perdido el caballo, se baja. @returns {boolean} true si lo ha bajado */
-export function dismountIfNoHorse(player) {
-    if (player?.pose !== 'ride' || hasHorse(player)) return false;
+export function dismountIfNoHorse(player, onWater = false) {
+    if (player?.pose !== 'ride' || hasMountFor(player, onWater)) return false;
     player.pose = null;
     return true;
 }
@@ -78,6 +89,13 @@ export function togglePose(player, pose, opts = {}) {
     if (!player || !POSES.includes(pose)) return '';
     if (player.isGhost) return '👻 Los fantasmas no pueden hacer eso.';
     const on = player.pose !== pose;
+    // 🌊 Tritón en el agua: monta su caballito de mar
+    if (on && pose === 'ride' && opts.swimming) {
+        if (!hasSeahorse(player)) return '🌊 No tienes caballito de mar. Doma uno salvaje en el mar (habilidad Domar).';
+        player.pose = 'ride'; player.meditating = false;
+        return '🌊 Montas tu caballito de mar: ahora nadas más rápido.';
+    }
+    if (on && pose === 'ride' && !opts.sailing && !hasHorse(player) && hasSeahorse(player)) return '🌊 El caballito de mar solo nada por el mar: métete en el agua para montarlo.';
     if (on && pose === 'ride' && !hasHorse(player)) return POSE_MISSING_MSG.no_horse;
     if (on && pose === 'play' && !hasLute(player)) return POSE_MISSING_MSG.no_lute;
     if (on && pose === 'ride' && opts.sailing) return '🐎 No puedes montar a caballo en la barca.';

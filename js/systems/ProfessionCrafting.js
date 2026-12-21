@@ -236,6 +236,12 @@ export function isWildHorseNpc(npc) {
     return Number(npc.npcTypeId) === 25 || /^caballo\b/i.test(String(npc.name || ''));
 }
 
+/** 🌊 ¿Es un caballito de mar salvaje? (isWildSeahorse del servidor) */
+export function isWildSeahorseNpc(npc) {
+    if (!npc) return false;
+    return Number(npc.npcTypeId) === 43 || npc.look === 'seahorse' || /^caballito de mar\b/i.test(String(npc.name || ''));
+}
+
 /** NPC del servidor más cercano a TAME_RANGE casillas que se puede intentar domar */
 export function findTameTarget(player = gameState.player, npcs = gameState.syncedNPCs) {
     let best = null;
