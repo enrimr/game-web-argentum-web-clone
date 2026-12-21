@@ -112,3 +112,34 @@ console.log('✅ roundAnims OK');
     assert.strictEqual(BASE_ITEM_TYPES.LUTE.sprite, 'lute');
     console.log('✅ roundAnims (laúd y botones de pose) OK');
 }
+
+// 🛑 Al pararse no queda animación remanente
+{
+    const { restAge } = await import('../js/graphics/renderers/RoundAnim.js');
+    const { OnlinePlayer } = await import('../js/entities/OnlinePlayer.js');
+    // Pasos seguidos a pie (150 ms): sigue andando entre paso y paso, pero se para nada más acabar
+    const w = { x: 0, y: 0 };
+    isEntityMoving(w, 0);
+    for (let t = 150; t <= 600; t += 150) { w.x++; assert.strictEqual(isEntityMoving(w, t), true); assert.strictEqual(isEntityMoving(w, t + 140), true, 'sin cortes entre pasos'); }
+    assert.strictEqual(isEntityMoving(w, 600 + 200), false, 'en reposo justo después del último paso');
+    // El reposo empieza en su primer fotograma (no en uno a medio respirar) y se queda quieto un rato
+    const ra = restAge(w, 800);
+    assert.ok(ra >= 0 && ra < 30);
+    for (const age of [0, 300, 900, 1400]) assert.deepStrictEqual(R.roundAnimState({ restAge: age }, 777777), { anim: 'idle', f: 0 });
+    // Empujar contra una pared (tecla pulsada sin cambiar de casilla) no anda en el sitio
+    const wall = { x: 5, y: 5, animation: { state: 'walking' } };
+    assert.strictEqual(localPlayerAnim(wall, false, 10000).moving, false);
+    assert.strictEqual(localPlayerAnim(wall, false, 12000).moving, false);
+    // Otro jugador: llega exacto a la casilla (sin pasarse ni cola lenta) y pasa al reposo enseguida
+    const op = new OnlinePlayer({ socketId: 'o', username: 'o', position: { x: 3, y: 3, map: 'm' } });
+    op.updatePosition(4, 3);
+    let t = 1000, maxX = 3;
+    for (let i = 0; i < 12; i++, t += 16) { op.update(t); isEntityMoving(op, t); maxX = Math.max(maxX, op.x); assert.ok(op.x > 3 && op.x <= 4); }
+    assert.strictEqual(op.x, 4, 'llega en ~150 ms');
+    assert.strictEqual(maxX, 4, 'no se pasa del destino');
+    assert.strictEqual(op.isMoving(), false);
+    isEntityMoving(op, t);
+    assert.strictEqual(onlinePlayerAnim(op, false, t + 200).moving, false);
+    assert.strictEqual(R.roundAnimState(onlinePlayerAnim(op, false, t + 200), 999999).f, 0);
+}
+console.log('✅ residual movement tests OK');

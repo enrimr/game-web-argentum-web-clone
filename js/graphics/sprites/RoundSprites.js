@@ -904,6 +904,7 @@ export const ROUND_ANIMS = {
   play: [8, 150], ride: [4, 220], 'ride:walk': [6, 60], boat: [8, 180], swim: [6, 150], 'swim:walk': [6, 90], sride: [6, 200], 'sride:walk': [6, 90],
   dive: [6, 85], emerge: [6, 85],
 };
+export const IDLE_STILL_MS = 1500; // ms quieto en el fotograma de reposo antes de respirar
 export const ROUND_ACT_MS = ROUND_ANIMS.act[0] * ROUND_ANIMS.act[1];
 
 /**
@@ -927,6 +928,12 @@ export function roundAnimState(s = {}, now = Date.now()) {
   if (s.moving) return loop('walk');
   if (s.meditating) return loop('med');
   if (s.pose === 'sleep' || s.pose === 'play' || s.pose === 'rest') return loop(s.pose);
+  // Al pararse queda en el fotograma de reposo de su dirección (sin arrastrar la fase de un reloj global)
+  // y la respiración (sube y baja un píxel) no empieza hasta un rato después, para que no parezca un paso de más
+  if (s.restAge != null && s.restAge >= 0) {
+    const [n, ms] = ROUND_ANIMS.idle, t = s.restAge - IDLE_STILL_MS;
+    return { anim: 'idle', f: t < 0 ? 0 : Math.floor(t / ms) % n };
+  }
   return loop('idle');
 }
 
