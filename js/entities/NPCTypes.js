@@ -90,7 +90,14 @@ export const NPC_DEFINITIONS = {
             // Cascos
             { itemType: 'HELMET_LEATHER', quantity: 5, price: 150 },
             { itemType: 'HELMET_FULL', quantity: 3, price: 1000 },
-            { itemType: 'HELMET_GOLD', quantity: 1, price: 4000 }
+            { itemType: 'HELMET_GOLD', quantity: 1, price: 4000 },
+            // Civilizaciones: castellanos y francos
+            { itemType: 'ESPADA_CASTELLANA', quantity: 3, price: 1400 },
+            { itemType: 'COTA_CASTELLANA', quantity: 2, price: 2800 },
+            { itemType: 'CELADA_CASTELLANA', quantity: 3, price: 1100 },
+            { itemType: 'FRANCISCA_FRANCA', quantity: 3, price: 1300 },
+            { itemType: 'LORIGA_FRANCA', quantity: 2, price: 2600 },
+            { itemType: 'ESCUDO_UMBO_FRANCO', quantity: 3, price: 1300 }
         ],
         crafting: {
             canCraft: true,
@@ -360,7 +367,10 @@ export const NPC_DEFINITIONS = {
             { itemType: 'SCIMITAR', quantity: 4, price: 600 },
             { itemType: 'SHIELD_BRONZE', quantity: 4, price: 650 },
             { itemType: 'TURBAN_DESERT', quantity: 6, price: 300 },
-            { itemType: 'ROBE_DESERT', quantity: 4, price: 800 }
+            { itemType: 'ROBE_DESERT', quantity: 4, price: 800 },
+            // Fenicios: bronce y púrpura de Tiro traídos por mar
+            { itemType: 'JOPESH_TIRO', quantity: 3, price: 1000 },
+            { itemType: 'TUNICA_PURPURA', quantity: 3, price: 900 }
         ]
     },
     merchant_arenaria: {
@@ -377,7 +387,8 @@ export const NPC_DEFINITIONS = {
             { itemType: 'PICKAXE_IRON', quantity: 4, price: 450 },
             { itemType: 'COAL', quantity: 200, price: 6 },
             { itemType: 'IRON_ORE', quantity: 200, price: 10 },
-            { itemType: 'POTION_GREEN', quantity: 60, price: 12 }
+            { itemType: 'POTION_GREEN', quantity: 60, price: 12 },
+            { itemType: 'ANFORA_GARUM', quantity: 40, price: 30 }
         ]
     },
 
@@ -395,7 +406,10 @@ export const NPC_DEFINITIONS = {
             { itemType: 'BOW_LONG_ELVEN', quantity: 2, price: 2600 },
             { itemType: 'AXE', quantity: 10, price: 60 },
             { itemType: 'AXE_IRON', quantity: 4, price: 380 },
-            { itemType: 'FISHING_ROD_GOOD', quantity: 4, price: 300 }
+            { itemType: 'FISHING_ROD_GOOD', quantity: 4, price: 300 },
+            // Bretones: tejo y brigantina de Armórica
+            { itemType: 'ARCO_TEJO_BRETON', quantity: 2, price: 1600 },
+            { itemType: 'BRIGANTINA_BRETONA', quantity: 3, price: 1200 }
         ]
     },
     druid_sylvaran: {
@@ -411,7 +425,8 @@ export const NPC_DEFINITIONS = {
             { itemType: 'CLOAK_ELVEN', quantity: 3, price: 1500 },
             { itemType: 'CIRCLET_ELVEN', quantity: 3, price: 900 },
             { itemType: 'ELVEN_WOOD', quantity: 100, price: 30 },
-            { itemType: 'OAK_WOOD', quantity: 200, price: 5 }
+            { itemType: 'OAK_WOOD', quantity: 200, price: 5 },
+            { itemType: 'HIDROMIEL_BRETON', quantity: 40, price: 22 }
         ]
     }
 };

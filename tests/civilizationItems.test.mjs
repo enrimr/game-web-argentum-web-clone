@@ -4,7 +4,7 @@
 import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : el()), apply: () => el(), set: () => true });
 globalThis.window = globalThis.window || { addEventListener() {}, innerWidth: 800, innerHeight: 600, matchMedia: () => ({ matches: false, addEventListener() {} }) };
@@ -102,6 +102,12 @@ for (const [a, b] of [['ESPADA_CASTELLANA', 'SWORD_IRON'], ['COTA_CASTELLANA', '
     assert.notStrictEqual(key(a), key(b), `${a} y ${b} se ven iguales`);
 }
 
+// Se consiguen en partida: en una tienda o como botín (sin el panel de admin)
+const { NPC_DEFINITIONS } = await import('../js/entities/NPCTypes.js');
+const { ENEMY_LOOT } = await import('../js/entities/EnemyTypes.js');
+const sold = new Set(Object.values(NPC_DEFINITIONS).flatMap(n => (n.inventory || []).map(i => i.itemType)));
+const webLoot = new Set(Object.values(ENEMY_LOOT).flat().map(e => e.item));
+
 // El servidor tiene los objetos en su catálogo (content/base/items.json) si está el repo al lado
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const serverDir = [process.env.SERVER_REPO, path.join(root, '../related/calima-online-server'), path.join(root, '../calima-online-server')]
@@ -109,6 +115,17 @@ const serverDir = [process.env.SERVER_REPO, path.join(root, '../related/calima-o
 if (serverDir) {
     const items = JSON.parse(fs.readFileSync(path.join(serverDir, 'content/base/items.json'), 'utf8'));
     for (const [id, d] of civItems) assert.deepStrictEqual(items[id], JSON.parse(JSON.stringify(d)), `${id}: distinto en el servidor`);
+    // Catálogo completo sincronizado (objetos y PNJ): igual que lo que exporta tools/exportContent.mjs
+    assert.deepStrictEqual(items, JSON.parse(JSON.stringify(BASE_ITEM_TYPES)), 'items.json del servidor = BASE_ITEM_TYPES');
+    const npcs = JSON.parse(fs.readFileSync(path.join(serverDir, 'content/base/npcs.json'), 'utf8'));
+    assert.deepStrictEqual(npcs, JSON.parse(JSON.stringify(NPC_DEFINITIONS)), 'npcs.json del servidor = NPC_DEFINITIONS');
+    // Tiendas y botín online del servidor
+    const { SHOPS } = await import(pathToFileURL(path.join(serverDir, 'src/data/economyData.js')).href);
+    const { MONSTER_LOOT } = await import(pathToFileURL(path.join(serverDir, 'src/data/monsterLoot.js')).href);
+    for (const [k, n] of Object.entries(NPC_DEFINITIONS)) for (const i of n.inventory || []) assert.strictEqual(SHOPS[k]?.[i.itemType], i.price, `${k}/${i.itemType}: precio distinto en el servidor`);
+    const serverLoot = new Set(Object.values(MONSTER_LOOT).flatMap(m => m.loot.map(e => e.item)));
+    for (const [id] of civItems) assert.ok(sold.has(id) || serverLoot.has(id), `${id}: no se vende ni sale como botín online`);
 }
+for (const [id] of civItems) assert.ok(sold.has(id) || webLoot.has(id) || serverDir, `${id}: no se consigue en partida`);
 
 console.log(`✅ civilizationItems: OK${serverDir ? ' (comparado con el servidor)' : ''}`);

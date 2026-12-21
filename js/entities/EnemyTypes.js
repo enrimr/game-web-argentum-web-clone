@@ -250,7 +250,10 @@ export const ENEMY_LOOT = {
     troll:     [{ item: 'TROLL_HIDE', chance: 0.7, min: 1, max: 1 }, { item: 'HELMET_FULL', chance: 0.05, min: 1, max: 1 }],
     elemental: [{ item: 'STONE_CORE', chance: 0.5, min: 1, max: 1 }, { item: 'POTION_BLUE', chance: 0.3, min: 1, max: 1 }],
     demon:     [{ item: 'POTION_BLUE', chance: 0.4, min: 1, max: 2 }, { item: 'ARMOR_PLATE', chance: 0.06, min: 1, max: 1 }],
-    dragon:    [{ item: 'DRAGON_SCALE', chance: 0.9, min: 1, max: 3 }, { item: 'ARMOR_PLATE_GOLD', chance: 0.1, min: 1, max: 1 }]
+    dragon:    [{ item: 'DRAGON_SCALE', chance: 0.9, min: 1, max: 3 }, { item: 'ARMOR_PLATE_GOLD', chance: 0.1, min: 1, max: 1 }],
+    // Civilizaciones (igual que el servidor): mahos en la cabra montesa, atlantes en el guardián ancestral
+    mountain_goat:    [{ item: 'PELT', chance: 0.6, min: 1, max: 1 }, { item: 'PELLICO_MAHO', chance: 0.05, min: 1, max: 1 }],
+    ancient_guardian: [{ item: 'STONE_CORE', chance: 0.7, min: 1, max: 1 }, { item: 'TRIDENTE_ATLANTE', chance: 0.06, min: 1, max: 1 }, { item: 'CORAZA_ORICALCO', chance: 0.04, min: 1, max: 1 }]
 };
 
 /**

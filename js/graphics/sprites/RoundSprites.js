@@ -147,9 +147,12 @@ const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 // ---------- Humanoides ----------
-function bowD(P, Q, dir, pull, rel, bob, WD = WOOD) {
-  const S = '#efe6cf', q = i => 3 * (1 - (i / 6) ** 2);
-  if (dir === 'down') { const y = -12 + bob; for (let i = -6; i <= 6; i++) P.p(i, y + q(i), 1, 1, WD);
+function bowD(P, Q, dir, pull, rel, bob, WD = WOOD, H = null) {
+  WD = WD || WOOD; const S = '#efe6cf', q = i => 3 * (1 - (i / 6) ** 2);
+  // De frente sin disparar: arco en vertical en la mano, al costado (cruzado delante del pecho no se distinguía)
+  if (dir === 'down' && H) { const x = H[0] + .5, y = H[1] - 3; for (let i = -6; i <= 6; i++) { P.p(x + q(i), y + i, 1, 1, WD); P.p(x + q(i) - 1, y + i, 1, 1, dk(WD)); }
+    P.l(x - 1, y - 6, x - 1, y + 6, S); }
+  else if (dir === 'down') { const y = -12 + bob; for (let i = -6; i <= 6; i++) P.p(i, y + q(i), 1, 1, WD);
     P.l(-6, y, 0, y - pull, S); P.l(6, y, 0, y - pull, S); if (pull) P.l(0, y - pull, 0, y + 5, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(0, y + 4 + k, 1, 1, `rgba(255,240,190,${1 - k / 9})`); }
   else if (dir === 'right') { const y = -13 + bob; for (let i = -6; i <= 6; i++) P.p(7 + q(i), y + i, 1, 1, WD);
     P.l(7, y - 6, 7 - pull, y, S); P.l(7, y + 6, 7 - pull, y, S); if (pull) P.l(7 - pull, y, 12, y, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(11 + k, y, 1, 1, `rgba(255,240,190,${k / 9})`); }
@@ -313,7 +316,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (side) { L = [-s * 3 - 1, -8 + bob]; R = [s * 3 + 1.5, -7.6 + bob]; }
   if (act === 'slash') { ang = SLASH[dir][af]; const Wp = [(up ? -4 : side ? 2 : 4) + Math.cos(ang) * 3.5, -11 + bob + Math.sin(ang) * 3.5]; if (up) L = Wp; else R = Wp; }
   if (act === 'cast') { if (down) { L = [-5, -11.5]; R = [5, -11.5]; } else if (up) { L = [-7.6, -15]; R = [7.6, -15]; } else { R = [7.5, -11.5]; L = [3, -11]; } }
-  if (act === 'shoot' || (D.item === 'bow' && !act)) { if (down) { L = [-3, -11 + bob]; R = [3, -11 + bob]; } else if (up) { L = [-4, -16 + bob]; R = [4, -16 + bob]; } else { R = [8, -12 + bob]; L = [2, -12 + bob]; } }
+  if (act === 'shoot' || (D.item === 'bow' && !act && !down)) { if (down) { L = [-3, -11 + bob]; R = [3, -11 + bob]; } else if (up) { L = [-4, -16 + bob]; R = [4, -16 + bob]; } else { R = [8, -12 + bob]; L = [2, -12 + bob]; } }
   if (act === 'wave') { const o = f % 2 ? 1 : -1; if (down) R = [8.4 + o, -18]; else if (up) L = [-8.4 + o, -18]; else R = [5 + o, -18]; }
   if (pose === 'med') { if (side) { R = [4, -3]; L = [2.5, -3.5]; } else { L = [-2.4, -3]; R = [2.4, -3]; } }
   if (pose === 'rest') { if (side) { R = [8.5, -9]; L = [6.5, -9.5]; } else { L = [-3.5, -8]; R = [3.5, -8]; } }
@@ -360,7 +363,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (!side && !hb) { hand(L); hand(R); }
   HLAG = !SOFT ? 0 : anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
   if (side) hand(R);
-  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob, D.bowCol); }
+  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob, D.bowCol, down && !act ? R : null); }
   if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(D.shRim || MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, D.shCol || '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
   if (act === 'cast') for (const [g, part] of up ? [[X.g, 'ring'], [QB.c, 'glow']] : [[X.g]]) { g.save(); g.translate(X.ox - 16, X.oy - 37); castFx(g, D, dir, af, part); g.restore(); }
   if (BK) { const bc = BK[1].getContext('2d'); bc.globalCompositeOperation = 'destination-out'; bc.drawImage(P.c.canvas, 0, 0);
