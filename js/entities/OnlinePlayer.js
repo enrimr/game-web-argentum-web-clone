@@ -4,6 +4,8 @@
  */
 import { normalizeForm, normalizeAnimal, STILL_FORMS } from '../systems/Shapeshift.js';
 
+const STEP_MS = 150;   // lo que tarda en cruzar una casilla (el paso a pie del jugador)
+const SNAP_TILES = 4;  // más lejos que esto (teletransporte, lag grande) salta directo
 const HEADING_TO_FACING = { 1: 'up', 2: 'right', 3: 'down', 4: 'left' };
 
 /** Dirección del servidor (1=N, 2=E, 3=S, 4=O) a facing ('up'|'right'|'down'|'left') */
@@ -61,7 +63,7 @@ export class OnlinePlayer {
         // Interpolación para movimiento suave
         this.targetX = this.x;
         this.targetY = this.y;
-        this.interpolationSpeed = 0.15;
+        this.lastUpdateAt = null;
     }
 
     /**
@@ -126,25 +128,21 @@ export class OnlinePlayer {
     /**
      * Actualizar con interpolación suave
      */
-    update() {
-        // Interpolar posición hacia la posición objetivo
-        if (this.x !== this.targetX || this.y !== this.targetY) {
-            const dx = this.targetX - this.x;
-            const dy = this.targetY - this.y;
-            
-            // Si está muy cerca, saltar directamente
-            if (Math.abs(dx) < 0.01) {
-                this.x = this.targetX;
-            } else {
-                this.x += dx * this.interpolationSpeed;
-            }
-            
-            if (Math.abs(dy) < 0.01) {
-                this.y = this.targetY;
-            } else {
-                this.y += dy * this.interpolationSpeed;
-            }
-        }
+    update(now = Date.now()) {
+        // Avance lineal a velocidad constante (una casilla por paso): llega justo al destino y se para,
+        // sin la cola lenta de la interpolación exponencial que lo dejaba deslizándose al pararse
+        // (al arrancar desde quieto, o tras una pausa larga, cuenta como un fotograma normal: sin tirón)
+        const gap = this.lastUpdateAt == null ? Infinity : now - this.lastUpdateAt;
+        const dt = gap > 100 || gap <= 0 ? 16 : gap;
+        this.lastUpdateAt = now;
+        const dx = this.targetX - this.x, dy = this.targetY - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist === 0) return;
+        // Si se ha quedado atrás (a caballo, lag) acelera para no acumular retraso; muy lejos, salta
+        const step = dt / STEP_MS * Math.max(1, dist);
+        if (dist > SNAP_TILES || step >= dist) { this.x = this.targetX; this.y = this.targetY; return; }
+        this.x += dx / dist * step;
+        this.y += dy / dist * step;
     }
 
     /**
