@@ -10,13 +10,13 @@ import { shouldRenderRoof, shouldRenderWindow, isInsideCurrentBuilding } from '.
 import { isInViewport, worldToScreen, getBuildingForTile } from './RendererCore.js';
 import { getTileSprite } from './SpriteHelpers.js';
 import { sprites } from './RendererCore.js';
-import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
+import { canopyHidesEntity, CANOPY_REVEAL_ALPHA, buildCanopyRevealTiles, tileUnderCanopy } from './CanopyReveal.js';
 import { getCozyBaseSprite, getTransitionOverlay } from '../sprites/CozyTerrain.js';
 import { getCozyHouseSprite, pickTreeSprite, treeDrawOffset } from '../sprites/CozyObjects.js';
 import { getCozyNatureSprite } from '../sprites/CozyNature.js';
 import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
-import { resolvePropSprite } from './ObjectSpriteResolver.js';
+import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -173,8 +173,8 @@ function drawTrees(camera, ctx, canopyOnly) {
     // Los árboles miden 1,5 × 2 casillas: se recorre una casilla de margen para
     // que las copas de árboles justo fuera de la vista sigan asomando.
     // Se dibuja fila a fila (de arriba abajo) para que los de delante tapen a los de detrás.
-    // Casillas con monstruos/jugador: la copa que las tape se dibuja semitransparente
-    // para que nadie quede escondido detrás de un árbol.
+    // Casillas con monstruos o el propio jugador: la copa que las tape se dibuja
+    // semitransparente. Los demás jugadores quedan tapados (pueden esconderse).
     const occupied = canopyOnly ? getCanopyRevealTiles() : null;
     for (let vy = 0; vy <= CONFIG.VIEWPORT_HEIGHT + 1; vy++) {
         for (let vx = -1; vx <= CONFIG.VIEWPORT_WIDTH; vx++) {
@@ -224,16 +224,43 @@ function drawTrees(camera, ctx, canopyOnly) {
     }
 }
 
-/** Casillas ("x,y") ocupadas por monstruos vivos, bots, jugadores online y el jugador */
+/** Casillas ("x,y") cuya copa se aclara: monstruos vivos y el propio jugador (a trasluz) */
 export function getCanopyRevealTiles() {
-    const set = new Set();
-    const add = (e) => { if (e && Number.isFinite(e.x) && Number.isFinite(e.y)) set.add(`${Math.round(e.x)},${Math.round(e.y)}`); };
-    for (const e of gameState.enemies || []) if (!(e.hp <= 0) && !e.isDead) add(e);
-    for (const b of gameState.bots || []) if (!b.currentMap || b.currentMap === gameState.currentMap) add(b);
-    const online = gameState.onlinePlayers;
-    if (online) for (const p of (online.values ? online.values() : Object.values(online))) add(p);
-    add(gameState.player);
-    return set;
+    return buildCanopyRevealTiles({ enemies: gameState.enemies, player: gameState.player });
+}
+
+/**
+ * ¿La casilla (tx, ty) queda tapada por la copa de un árbol del mapa o de un
+ * árbol talable? Se usa para no pintar el nombre de quien se esconde detrás.
+ */
+export function isTileUnderCanopy(tx, ty) {
+    tx = Math.round(tx); ty = Math.round(ty);
+    const canopies = [];
+    const treeLayer = Array.isArray(gameState.treeLayer) ? gameState.treeLayer : null;
+    const map = gameState.map;
+    // Las copas sobresalen como mucho 2 casillas hacia arriba y 1 a los lados
+    for (let wy = ty + 1; wy <= ty + 2; wy++) {
+        for (let wx = tx - 1; wx <= tx + 1; wx++) {
+            if (wx < 0 || wx >= MAP_WIDTH || wy < 0 || wy >= MAP_HEIGHT) continue;
+            let treeTile = treeLayer && treeLayer[wy] ? treeLayer[wy][wx] || 0 : 0;
+            if (!treeTile && map && map[wy]) {
+                const t = map[wy][wx];
+                if (t === TILES.TREE || t === TILES.DEAD_TREE) treeTile = t;
+            }
+            if (!treeTile) continue;
+            const big = pickTreeSprite(sprites, treeTile, wx, wy);
+            if (!big) continue;
+            const off = treeDrawOffset(wx, wy, TILE_SIZE);
+            const h = Math.min(big.height, -off.dy);
+            if (h > 0) canopies.push({ worldX: wx, worldY: wy, offX: off.dx, width: big.width, h });
+        }
+    }
+    for (const obj of gameState.objects || []) {
+        if (obj.type !== 'resource' || obj.y <= ty || obj.y > ty + 3 || Math.abs(obj.x - tx) > 2) continue;
+        const c = resolveResourceCanopy(sprites, obj, TILE_SIZE);
+        if (c) canopies.push({ worldX: obj.x, worldY: obj.y, offX: c.dx, width: c.sprite.width, h: c.h });
+    }
+    return tileUnderCanopy(tx, ty, canopies);
 }
 
 /**

@@ -34,7 +34,7 @@ import { localPlayerAnim, isEntityMoving } from './RoundAnim.js';
 import { ROUND_NPCS } from '../sprites/RoundSprites.js';
 /** Poses fijas de algunos PNJ (como en la escena de la propuesta 5) */
 const NPC_POSE = { npc_bard: 'play', npc_trainer: 'ride' };
-import { getCanopyRevealTiles } from './LayerRenderers.js';
+import { getCanopyRevealTiles, isTileUnderCanopy } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
 import { isPlayerHidden } from '../../systems/Hiding.js';
@@ -233,6 +233,8 @@ export function renderBots(camera, ctx) {
                     renderEquipmentLayers(ctx, screenPos, bot.equipment, sprites, TILE_SIZE, { race: bot.race, facing: bot.facing });
                 }
                 
+                // 🌳 Escondido tras la copa de un árbol: sin nombre (la copa tapa el sprite)
+                if (!isTileUnderCanopy(bot.x, bot.y)) {
                 // Draw bot nickname below sprite with color based on faction
                 // Evil factions (Caos, Criminal) = rojo, otros = azul
                 const factionColor = getFactionColor(bot.faction);
@@ -256,6 +258,7 @@ export function renderBots(camera, ctx) {
                 ctx.fillStyle = '#22c55e'; // Green for level
                 ctx.font = '8px monospace';
                 drawOutlinedText(ctx, `Lv.${bot.level}`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 30);
+                }
             }
         }
     }

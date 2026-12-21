@@ -11,7 +11,7 @@ import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { generateVersionedCharacterSprites, resolveSpriteVersion, CURRENT_SPRITE_VERSION } from '../sprites/versions/index.js';
 import { roundPlayerAnimSprite } from '../sprites/RoundSprites.js';
 import { onlinePlayerAnim } from './RoundAnim.js';
-import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
+import { renderMap, renderTreeLayer, renderTreeCanopyLayer, isTileUnderCanopy, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
@@ -432,6 +432,8 @@ function renderOnlinePlayers(camera, ctx) {
         // 🎭 Un árbol o una piedra no llevan nombre: el disfraz sería inútil
         const disguised = !isGhost && (player.shapeshift === 'tree' || player.shapeshift === 'rock');
         if (disguised) { ctx.restore(); continue; }
+        // 🌳 Escondido tras la copa de un árbol: la copa lo tapa y su nombre no se pinta
+        if (isTileUnderCanopy(player.x, player.y)) { ctx.restore(); continue; }
 
         // Dibujar nombre debajo del jugador (misma fuente y formato que bots)
         const nameX = screenPos.x + TILE_SIZE / 2;
