@@ -62,6 +62,12 @@ export function drawSpriteOutline(ctx, sprite, x, y) {
  */
 export function drawOutlinedSprite(ctx, sprite, x, y, size) {
     if (!sprite) return;
+    // Propuesta 5: el dibujo ya trae su contorno de color y puede desbordar la casilla (ax/ay)
+    if (sprite.round) {
+        drawGroundShadow(ctx, x, y, size || 32);
+        ctx.drawImage(sprite, x - sprite.ax, y - sprite.ay);
+        return;
+    }
     drawGroundShadow(ctx, x, y, size || sprite.width || 32);
     drawSpriteOutline(ctx, sprite, x, y);
     ctx.drawImage(sprite, x, y);

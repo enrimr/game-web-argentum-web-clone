@@ -9,6 +9,7 @@ import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { generateVersionedCharacterSprites } from '../sprites/versions/index.js';
+import { roundPlayerSprite } from '../sprites/RoundSprites.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
@@ -382,13 +383,16 @@ function renderOnlinePlayers(camera, ctx) {
                 }
                 
                 // Dibujar sprite del jugador (con daño/parálisis/veneno encima, ver StatusFx)
-                const bodySprite = spriteForFacing(playerSprites, player.facing);
+                let bodySprite = spriteForFacing(playerSprites, player.facing);
+                // Propuesta 5: el muñeco redondeado se dibuja con su clase y su equipo puestos
+                const roundBody = !!bodySprite?.round;
+                const equipped = player.equipment ? equipmentFromServer(player.equipment) : {};
+                if (roundBody) bodySprite = roundPlayerSprite({ ...appearanceData, class: player.class }, equipped, player.facing, TILE_SIZE) || bodySprite;
                 drawWithStatusFx(ctx, player, bodySprite, screenPos.x, screenPos.y, () => {
                 drawOutlinedSprite(ctx, bodySprite, screenPos.x, screenPos.y, TILE_SIZE);
                 
                 // Equipamiento visible (armadura, casco, arma, escudo), ajustado a su raza
-                if (player.equipment) {
-                    const equipped = equipmentFromServer(player.equipment);
+                if (player.equipment && !roundBody) {
                     renderEquipmentLayers(ctx, screenPos, getPlayerVisualEquipment({ equipped }), sprites, TILE_SIZE, {
                         race: raceForSprite, facing: player.facing, working: !!player.work,
                     });

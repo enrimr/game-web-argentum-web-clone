@@ -24,7 +24,8 @@ let currentUser = null;
 
 // Versiones de sprite de personaje (mismo registro que js/graphics/sprites/versions/index.js y el servidor)
 const SPRITE_VERSION_OPTIONS = [
-    ['', 'Actual'],
+    ['', 'Actual (propuesta 5)'],
+    ['v3', 'v3 · dic 2026 (píxeles, antes de la propuesta 5)'],
     ['v2', 'v2 · 28 ene 2026 (simplificado, sin pelo)'],
     ['v1', 'v1 · 27 ene 2026 (primeros sprites personalizados)'],
 ];

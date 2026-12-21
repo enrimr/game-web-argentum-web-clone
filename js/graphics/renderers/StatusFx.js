@@ -190,6 +190,8 @@ export function drawWithStatusFx(ctx, entity, sprite, x, y, drawFn, opts = {}) {
 /** Solo la capa de encima (tinte + partículas), sin desplazar nada */
 export function drawStatusOverlay(ctx, sprite, x, y, fx, opts = {}) {
     const size = opts.size || 32;
+    // Sprites redondeados (propuesta 5): se dibujan desplazados por su anclaje
+    if (sprite && sprite.round) { x -= sprite.ax; y -= sprite.ay; }
     const bb = sprite ? spriteBBox(sprite) : { x0: 4, y0: 2, x1: size - 5, y1: size - 2 };
     const o = {
         x0: x + bb.x0, x1: x + bb.x1, y0: y + bb.y0, y1: y + bb.y1,

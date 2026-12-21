@@ -1,0 +1,727 @@
+/**
+ * RoundSprites.js — Estilo de la propuesta 5 (propuesta-sprites-5.html) en el juego:
+ * personajes redondeados con volumen, contorno de color y caras con personalidad.
+ *
+ * El núcleo de dibujo (primitivas, catálogo SP, humanoides, criaturas, contorno) es
+ * el mismo código de la propuesta; aquí se añade el puente con el juego:
+ *   - roundSprite(def|id, dir): canvas con el dibujo y su anclaje (ax/ay) a la casilla
+ *   - roundPlayerDef(appearance, equipmentIds): muñeco a partir de la apariencia y el equipo
+ *   - generateRoundCharacterSprites / generateRoundWorldSprites: sprites del juego
+ * Los canvas tienen `round = true` y `ax`/`ay`: se dibujan en (x - ax, y - ay) para que
+ * los pies queden en la casilla aunque el dibujo la desborde (armas, sombreros, colas).
+ */
+/* eslint-disable */
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const px = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function line(c, x0, y0, x1, y1, col) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let e = dx + dy; c.fillStyle = col;
+  for (;;) { c.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e;
+    if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+function disc(c, cx, cy, rx, ry, col) {
+  c.fillStyle = col;
+  for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / ry) ** 2)));
+    c.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); }
+}
+
+// ---------- Formas redondas ----------
+function poly(c, pts, col) { c.fillStyle = col; const ys = pts.map(p => p[1]);
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) { const yc = y + .5, xs = [];
+    for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length]; if ((y0 <= yc) !== (y1 <= yc)) xs.push(x0 + (yc - y0) / (y1 - y0) * (x1 - x0)); }
+    xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) c.fillRect(a, y, b - a, 1); } } }
+function ell(c, cx, cy, rx, ry, col, y0, y1) {
+  c.fillStyle = col; if (rx < .6 || ry < .6) { c.fillRect(Math.round(cx - .5), Math.round(cy - .5), 1, 1); return; }
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { if (y < y0 || y > y1) continue;
+    const t = (y + .5 - cy) / ry; if (Math.abs(t) > 1) continue; const w = rx * Math.sqrt(1 - t * t), l = cx - w, r = cx + w, a = Math.ceil(l), b = Math.floor(r);
+    if (b > a) c.fillRect(a, y, b - a, 1);
+    // bordes suavizados: el píxel del extremo se pinta con la parte que cubre, para que la curva se lea como curva
+    const ga = c.globalAlpha, ca = a - l, cb = r - b;
+    if (b >= a) { if (ca > .08) { c.globalAlpha = ga * ca; c.fillRect(a - 1, y, 1, 1); } if (cb > .08) { c.globalAlpha = ga * cb; c.fillRect(b, y, 1, 1); } }
+    else if (r - l > .08) { c.globalAlpha = ga * Math.min(1, r - l); c.fillRect(Math.floor(l), y, 1, 1); }
+    c.globalAlpha = ga; }
+}
+const TRI = new Map();
+function tri(h) { let r = TRI.get(h); if (r) return r;
+  const n = parseInt(h.slice(1), 16), R = n >> 16, G = n >> 8 & 255, B = n & 255, x = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  r = ['#' + x(R * .56 + 6) + x(G * .54 + 8) + x(B * .64 + 26), h, '#' + x(R + (255 - R) * .4) + x(G + (246 - G) * .4) + x(B + (220 - B) * .4)]; TRI.set(h, r); return r; }
+const dk = h => tri(h)[0], lt = h => tri(h)[2];
+function ball(c, cx, cy, rx, ry, col) { const T = tri(col);
+  ell(c, cx, cy, rx, ry, T[0]); ell(c, cx - rx * .12, cy - ry * .16, rx * .84, ry * .8, T[1]);
+  if (rx >= 1.8) ell(c, cx - rx * .38, cy - ry * .46, Math.max(.6, rx * .3), Math.max(.6, ry * .22), T[2]); }
+function pen(c, ox, oy, k) { const X = x => ox + x * k, Y = y => oy + y * k;
+  return { k, c, ox, oy, at: (x, y) => [Math.round(X(x)), Math.round(Y(y))],
+    b: (x, y, rx, ry, col) => ball(c, X(x), Y(y), rx * k, ry * k, col),
+    e: (x, y, rx, ry, col, y0, y1) => ell(c, X(x), Y(y), rx * k, ry * k, col, y0 === undefined ? undefined : Y(y0), y1 === undefined ? undefined : Y(y1)),
+    g: (pts, col) => poly(c, pts.map(([x, y]) => [X(x), Y(y)]), col),
+    p: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X(x)), Math.round(Y(y)), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); },
+    l: (x0, y0, x1, y1, col, t) => { line(c, X(x0), Y(y0), X(x1), Y(y1), col); if (t || k > 1.25) line(c, X(x0) + 1, Y(y0), X(x1) + 1, Y(y1), col); } }; }
+function anims(anim, f) { let bob = 0, s = 0, af = -1;
+  if (anim === 'idle') bob = f >= 2 ? 1 : 0; else if (anim === 'walk') { s = Math.sin(f / 6 * Math.PI * 2); bob = Math.abs(s) < .5 ? -1 : 0; } else af = f;
+  return { bob, s, af }; }
+
+// ---------- Catálogo ----------
+const H = o => Object.assign({ kind: 'hum', k: 1, skin: '#f0bf96', hair: '#5a3a2a', boot: '#5a3d2e', act: 'wave' }, o);
+const Q4 = o => Object.assign({ kind: 'quad', g: 'ani', k: 1, brx: 7, bry: 4.6, L: 5, hr: 3.6, sn: 2.2, ear: 'point', hoof: '#3b2a22', lw: 1, neck: 1, hup: 0, tail: 'thin' }, o);
+const SP = {
+  warrior: H({ name: 'Guerrero', g: 'cls', act: 'slash', body: '#a63d40', belt: '#4a2f27', hat: 'helm', item: 'sword', shield: 1, plate: 1 }),
+  mage: H({ name: 'Mago', g: 'cls', act: 'cast', fx: [111, 232, 255], body: '#3e4fb5', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#c9c3d6', beard: 1, item: 'staff', orb: '#9ff3ff', light: { x: 7, y: -24, r: 24, i: .6, c: [111, 232, 255] } }),
+  archer: H({ name: 'Arquera', g: 'cls', act: 'shoot', body: '#3f8a52', belt: '#6b4a2b', hat: 'hood', hair: '#d98b3a', item: 'bow', fem: 1 }),
+  cleric: H({ name: 'Clériga', g: 'cls', act: 'cast', fx: [255, 226, 138], body: '#ece6d4', robe: 1, belt: '#d9a441', hat: 'halo', hair: '#e8d08a', long: 1, item: 'mace', fem: 1 }),
+  merchant: H({ name: 'Comerciante', g: 'npc', eyes: 'round', blush: 1, smile: 1, body: '#c9852e', belt: '#5a3a22', hat: 'cap', hatCol: '#9e3b2a', hair: '#3b2a22', bag: 1, item: 'coin' }),
+  blacksmith: H({ name: 'Herrero', g: 'npc', act: 'slash', eyes: 'brow', k: 1.08, skin: '#d9a07a', body: '#7a6a5e', apron: '#8a4a2e', bald: 1, beard: 1, hair: '#8a3b22', item: 'hammer' }),
+  carpenter: H({ name: 'Carpintero', g: 'npc', act: 'slash', eyes: 'sleepy', blush: 1, body: '#2f6f9a', belt: '#6b4a2b', hat: 'cap', hatCol: '#c9a24a', hair: '#6b4426', item: 'axe' }),
+  banker: H({ name: 'Banquero', g: 'npc', eyes: 'narrow', brow: 1, body: '#34405e', belt: '#d9a441', hat: 'tophat', hatCol: '#3a3550', hair: '#9a9aa8', stache: 1, item: 'coin' }),
+  guard: H({ name: 'Guardia', g: 'npc', act: 'slash', eyes: 'brow', body: '#3a5fa8', belt: '#c9a24a', hat: 'helm', crest: '#4a7ad8', plate: 1, item: 'spear' }),
+  trainer: H({ name: 'Entrenador', g: 'npc', act: 'slash', eyes: 'brow', smile: 1, k: 1.05, skin: '#c98a62', body: '#a8402a', belt: '#2b2b33', hat: 'band', hatCol: '#e8e0c8', hair: '#2a1c18', item: 'sword' }),
+  quest_giver: H({ name: 'Dador de misiones', g: 'npc', eyes: 'sleepy', body: '#6a4a8a', robe: 1, belt: '#c9a24a', hair: '#e8e4ec', beard: 1, item: 'stick', quest: 1 }),
+  innkeeper: H({ name: 'Posadero', g: 'npc', eyes: 'round', blush: 1, k: 1.05, body: '#a8452e', apron: '#efe6cf', hair: '#a0522d', stache: 1, item: 'mug' }),
+  alchemist: H({ name: 'Alquimista', g: 'npc', act: 'cast', eyes: 'round', fx: [120, 255, 160], body: '#6a8a3a', robe: 1, belt: '#6b4a2b', hair: '#5a3a6a', hat: 'goggles', item: 'potion', light: { x: 7, y: -10, r: 22, i: .55, c: [120, 255, 160] } }),
+  healer: H({ name: 'Sanadora', g: 'npc', blush: 1, act: 'cast', fx: [150, 255, 170], body: '#f2efe6', robe: 1, belt: '#5fae6a', hat: 'hood', hair: '#7a4a2a', cross: 1, fem: 1 }),
+  spellseller: H({ name: 'Vendedor de hechizos', g: 'npc', eyes: 'narrow', brow: 1, act: 'cast', fx: [200, 140, 255], body: '#6a3aa8', robe: 1, belt: '#d9a441', hat: 'wizard', hair: '#2a1c30', item: 'book' }),
+  bonfire: { kind: 'fire', g: 'npc', name: 'Hoguera', k: 1, light: { x: 0, y: -8, r: 84, i: 1, c: [255, 150, 70] } },
+  goblin: H({ name: 'Goblin', g: 'mob', act: 'slash', k: .82, skin: '#7cb342', body: '#6b4a2b', belt: '#3b2a1e', bald: 1, ears: 1, item: 'dagger' }),
+  bandit: H({ name: 'Bandido', g: 'mob', act: 'slash', body: '#3b3f4f', belt: '#6b4a2b', hat: 'hood', hoodCol: '#2a2d3a', mask: 1, item: 'dagger' }),
+  orc: H({ name: 'Orco', g: 'mob', act: 'slash', k: 1.18, skin: '#6f8f3a', body: '#5a4a3a', belt: '#2a1e18', hair: '#1e1a16', ears: 1, tusks: 1, plate: 1, item: 'axe' }),
+  skeleton: H({ name: 'Esqueleto', g: 'mob', act: 'slash', skin: '#e8e2cf', body: '#e8e2cf', boot: '#cfc8b4', ribs: 1, bald: 1, glow: '#7fe8ff', item: 'sword', light: { x: 0, y: -20, r: 18, i: .45, c: [127, 232, 255] } }),
+  priest: H({ name: 'Sacerdote oscuro', g: 'mob', act: 'cast', fx: [190, 110, 255], body: '#2a2238', robe: 1, belt: '#8a2a3a', hat: 'hood', glow: '#c08aff', item: 'staff', orb: '#c08aff', light: { x: 7, y: -24, r: 22, i: .6, c: [190, 110, 255] } }),
+  troll: H({ name: 'Trol', g: 'mob', act: 'slash', k: 1.35, skin: '#7a9a8a', body: '#5a6a4a', belt: '#3a2a1e', boot: '#6a8a7a', bald: 1, ears: 1, tusks: 1, item: 'club' }),
+  cave_troll: H({ name: 'Trol de las cuevas', g: 'mob', act: 'slash', k: 1.35, skin: '#7a7f9a', body: '#4a4a5a', belt: '#2a2a33', boot: '#6a6f8a', bald: 1, ears: 1, tusks: 1, glow: '#ffcf5a', item: 'club' }),
+  mountain_troll: H({ name: 'Trol de montaña', g: 'mob', act: 'slash', k: 1.45, skin: '#9a8a7a', body: '#e8e4ec', belt: '#6a5a4a', boot: '#8a7a6a', hair: '#e8e4ec', ears: 1, tusks: 1, item: 'club' }),
+  mountain_giant: H({ name: 'Gigante de montaña', g: 'mob', act: 'slash', k: 1.75, skin: '#c8a080', body: '#7a6a5a', belt: '#4a3a2a', hair: '#8a8a9a', beard: 1, item: 'club' }),
+  demon: H({ name: 'Demonio', g: 'mob', act: 'cast', fx: [255, 90, 60], k: 1.2, skin: '#b8342c', body: '#3a1a2a', belt: '#8a2a2a', boot: '#2a1a1a', bald: 1, ears: 1, horns: '#3a2a2a', glow: '#ffcf3a', light: { x: 0, y: -20, r: 26, i: .6, c: [255, 120, 60] } }),
+  cave_golem: { kind: 'golem', g: 'mob', name: 'Gólem de las cuevas', k: 1.3, stone: '#7a7468', rune: [255, 170, 70], light: { x: 0, y: -14, r: 30, i: .6, c: [255, 170, 70] } },
+  ancient_guardian: { kind: 'golem', g: 'mob', name: 'Guardián ancestral', k: 1.6, stone: '#8a9aa8', rune: [110, 230, 255], moss: 1, light: { x: 0, y: -14, r: 36, i: .7, c: [110, 230, 255] } },
+  wolf: Q4({ name: 'Lobo', g: 'mob', fur: '#7d8696', belly: '#c9ced8', snout: '#c9ced8', tail: 'bushy' }),
+  lion: Q4({ name: 'León', g: 'mob', k: 1.35, fur: '#d9a24a', belly: '#f0d08a', snout: '#f0d08a', mane: '#8a4a22', ear: 'round', tail: 'tuft' }),
+  bear: Q4({ name: 'Oso', g: 'mob', k: 1.55, fur: '#6b4a33', belly: '#8a6a4a', snout: '#c9a27a', brx: 8, bry: 5.6, L: 4, hr: 4, ear: 'round', tail: 'none' }),
+  mountain_goat: Q4({ name: 'Cabra montés', g: 'mob', fur: '#d8cfc0', belly: '#efe8dc', snout: '#efe8dc', L: 6, horn: '#7a6a5a', bigHorn: 1, goatee: 1 }),
+  monoloco: { kind: 'mono', g: 'mob', name: 'Monoloco', k: 1, col: '#7fb3a3', face: '#efe9d6' },
+  spider: { kind: 'spider', g: 'mob', name: 'Araña', k: 1, col: '#4a3a5a' },
+  scorpion: { kind: 'scorpion', g: 'mob', name: 'Escorpión', k: 1, col: '#c98a3a' },
+  crab: { kind: 'crab', g: 'mob', name: 'Cangrejo', k: 1, col: '#d9533a' },
+  slime: { kind: 'slime', g: 'mob', name: 'Slime', k: 1, col: '#5fcf6a' },
+  bat: { kind: 'bat', g: 'mob', name: 'Murciélago', k: 1, col: '#5a4a6a' },
+  elemental: { kind: 'elemental', g: 'mob', name: 'Elemental', k: 1, light: { x: 0, y: -14, r: 60, i: 1, c: [255, 150, 60] } },
+  wyrmling: { kind: 'dragon', g: 'mob', name: 'Dragoncito', k: .75, col: '#4aa86a', wing: '#2f7a5a' },
+  dragon: { kind: 'dragon', g: 'mob', name: 'Dragón', k: 1.15, col: '#b8402f', wing: '#7a2a2a' },
+  magma_dragon: { kind: 'dragon', g: 'mob', name: 'Dragón de magma', k: 1.3, col: '#3a2a2a', wing: '#2a1a1a', magma: 1, light: { x: 0, y: -12, r: 40, i: .7, c: [255, 120, 40] } },
+  great_dragon: { kind: 'dragon', g: 'mob', name: 'Gran dragón', k: 1.6, col: '#3a5aa8', wing: '#2a3a7a', belly: '#d9c08a' },
+  horse: Q4({ name: 'Caballo', k: 1.25, fur: '#9a5a33', belly: '#b8764a', snout: '#b8764a', L: 8, brx: 7.5, bry: 4.2, hr: 3, sn: 2.4, hup: 5, neck: 2, hmane: '#3a2418', tail: 'long' }),
+  cow: Q4({ name: 'Vaca', k: 1.2, fur: '#f2efe6', snout: '#f0b8b0', spots: '#3a3236', brx: 8, bry: 5, hr: 3.4, ear: 'floppy', horn: '#e8dcc0' }),
+  sheep: Q4({ name: 'Oveja', fur: '#f4f0e6', snout: '#3a3236', head: '#3a3236', wool: 1, L: 4, ear: 'floppy', tail: 'none', hoof: '#2a2226' }),
+  chicken: { kind: 'chicken', g: 'ani', name: 'Gallina', k: 1 },
+  bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
+  worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
+};
+// 🎭 Trampantojo (clase 'shapeshifter' del juego) y sus formas: lobo, árbol y piedra (js/systems/Shapeshift.js)
+SP.shapeshifter = H({ name: 'Trampantojo', g: 'cls', act: 'cast', fx: [170, 240, 110], body: '#65a30d', belt: '#7a4a8a', hat: 'band', hatCol: '#9b5fc0', hair: '#4f7a2a', eyes: 'round', smile: 1, skin: '#e8b48e' });
+SP.sh_cycle = Object.assign({}, SP.shapeshifter, { name: 'Transformación', g: 'tram' });
+SP.sh_wolf = Object.assign({}, SP.wolf, { name: 'Forma de lobo', g: 'tram' });
+SP.sh_tree = { kind: 'tree', g: 'tram', name: 'Forma de árbol', k: 1, bark: '#6b4430', leaf: '#3d7046', leaf2: '#56935a' };
+SP.sh_rock = { kind: 'rock', g: 'tram', name: 'Forma de piedra', k: 1, stone: '#8a8478', moss: '#5a8a4a' };
+const SH_CYCLE = [['shapeshifter', 'Trampantojo'], ['sh_wolf', 'Lobo'], ['sh_tree', 'Árbol'], ['sh_rock', 'Piedra']], SH_MS = 1800;
+SP.bard = H({ name: 'Bardo', g: 'none', body: '#b0457a', belt: '#d9a441', hat: 'cap', hatCol: '#3a6a9a', hair: '#c97a3a' });
+// ---------- Razas (las del juego: humano, enano, criatura; y nuevas propuestas: tritón y gallotia) ----------
+const RACE = {
+  human: { n: 'Humano', ov: () => ({}) },
+  dwarf: { n: 'Enano', ov: (c, D) => ({ race: 'dwarf', k: .95, skin: '#e8ad86', hair: c === 'mage' ? D.hair : c === 'cleric' ? '#d9b25a' : '#b5562a', beard: c === 'archer' || c === 'cleric' ? null : 'big', braids: c === 'archer' || c === 'cleric' ? 1 : null, long: null }) },
+  creature: { n: 'Criatura', ov: (c, D) => ({ race: 'creature', k: .92, skin: '#9eaaf0', hair: c === 'mage' ? '#eef0ff' : '#c9c0ff', beard: null, light: D.light || { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] } }) },
+  triton: { n: 'Tritón', ov: (c, D) => ({ race: 'triton', k: 1.02, skin: '#76c7b4', fin: '#2f8f9a', hair: c === 'mage' ? '#bfe8e0' : c === 'cleric' ? '#3aa7a0' : '#1f6f7a', beard: null, stache: null, light: D.light || { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } }) },
+  lizard: { n: 'Gallotia', ov: (c, D) => ({ race: 'lizard', k: 1, skin: '#8a7a52', scale: '#5f5236', bald: 1, beard: null, stache: null, braids: null, long: null, ears: null }) },
+};
+for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
+const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
+const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40] };
+const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0 };
+const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
+const MET = '#c7d2de', WOOD = '#8b5a2b';
+// ---------- Humanoides ----------
+function bowD(P, Q, dir, pull, rel, bob, WD = WOOD) {
+  const S = '#efe6cf', q = i => 3 * (1 - (i / 6) ** 2);
+  if (dir === 'down') { const y = -12 + bob; for (let i = -6; i <= 6; i++) P.p(i, y + q(i), 1, 1, WD);
+    P.l(-6, y, 0, y - pull, S); P.l(6, y, 0, y - pull, S); if (pull) P.l(0, y - pull, 0, y + 5, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(0, y + 4 + k, 1, 1, `rgba(255,240,190,${1 - k / 9})`); }
+  else if (dir === 'right') { const y = -13 + bob; for (let i = -6; i <= 6; i++) P.p(7 + q(i), y + i, 1, 1, WD);
+    P.l(7, y - 6, 7 - pull, y, S); P.l(7, y + 6, 7 - pull, y, S); if (pull) P.l(7 - pull, y, 12, y, '#d8d2c0'); if (rel) for (let k = 0; k < 9; k++) Q.p(11 + k, y, 1, 1, `rgba(255,240,190,${k / 9})`); }
+  else { const y = -22 + bob; for (let i = -6; i <= 6; i++) P.p(i, y - q(i), 1, 1, WD); P.l(-6, y, 0, y + pull, S); P.l(6, y, 0, y + pull, S);
+    if (rel) for (let k = 0; k < 10; k++) Q.p(0, y - 3 - k, 1, 1, `rgba(255,240,190,${k / 10})`); }
+}
+function item(P, Q, D, dir, W, ang, af, act, bob) {
+  const [x, y] = W, side = dir === 'right', up = dir === 'up', it = D.item;
+  if (!it || it === 'bow') return;
+  const Lh = { sword: 10, scimitar: 10, pickaxe: 9, dagger: 6, spear: 16, club: 9, axe: 9, hammer: 9, mace: 8 }[it];
+  if (Lh) {
+    const a = ang ?? (it === 'spear' ? -Math.PI / 2 : side ? -1 : up ? -1.95 : -1.2), ca = Math.cos(a), sa = Math.sin(a), ex = x + ca * Lh, ey = y + sa * Lh;
+    const blade = it === 'sword' || it === 'dagger' || it === 'scimitar', b0 = it === 'spear' ? 5 : 0;
+    P.l(x - ca * b0, y - sa * b0, ex, ey, blade ? D.blade || MET : WOOD, it === 'club');
+    if (it === 'scimitar') P.b(ex - sa * 1.2, ey + ca * 1.2, 1.6, 1.6, D.blade || MET);
+    if (blade) P.b(x, y, 1.4, 1.4, '#d9a441');
+    if (it === 'spear') P.b(ex, ey, 1.4, 1.8, MET);
+    if (it === 'club') P.b(ex, ey, 2.6, 2.6, '#7a5230');
+    if (it === 'mace') P.b(ex, ey, 1.9, 1.9, '#d9a441');
+    if (it === 'hammer') P.b(ex, ey, 2.8, 2, '#7b8aa3');
+    if (it === 'axe') P.b(ex - sa * 1.8, ey + ca * 1.8, 2.4, 2.4, D.blade || MET);
+    if (it === 'pickaxe') P.l(ex - sa * 4, ey + ca * 4 - 1, ex + sa * 4, ey - ca * 4 - 1, D.blade || MET);
+    if (ang != null && af >= 2 && af <= 4) { const a0 = SLASH[dir][af - 1];
+      for (let k = 0; k <= 12; k++) { const aa = a0 + (ang - a0) * k / 12;
+        for (const r of [5, 7, 9, Lh]) Q.p(x + Math.cos(aa) * r, y + Math.sin(aa) * r, 1, 1, `rgba(210,235,255,${(k / 12) * (r / Lh) * .9})`); } }
+    return;
+  }
+  if (it === 'staff' || it === 'stick') { const lf = act === 'cast' && af >= 1 && af <= 4 ? 3 : 0, top = y - 15 - lf; P.l(x, y + 5 - lf, x, top + 1, '#7a5230');
+    if (it === 'stick') { P.b(x, top, 1.8, 1.4, '#7a5230'); return; }
+    P.b(x, top - 1, 1.9, 1.9, D.orb); Q.e(x, top - 1, 3, 3, rgba(D.fx, .4)); Q.p(x - .5, top - 1.5, 1, 1, '#ffffff'); return; }
+  if (it === 'rod') { const top = y - 19; P.l(x, y + 4, x + 3, top, '#7a5230'); for (let k = 1; k < 12; k++) Q.p(x + 3 + k * .35, top + k * 1.6, 1, 1, 'rgba(230,230,240,.7)'); P.b(x + 7, top + 19, 1, 1, '#d24a43'); return; }
+  if (it === 'coin') { P.b(x, y - 2.5, 1.4, 1.4, '#d9a441'); Q.p(x - .5, y - 3, 1, 1, '#ffe27a'); }
+  if (it === 'mug') { P.p(x - 1.6, y - 4.5, 3.2, 3.6, '#c58b4a'); P.p(x - 1.6, y - 5, 3.2, 1, '#fff6e0'); P.p(x + 1.6, y - 3.6, 1, 2, '#8a5a33'); }
+  if (it === 'potion') { P.p(x - .5, y - 6.5, 1, 1.6, '#cfc8b4'); P.b(x, y - 3.4, 2, 2.1, '#3fbf6a'); Q.e(x, y - 3.4, 1.6, 1.6, 'rgba(140,255,170,.85)'); }
+  if (it === 'book') { P.p(x - 2.2, y - 4, 4.4, 3.2, '#7a2a4a'); P.p(x - 2.2, y - 4, 4.4, 1, '#efe6cf'); Q.p(x - .5, y - 3, 1, 1, 'rgba(200,140,255,.9)'); }
+}
+let HLAG = 0; // retraso del pelo y las trenzas respecto a la cabeza (se mueven un instante después)
+function headH(P, Q, D, dir, hy) {
+  const hl = HLAG, side = dir === 'right', up = dir === 'up', sk = D.skin, hr = D.hair, hd = D.hoodCol || D.body, mob = D.g === 'mob';
+  if (D.hat === 'hood') P.b(side ? -.6 : 0, hy - .6, 8.6, 8.1, hd);
+  if (D.race === 'creature') { const ec = D.skin; if (side) for (let i = 0; i < 5; i++) P.b(-3 - i * 1.1, hy - 2 - i * 1.5, 1.9 - i * .28, 1.5, ec);
+    else for (const m of [-1, 1]) for (let i = 0; i < 5; i++) P.b(m * (7.2 + i * .9), hy - 1.5 - i * 1.5, 1.9 - i * .28, 1.5, ec); }
+  if (D.ears) { if (side) P.b(-2.6, hy - .5, 3.4, 1.5, sk); else { P.b(-8.4, hy - .5, 3, 1.5, sk); P.b(8.4, hy - .5, 3, 1.5, sk); } }
+  if (D.hat === 'hood') { if (!up) { const fx = side ? 2.4 : 0, fc = D.glow ? '#1a1424' : sk; P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, fc); P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, dk(fc), hy - 5, hy - 3); } }
+  else P.b(0, hy, 7.6, 7, up && !D.bald && !D.mohawk ? hr : sk);
+  if (D.fem && D.hat === 'hood' && !D.bald) { // mujer con capucha: flequillo, mechones y trenza larga que sale de la capucha
+    if (!up) { if (side) { P.e(3.6, hy - 3.4, 3.2, 1.3, hr); P.b(.2, hy + .6, 1.2, 3.2, hr); }
+      else { P.e(0, hy - 3.6, 5.4, 1.4, hr); P.e(-1.6, hy - 4, 1.8, .6, lt(hr)); P.b(-5.3, hy + .8, 1.2, 3.6, hr); P.b(5.3, hy + .8, 1.2, 3.6, hr); } }
+    const bx = side ? -6.2 : up ? 0 : 6.6, dx = side ? -.5 : up ? 0 : .3;
+    for (let i = 0; i < 3; i++) { P.b(bx + dx * i - (side ? Math.abs(hl) * i * .3 : 0), hy + 6 + i * 2.9 + hl * i * .4, 1.8 - i * .2, 1.7, i % 2 ? dk(hr) : hr); P.p(bx + dx * i - .5, hy + 5.6 + i * 2.9, 1, 1, lt(hr)); }
+    P.p(bx + dx * 3 - .5, hy + 13.6, 1, 1, '#d9a441'); P.b(bx + dx * 3, hy + 15, 1.2, 1.2, hr); }
+  if (!D.bald && D.hat !== 'hood' && D.buzz) { // rapado: capa fina pegada al cráneo, sin flequillo ni patillas
+    if (up) P.p(-6.5, hy + 4.4, 13, 1, dk(hr));
+    else { P.e(0, hy, 7.8, 7.2, hr, hy - 8.5, hy - 4.8); P.e(-2.4, hy - 6, 2.4, .7, lt(hr));
+      if (side) { P.p(-7.8, hy - 5.4, 2.2, 6.4, hr); P.p(-6.4, hy - 6.4, 1.6, 1.4, hr); } else { P.p(-7.4, hy - 4.6, 1.2, 2.4, hr); P.p(6.2, hy - 4.6, 1.2, 2.4, hr); } } }
+  else if (!D.bald && D.mohawk && (!D.hat || D.hat === 'halo' || D.hat === 'band')) { // con casco o sombrero no asoma // cresta: laterales rapados y una franja de pelo en punta de la frente a la nuca
+    if (up) { P.p(-1.4, hy - 8.6, 2.8, 14.6, hr); for (let i = 0; i < 4; i++) P.p(-1.4, hy - 6.6 + i * 3.2, 2.8, 1, dk(hr)); P.p(-.4, hy - 8.6, .9, 13, lt(hr)); }
+    else if (side) { P.e(0, hy, 7.8, 7.2, dk(sk), hy - 8, hy - 6.2);
+      for (let i = 0; i < 5; i++) { const a = -1.25 - i * .4, r = 7.2, h = 2.4 - Math.abs(i - 1.5) * .25, x = Math.cos(a) * r - (i * Math.abs(hl) * .15), y = hy + Math.sin(a) * r;
+        P.b(x, y - .2, 1.5, 1.6, hr); P.p(x - .5, y - 1.2 - h, 1.2, h + .4, hr); } P.p(.3, hy - 9.4, .8, 2, lt(hr)); }
+    else { P.p(-1.6, hy - 8.4, 3.2, 3.4, hr); P.p(-1.4, hy - 11, 2.8, 2.8, hr); P.p(-.8, hy - 12.4, 1.6, 1.6, hr); P.p(-1, hy - 5.2, 2, 1, hr); P.p(-.5, hy - 4.4, 1, 1, hr); P.p(-.6, hy - 11, .8, 4.6, lt(hr));
+      P.e(0, hy, 7.8, 7.2, dk(sk), hy - 7.6, hy - 6.6); } }
+  else if (!D.bald && D.hat !== 'hood' && !D.mohawk) {
+    if (up) { if (D.long) P.b(0, hy + 4, 6.4, 4.6, hr); }
+    else { P.e(0, hy, 7.9, 7.4, hr, hy - 9, hy - 2.6); P.e(-2.6, hy - 5, 3, 1.1, lt(hr));
+      if (side) P.b(-3.4 - Math.abs(hl) * .6, hy - .4 + hl * .6, 4.6, 6.4, hr);
+      else { const ly = (D.long ? 2.5 : .5) + hl, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
+    if (D.braids) for (const x of side ? [-3.2] : [-6.4, 6.4]) { P.b(x, hy + 4.6 + hl * .5, 1.7, 2, hr); P.b(x - (side ? Math.abs(hl) * .5 : 0), hy + 8 + hl, 1.5, 1.8, hr); P.p(x - .5, hy + 9.8 + hl, 1, 1, '#d9a441'); }
+  }
+  if (D.race === 'triton') { const fn = D.fin, glow = 'rgba(140,255,225,.9)'; // aletas en abanico en lugar de orejas, con radios y punta luminosa
+    for (const m of side ? [-1] : [-1, 1]) { const fx = side ? -1.2 : m * 8.6, z = side ? .75 : 1;
+      P.e(fx + m * .6 * z, hy - .4, 2.2 * z, 3.4 * z, dk(fn)); P.e(fx + m * .3 * z, hy - .6, 1.7 * z, 2.8 * z, fn);
+      for (const dy of [-2.6, 0, 2.4]) P.l(fx - m * z, hy, fx + m * 2.2 * z, hy + (dy - .4) * z, dk(fn));
+      P.p(fx + m * 2 * z, hy - 3.2 * z, 1, 1, '#c8fff0'); Q.p(fx + m * 2 * z, hy - 3.2 * z, 1, 1, glow); }
+    if (!D.hat || D.hat === 'halo') { // cresta dorsal de la frente a la nuca
+      if (side) for (let i = 0; i < 4; i++) P.b(1 - i * 2.4, hy - 7.6 + i * .9, 1.3, 1.6 - i * .15, i % 2 ? dk(fn) : fn);
+      else { P.e(0, hy - 8.4, 1.4, 2.6, dk(fn)); P.e(-.3, hy - 8.6, .9, 2.1, fn); } } }
+  if (D.race === 'lizard') { const sc = D.scale; // escamas y cresta de púas, como los lagartos gigantes de las islas
+    if (!D.hat || D.hat === 'halo') { if (side) for (let i = 0; i < 4; i++) P.p(1 - i * 2.4, hy - 8.4 + i * .9, 1, 1.8, sc);
+      else if (up) for (let i = 0; i < 4; i++) P.p(-.5, hy - 7 + i * 2.6, 1, 1.6, sc);
+      else for (const x of [-3, 0, 3]) P.p(x - .5, hy - 8.6 + (x ? .8 : 0), 1, 1.8, sc); }
+    for (const [x, y] of side ? [[-1, hy - 3], [1.6, hy - 5]] : up ? [[-3, hy - 2], [2.4, hy + 1], [-1, hy + 3.5]] : [[-4.4, hy - 4.4], [3.4, hy - 4.8]]) P.p(x, y, 1, 1, sc); }
+  if (!up) {
+    const ey = hy - .6;
+    if (D.mask) P.p(side ? 1 : -5.5, ey - .6, side ? 6 : 11, 2.8, '#1e1e28');
+    for (const x of side ? [3.4] : [-3.6, 1.6]) {
+      if (D.closed) { P.p(x, ey + 1.4, 2, 1, '#2b2035'); continue; }
+      if (D.glow) { P.p(x, ey + .5, 2, 1.6, D.glow); Q.p(x, ey + .5, 2, 1.6, D.glow); }
+      else { const et = D.eyes; // tipos de ojos para que cada PNJ se reconozca: redondos, entornados, cansados, con cejas
+        if (et === 'narrow') P.p(x, ey + 1, 2, 1, '#2b2035');
+        else if (et === 'sleepy') { P.p(x, ey + 1, 2, 2, '#2b2035'); P.p(x, ey + 1, 1, 1, '#ffffff'); P.p(x, ey, 2, 1, dk(sk)); }
+        else { if (!D.mask) P.p(x, ey, 2, 3, '#2b2035'); P.p(x, ey, 1, 1, '#ffffff'); }
+        if (et === 'brow' || D.brow) { const bc = D.bald || !hr ? dk(dk(sk)) : dk(hr); if (side) P.p(x, ey - 2, 3, 1, bc); else { P.p(x < 0 ? x - 1 : x, ey - 2 + (x < 0 ? 0 : 0), 3, 1, bc); P.p(x < 0 ? x + 1 : x, ey - 1.5, 1, 1, bc); } }
+        if (D.fem) { if (side) P.p(x + 1, ey - 1, 2, 1, '#2b2035'); else P.p(x < 0 ? x - 1 : x + 2, ey - 1, 1, 1, '#2b2035'); } /* pestañas */ if (mob && !D.mask) P.p(x - (x < 0 ? 0 : 0), ey - 1.4, 2, 1, dk(sk)); }
+    }
+    if (!D.glow && !mob && D.race !== 'triton' && D.race !== 'lizard') { const bl = D.blush ? 'rgba(240,110,120,.85)' : 'rgba(240,140,140,.75)', bw = D.blush ? 2.6 : 2; // rubor en las mejillas
+      if (side) P.e(5.2, hy + 3, bw * .6, .9, bl); else { P.e(-4.6, hy + 3, bw * .6, .9, bl); P.e(4.6, hy + 3, bw * .6, .9, bl); } }
+    if (D.smile && !D.fem && !D.beard && !D.stache) { if (side) { P.p(5, hy + 4, 1.6, 1, '#8a3a3a'); } else { P.p(-1.5, hy + 4.2, 3, 1, '#8a3a3a'); P.p(-2.5, hy + 3.4, 1, 1, '#8a3a3a'); P.p(1.5, hy + 3.4, 1, 1, '#8a3a3a'); } }
+    if (D.race === 'dwarf') P.b(side ? 4.6 : 0, hy + 2, 1.6, 1.4, '#e0957a');
+    if (D.fem && !D.closed) P.p(side ? 5 : -1, hy + (D.race === 'dwarf' ? 4.2 : 3.8), side ? 1 : 2, 1, D.race === 'lizard' ? '#b5582e' : '#d0506e'); // labios
+    if (D.race === 'lizard') { if (side) P.p(4.4, hy + 2.6, 2, 1, '#4f9fe0'); else { P.p(-5.6, hy + 2.6, 2, 1, '#4f9fe0'); P.p(3.6, hy + 2.6, 2, 1, '#4f9fe0'); } } // manchas azules en las mejillas
+    if (D.race === 'triton') { const gc = dk(sk); // branquias y pecas bioluminiscentes
+      for (const x of side ? [.4] : [-6.6, 5]) { P.p(x, hy + 1.4, 1.6, 1, gc); P.p(x, hy + 3, 1.6, 1, gc); }
+      for (const [x, y] of side ? [[5.2, hy - 2.4]] : [[-5.4, hy - 2.6], [4.4, hy - 2.6]]) { P.p(x, y, 1, 1, '#c8fff0'); Q.p(x, y, 1, 1, 'rgba(140,255,225,.7)'); } }
+    if (D.beard === 'big') { if (side) { P.b(2.6, hy + 5, 4.2, 4.4, hr); P.b(3.4, hy + 9.4, 1.5, 1.8, hr); P.p(3, hy + 11, 1, 1, '#d9a441'); }
+      else { P.b(0, hy + 5.4, 6.2, 4.8, hr); P.e(-1.5, hy + 4.6, 2, 1, lt(hr)); P.b(0, hy + 10, 1.6, 2, hr); P.p(-.5, hy + 11.6, 1, 1, '#d9a441'); }
+      if (D.stache !== 0) P.e(side ? 4 : 0, hy + 3.2, side ? 2.6 : 4.4, 1.2, dk(hr)); }
+    else if (D.beard) { if (side) P.b(2.8, hy + 4.6, 3.6, 3.2, hr); else P.b(0, hy + 4.8, 5.3, 3.4, hr); }
+    if (D.stache) P.p(side ? 3 : -2, hy + 3, side ? 3 : 4, 1, hr);
+    if (D.race === 'creature' && !D.closed) { P.b(0, hy - 4.6, 1, 1, '#9ff3ff'); Q.p(-.5, hy - 5.1, 1, 1, '#9ff3ff'); }
+    if (D.tusks) { if (side) P.p(5, hy + 3.4, 1, 2, '#f3ead2'); else { P.p(-3, hy + 3.4, 1, 2, '#f3ead2'); P.p(2, hy + 3.4, 1, 2, '#f3ead2'); } }
+  }
+  const hat = D.hat, hc = D.hatCol;
+  if (hat === 'helm') { const HM = D.helmCol || MET; if (up) P.b(0, hy - .4, 8.2, 7.4, HM);
+    else { P.e(0, hy, 8.3, 7.7, dk(HM), hy - 9, hy - 1.6); P.e(-.6, hy - .6, 7.5, 7, HM, hy - 9, hy - 2.4); P.e(-3, hy - 5.2, 2.6, 1.2, lt(HM)); if (!side && !D.openHelm) P.p(-.5, hy - 2.5, 1, 3, dk(HM)); }
+    if (D.crest !== 'none') P.b(side ? -1 : 0, hy - 8.4, side ? 3 : 2, 2.2, D.crest || '#d24a43'); }
+  if (hat === 'turban') { P.e(0, hy - 2.4, 8.6, 6.6, dk(hc), hy - 10, hy - 2.8); P.e(-.4, hy - 2.8, 8, 6, hc, hy - 10, hy - 3.4);
+    for (let i = 0; i < 3; i++) P.e(-.4, hy - 4.4 - i * 1.8, 7.4 - i * .8, .5, dk(hc)); if (!up) P.b(side ? 3 : 0, hy - 4.6, 1.2, 1.2, '#c03a5a'); }
+  if (hat === 'circlet') { P.e(0, hy, 7.9, 7.3, '#e8c25a', hy - 5.4, hy - 4.4); if (!up) { P.b(side ? 4 : 0, hy - 4.9, 1.2, 1.2, '#7de0b0'); Q.p(side ? 3.5 : -.5, hy - 5.4, 1, 1, 'rgba(220,255,240,.9)'); } }
+  if (hat === 'wizard') { const b = D.body; P.e(0, hy - 4.6, 10.4, 2.6, dk(b)); P.e(-.5, hy - 5, 9.6, 2.1, b); let lean = 0;
+    for (let i = 0; i < 10; i++) { const w = 6 * (1 - i / 10) + .8; lean = (side ? -1 : 1) * Math.max(0, i - 5) * .7;
+      P.e(lean, hy - 7 - i * 1.15, w, 1.2, dk(b)); P.e(lean - w * .18, hy - 7 - i * 1.15, w * .8, 1.2, i === 1 ? D.belt : b); }
+    P.b(lean, hy - 18.6, 1.4, 1.4, b); Q.p(side ? -2 : 2.5, hy - 11, 1, 1, '#fff6b0'); }
+  if (hat === 'cap') { P.e(0, hy - 1.6, 8, 7.2, hc, hy - 9, hy - 3.4); P.e(-2, hy - 6, 2.6, 1, lt(hc));
+    if (side) P.e(5, hy - 3.2, 4.4, 1.3, dk(hc)); else if (!up) P.e(0, hy - 3.2, 7, 1.4, dk(hc)); }
+  if (hat === 'tophat') { P.e(0, hy - 5.4, 9.2, 1.9, dk(hc)); P.b(0, hy - 10.5, 4.8, 5.4, hc); P.e(0, hy - 10.5, 4.8, 5.4, '#8a2a3a', hy - 7.6, hy - 6.6); }
+  if (hat === 'band') { P.e(0, hy, 7.8, 7.2, hc, hy - 5, hy - 3.6); if (!side && !up) { } else P.b(side ? -8 : 2, hy - 3.5, 2.4, 1, hc); }
+  if (hat === 'goggles' && !up) for (const x of side ? [3.5] : [-3, 3]) { P.b(x, hy - 4.8, 2, 1.8, '#c98a3a'); Q.p(x - .5, hy - 5.2, 1, 1, 'rgba(170,255,200,.8)'); }
+  if (hat === 'halo') { const t = D.race === 'triton', hc0 = hy - (t ? 12.2 : 10.5); // anillo oval; en tritón, por encima de la cresta para que no lo parta
+    for (let a = 0; a < 48; a++) Q.p(Math.round(Math.cos(a / 48 * 6.283) * 5.4 - .5), Math.round(hc0 + Math.sin(a / 48 * 6.283) * 1.9), 1, 1, 'rgba(255,226,138,.95)'); }
+  if (D.horns) { const hs = side ? [-.6] : [-5, 5]; for (const x of hs) { P.b(x, hy - 7, 1.6, 2.8, D.horns); P.b(x + (x < 0 ? -.9 : .9), hy - 9.8, 1, 1.6, D.horns); } }
+}
+function hum(P, Q, D, dir, anim, f, X) {
+  const pose = POSES.includes(anim) ? anim : null, { bob, s, af } = anims(pose ? 'idle' : anim, pose ? (pose === 'ride' ? 0 : f % 4) : f), side = dir === 'right', up = dir === 'up', down = dir === 'down', act = af >= 0 ? D.act : null;
+  const dw = D.race === 'dwarf', sy = pose === 'med' || pose === 'rest' ? 3 : 0, by = -9 + bob * .5 + sy + (dw ? 1 : 0), hy = -20 + bob + sy + (dw ? 2.5 : 0), w = anim === 'walk' ? s * 1.4 : 0;
+  let L = [-7.4, -8 + bob + w + sy], R = [7.4, -8 + bob - w + sy], ang = null;
+  if (side) { L = [-s * 3 - 1, -8 + bob]; R = [s * 3 + 1.5, -7.6 + bob]; }
+  if (act === 'slash') { ang = SLASH[dir][af]; const Wp = [(up ? -4 : side ? 2 : 4) + Math.cos(ang) * 3.5, -11 + bob + Math.sin(ang) * 3.5]; if (up) L = Wp; else R = Wp; }
+  if (act === 'cast') { if (down) { L = [-5, -11.5]; R = [5, -11.5]; } else if (up) { L = [-7.6, -15]; R = [7.6, -15]; } else { R = [7.5, -11.5]; L = [3, -11]; } }
+  if (act === 'shoot' || (D.item === 'bow' && !act)) { if (down) { L = [-3, -11 + bob]; R = [3, -11 + bob]; } else if (up) { L = [-4, -16 + bob]; R = [4, -16 + bob]; } else { R = [8, -12 + bob]; L = [2, -12 + bob]; } }
+  if (act === 'wave') { const o = f % 2 ? 1 : -1; if (down) R = [8.4 + o, -18]; else if (up) L = [-8.4 + o, -18]; else R = [5 + o, -18]; }
+  if (pose === 'med') { if (side) { R = [4, -3]; L = [2.5, -3.5]; } else { L = [-2.4, -3]; R = [2.4, -3]; } }
+  if (pose === 'rest') { if (side) { R = [8.5, -9]; L = [6.5, -9.5]; } else { L = [-3.5, -8]; R = [3.5, -8]; } }
+  if (pose === 'play') { const o = f % 2 ? .7 : -.7; if (side) { R = [3.5 + o, -7 + bob]; L = [9, -13 + bob]; } else if (up) { R = [1 - o, -7 + bob]; L = [-5, -13 + bob]; } else { R = [-1 + o, -7 + bob]; L = [5, -13 + bob]; } }
+  if (pose === 'ride') { if (side) { R = [7, -10]; L = [5.5, -10.5]; } else { L = [-2.6, -10]; R = [2.6, -10]; } }
+  if (pose === 'boat') { if (side) { R = [5, -5]; L = [3.5, -5.5]; } else { L = [-3.2, -5]; R = [3.2, -5]; } }
+  // De espaldas, lo que hace delante (manos, arma, estela, hechizo) va en una capa trasera que el cuerpo tapa
+  const BK = up ? [mk(P.c.canvas.width, P.c.canvas.height), mk(P.c.canvas.width, P.c.canvas.height)] : null;
+  const PB = BK ? pen(BK[0].getContext('2d'), P.ox, P.oy, P.k) : P, QB = BK ? pen(BK[1].getContext('2d'), P.ox, P.oy, P.k) : Q, hb = up && (act || pose || D.item === 'bow');
+  const hand = (p, back, T = P) => T.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
+  const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
+  if (side) hand(L, 1);
+  if (up) { if (hb) { hand(L, 0, PB); hand(R, 0, PB); } item(PB, QB, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(PB, QB, dir, pull, rel, bob, D.bowCol);
+    if (pose === 'play') { const x = 1.5, y = by + 2.4; PB.b(x, y, 3.8, 3.2, '#8a5a2c'); PB.l(x - 1.5, y - 1.5, x - 10, y - 10, '#5a3a22', 1); PB.b(x - 10.5, y - 10.6, 1.4, 1.2, '#5a3a22'); } }
+  if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
+  if (pose && pose !== 'play') { } else if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
+  else { const o = s * 3.4; P.b(-o, -1.6 - (o < 0 ? .8 : 0), 2.8, 1.9, dk(D.boot)); P.b(o, -1.6 - (o > 0 ? .8 : 0), 2.8, 1.9, D.boot); }
+  if (D.race === 'creature') { if (side) { P.l(-4, -6 + bob, -8, -8 + bob, dk(D.skin), 1); P.l(-8, -8 + bob, -9, -12 + bob, dk(D.skin), 1); P.b(-9, -13 + bob, 1.5, 1.5, D.skin); Q.p(-9.5, -13.5 + bob, 1, 1, 'rgba(159,243,255,.9)'); }
+    else if (up) { P.l(0, -6 + bob, 0, -2 + bob, dk(D.skin), 1); P.l(0, -2 + bob, 3, 1 + bob, dk(D.skin), 1); P.b(3.6, 1 + bob, 1.5, 1.5, D.skin); Q.p(3.5, .5 + bob, 1, 1, 'rgba(159,243,255,.9)'); } }
+  // cola gruesa con anillos, que se afina hacia la punta; de espaldas va por encima del cuerpo
+  const tail = () => (side ? [[-5, -5], [-7.6, -3.8], [-10, -2.6], [-12.2, -1.8], [-14, -1.4]] : up ? [[0, -5], [.8, -2.4], [2.4, -.4], [4.4, .8], [6.4, 1.2]] : [[5.4, -3], [8, -2], [10.2, -1.4], [12, -1.2]])
+    .forEach(([x, y], i) => { const r = (side || up ? 2.7 : 2) - i * .45; P.b(x, y + bob * .5, r, r * .85, i % 2 ? D.scale : D.skin); });
+  if (D.race === 'lizard' && !up) tail();
+  const brx = (D.robe ? 7.1 : 6.3) * (dw ? 1.2 : 1), bry = (D.robe ? 6.5 : 6.3) * (dw ? .86 : 1), bcy = D.robe ? by + .7 : by;
+  P.b(0, bcy, brx, bry, D.body);
+  if (D.fem && !D.robe && !D.bare) { P.e(0, by + 4.2, brx + 1.3, 2.4, D.body); P.e(0, by + 5.6, brx + 1.3, 1.1, dk(D.body)); } // falda de la túnica con vuelo
+  if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
+  if (!up) {
+    if (D.apron) P.e(side ? 2.6 : 0, by + 2, side ? 3.4 : 4.4, 4.4, D.apron);
+    if (D.plate) P.b(side ? 1.8 : 0, by - 2, side ? 3.6 : 4.4, 3.2, D.plateCol || MET);
+    if (D.ribs) for (let i = 0; i < 3; i++) P.p(side ? 0 : -3, by - 3.5 + i * 2, side ? 4 : 6, 1, '#8f8a7a');
+    if (D.race === 'lizard') { const x = side ? 2.6 : -1, y = by - 5.4; P.p(x, y, 2, 2, '#b5582e'); P.p(x, y, 1, 1, '#f0d9a8'); P.p(x + 1, y + 1, 1, 1, '#f0d9a8'); } // pintadera de barro al cuello
+    if (D.cross && down) { P.p(-.5, by - 3, 1, 5, '#5fae6a'); P.p(-2.5, by - 1.5, 5, 1, '#5fae6a'); }
+  } else { if (D.bag) P.b(0, by - 1, 4.5, 4, '#8a5a33'); if (D.shield) { P.b(0, by - 1, 5, 5, D.shCol || '#7a4f2c'); P.b(0, by - 1, 1.3, 1.3, '#d9a441'); } }
+  if (D.race === 'lizard' && up) tail();
+  if (pose === 'med' || pose === 'rest') { const lg = dk(D.body);
+    if (side) { P.b(3.4, -3.2, 4.2, 2.4, lg); P.b(7, -1.6, 2.6, 1.8, D.boot); }
+    else { P.b(-4.2, -1.6, 4.6, 2.2, lg); P.b(4.2, -1.6, 4.6, 2.2, lg); P.b(-1.6, -.8, 2.2, 1.5, D.boot); P.b(1.6, -.8, 2.2, 1.5, D.boot); } }
+  if (pose === 'ride') { if (side) { P.b(1.6, -3.6, 2.2, 3.4, dk(D.body)); P.b(2.8, -.6, 2.6, 1.7, D.boot); }
+    else for (const x of [-6, 6]) { P.b(x, -4.4, 2.2, 3.4, dk(D.body)); P.b(x * 1.08, -1.4, 2.2, 1.7, D.boot); } }
+  // laúd: de espaldas va en la capa trasera (lo tapa el cuerpo, solo asoma el mástil) y en espejo, como las manos
+  if (pose === 'play' && !up) { const x = side ? 3 : -1.5, y = by + 2.4; P.l(x + 1.5, y - 1.5, x + 7.5, y - 8, '#5a3a22', 1); P.b(x + 8, y - 8.6, 1.4, 1.2, '#5a3a22');
+    P.b(x, y, 3.8, 3.2, '#b8763a'); P.b(x, y, 1.2, 1.1, '#3a2418'); }
+  if (!side && !hb) { hand(L); hand(R); }
+  HLAG = !SOFT ? 0 : anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
+  if (side) hand(R);
+  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob, D.bowCol); }
+  if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(D.shRim || MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, D.shCol || '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
+  if (act === 'cast') for (const [g, part] of up ? [[X.g, 'ring'], [QB.c, 'glow']] : [[X.g]]) { g.save(); g.translate(X.ox - 16, X.oy - 37); castFx(g, D, dir, af, part); g.restore(); }
+  if (BK) { const bc = BK[1].getContext('2d'); bc.globalCompositeOperation = 'destination-out'; bc.drawImage(P.c.canvas, 0, 0);
+    P.c.globalCompositeOperation = 'destination-over'; P.c.drawImage(BK[0], 0, 0); P.c.globalCompositeOperation = 'source-over'; X.g.drawImage(BK[1], 0, 0); }
+  if (D.quest) { const qy = -38 + (f % 2); Q.p(-.5, qy, 1.4, 3.6, '#ffd23f'); Q.p(-.5, qy + 4.6, 1.4, 1.4, '#ffd23f'); }
+}
+function castFx(g, C, dir, f, part) {
+  const col = C.fx, t = f / 5, R = 4 + t * 9;
+  if (part !== 'glow') {
+  g.strokeStyle = rgba(col, 0.9 - t * 0.5); g.lineWidth = 1; g.beginPath(); g.ellipse(16, 37.5, R, R * 0.38, 0, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = rgba(col, 0.95);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + f * 0.5; g.fillRect(Math.round(16 + Math.cos(a) * R), Math.round(37.5 + Math.sin(a) * R * 0.38), 1, 1); }
+  }
+  if (part === 'ring') return;
+  const p = dir === 'down' ? [16, 25] : dir === 'up' ? [16, 18] : [24, 25], rad = [1, 2, 3, 3.5, 5, 1][f];
+  if (f < 4) { const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], rad + 1.5);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, rgba(col, 1)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], rad + 1.5, 0, Math.PI * 2); g.fill(); }
+  else if (f === 4) { g.strokeStyle = rgba(col, 0.9); g.beginPath(); g.arc(p[0], p[1], 6, 0, Math.PI * 2); g.stroke(); }
+}
+
+// ---------- Criaturas (de lado, mirando a la derecha) ----------
+function quad(P, Q, D, dir, anim, f) {
+  const ph = anim === 'walk' ? f / 6 * Math.PI * 2 : 0, bob = anim === 'idle' ? (f >= 2 ? .5 : 0) : anim === 'walk' && f % 3 === 1 ? -.6 : 0;
+  const lunge = anim === 'act' ? [0, -1, 2, 3.5, 2, 0][f] : 0, wag = anim === 'idle' ? [0, 1, 0, -1][f] : 0;
+  const { L, brx, bry, fur } = D, by = -L - bry * .55 + bob, fd = dk(fur);
+  const leg = (x, o, far) => { const sw = anim === 'walk' ? Math.sin(ph + o) * 2.2 : 0, lift = anim === 'walk' ? Math.max(0, Math.cos(ph + o)) * 1.2 : 0;
+    P.e(x + sw * .5, -L / 2 - .6 - lift, 1.5 * D.lw, L / 2 + .6, far ? fd : fur); P.b(x + sw, -1.3 - lift, 1.8 * D.lw, 1.3, far ? dk(D.hoof) : D.hoof); };
+  leg(-brx * .58 - 1, Math.PI, 1); leg(brx * .55 - 1, 0, 1);
+  if (D.tail === 'thin' || D.tail === 'tuft') { P.l(-brx + .5, by - 1, -brx - 2.5, by + 2 + wag * .5, fd); if (D.tail === 'tuft') P.b(-brx - 2.6, by + 2.6, 1.4, 1.4, D.mane); }
+  if (D.tail === 'bushy') P.b(-brx - 2, by - 1 + wag * .4, 3, 1.8, fur);
+  if (D.tail === 'long') P.b(-brx - 1.6, by + 1.5, 1.8, 4, D.hmane);
+  P.b(lunge * .3, by, brx, bry, fur);
+  if (D.belly) P.e(lunge * .3 + .5, by, brx * .8, bry * .9, D.belly, by + bry * .35);
+  if (D.spots) { P.e(-2, by - 1, 2.4, 1.8, D.spots); P.e(3, by + 1, 1.8, 1.4, D.spots); }
+  if (D.wool) for (const [x, y] of [[-5, -1.5], [-2, -3], [1.5, -3], [4.5, -1.5], [-4, 1.5], [0, 1], [4, 1.4]]) P.b(x, by + y, 2.6, 2.4, fur);
+  leg(-brx * .58, 0, 0); leg(brx * .55, Math.PI, 0);
+  const hx = brx * .78 + D.neck + lunge, hy = by - bry * .55 - D.hup + (lunge > 2 ? 1 : 0), hc = D.head || fur;
+  if (D.hup) { P.b((brx * .6 + hx) / 2, (by + hy) / 2, 2.6, D.hup * .7 + 1.6, fur); P.b((brx * .6 + hx) / 2 - 1.6, (by + hy) / 2 - .5, 1.4, D.hup * .7 + 2, D.hmane); }
+  if (D.mane) P.b(hx - 1.2, hy + .3, D.hr + 2.6, D.hr + 2.3, D.mane);
+  if (D.ear === 'point') P.b(hx - 1.2, hy - D.hr * .9, 1.3, 2.2, fur); if (D.ear === 'round') P.b(hx - 1.6, hy - D.hr * .8, 1.6, 1.6, fur);
+  if (D.bigHorn) { P.b(hx - 2, hy - D.hr, 1.4, 2.6, D.horn); P.b(hx - 3.6, hy - D.hr - 1.2, 1.2, 1.8, D.horn); }
+  P.b(hx, hy, D.hr, D.hr * .92, hc);
+  P.b(hx + D.hr * .8, hy + D.hr * .35, D.sn, D.sn * .78, D.snout || hc); P.p(hx + D.hr * .8 + D.sn * .7, hy + D.hr * .1, 1, 1, '#2a1e24');
+  P.p(hx + D.hr * .15, hy - D.hr * .35, 1.4, 1.8, '#1c1424'); P.p(hx + D.hr * .15, hy - D.hr * .35, 1, 1, '#ffffff');
+  if (D.ear === 'floppy') P.b(hx - D.hr * .6, hy - D.hr * .35, 2.4, 1.1, hc);
+  if (D.horn && !D.bigHorn) P.b(hx - .4, hy - D.hr - .4, .9, 1.5, D.horn);
+  if (D.goatee) P.b(hx + D.hr * .6, hy + D.hr + .8, .9, 1.6, D.belly);
+}
+function golem(P, Q, D, dir, anim, f) {
+  const { bob, s, af } = anims(anim, f), st = D.stone, up = dir === 'up', sw = anim === 'walk' ? s * 1.2 : 0, slam = af >= 0 ? [0, -4, -9, -3, 2, 0][af] : 0, rc = rgba(D.rune, 1);
+  P.b(-4.5, -2.2 - Math.max(0, s) * 1.5, 3.6, 2.4, st); P.b(4.5, -2.2 - Math.max(0, -s) * 1.5, 3.6, 2.4, st);
+  P.b(0, -12 + bob, 8.6, 7.6, st);
+  if (!up) { P.l(-4, -15 + bob, -1.5, -11 + bob, dk(st)); for (const g of [P, Q]) { g.l(0, -15 + bob, 0, -9 + bob, rc); g.l(-2.5, -12 + bob, 2.5, -12 + bob, rc); } }
+  for (const m of [-1, 1]) { P.b(m * 8.5, -16 + bob, 3.8, 3.4, st); P.b(m * 10.6, -10 + bob + m * sw, 2.6, 3, st); P.b(m * 11.4, -5 + bob + m * sw + (m > 0 ? slam : 0), 3.4, 3.2, st); }
+  P.b(0, -22.5 + bob, 4.8, 4, st);
+  if (D.moss) { P.e(-2, -18.6 + bob, 5, 1.4, '#5a8a4a'); P.e(-8, -18.8 + bob, 2.4, 1, '#5a8a4a'); }
+  if (!up) for (const x of [-2.6, 1]) { P.p(x, -23 + bob, 1.6, 1, rc); Q.p(x, -23 + bob, 1.6, 1, rc); }
+  if (af === 3 || af === 4) for (let a = 0; a < 20; a++) Q.p(11.4 + Math.cos(a / 20 * 6.283) * (af * 2), Math.sin(a / 20 * 6.283) * af * .7 - .5, 1, 1, rgba(D.rune, .8));
+}
+function dragon(P, Q, D, dir, anim, f) {
+  const { bob, s, af } = anims(anim, f), flap = anim === 'act' ? [0, -2, -3, -1, 1, 0][f] : anim === 'walk' ? s * 2 : [0, .6, 1, .6][f];
+  const c = D.col, wg = D.wing, by = -11 + bob, bel = D.belly || '#e8c88a', sw = anim === 'walk' ? s * 2 : 0;
+  P.e(-3, by - 9 - flap, 8, 4.4, dk(wg), undefined, by - 7 - flap);
+  // Cola: tramo cónico de aristas rectas que acaba en punta de flecha (sin bolas encadenadas)
+  P.g([[-6, by - 3], [-12, by + .6], [-16.5, by + 3.4], [-20.5, by + 5.2], [-20.5, by + 6.4], [-16, by + 6.6], [-11.5, by + 5.6], [-6, by + 4]], dk(c));
+  P.g([[-6, by - 3], [-12, by + .6], [-16.5, by + 3.4], [-20.5, by + 5.2], [-16.5, by + 5], [-11.8, by + 3.6], [-6, by + 1.6]], c);
+  P.g([[-19, by + 4.2], [-24, by + 4.4], [-20.2, by + 8.6]], wg); P.g([[-19.6, by + 4.8], [-22.6, by + 4.8], [-20.2, by + 7.2]], lt(wg));
+  // Patas: muslo trapezoidal, tobillo estrecho y pie plano con garras
+  const leg = (x, col) => { P.g([[x - 2.6, by + 2.5], [x + 2.4, by + 2.5], [x + 1.4, -1.4], [x - 1.4, -1.4]], col); P.p(x - 1.8, -1.6, 4.2, 1.6, dk(col)); for (const cx of [x - 1.8, x, x + 1.8]) P.p(cx + .6, -.4, 1, 1, '#efe6cf'); };
+  leg(-4.5 - sw, dk(c)); leg(4 + sw, dk(c));
+  for (const x of [-4, 0, 4]) P.b(x, by - 7, 1.2, 1.4, wg);
+  P.b(0, by, 9.5, 7, c); P.e(1, by, 8, 6.4, bel, by + 2.4);
+  leg(-5 + sw, c); leg(5 - sw, c);
+  P.b(7.5, by - 4.5, 3.4, 3.4, c); P.b(10, by - 8.5, 2.8, 3, c);
+  const hx = 13.5 + (af >= 2 && af <= 4 ? 1.5 : 0), hy = by - 13;
+  P.b(hx - 2.6, hy - 3.6, 1.1, 2.4, '#efe6cf'); P.b(hx - 3.4, hy - 5.6, .8, 1.4, '#efe6cf');
+  P.b(hx, hy, 4.4, 3.8, c); P.b(hx + 3.6, hy + 1.2, 3, 2.2, c); P.p(hx + 5.6, hy + .2, 1, 1, dk(c));
+  P.p(hx + .4, hy - 1.2, 1.6, 1.4, '#ffd23f'); if (D.magma) Q.p(hx + .4, hy - 1.2, 1.6, 1.4, '#ffd23f');
+  P.e(-1, by - 9 - flap * 1.3, 8.6, 4.8, wg, undefined, by - 7.5 - flap * 1.3);
+  for (const x of [-8, -3, 2]) P.l(2, by - 6, x, by - 12 - flap * 1.3 - (x === -3 ? 1.5 : 0), dk(wg));
+  if (D.magma) for (const [a, b, e, g] of [[-5, -1, -1, 2], [2, -3, 5, 1], [-7, 3, -3, 4], [10, -9, 8, -5]]) { P.l(a, by + b, e, by + g, '#ff8a2a'); Q.l(a, by + b, e, by + g, 'rgba(255,140,40,.95)'); }
+  if (af >= 2) for (let i = 0; i <= af - 2; i++) { const x = hx + 7 + i * 3.2; Q.e(x, hy + 1.6, 1.8 + i * .9, 1.3 + i * .6, 'rgba(255,140,50,.85)'); Q.e(x - .5, hy + 1.6, .9 + i * .5, .8 + i * .3, '#ffe08a'); }
+}
+// Formas quietas del Trampantojo: no andan; los ojos (en la capa que brilla) parpadean de vez en cuando
+function shEyes(P, Q, y, f, anim) { const on = anim === 'idle' ? f === 3 : anim === 'walk' ? f === 2 : f >= 2 && f <= 3;
+  for (const x of [-2, 1]) { P.p(x, y, 1, 1, '#1c1424'); if (on) Q.p(x, y, 1, 1, '#d9f99d'); } }
+function tree(P, Q, D, dir, anim, f) {
+  P.g([[-3.2, 0], [3.2, 0], [2.2, -18], [-2.2, -18]], D.bark); P.b(-3.6, -1, 2, 1.2, D.bark); P.b(3.6, -1, 2, 1.2, D.bark); P.l(1.2, -16, 6, -21, D.bark, 1);
+  shEyes(P, Q, -11, f, anim);
+  P.b(-7.5, -25, 7, 6, D.leaf); P.b(7.5, -26, 7, 6, D.leaf); P.b(0, -32, 12.5, 10, D.leaf); P.b(-3, -38, 7, 4.8, D.leaf2);
+}
+function rock(P, Q, D, dir, anim, f) {
+  P.b(-7.5, -2.8, 4, 2.8, dk(D.stone)); P.b(6, -3.6, 5, 3.6, D.stone); P.b(-1, -6.4, 9, 6.4, D.stone);
+  P.e(-3, -11.6, 4.4, 1.3, D.moss); P.e(-7.6, -5.2, 1.8, .8, D.moss); P.l(3, -11, 4.6, -6, dk(D.stone)); P.l(4.6, -6, 6.2, -4.5, dk(D.stone));
+  shEyes(P, Q, -6, f, anim);
+}
+const KIND = {
+  hum, quad, golem, dragon, tree, rock,
+  spider(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0, lu = anim === 'act' ? [0, -1, 1.5, 3, 1.5, 0][f] : 0, c = D.col;
+    const legs = far => { for (let i = 0; i < 4; i++) { const bx = -2 + i * 1.6 + (far ? -1 : 0), kx = -6 + i * 3.4 + Math.sin(w + i * Math.PI + (far ? Math.PI : 0)) * 1.5 + (far ? -1 : 0);
+      P.l(bx, -6 + bob, kx - 1, -10.5 + bob, far ? dk(c) : lt(c)); P.l(kx - 1, -10.5 + bob, kx + 1, 0, far ? dk(c) : lt(c)); } };
+    legs(1); P.b(-3.5, -7 + bob, 6, 5.2, c); P.b(-4.5, -9 + bob, 1.6, 1.4, '#c84a6a'); legs(0); P.b(3.2 + lu, -5.5 + bob, 3.6, 3.2, c);
+    for (const [x, y] of [[4.2, -6.8], [5.6, -6.2], [4.8, -5.2]]) { P.p(x + lu, y + bob, 1, 1, '#ff5060'); Q.p(x + lu, y + bob, 1, 1, '#ff5060'); } P.p(6 + lu, -3.6, 1, 1.4, '#e8e0d0'); },
+  scorpion(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, st = anim === 'act' ? [0, -1, 2, 5, 3, 0][f] : 0, c = D.col;
+    for (let i = 0; i < 3; i++) P.l(-4 + i * 3, -3, -5 + i * 3 + Math.sin(w + i * 2) * 1.2, 0, dk(c));
+    [[-6, -5, 2.4], [-8.5, -8, 2.2], [-8.4, -11.5, 2], [-6.6 + st * .4, -14.4, 1.8], [-3.6 + st, -15 + st * .4, 1.6]].forEach(([x, y, r]) => P.b(x, y, r, r, c));
+    P.b(-1.6 + st * 1.3, -13.6 + st * .6, 1.2, 1.2, '#e8d46a'); P.b(-1, -4, 6, 3.2, c); P.b(5, -4, 3, 2.6, c);
+    P.l(6, -3, 9, -3.5, c); P.b(10.4 + (st > 2 ? 1 : 0), -3.6, 2.2, 1.6, c); P.p(5.6, -5, 1, 1, '#1c1424'); },
+  crab(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? Math.sin(f / 6 * 6.283) * 1.5 : 0, cl = anim === 'act' ? [0, 2, 3, 1, 3, 0][f] : anim === 'idle' && f >= 2 ? 1 : 0, c = D.col;
+    for (const m of [-1, 1]) for (let i = 0; i < 3; i++) P.l(m * (3 + i * 1.6), -4, m * (6 + i * 1.6) + w, 0, dk(c));
+    P.b(0, -6, 8, 5, c); for (const m of [-1, 1]) { P.l(m * 2.5, -9.5, m * 2.5, -12, dk(c)); P.b(m * 2.5, -12.6, 1.4, 1.4, '#ffffff'); P.p(m * 2.5, -12.6, 1, 1, '#1c1424');
+      P.l(m * 6, -7, m * 9, -9 - cl, c); P.b(m * 9.6, -10 - cl, 3, 2.4, c); P.p(m * 9.6 - .5, -12 - cl, 1, 1.4, dk(c)); } },
+  slime(P, Q, D, dir, anim, f) { const lift = anim === 'walk' ? [0, 2, 4, 4, 2, 0][f] : anim === 'act' ? [0, 1, 3, 1, 0, 0][f] : 0, br = anim === 'idle' ? [0, .4, .8, .4][f] : 0;
+    const rx = 7.2 - lift * .3 + br * .4 + (anim === 'act' && f === 4 ? 1.5 : 0), ry = 5.6 + lift * .35 - br * .3, cy = -ry - lift + .5;
+    P.b(0, cy, rx, ry, D.col); Q.e(0, cy, rx * .55, ry * .5, 'rgba(120,255,140,.22)'); P.p(-3.8, cy - ry * .45, 1.6, 1.6, '#ffffff');
+    for (const x of [-2.4, 2]) { P.p(x, cy - .6, 1.4, 2.2, '#1c3a24'); } P.p(-.6, cy + 2, 1.6, 1, '#1c3a24'); },
+  elemental(P, Q, D, dir, anim, f) { const y = -13 + [0, -.6, -1, -.6, 0, .4][f % 6], fl = f % 3;
+    P.e(0, y - 2, 6, 7.5, '#e8622c'); P.e(0, y - 1, 4, 4.6, '#ffc35a');
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + f * .7; Q.e(Math.cos(a) * 4.6, y - 3 + Math.sin(a) * 4 - fl, 2.2, 3, 'rgba(255,120,30,.75)'); }
+    Q.e(0, y - 4, 4, 7, 'rgba(255,170,60,.7)'); Q.e(0, y - 1, 2.4, 3, '#fff2c0');
+    P.b(0, y + 1, 3.6, 3.4, '#5a4a4a'); for (const x of [-1.6, 1]) { P.p(x, y, 1, 1.4, '#ffe08a'); Q.p(x, y, 1, 1.4, '#ffe08a'); } },
+  bat(P, Q, D, dir, anim, f) { const fl = [1, 0, -1, 0, 1, 0][f % 6] * (anim === 'act' ? 1.6 : 1), y = -15 + fl * .8 + (anim === 'act' ? [0, 1, 3, 2, 0, 0][f] : 0), c = D.col;
+    for (const m of [-1, 1]) { P.e(m * 6.4, y - 1 - fl * 2, 5, 2 + (fl < 0 ? 1 : 0), m < 0 ? dk(c) : c); for (const k of [3.5, 6.5, 9.5]) P.e(m * k, y + .6 - fl * 2, 1.2, 1, '#00000000'); }
+    P.b(-1.8, y - 3.4, 1, 1.8, c); P.b(1.8, y - 3.4, 1, 1.8, c); P.b(0, y, 3.6, 3.3, c);
+    for (const x of [-1.6, .8]) { P.p(x, y - .8, 1, 1, '#ff6060'); Q.p(x, y - .8, 1, 1, '#ff6060'); } P.p(-.6, y + 1.6, 1, 1, '#f3ead2'); },
+  mono(P, Q, D, dir, anim, f) { // Monoloco: mismo diseño (verde menta, brazos en aro agarrando los pies, cara blanca), con volumen y luz
+    const c = D.col, d = dk(c), face = D.face, side = dir === 'right', up = dir === 'up', INK = '#1c1424';
+    const lift = anim === 'walk' ? [0, 2.5, 4.5, 4.5, 2.5, 0][f] : anim === 'act' ? [0, 1.5, 5, 1, 0, 0][f] : 0;
+    const sq = anim === 'walk' ? [1.2, 0, -.4, -.4, 0, 1.2][f] : anim === 'act' ? [1.6, 0, -.6, 1.8, .8, 0][f] : anim === 'idle' ? [0, .3, .6, .3][f] : 0;
+    const tilt = anim === 'idle' ? [0, .6, 0, -.6][f] : anim === 'walk' ? [0, .8, 0, 0, -.8, 0][f] : 0, lean = side ? (anim === 'walk' ? 1 : anim === 'act' && f >= 2 && f <= 4 ? 2.4 : 0) : 0;
+    const by = -12 - lift + sq * .6, hy = -24 - lift + sq, hx = tilt + lean * 1.3, sx = side ? 1.2 + lean : 0;
+    const free = anim === 'act' && f >= 2 && f <= 4, rx = 4.2 + sq * .35, ry = 6 - sq * .3;
+    const arm = (pts, col) => { for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.1);
+      for (let j = 0; j <= n; j++) P.b(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n, 1.75, 1.75, col); } };
+    const sh = s => [s * 4 + sx, by - 5.5], foot = s => [s * 2.6 + sx * .5, -1.6 - lift * .5];
+    const ring = (s, col) => { const [x0, y0] = sh(s), [fx, fy] = foot(s), o = s * (anim === 'idle' ? [0, .4, .7, .4][f] : 0);
+      if (!free) arm([[x0, y0], [x0 + s * 6 + o, y0 + 2], [x0 + s * 7 + o, (y0 + fy) / 2 + 2], [fx + s * 2.6, fy - 1.4]], col);
+      else if (f === 2) arm([[x0, y0], [x0 + s * 5, y0 - 5], [x0 + s * 6.5, y0 - 11]], col);
+      else { const fw = side ? 5.5 : 0; arm([[x0, y0], [x0 + s * 4 + fw, y0 + 1], [x0 + s * 3 + fw * 1.6, y0 + 4.5]], col); } };
+    const tail = () => { const w = anim === 'idle' ? [0, 1, 0, -1][f] : f % 2; const tx = up ? 0 : -5, ty = by + (up ? 3 : 3.5);
+      arm(up ? [[tx, ty + 1], [tx + 2 + w * .5, ty - 2.5], [tx + w, ty - 6], [tx - 2 + w, ty - 7]] : [[tx, ty], [tx - 3, ty + 1], [tx - 7 + w, ty - 3], [tx - 7.5 + w, ty - 8], [tx - 5.5 + w, ty - 10]], d); };
+    if (side) { tail(); ring(-1, d); }
+    // piernas y pies
+    for (const s of side ? [1] : [-1, 1]) { const [fx, fy] = foot(s), kx = free && f === 2 ? s * 1.2 : 0;
+      P.b(fx - s * .6 + kx, fy - 2.6, 1.6, 2.6, d); P.b(fx + s * .6 + kx + (side ? 1 : 0), fy + .3, 2.3, 1.3, dk(d)); }
+    if (side) { const [fx, fy] = foot(-1); P.b(fx - 1.2, fy + .3, 2.3, 1.3, dk(dk(d))); }
+    // cuerpo
+    P.b(sx, by, rx, ry, c);
+    if (!up) P.e(sx + (side ? 1.4 : 0), by + 1.6, rx * .55, ry * .55, lt(c), by - 1);
+    if (up) tail();
+    if (!side) { ring(-1, c); ring(1, c); } else ring(1, c);
+    // cabeza
+    const X = hx + (side ? sx + .6 : 0);
+    if (!side) { P.b(X - 5.2, hy - 1, 1.9, 1.9, d); P.b(X + 5.2, hy - 1, 1.9, 1.9, d); P.e(X - 5.2, hy - 1, .9, .9, lt(face)); P.e(X + 5.2, hy - 1, .9, .9, lt(face)); }
+    else { P.b(X - 2.4, hy - 1, 1.9, 1.9, d); P.e(X - 2.4, hy - 1, .9, .9, lt(face)); }
+    P.b(X, hy, 5.4, 5.2, c);
+    if (up) return;
+    const fx = X + (side ? 2.2 : 0), fr = side ? 3.4 : 4.4, scream = anim === 'act' && f >= 2 && f <= 3;
+    P.e(fx, hy + 1.1, fr, 4.1, face); P.e(fx, hy - .3, fr * .95, 1.3, face); P.e(fx - fr * .3, hy - .8, fr * .4, .9, lt(face));
+    const blink = anim === 'idle' && f === 3, eyes = side ? [[fx + 1.2, 1.1, 1.5]] : [[fx - 1.9, 1, 1.25], [fx + 2, 1.2, 1.45]];
+    for (const [ex, erx, ery] of eyes) { const ey = hy - .6 - (ery - 1.2);
+      if (blink) P.p(ex - erx, ey + .6, erx * 2, 1, INK);
+      else { P.e(ex, ey, erx, ery, INK); P.p(ex - erx * .3, ey - ery * .6, 1, 1, '#fff'); Q.p(ex - erx * .3, ey - ery * .6, 1, 1, 'rgba(230,255,240,.55)'); } }
+    const my = hy + 2.6, mx = fx + (side ? 1 : 0);
+    if (scream) { P.e(mx, my + .6, side ? 1.6 : 2.4, 1.9, '#5a1a2a'); P.p(mx - 1.4, my - 1, 1, 1, '#fff'); P.p(mx + .6, my - 1, 1, 1, '#fff'); P.e(mx, my + 1.6, 1.2, .7, '#d8606a'); }
+    else { P.p(mx - .6, my - 1.6, 1.2, 1, INK); P.e(mx, my - .2, side ? 1.6 : 2.4, 1.5, INK, my); P.e(mx, my - .6, side ? 1.1 : 1.8, 1.2, face, my); }
+    if (anim === 'act' && f === 3) { const ix = side ? 10 : 0, iy = side ? -4 : 1.5; // golpe contra el suelo: destello y polvo
+      for (const [a, b] of [[-3, 0], [3, 0], [0, -1.2], [-5.5, -.6], [5.5, -.6]]) Q.p(ix + a, iy + b, 1, 1, 'rgba(255,236,190,.9)'); Q.e(ix, iy, 3.5, 1.2, 'rgba(255,220,160,.35)'); }
+  },
+  bird(P, Q, D, dir, anim, f) { const hop = anim === 'walk' ? [0, 1.5, 2.5, 2.5, 1.5, 0][f] : 0, fl = anim === 'act' || hop > 1 ? (f % 2 ? 2 : -1) : 0, y = -4.6 - hop;
+    P.l(-.5, y + 2, -.5, -0, '#e0902a'); P.l(1, y + 2, 1, 0, '#e0902a'); P.b(-3.6, y - .6, 1.8, 1, dk(D.col));
+    P.b(0, y, 3.4, 3, D.col); P.e(0, y + 1, 2.4, 1.6, '#f0e6d0', y + 1); P.b(-.6, y - .4 - fl, 2.6, 1.5, dk(D.col));
+    P.b(2.6, y - 2.6, 2.2, 2, D.col); P.p(4.6, y - 2.6, 1.6, 1, '#f0a030'); P.p(2.8, y - 3.2, 1, 1, '#1c1424'); },
+  chicken(P, Q, D, dir, anim, f) { const pk = anim === 'act' ? [0, 2, 4, 2, 4, 0][f] : 0, w = anim === 'walk' ? Math.sin(f / 6 * 6.283) : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0;
+    P.l(-1 + w, -3, -1 - w, 0, '#e0902a'); P.l(1.6 - w, -3, 1.6 + w, 0, '#e0902a');
+    P.b(-5, -9 + bob, 2, 2.8, '#e8e0d0'); P.b(0, -6 + bob, 5, 4.4, '#f4f0e6'); P.b(-1, -6.4 + bob, 2.8, 1.8, '#e0d8c8');
+    const hx = 4 + pk * .4, hy = -10 + bob + pk; P.b(hx, hy - 3, 1.4, 1.1, '#d8343a'); P.b(hx, hy, 2.6, 2.6, '#f4f0e6');
+    P.p(hx + 2, hy - .2, 1.8, 1, '#f0a030'); P.b(hx + 1.6, hy + 1.8, .7, 1, '#d8343a'); P.p(hx + .6, hy - 1, 1, 1, '#1c1424'); },
+  worm(P, Q, D, dir, anim, f) { const ph = (anim === 'walk' ? f : anim === 'idle' ? f * .5 : f * 1.5) / 6 * 6.283;
+    for (let i = 0; i < 6; i++) { const x = -7 + i * 2.6, y = -2.4 - Math.max(0, Math.sin(ph + i * .9)) * 1.6; P.b(x, y, 2.4, 2.3, i === 5 ? lt(D.col) : D.col); }
+    const hy = -2.4 - Math.max(0, Math.sin(ph + 4.5)) * 1.6; P.p(7, hy - 1.2, 1, 1, '#1c1424'); },
+  fire(P, Q, D, dir, anim, f) { const fl = [0, 1, 2, 1, 0, -1][f % 6];
+    for (let i = -3; i <= 3; i++) P.b(i * 2.5, -1 - (Math.abs(i) < 3 ? 0 : .3), 1.6, 1.2, i % 2 ? '#6b6f7d' : '#7b8090');
+    P.b(-4, -2.6, 4.6, 1.7, '#6b4426'); P.b(4, -2.4, 4.6, 1.7, '#5a3a22');
+    P.e(0, -7 - fl * .4, 4, 6 + fl * .4, '#f07a2a'); P.e(0, -5.6, 2.4, 3.6, '#ffd06a');
+    Q.e(0, -8 - fl * .5, 4.5, 7 + fl * .5, 'rgba(255,110,30,.95)'); Q.e(-1.4 + fl * .5, -7, 2.8, 4.6, 'rgba(255,180,60,1)'); Q.e(0, -5, 1.6, 2.6, '#fff2c0'); },
+};
+function outline(cv) {
+  const W = cv.width, Hh = cv.height, c = cv.getContext('2d'), d = c.getImageData(0, 0, W, Hh), a = d.data, o = new Uint8ClampedArray(a);
+  // Contorno de color: un tono más oscuro (y algo más saturado) de la pieza que toca, no negro
+  const dark = (r, g, b) => { const m = (r + g + b) / 3; return [Math.max(0, (r + (r - m) * .35) * .46 + 6), Math.max(0, (g + (g - m) * .35) * .42 + 4), Math.max(0, (b + (b - m) * .35) * .5 + 16)]; };
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, al = a[i + 3]; if (al > 200) continue;
+    for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) { if (nx < 0 || ny < 0 || nx >= W || ny >= Hh) continue; const j = (ny * W + nx) * 4;
+      if (a[j + 3] > 200) { const D = dark(a[j], a[j + 1], a[j + 2]), k = al / 255; // los píxeles suavizados del borde se funden con el contorno
+        o[i] = a[i] * k + D[0] * (1 - k); o[i + 1] = a[i + 1] * k + D[1] * (1 - k); o[i + 2] = a[i + 2] * k + D[2] * (1 - k); o[i + 3] = 255; break; } } }
+  d.data.set(o); c.putImageData(d, 0, 0);
+}
+function drawFrame(id, dir, anim, f) {
+  const D = SP[id], [sw, sh] = SIZE[D.kind], k = D.k || 1, w = 2 * Math.ceil(sw * k / 2), h = Math.ceil(sh * k);
+  const B = mk(w, h), E = mk(w, h), g = E.getContext('2d'), ox = w / 2, oy = h - 3;
+  KIND[D.kind](pen(B.getContext('2d'), ox, oy, k), pen(g, ox, oy, k), D, dir, anim, f, { g, ox, oy });
+  // Blandura: se aplasta un poco al pisar, se estira al despegar y "respira" en reposo (anclado a los pies)
+  const SQ = !SOFT || D.kind === 'fire' || D.kind === 'golem' || D.kind === 'tree' || D.kind === 'rock' ? null : anim === 'walk' ? [[1.03, .96], [1.06, .93], [1, 1], [1.03, .96], [1.06, .93], [1, 1]][f % 6] : anim === 'idle' && D.kind !== 'bat' ? [[1, 1], [1, 1], [1.04, .97], [1.02, .985]][f % 4] : null;
+  if (SQ && (SQ[0] !== 1 || SQ[1] !== 1)) for (const cv of [B, E]) { const t = mk(w, h); t.getContext('2d').drawImage(cv, 0, 0); const c = cv.getContext('2d'); c.clearRect(0, 0, w, h);
+    c.imageSmoothingEnabled = false; c.drawImage(t, ox - ox * SQ[0], oy - oy * SQ[1], w * SQ[0], h * SQ[1]); }
+  outline(B); return { base: B, emis: E, w, h, ox, oy, sr: SHR[D.kind] * k };
+}
+function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.scale(-1, 1); c.drawImage(src, -src.width, 0); return n; }
+function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
+let SOFT = false; // movimiento blando (aplastar al pisar, respirar, pelo con retraso) o el rígido de antes, para compararlos
+
+const cache = new Map();
+function frame(id, dir, anim, f) {
+  const kd = SP[id].kind; if (kd !== 'hum' && kd !== 'mono' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
+  if (kd === 'golem' && dir === 'left') dir = 'right';
+  const key = id + dir + anim + f; let r = cache.get(key); if (r) return r;
+  if (dir === 'left') { const o = frame(id, 'right', anim, f); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
+  else r = drawFrame(id, dir, anim, f);
+  r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); cache.set(key, r); return r;
+}
+// ======================= Puente con el juego =======================
+export { SP, RACE, frame as roundFrame };
+
+// Colores de la creación de personaje (mismas tablas que el simulador de la propuesta)
+const SKIN = {
+  human: ['#f6d3b3', '#f0bf96', '#d9a07a', '#b97a52', '#8a5a3a', '#5e3c28'],
+  dwarf: ['#f2c09a', '#e8ad86', '#c98a62', '#9a6040'],
+  creature: ['#9eaaf0', '#b9a0f0', '#8ac0f0', '#c8b4e8'],
+};
+// Tono de piel del juego (SKIN_COLORS) → índice de la tabla de cada raza
+const SKIN_INDEX = { light: 1, medium: 2, tan: 3, dark: 5, gray: 3, green: 2 };
+// Color de pelo del juego (HAIR_COLORS) → color de la propuesta
+const HAIR = { black: '#1e1a16', brown: '#5a3a2a', blonde: '#e8d08a', red: '#8a3b22', white: '#eef0ff', gray: '#c9c3d6', grey: '#c9c3d6', blue: '#3a5fa8', green: '#3aa7a0', purple: '#c9c0ff' };
+// Color de túnica del juego (TUNIC_COLORS) → camisa cuando no lleva nada en el cuerpo
+const TUNIC = { blue: '#3e6fb5', red: '#a63d40', green: '#3f8a52', yellow: '#d9a441', purple: '#6a3aa8', brown: '#8a5a33', black: '#34343e', white: '#ece6d4', orange: '#c9702e', pink: '#d97a9a', gray: '#7a7a86', grey: '#7a7a86' };
+const STYLE = { 1: 'short', 2: 'long', 3: 'bald', 4: 'long', 5: 'braids', 6: 'buzz', 7: 'mohawk', short: 'short', long: 'long', bald: 'bald', ponytail: 'long', braids: 'braids', buzz: 'buzz', crest: 'mohawk', mohawk: 'mohawk' };
+
+// Objetos del juego (js/systems/ItemTypes.js) → cómo se ven en el muñeco
+const GEAR = {
+  HELMET_LEATHER: ['head', { hat: 'helm', helmCol: '#8a5a33', crest: 'none', openHelm: 1 }],
+  HELMET_FULL: ['head', { hat: 'helm', crest: '#d24a43' }],
+  HELMET_GOLD: ['head', { hat: 'helm', helmCol: '#e0b84a', crest: '#3a5fa8' }],
+  HOOD_MAGE: ['head', { hat: 'hood', hoodCol: '#4a3a8a' }],
+  TURBAN_DESERT: ['head', { hat: 'turban', hatCol: '#e8dcc0' }],
+  CIRCLET_ELVEN: ['head', { hat: 'circlet' }],
+  HAT_WIZARD: ['head', { hat: 'wizard' }],
+  HOOD_ARCHER: ['head', { hat: 'hood', hoodCol: '#3f8a52' }],
+  HALO: ['head', { hat: 'halo' }],
+  ARMOR_LEATHER: ['body', { body: '#8a5a33', belt: '#4a2f27' }],
+  ARMOR_PLATE: ['body', { body: '#7b8aa3', belt: '#4a2f27', plate: 1 }],
+  ARMOR_PLATE_GOLD: ['body', { body: '#b8902e', belt: '#7a4a1a', plate: 1, plateCol: '#f0c75a' }],
+  ROBE_MAGE: ['body', { body: '#3e4fb5', robe: 1, belt: '#d9a441' }],
+  ROBE_DESERT: ['body', { body: '#e2cfa0', robe: 1, belt: '#b5562a' }],
+  CLOAK_ELVEN: ['body', { body: '#3f7a4a', robe: 1, belt: '#c9a24a' }],
+  MAIL_WARRIOR: ['body', { body: '#a63d40', belt: '#4a2f27', plate: 1 }],
+  TUNIC_ARCHER: ['body', { body: '#3f8a52', belt: '#6b4a2b' }],
+  HABIT_CLERIC: ['body', { body: '#ece6d4', robe: 1, belt: '#d9a441' }],
+  SWORD: ['weapon', { item: 'sword', act: 'slash' }],
+  SWORD_IRON: ['weapon', { item: 'sword', blade: '#eef3fa', act: 'slash' }],
+  SCIMITAR: ['weapon', { item: 'scimitar', blade: '#f0e2b0', act: 'slash' }],
+  AXE: ['weapon', { item: 'axe', blade: '#a8b0b8', act: 'slash' }],
+  AXE_IRON: ['weapon', { item: 'axe', act: 'slash' }],
+  PICKAXE: ['weapon', { item: 'pickaxe', blade: '#a8b0b8', act: 'slash' }],
+  PICKAXE_IRON: ['weapon', { item: 'pickaxe', act: 'slash' }],
+  FISHING_ROD: ['weapon', { item: 'rod', act: 'slash' }],
+  BOW: ['weapon', { item: 'bow', act: 'shoot' }],
+  BOW_ELVEN: ['weapon', { item: 'bow', bowCol: '#d9c27a', act: 'shoot' }],
+  BOW_LONG_ELVEN: ['weapon', { item: 'bow', bowCol: '#efe6b8', act: 'shoot' }],
+  STAFF_MAGE: ['weapon', { item: 'staff', orb: '#9ff3ff', fx: [111, 232, 255] }],
+  MACE: ['weapon', { item: 'mace' }],
+  SHIELD: ['shield', { shield: 1 }],
+  SHIELD_IRON: ['shield', { shield: 1, shCol: '#8a96a8', shRim: '#c7d2de' }],
+  SHIELD_BRONZE: ['shield', { shield: 1, shCol: '#b0703a', shRim: '#d9a441' }],
+};
+const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null },
+  body: { robe: null, plate: null, plateCol: null, apron: null }, weapon: { item: null, blade: null, bowCol: null, orb: null, light: null },
+  shield: { shield: null, shCol: null, shRim: null } };
+
+/** Id base de un objeto ('SWORD_IRON~R~str4' → 'SWORD_IRON') */
+const baseItem = id => (typeof id === 'string' ? id : id && (id.id || id.type) || '').split('~')[0].toUpperCase();
+
+/** Clase del juego → muñeco base de la propuesta */
+function baseClass(cls) {
+  const c = String(cls || '').toLowerCase();
+  if (c === 'mage' || c === 'wizard' || c === 'sorcerer') return 'mage';
+  if (c === 'cleric' || c === 'priest' || c === 'healer' || c === 'druid') return 'cleric';
+  if (c === 'archer' || c === 'hunter' || c === 'ranger') return 'archer';
+  if (c === 'shapeshifter') return 'shapeshifter';
+  return 'warrior';
+}
+
+/**
+ * Definición del muñeco a partir de la apariencia del juego y el equipo puesto.
+ * @param {Object} a - {race, skinColor, tunicColor, hairColor, hairStyle, gender, outfit, class}
+ * @param {Object} [eq] - {head, body, weapon, shield} con ids de ItemTypes (o null)
+ */
+export function roundPlayerDef(a = {}, eq = {}) {
+  const cls = baseClass(a.class), base = SP[cls];
+  const race = ['dwarf', 'creature'].includes(String(a.race || '').toLowerCase()) ? String(a.race).toLowerCase() : 'human';
+  const fem = a.gender === 'female' || a.gender === 2 || a.gender === 'f';
+  const D = Object.assign({}, base, race === 'human' ? {} : RACE[race].ov(cls === 'shapeshifter' ? 'warrior' : cls, base));
+  // Ropa base: camisa del color de la túnica elegida; el equipo puesto la tapa
+  Object.assign(D, BARE.head, BARE.body, BARE.weapon, BARE.shield, { body: TUNIC[String(a.tunicColor || '').toLowerCase()] || '#cbbf9f', belt: '#6b4a2b' });
+  let act = null;
+  for (const slot of ['head', 'body', 'weapon', 'shield']) {
+    const g = GEAR[baseItem(eq && eq[slot])]; if (!g || g[0] !== slot) continue;
+    const { act: ac, ...set } = g[1]; Object.assign(D, set); if (ac) act = ac;
+  }
+  D.act = act || (base.act === 'shoot' ? 'wave' : base.act);
+  if (D.item !== 'staff') D.fx = base.fx;
+  const skins = SKIN[race], si = SKIN_INDEX[String(a.skinColor || '').toLowerCase()];
+  const skin = skins[Math.min(skins.length - 1, si ?? (race === 'human' ? 1 : 0))];
+  const style = STYLE[a.hairStyle] || (fem ? (race === 'dwarf' ? 'braids' : 'long') : 'short');
+  Object.assign(D, { g: 'none', fem: fem ? 1 : null, skin, hair: HAIR[String(a.hairColor || '').toLowerCase()] || D.hair,
+    long: style === 'long' ? 1 : null, braids: style === 'braids' ? 1 : null, bald: style === 'bald' ? 1 : null,
+    buzz: style === 'buzz' ? 1 : null, mohawk: style === 'mohawk' ? 1 : null,
+    beard: fem ? null : race === 'dwarf' ? 'big' : null, stache: null });
+  if (String(a.outfit || '').toLowerCase() === 'nude' && !(eq && GEAR[baseItem(eq.body)]))
+    Object.assign(D, { body: skin, boot: dk(skin), belt: null, bare: 1, ribs: null, cross: null });
+  return D;
+}
+
+let defSeq = 0;
+const defIds = new Map();
+/** Registra una definición en el catálogo (una vez por combinación) y devuelve su id */
+function defId(D) {
+  const key = JSON.stringify(D);
+  let id = defIds.get(key);
+  if (!id) { id = '_g' + (++defSeq); SP[id] = D; defIds.set(key, id); }
+  return id;
+}
+
+const spriteCache = new Map();
+/**
+ * Sprite del juego en el estilo de la propuesta 5.
+ * @param {string|Object} who - id del catálogo (goblin, merchant…) o una definición
+ * @param {string} dir - down | up | left | right
+ * @param {number} [TILE=32]
+ * @returns {HTMLCanvasElement} canvas con round=true y el anclaje ax/ay
+ */
+export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) {
+  const id = typeof who === 'string' ? who : defId(who);
+  if (!SP[id]) return null;
+  const key = id + '|' + dir + '|' + TILE + '|' + anim + f;
+  let cv = spriteCache.get(key);
+  if (cv) return cv;
+  const fr = frame(id, dir, anim, f);
+  // Base + capa emisiva (llamas, orbes, ojos que brillan) en un solo canvas
+  cv = mk(fr.w, fr.h);
+  const c = cv.getContext('2d'); c.drawImage(fr.base, 0, 0); c.drawImage(fr.emis, 0, 0);
+  cv.round = true;
+  cv.ax = Math.round(fr.ox - TILE / 2);   // centrado en la casilla
+  cv.ay = Math.round(fr.oy - (TILE - 3)); // pies a 3 px del borde inferior, como los sprites del juego
+  spriteCache.set(key, cv);
+  return cv;
+}
+
+/** Los cuatro sprites del personaje (misma interfaz que generateCustomCharacterSprites) */
+export function generateRoundCharacterSprites(appearance = {}, TILE = 32, equipment = {}) {
+  const D = roundPlayerDef(appearance, equipment);
+  return {
+    player: roundSprite(D, 'down', TILE), playerUp: roundSprite(D, 'up', TILE),
+    playerLeft: roundSprite(D, 'left', TILE), playerRight: roundSprite(D, 'right', TILE),
+  };
+}
+
+/** Sprites del jugador según hacia dónde mira, con su equipo dibujado en el muñeco */
+export function roundPlayerSprite(appearance, equipment, facing = 'down', TILE = 32) {
+  return roundSprite(roundPlayerDef(appearance, equipment), ['up', 'left', 'right'].includes(facing) ? facing : 'down', TILE);
+}
+
+// PNJ del juego (NPCSprites.js) → PNJ de la propuesta
+export const ROUND_NPCS = {
+  npc: 'quest_giver', npc_merchant: 'merchant', npc_blacksmith: 'blacksmith', npc_healer: 'healer', npc_banker: 'banker',
+  npc_trainer: 'trainer', npc_alchemist: 'alchemist', npc_guard: 'guard', npc_mage: 'spellseller', npc_carpenter: 'carpenter',
+  npc_innkeeper: 'innkeeper', npc_quest_giver: 'quest_giver', npc_spellseller: 'spellseller', npc_bard: 'bard',
+};
+// Enemigos y animales del juego → misma clave en la propuesta
+export const ROUND_MOBS = ['goblin', 'bandit', 'orc', 'skeleton', 'troll', 'cave_troll', 'mountain_troll', 'mountain_giant', 'demon',
+  'cave_golem', 'ancient_guardian', 'wolf', 'lion', 'bear', 'mountain_goat', 'monoloco', 'spider', 'scorpion', 'crab', 'slime', 'bat',
+  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'chicken', 'bird', 'worm'];
+
+/**
+ * Sprites de PNJ y enemigos en el estilo de la propuesta 5 (sustituyen a los de las
+ * mismas claves). Los enemigos se dibujan de frente si son humanoides y de lado si no.
+ */
+export function generateRoundWorldSprites(TILE = 32) {
+  if (typeof document === 'undefined') return {};
+  const out = {};
+  for (const [key, id] of Object.entries(ROUND_NPCS)) out[key] = roundSprite(id, 'down', TILE);
+  for (const id of ROUND_MOBS) {
+    const kd = SP[id].kind;
+    out[id] = roundSprite(id, kd === 'hum' || kd === 'mono' || kd === 'golem' ? 'down' : 'right', TILE);
+  }
+  return out;
+}
