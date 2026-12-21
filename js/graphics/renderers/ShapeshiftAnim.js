@@ -3,7 +3,7 @@
  * 🎭 Trampantojo transformado en animal: se anima como ese animal (andar al moverse, reposo al pararse).
  *  - Con los sprites redondos (propuesta 5) usa los fotogramas 'walk' / 'idle' del propio animal.
  *    Los animales solo tienen vista de lado: al ir arriba/abajo conserva el último lado al que miraba.
- *  - Si el animal no tiene sprite redondo (camello, cabra majorera, lagarto gigante) o se usan los
+ *  - Todos los animales del Trampantojo tienen sprite redondo; si faltara alguno o se usan los
  *    sprites antiguos, se reutiliza la animación procedural de los animales del mapa (EnemyAnimator).
  * Mismo criterio de parada que el personaje (RoundAnim): al dejar de cambiar de casilla pasa al reposo.
  */

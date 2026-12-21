@@ -111,6 +111,10 @@ const SP = {
   great_dragon: { kind: 'dragon', g: 'mob', name: 'Gran dragón', k: 1.6, col: '#3a5aa8', wing: '#2a3a7a', belly: '#d9c08a' },
   horse: Q4({ name: 'Caballo', k: 1.25, fur: '#9a5a33', belly: '#b8764a', snout: '#b8764a', L: 8, brx: 7.5, bry: 4.2, hr: 3, sn: 2.4, hup: 5, neck: 2, hmane: '#3a2418', tail: 'long' }),
   cow: Q4({ name: 'Vaca', k: 1.2, fur: '#f2efe6', snout: '#f0b8b0', spots: '#3a3236', brx: 8, bry: 5, hr: 3.4, ear: 'floppy', horn: '#e8dcc0' }),
+  // 🏝️ Animales de las islas: cabra majorera (pinta, orejas caídas), dromedario (joroba, cuello largo) y lagarto gigante
+  majorera_goat: Q4({ name: 'Cabra majorera', fur: '#8a5a32', belly: '#c08a5a', head: '#f0ece4', snout: '#e0d8cc', spots: '#f0ece4', L: 6, brx: 6.6, bry: 4.2, hr: 3.2, sn: 2, ear: 'floppy', horn: '#5a4a30', bigHorn: 1, goatee: 1, hoof: '#3a2618', tail: 'thin' }),
+  camel: Q4({ name: 'Camello', k: 1.3, fur: '#c8a064', belly: '#d8b47a', snout: '#d8b47a', L: 10, brx: 7.4, bry: 3.8, hr: 2.7, sn: 2.6, hup: 7, neck: 2.4, hmane: '#bc935a', hump: 1, ear: 'round', tail: 'tuft', tuft: '#6a4a2a', hoof: '#6a4a2a', lw: .9 }),
+  giant_lizard: { kind: 'lizard', g: 'ani', name: 'Lagarto gigante', k: 1.15, col: '#5a5644', scale: '#7e7a5a', belly: '#8a8466', cheek: '#4f9fe0' },
   sheep: Q4({ name: 'Oveja', fur: '#f4f0e6', snout: '#3a3236', head: '#3a3236', wool: 1, L: 4, ear: 'floppy', tail: 'none', hoof: '#2a2226' }),
   chicken: { kind: 'chicken', g: 'ani', name: 'Gallina', k: 1 },
   bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
@@ -138,8 +142,8 @@ const RACE = {
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
-const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40], seahorse: [28, 34], jelly: [28, 30], turtle: [36, 22] };
-const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0, seahorse: 0, jelly: 0, turtle: 0 };
+const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40], seahorse: [28, 34], jelly: [28, 30], turtle: [36, 22], lizard: [46, 22] };
+const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0, seahorse: 0, jelly: 0, turtle: 0, lizard: 8 };
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 // ---------- Humanoides ----------
@@ -383,9 +387,10 @@ function quad(P, Q, D, dir, anim, f) {
   const leg = (x, o, far) => { const sw = anim === 'walk' ? Math.sin(ph + o) * 2.2 : 0, lift = anim === 'walk' ? Math.max(0, Math.cos(ph + o)) * 1.2 : 0;
     P.e(x + sw * .5, -L / 2 - .6 - lift, 1.5 * D.lw, L / 2 + .6, far ? fd : fur); P.b(x + sw, -1.3 - lift, 1.8 * D.lw, 1.3, far ? dk(D.hoof) : D.hoof); };
   leg(-brx * .58 - 1, Math.PI, 1); leg(brx * .55 - 1, 0, 1);
-  if (D.tail === 'thin' || D.tail === 'tuft') { P.l(-brx + .5, by - 1, -brx - 2.5, by + 2 + wag * .5, fd); if (D.tail === 'tuft') P.b(-brx - 2.6, by + 2.6, 1.4, 1.4, D.mane); }
+  if (D.tail === 'thin' || D.tail === 'tuft') { P.l(-brx + .5, by - 1, -brx - 2.5, by + 2 + wag * .5, fd); if (D.tail === 'tuft') P.b(-brx - 2.6, by + 2.6, 1.4, 1.4, D.tuft || D.mane); }
   if (D.tail === 'bushy') P.b(-brx - 2, by - 1 + wag * .4, 3, 1.8, fur);
   if (D.tail === 'long') P.b(-brx - 1.6, by + 1.5, 1.8, 4, D.hmane);
+  if (D.hump) { P.b(-1 + lunge * .3, by - bry * 1.05, 4.6, 4, fur); } // joroba del dromedario
   P.b(lunge * .3, by, brx, bry, fur);
   if (D.belly) P.e(lunge * .3 + .5, by, brx * .8, bry * .9, D.belly, by + bry * .35);
   if (D.spots) { P.e(-2, by - 1, 2.4, 1.8, D.spots); P.e(3, by + 1, 1.8, 1.4, D.spots); }
@@ -545,6 +550,27 @@ const KIND = {
     seaBelow(P, f, 8); for (let i = -2; i <= 2; i++) P.l(i * 2, -9 + b, i * 2 + Math.sin(f + i) * 1.5, -2 + b, 'rgba(230,170,250,.9)');
     P.e(0, -12 + b, 6 + sq, 4.4 - sq * .5, D.col); P.e(-1.6, -13.4 + b, 2, 1.2, 'rgba(255,240,255,.9)');
     Q.e(0, -12 + b, 4.5, 3, 'rgba(230,160,255,.45)'); Q.p(-1, -11 + b, 2, 1, 'rgba(255,220,255,.9)'); seaFront(P, f, 8); },
+  // Lagarto gigante canario: cuerpo largo y bajo, patas abiertas a los lados, cola gruesa y manchas azules en la mejilla
+  lizard(P, Q, D, dir, anim, f) { const c = D.col, ph = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? -.4 : anim === 'walk' && f % 3 === 1 ? -.5 : 0;
+    const lu = anim === 'act' ? [0, -1, 2, 3.5, 2, 0][f] : 0, wag = anim === 'walk' ? Math.sin(ph) * 1.4 : anim === 'idle' ? [0, .5, 1, .5][f] : 0, by = -4.2 + bob;
+    const leg = (x, o, far) => { const sw = anim === 'walk' ? Math.sin(ph + o) * 2 : 0, lift = anim === 'walk' ? Math.max(0, Math.cos(ph + o)) * 1.1 : 0, col = far ? dk(c) : c;
+      P.b(x + sw * .3, by + 1.6 - lift * .4, 1.6, 1.7, col); P.l(x + sw * .3, by + 2.4, x + sw * .8, -1.2 - lift, col, 1);
+      P.e(x + sw + .8, -.8 - lift, 1.8, .8, dk(col)); P.p(x + sw + 2.2, -1 - lift, 1, 1, '#efe6cf'); };
+    leg(-4.6, Math.PI, 1); leg(4.4, 0, 1);
+    // Cola gruesa que se afina, con un leve vaivén al andar
+    P.g([[-5, by - 2.2], [-11, by - 1 + wag * .3], [-16.5, by + 1 + wag * .7], [-21, by + 3 + wag], [-20.6, by + 4 + wag], [-16, by + 3.4 + wag * .7], [-10.5, by + 2.8 + wag * .3], [-5, by + 2.6]], dk(c));
+    P.g([[-5, by - 2.2], [-11, by - 1 + wag * .3], [-16.5, by + 1 + wag * .7], [-21, by + 3 + wag], [-16.2, by + 2.2 + wag * .7], [-10.8, by + 1.2 + wag * .3], [-5, by + 1]], c);
+    for (const x of [-8, -12, -16]) P.p(x, by + (x + 8) * -.22 - .6 + wag * (x < -10 ? .5 : .2), 1.4, 1, D.scale);
+    P.b(0, by, 7.6, 3.2, c); P.e(.6, by + 1.6, 6.4, 1.4, D.belly, by + 1.2);
+    for (const [x, y] of [[-4.5, -1.6], [-1.5, -2.2], [1.5, -2.2], [4.5, -1.6], [-3, -.2], [1, -.4]]) P.p(x, by + y, 1.4, 1, D.scale); // escamas claras del lomo
+    for (const x of [-5, -2.5, 0, 2.5, 5]) P.p(x, by - 3.2, 1, 1, dk(c)); // crestita de escamas
+    leg(-4, 0, 0); leg(5, Math.PI, 0);
+    const hx = 9.6 + lu, hy = by - 1.2 - (anim === 'idle' && f === 2 ? .5 : 0), open = lu > 2;
+    P.b(7, by - .4, 2.8, 2.4, c); P.b(hx, hy, 3.4, 2.6, c); P.b(hx + 2.8, hy + .6 - (open ? .6 : 0), 2.4, 1.5, c);
+    if (open) { P.p(hx + 1.6, hy + 1.4, 3.6, 1, '#7a2a2a'); P.b(hx + 2.6, hy + 2.2, 2.2, 1, dk(c)); }
+    P.p(hx - .6, hy + .6, 2, 1.2, D.cheek); P.p(hx - 2.2, hy + 1.2, 1, 1, D.cheek); // manchas azules de la mejilla
+    P.p(hx + .6, hy - 1.2, 1.4, 1.4, '#1c1424'); P.p(hx + .6, hy - 1.2, 1, 1, '#f0d070'); P.p(hx + 4.6, hy, 1, 1, dk(c));
+    if (anim === 'idle' && f === 3) P.l(hx + 5, hy + 1, hx + 7, hy + 1.4, '#d0506e'); }, // saca la lengua
   turtle(P, Q, D, dir, anim, f) { const fl = anim === 'walk' ? Math.sin(f / 6 * 6.283) * 1.6 : Math.sin(f / 4 * 6.283) * .6;
     seaBelow(P, f, 12); P.e(-6, -3 + fl, 3, 1.4, D.col); P.e(5, -3 - fl, 3, 1.4, D.col);
     P.e(0, -5, 8, 3.6, D.shell); for (const x of [-4, 0, 4]) P.b(x, -6.4, 1.6, 1.2, lt(D.shell)); P.p(-8, -5, 16, 1, dk(D.shell));
@@ -967,7 +993,7 @@ export const ROUND_NPCS = {
 // Enemigos y animales del juego → misma clave en la propuesta
 export const ROUND_MOBS = ['goblin', 'bandit', 'orc', 'skeleton', 'troll', 'cave_troll', 'mountain_troll', 'mountain_giant', 'demon',
   'cave_golem', 'ancient_guardian', 'wolf', 'lion', 'bear', 'mountain_goat', 'monoloco', 'spider', 'scorpion', 'crab', 'slime', 'bat',
-  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'chicken', 'bird', 'worm', 'seahorse', 'jellyfish', 'sea_turtle'];
+  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'majorera_goat', 'camel', 'giant_lizard', 'chicken', 'bird', 'worm', 'seahorse', 'jellyfish', 'sea_turtle'];
 
 /**
  * Sprites de PNJ y enemigos en el estilo de la propuesta 5 (sustituyen a los de las
