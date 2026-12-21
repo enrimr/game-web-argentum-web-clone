@@ -27,6 +27,7 @@ import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { resolveDisguise } from './DisguiseSprite.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
+import { roundPlayerSprite, generateRoundCharacterSprites } from '../sprites/RoundSprites.js';
 import { getCanopyRevealTiles } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
@@ -110,7 +111,11 @@ export function renderPlayer(camera, ctx) {
     const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
 
     // Get animated player sprite based on direction and animation state
-    const playerSprite = getAnimatedPlayerSprite();
+    let playerSprite = getAnimatedPlayerSprite();
+    // Propuesta 5: el muñeco redondeado lleva el equipo dibujado (no se ponen capas encima)
+    const round = !!playerSprite?.round && !gameState.player.isGhost && !!sprites.playerAppearance;
+    if (round) playerSprite = roundPlayerSprite({ ...sprites.playerAppearance, class: gameState.player.class },
+        gameState.player.equipped, gameState.player.facing, TILE_SIZE) || playerSprite;
 
     // 🥷 Oculto: te ves translúcido (los demás no te ven)
     const hidden = isPlayerHidden();
@@ -131,10 +136,12 @@ export function renderPlayer(camera, ctx) {
     drawOutlinedSprite(ctx, playerSprite, playerScreenPos.x, playerScreenPos.y, TILE_SIZE);
     
     // Draw equipment layers (armor, helmet, weapon, shield)
+    if (!round) {
     const playerEquipment = getPlayerVisualEquipment(gameState.player);
     renderEquipmentLayers(ctx, playerScreenPos, playerEquipment, sprites, TILE_SIZE, {
         race: gameState.player.race, facing: gameState.player.facing, working: !!work,
     });
+    }
     // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
     });
@@ -183,14 +190,16 @@ export function renderBots(camera, ctx) {
                 // Obtener o generar sprite personalizado del bot
                 if (!botSpritesCache.has(bot.id) && bot.appearance && bot.race) {
                     // Generar sprites personalizados para este bot
-                    const botSprites = generateCustomCharacterSprites({
+                    // Mismo estilo que los jugadores (propuesta 5)
+                    const botSprites = generateRoundCharacterSprites({
                         race: bot.race,
                         skinColor: bot.appearance.skinColor,
                         tunicColor: bot.appearance.tunicColor,
                         hairColor: bot.appearance.hairColor,
                         hairStyle: bot.appearance.hairStyle,
-                        gender: bot.appearance.gender
-                    }, TILE_SIZE);
+                        gender: bot.appearance.gender,
+                        class: bot.class
+                    }, TILE_SIZE, bot.equipped || {});
                     botSpritesCache.set(bot.id, botSprites);
                 }
                 

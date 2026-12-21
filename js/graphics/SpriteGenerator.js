@@ -17,6 +17,7 @@ import { generateItemSprites } from './sprites/ItemSprites.js';
 import { generateEquipmentSprites } from './sprites/EquipmentSprites.js';
 import { generateCustomCharacterSprites } from './sprites/CustomCharacterSprites.js';
 import { generateVersionedCharacterSprites } from './sprites/versions/index.js';
+import { generateRoundWorldSprites } from './sprites/RoundSprites.js';
 
 export function generateAllSprites(TILE_SIZE) {
     // Combina todos los sprites generados en un solo objeto
@@ -31,7 +32,9 @@ export function generateAllSprites(TILE_SIZE) {
         ...generateNPCSprites(TILE_SIZE),
         ...generateObjectSprites(TILE_SIZE),
         ...generateItemSprites(TILE_SIZE),
-        ...generateEquipmentSprites(TILE_SIZE)
+        ...generateEquipmentSprites(TILE_SIZE),
+        // Propuesta 5: PNJ, enemigos y animales redondeados (sustituyen a los de las mismas claves)
+        ...generateRoundWorldSprites(TILE_SIZE)
     };
 }
 
@@ -61,7 +64,9 @@ export function updatePlayerSprites(sprites, appearance, TILE_SIZE) {
         playerUp: customSprites.playerUp,
         playerDown: customSprites.player, // playerDown es igual a player
         playerLeft: customSprites.playerLeft,
-        playerRight: customSprites.playerRight
+        playerRight: customSprites.playerRight,
+        // Para redibujar el muñeco redondeado con el equipo puesto (ver renderPlayer)
+        playerAppearance: appearance
     };
 }
 
