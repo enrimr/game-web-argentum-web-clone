@@ -518,6 +518,17 @@ function setupMultiplayerListeners() {
         if (msg) addChatMessage('system', msg);
     });
 
+    socketClient.on('player_pose', (data) => {
+        const player = gameState.onlinePlayers.get(data.socketId);
+        if (player) player.pose = data.pose || null;
+    });
+    socketClient.on('player_swing', (data) => {
+        const player = gameState.onlinePlayers.get(data.socketId);
+        if (!player) return;
+        player.swingAt = Date.now();
+        if (data.facing) player.facing = data.facing;
+    });
+
     socketClient.on('player_meditating', (data) => {
         const player = gameState.onlinePlayers.get(data.socketId);
         if (player) player.setMeditation(data);

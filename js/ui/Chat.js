@@ -264,6 +264,13 @@ async function handleChatCommand(message) {
     const { handleSocialCommand } = await import('./Social.js');
     if (handleSocialCommand(command, parts.slice(1).filter(Boolean))) return true;
 
+    const { POSE_COMMANDS, togglePose } = await import('../systems/PoseSync.js');
+    if (POSE_COMMANDS[command]) {
+        const msg = togglePose(gameState.player, POSE_COMMANDS[command]);
+        if (msg) addChatMessage('system', msg);
+        return true;
+    }
+
     switch (command) {
         case '/admin':
             // Abrir panel de administración
@@ -291,6 +298,7 @@ async function handleChatCommand(message) {
             addChatMessage('system', '📋 Comandos disponibles:');
             addChatMessage('system', '/admin - Panel de administración (solo admin/moderator)');
             addChatMessage('system', '/help - Mostrar esta ayuda');
+            addChatMessage('system', '/dormir, /tocar, /cabalgar - Dormir, tocar el laúd o ir a caballo (otra vez para dejarlo)');
             (await import('./Social.js')).socialHelpLines().forEach(l => addChatMessage('system', l));
             return true;
             

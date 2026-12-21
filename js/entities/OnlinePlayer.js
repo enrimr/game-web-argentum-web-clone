@@ -39,6 +39,8 @@ export class OnlinePlayer {
         // Meditando: { level, startTime } (el aura crece con el nivel de Meditación)
         this.meditation = null;
         this.setMeditation(data.meditation);
+        this.pose = data.pose || null; // dormir, tocar, cabalgar (propuesta 5)
+        this.swingAt = 0;            // último golpe (animación de ataque)
         // 🎭 Trampantojo transformado: 'wolf' | 'tree' | 'rock' | null
         this.shapeshift = null;
         this.setShapeshift(data.shapeshift);
@@ -73,6 +75,7 @@ export class OnlinePlayer {
         if (x !== this.targetX || y !== this.targetY) {
             this.work = null;
             this.meditation = null; // al moverse deja de meditar
+            if (this.pose !== 'ride') this.pose = null; // y de dormir o tocar (a caballo sigue)
             if (STILL_FORMS.includes(this.shapeshift)) this.shapeshift = null; // árbol y piedra no andan
             this.facing = facingFromDelta(x - this.targetX, y - this.targetY) || this.facing;
         }

@@ -106,6 +106,11 @@ class SocketClient {
             if (data.socketId === this.mySocketId) return;
             this.emit('player_meditating', data);
         });
+        // Otro jugador duerme, toca o cabalga; o da un golpe (animaciones de la propuesta 5)
+        for (const ev of ['player_pose', 'player_swing']) this.socket.on(ev, (data) => {
+            if (!data || data.socketId === this.mySocketId) return;
+            this.emit(ev, data);
+        });
         // 🎭 Otro jugador (Trampantojo) se transforma o vuelve a su forma
         this.socket.on('player_shapeshifted', (data) => {
             if (data.socketId === this.mySocketId) return;

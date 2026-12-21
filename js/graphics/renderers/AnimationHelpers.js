@@ -48,6 +48,8 @@ export function updatePlayerAnimation(deltaTime) {
  */
 export function setPlayerAnimationState(state) {
     const { animation } = gameState.player;
+    // Cada golpe reinicia la animación de ataque de los sprites redondeados (y se avisa a los demás)
+    if (state === 'attacking') animation.attackAt = Date.now();
 
     if (animation.state !== state) {
         animation.state = state;

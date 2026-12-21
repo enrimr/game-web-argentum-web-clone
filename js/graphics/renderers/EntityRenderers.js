@@ -27,7 +27,11 @@ import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { resolveDisguise } from './DisguiseSprite.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
-import { roundPlayerSprite, generateRoundCharacterSprites } from '../sprites/RoundSprites.js';
+import { roundPlayerAnimSprite, generateRoundCharacterSprites, roundSprite, roundAnimState } from '../sprites/RoundSprites.js';
+import { localPlayerAnim, isEntityMoving } from './RoundAnim.js';
+import { ROUND_NPCS } from '../sprites/RoundSprites.js';
+/** Poses fijas de algunos PNJ (como en la escena de la propuesta 5) */
+const NPC_POSE = { npc_bard: 'play', npc_trainer: 'ride' };
 import { getCanopyRevealTiles } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
@@ -114,16 +118,17 @@ export function renderPlayer(camera, ctx) {
     let playerSprite = getAnimatedPlayerSprite();
     // Propuesta 5: el muñeco redondeado lleva el equipo dibujado (no se ponen capas encima)
     const round = !!playerSprite?.round && !gameState.player.isGhost && !!sprites.playerAppearance;
-    if (round) playerSprite = roundPlayerSprite({ ...sprites.playerAppearance, class: gameState.player.class },
-        gameState.player.equipped, gameState.player.facing, TILE_SIZE) || playerSprite;
+    // ⛵ Navegando: con el muñeco redondeado la barca va en el propio sprite (pose «boat»)
+    const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
+    if (round) playerSprite = roundPlayerAnimSprite({ ...sprites.playerAppearance, class: gameState.player.class },
+        gameState.player.equipped, gameState.player.facing, TILE_SIZE, localPlayerAnim(gameState.player, sailing)) || playerSprite;
 
     // 🥷 Oculto: te ves translúcido (los demás no te ven)
     const hidden = isPlayerHidden();
     if (hidden) { ctx.save(); ctx.globalAlpha = 0.4; }
 
-    // ⛵ Navegando: el jugador va dentro de una barca (casco delante de las piernas)
-    const sailing = gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
-    if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
+    // ⛵ Navegando (sprites antiguos): el jugador va dentro de una barca (casco delante de las piernas)
+    if (sailing && !round) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
  // 🎭 Trampantojo transformado: se dibuja la forma (su animal, árbol o piedra) en vez del personaje
     if (drawShapeshiftedPlayer(ctx, gameState.player, playerScreenPos.x, playerScreenPos.y)) {
@@ -145,7 +150,7 @@ export function renderPlayer(camera, ctx) {
     // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
     });
-    if (sailing) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
+    if (sailing && !round) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     if (hidden) ctx.restore();
     }
     
@@ -206,6 +211,14 @@ export function renderBots(camera, ctx) {
                 // Usar sprite personalizado o por defecto
                 const botSprites = botSpritesCache.get(bot.id);
                 playerSprite = botSprites ? spriteForFacing(botSprites, bot.facing) : (sprites.player || sprites.playerDown);
+                // Propuesta 5: los bots también andan, atacan y meditan con las animaciones nuevas
+                if (playerSprite?.round && bot.appearance) playerSprite = roundPlayerAnimSprite({
+                    race: bot.race, skinColor: bot.appearance.skinColor, tunicColor: bot.appearance.tunicColor,
+                    hairColor: bot.appearance.hairColor, hairStyle: bot.appearance.hairStyle, gender: bot.appearance.gender, class: bot.class,
+                }, bot.equipped || {}, bot.facing, TILE_SIZE, {
+                    moving: isEntityMoving(bot), meditating: !!bot.meditating,
+                    attackAge: bot.lastAttackTime ? Date.now() - bot.lastAttackTime : null,
+                }) || playerSprite;
             }
             
             if (playerSprite) {
@@ -276,7 +289,12 @@ export function renderNPCs(camera, ctx) {
                 drawOutlinedText(ctx, mine ? `🔥 ${npc.name}` : npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 continue;
             }
-            const npcSprite = sprites[npc.sprite];
+            let npcSprite = sprites[npc.sprite];
+            // Propuesta 5: PNJ animados (respiran, andan; el bardo toca el laúd, el entrenador va a caballo)
+            if (npcSprite?.round && ROUND_NPCS[npc.sprite]) {
+                const { anim, f } = roundAnimState({ moving: isEntityMoving(npc), meditating: !!npc.meditating, pose: NPC_POSE[npc.sprite] });
+                npcSprite = roundSprite(ROUND_NPCS[npc.sprite], npc.facing || 'down', TILE_SIZE, anim, f) || npcSprite;
+            }
             if (npcSprite) {
                 // Guardia paralizado/envenenado (online) o golpeado: efectos encima del sprite
                 drawWithStatusFx(ctx, npc, npcSprite, screenPos.x, screenPos.y,

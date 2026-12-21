@@ -549,6 +549,102 @@ function frame(id, dir, anim, f) {
   else r = drawFrame(id, dir, anim, f);
   r.sil = tint(r.base, '#fff'); r.shd = tint(r.base, '#000'); cache.set(key, r); return r;
 }
+// ======================= Poses (dormir, descansar, tocar, cabalgar, navegar) =======================
+// Composiciones de la propuesta 5 (stateFrame/makeState): el muñeco sin arma (vid) sobre cama, caballo o barco
+function vid(id, closed) { const k = id + (closed ? '~z' : '~p'); if (!SP[k]) { const D = SP[id];
+  SP[k] = Object.assign({}, D, { g: 'x', closed, item: null, shield: null, light: D.item === 'staff' || D.item === 'potion' ? null : D.light }); } return k; }
+function bbox(cv) { if (cv.bb) return cv.bb; const W = cv.width, d = cv.getContext('2d').getImageData(0, 0, W, cv.height).data; let x0 = W, y0 = cv.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return cv.bb = { x0, y0, x1, y1 }; }
+function post(fr, pad, dx, dy, tc, ta) {
+  const w = fr.w + pad * 2, h = fr.h + pad * 2, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+  b.drawImage(fr.base, pad + dx, pad + dy); g.drawImage(fr.emis, pad + dx, pad + dy);
+  if (ta) { b.globalCompositeOperation = 'source-atop'; b.globalAlpha = ta; b.fillStyle = tc; b.fillRect(0, 0, w, h); b.globalAlpha = 1; b.globalCompositeOperation = 'source-over'; }
+  const bb = bbox(fr.base), x0 = bb.x0 + pad + dx, x1 = bb.x1 + pad + dx, y0 = bb.y0 + pad + dy, y1 = bb.y1 + pad + dy;
+  return { base: B, emis: E, w, h, ox: fr.ox + pad, oy: fr.oy + pad, sr: fr.sr, b, g, x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: y0 + (y1 - y0) * .5 };
+}
+const note = (g, x, y, c) => { px(g, x, y, 2, 2, c); px(g, x + 1, y - 4, 1, 4, c); px(g, x + 2, y - 4, 1, 1, c); px(g, x + 3, y - 3, 1, 1, c); };
+const zee = (g, x, y, n, c) => { px(g, x, y, n, 1, c); for (let i = 1; i < n - 1; i++) px(g, x + n - 1 - i, y + i, 1, 1, c); px(g, x, y + n - 1, n, 1, c); };
+const SFC = new Map();
+const STATES = ['sleep', 'rest', 'play', 'ride', 'boat'];
+function stateFrame(id, dir, st, f, sub) {
+  const key = id + dir + st + f + (sub || ''); let r = SFC.get(key); if (r) return r;
+  if (dir === 'left' && (st === 'ride' || st === 'boat' || st === 'sleep')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
+  else r = makeState(id, dir, st, f, sub);
+  SFC.set(key, r); return r;
+}
+function makeState(id, dir, st, f, sub) {
+  if (st === 'sleep' && dir !== 'right') { const fr = frame(vid(id, 1), dir, 'idle', f % 4), NW = 2 * Math.ceil(Math.max(30, fr.w) / 2), hd = 20 * (SP[id].k || 1), NH = Math.ceil(fr.h - 6 + 28), B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), cx = NW / 2, top = NH - fr.h + 2;
+    const hy = top + fr.oy - hd; ell(b, cx + 1, (hy - 8 + NH - 2) / 2, 12, (NH - 2 - hy + 8) / 2, '#2c3350'); ball(b, cx, hy + 2, 8, 4.5, '#e8e4ec');
+    b.drawImage(fr.base, cx - fr.ox, top); E.getContext('2d').drawImage(fr.emis, cx - fr.ox, top);
+    const K = mk(NW, NH), kc = K.getContext('2d'), ky = hy + 7 + Math.round(Math.sin(f / 8 * 6.283) * .6); ball(kc, cx, (ky + NH - 4) / 2 + 1, 11, (NH - 4 - ky) / 2 + 1, '#5a6ab0'); ell(kc, cx, ky + 1, 10.4, 1.7, '#efe6cf'); outline(K); b.drawImage(K, 0, 0);
+    const g = E.getContext('2d');
+    for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; zee(g, cx + 6 + ph * 6 + k, hy - 8 - ph * 16, ph < .4 ? 3 : 4, `rgba(220,230,255,${1 - ph * .7})`); }
+    return { base: B, emis: E, w: NW, h: NH, ox: cx, oy: NH - 4, sr: 0 }; }
+  if (st === 'sleep') { const fr = frame(vid(id, 1), 'down', 'idle', f % 4), NW = 2 * Math.ceil(fr.h / 2) + 8, NH = 44, B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), by = NH - 12;
+    ell(b, NW / 2 + 1, by + 1, 19, 7.5, '#2c3350'); ball(b, NW / 2 - 15, by, 4, 5, '#e8e4ec');
+    for (const [cv, c] of [[fr.base, b], [fr.emis, E.getContext('2d')]]) { c.save(); c.translate(NW / 2, by); c.rotate(-Math.PI / 2); c.drawImage(cv, -fr.ox, -(fr.oy - 14)); c.restore(); }
+    const K = mk(NW, NH), kc = K.getContext('2d'); ball(kc, NW / 2 + 7, by, 10.5, 8, '#5a6ab0'); ell(kc, NW / 2 - 1.5, by, 1.6, 7.6, '#efe6cf'); outline(K); b.drawImage(K, 0, 0);
+    const g = E.getContext('2d');
+    for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; zee(g, NW / 2 - 16 + ph * 8 + k, by - 12 - ph * 18, ph < .4 ? 3 : 4, `rgba(220,230,255,${1 - ph * .7})`); }
+    return { base: B, emis: E, w: NW, h: NH, ox: NW / 2, oy: NH - 10, sr: 14 }; }
+  if (st === 'rest') return post(frame(vid(id, 0), dir, 'rest', f % 4), 4, 0, 0);
+  if (st === 'play') { const o = post(frame(vid(id, 0), dir, 'play', f), 6, 0, 0), g = o.g, C = [[255, 214, 120], [255, 150, 200], [160, 220, 255]];
+    for (let k = 0; k < 3; k++) { const ph = (f / 8 + k / 3) % 1; note(g, o.cx + 6 + ph * 7 * (k % 2 ? 1 : -2), o.y0 + 9 - ph * 16, rgba(C[k], 1 - ph * .8)); }
+    return o; }
+  if (st === 'ride' && dir !== 'right') { const up = dir === 'up', walk = sub === 'walk', HD = SP.horse, rd = frame(vid(id, 0), dir, 'ride', 0), w = Math.max(44, rd.w + 6), h = 66, ax = w / 2, ay = h - 3;
+    const sn = walk ? Math.sin(f / 6 * 6.283) : 0, la = Math.max(0, sn) * 2.2, lb = Math.max(0, -sn) * 2.2, bob = walk && f % 3 === 1 ? -1 : 0, tl = walk ? sn : [0, .5, 1, .5][f % 4];
+    const lay = () => { const c = mk(w, h); return [c, pen(c.getContext('2d'), ax, ay + bob * 0, 1.25)]; }, [Bk, P] = lay(), [Fr, Q] = lay(), fu = HD.fur, mn = HD.hmane, hf = HD.hoof;
+    const leg = (Z, x, y0, lift, near) => { Z.b(x, y0 - lift, 1.5, 3.4, near ? fu : dk(fu)); Z.b(x, -1 - lift, 1.6, 1.1, hf); };
+    if (!up) { leg(P, -3.4, -5.6, lb, 0); leg(P, 3.4, -5.6, la, 0); P.b(0, -11 + bob * .5, 8, 5.4, fu); P.e(-1, -14.6 + bob * .5, 4, 1.4, mn);
+      leg(Q, -3.4, -4.2, la, 1); leg(Q, 3.4, -4.2, lb, 1); Q.b(0, -8.4 + bob * .5, 5, 3.4, HD.belly);
+      const hy = -11 + bob * .5; Q.b(0, hy, 3.3, 4.6, fu); Q.b(0, hy + 3.2, 2.6, 2, HD.snout); Q.p(-1.5, hy + 3.4, 1, 1, '#2a1a14'); Q.p(.8, hy + 3.4, 1, 1, '#2a1a14');
+      Q.p(-3, hy - 1.6, 1, 1.4, '#1c1424'); Q.p(2.2, hy - 1.6, 1, 1.4, '#1c1424'); for (const x of [-2.2, 2.2]) Q.b(x, hy - 5, 1, 1.8, fu); Q.b(0, hy - 4, 1.7, 1.4, mn); }
+    else { P.b(0, -15.4 + bob * .5, 2.5, 3.2, fu); for (const x of [-1.7, 1.7]) P.b(x, -18.6 + bob * .5, .9, 1.5, fu); P.b(0, -13.6 + bob * .5, 2, 2.2, mn);
+      leg(P, -3.4, -5, la, 0); leg(P, 3.4, -5, lb, 0); P.b(0, -11 + bob * .5, 8, 5.4, fu);
+      leg(Q, -3.4, -4.4, lb, 1); leg(Q, 3.4, -4.4, la, 1); Q.b(0, -8.8 + bob * .5, 6.6, 4.4, fu); Q.p(-.5, -12 + bob * .5, 1, 6, dk(fu));
+      Q.l(0, -11 + bob * .5, tl * .8, -5, mn, 1); Q.b(tl, -4.4, 1.6, 2.6, mn); }
+    outline(Bk); outline(Fr); const B = mk(w, h), E = mk(w, h), b = B.getContext('2d');
+    b.drawImage(Bk, 0, 0); b.drawImage(rd.base, ax - rd.ox, ay - 12 + bob - rd.oy); E.getContext('2d').drawImage(rd.emis, ax - rd.ox, ay - 12 + bob - rd.oy); b.drawImage(Fr, 0, 0);
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 8.5 }; }
+  if (st === 'ride') { const hs = frame('horse', 'right', sub, f), rd = frame(vid(id, 0), 'right', 'ride', 0), bob = sub === 'walk' && f % 3 === 1 ? -1 : 0;
+    const w = hs.w + 8, h = hs.h + 30, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d'), ax = w / 2, ay = h - 3;
+    b.drawImage(hs.base, ax - hs.ox, ay - hs.oy); g.drawImage(hs.emis, ax - hs.ox, ay - hs.oy);
+    b.drawImage(rd.base, ax - 4 - rd.ox, ay - 10 + bob - rd.oy); g.drawImage(rd.emis, ax - 4 - rd.ox, ay - 10 + bob - rd.oy);
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: hs.sr }; }
+  if (st === 'boat' && dir !== 'right') { const up = dir === 'up', w = 52, h = 64, ax = 26, ay = h - 6, bob = Math.round(Math.sin(f / 8 * 6.283)), B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+    ell(b, ax, ay - 4, 19, 10, '#244e7a'); ell(b, ax, ay - 4.5, 17.5, 8.8, '#3a7ab0');
+    for (let i = 0; i < 6; i++) px(b, ax - 15 + i * 6 + (f % 2), ay - 8 + (i % 2) * 4, 3, 1, '#8ac8f0');
+    const Bk = mk(w, h), P = pen(Bk.getContext('2d'), ax, ay - 6 + bob, 1), Fr = mk(w, h), Q = pen(Fr.getContext('2d'), ax, ay - 6 + bob, 1);
+    P.e(0, -6, 9.5, 8, '#8b5a2b'); P.e(0, -6, 7.6, 6.4, '#4a3020'); P.p(-7, -6, 14, 1, '#6b4426');
+    P.p(-.7, -50, 1.4, 42, '#6b4426'); P.p(.7, -52, 4, 2, '#d24a43');
+    for (let y = -46; y <= -24; y++) { const wd = 8 + (y + 46) / 22 * 7; P.p(-wd, y, wd * 2, 1, '#efe6cf'); P.p(wd * .3, y, wd * .7, 1, '#d8ccb0'); if (y === -36 || y === -35) P.p(-wd, y, wd * 2, 1, '#c0463e'); }
+    P.p(-15, -24, 30, 1, '#6b4426');
+    Q.e(0, 0, 9.5, 4.2, '#5a3a22', -1, 5); Q.e(-.5, -.3, 8.6, 3.4, '#8b5a2b', -1, 4); Q.e(0, -1, 9.5, 1.2, '#b07a42'); Q.p(-8, 2, 16, 1, '#6b4426');
+    if (!up) Q.b(0, 3.6, 1.6, 1.4, '#d9a441');
+    const lx = up ? -8 : -7, lyy = up ? -12 : -18; (up ? Q : P).l(lx, up ? -1 : -8, lx, lyy + 1, '#4a3a2a');
+    outline(Bk); outline(Fr); b.drawImage(Bk, 0, 0);
+    const rd = frame(vid(id, 0), dir, 'boat', f % 4); b.drawImage(rd.base, ax - rd.ox, ay - 3 + bob - rd.oy); g.drawImage(rd.emis, ax - rd.ox, ay - 3 + bob - rd.oy);
+    b.drawImage(Fr, 0, 0);
+    ell(b, ax, ay + 1, 15, 2.4, '#3a7ab0'); for (let i = 0; i < 5; i++) px(b, ax - 13 + i * 6 - (f % 2), ay + (i % 2), 3, 1, '#8ac8f0');
+    px(g, ax + lx - 1, ay - 6 + bob + lyy - 1, 3, 3, 'rgba(255,200,110,1)'); px(g, ax + lx, ay - 6 + bob + lyy, 1, 1, '#fff6d8');
+    for (let i = 0; i < 4; i++) px(g, ax - 14 + ((i * 9 + f * 3) % 28), ay - 2 + (i % 2) * 2, 1, 1, 'rgba(170,225,255,.6)');
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, noSh: 1, lx, ly: lyy - 6 }; }
+  if (st === 'boat') { const w = 64, h = 60, ax = 32, ay = h - 6, bob = Math.round(Math.sin(f / 8 * 6.283)), B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d');
+    ell(b, ax, ay - 2, 27, 6.5, '#244e7a'); ell(b, ax, ay - 2.5, 25, 5.4, '#3a7ab0');
+    for (let i = 0; i < 8; i++) px(b, ax - 24 + i * 6 + (f % 2), ay - 4 + (i % 2) * 3, 3, 1, '#8ac8f0');
+    const rd = frame(vid(id, 0), 'right', 'boat', f % 4); b.drawImage(rd.base, ax - 7 - rd.ox, ay - 5 + bob - rd.oy); g.drawImage(rd.emis, ax - 7 - rd.ox, ay - 5 + bob - rd.oy);
+    const Hc = mk(w, h), P = pen(Hc.getContext('2d'), ax, ay - 6 + bob, 1);
+    P.p(3, -34, 1.4, 30, '#6b4426'); P.p(4.4, -36, 4, 2, '#d24a43');
+    for (let y = -33; y <= -9; y++) { const wd = (y + 33) / 24 * 11 + 1; P.p(4.6, y, wd, 1, '#efe6cf'); P.p(4.6 + wd * .6, y, wd * .4, 1, '#d8ccb0'); if (y === -21 || y === -20) P.p(4.6, y, wd, 1, '#c0463e'); }
+    P.l(-15, -1, -15, -10, '#4a3a2a'); P.e(0, 0, 17, 6.5, '#5a3a22', 0, 7); P.e(-.5, -.5, 16, 5.5, '#8b5a2b', 0, 6); P.e(0, 0, 17, 1.6, '#b07a42'); P.p(-14, 2.5, 28, 1, '#6b4426');
+    outline(Hc); b.drawImage(Hc, 0, 0);
+    ell(b, ax, ay, 22, 2.4, '#3a7ab0'); for (let i = 0; i < 6; i++) px(b, ax - 18 + i * 7 - (f % 2), ay - 1 + (i % 2), 3, 1, '#8ac8f0');
+    px(g, ax - 16, ay - 18 + bob, 3, 3, 'rgba(255,200,110,1)'); px(g, ax - 15, ay - 17 + bob, 1, 1, '#fff6d8');
+    for (let i = 0; i < 4; i++) px(g, ax - 20 + ((i * 11 + f * 3) % 40), ay - 3 + (i % 2) * 2, 1, 1, 'rgba(170,225,255,.6)');
+    return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, noSh: 1 }; }
+  return frame(id, dir, 'idle', 0);
+}
 // ======================= Puente con el juego =======================
 export { SP, RACE, frame as roundFrame };
 
@@ -675,7 +771,8 @@ export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) 
   const key = id + '|' + dir + '|' + TILE + '|' + anim + f;
   let cv = spriteCache.get(key);
   if (cv) return cv;
-  const fr = frame(id, dir, anim, f);
+  const [st, sub] = anim.split(':');
+  const fr = STATES.includes(st) ? stateFrame(id, dir, st, f, sub || (st === 'ride' ? 'idle' : undefined)) : frame(id, dir, anim, f);
   // Base + capa emisiva (llamas, orbes, ojos que brillan) en un solo canvas
   cv = mk(fr.w, fr.h);
   const c = cv.getContext('2d'); c.drawImage(fr.base, 0, 0); c.drawImage(fr.emis, 0, 0);
@@ -684,6 +781,40 @@ export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) 
   cv.ay = Math.round(fr.oy - (TILE - 3)); // pies a 3 px del borde inferior, como los sprites del juego
   spriteCache.set(key, cv);
   return cv;
+}
+
+/**
+ * Animaciones de los personajes: nombre de la animación, n.º de fotogramas y ms por fotograma
+ * (mismos tiempos que la escena de la propuesta 5). 'act' se reproduce una vez desde el golpe.
+ */
+export const ROUND_ANIMS = {
+  idle: [4, 260], walk: [6, 95], act: [6, 70], med: [8, 160], sleep: [8, 260], rest: [6, 110],
+  play: [8, 150], ride: [4, 220], 'ride:walk': [6, 60], boat: [8, 180],
+};
+export const ROUND_ACT_MS = ROUND_ANIMS.act[0] * ROUND_ANIMS.act[1];
+
+/**
+ * Estado de animación de un personaje a partir de lo que está haciendo.
+ * @param {Object} s - { moving, attackAge (ms desde el golpe), meditating, sailing, pose: sleep|play|ride|rest }
+ * @param {number} now - reloj en ms
+ * @returns {{anim:string, f:number}}
+ */
+export function roundAnimState(s = {}, now = Date.now()) {
+  const loop = anim => { const [n, ms] = ROUND_ANIMS[anim]; return { anim, f: Math.floor(now / ms) % n }; };
+  if (s.sailing) return loop('boat');
+  if (s.pose === 'ride') return loop(s.moving ? 'ride:walk' : 'ride');
+  if (s.attackAge != null && s.attackAge >= 0 && s.attackAge < ROUND_ACT_MS) return { anim: 'act', f: Math.floor(s.attackAge / ROUND_ANIMS.act[1]) };
+  if (s.moving) return loop('walk');
+  if (s.meditating) return loop('med');
+  if (s.pose === 'sleep' || s.pose === 'play' || s.pose === 'rest') return loop(s.pose);
+  return loop('idle');
+}
+
+/** Sprite animado del jugador (andar, atacar, meditar, dormir, tocar, cabalgar, navegar) */
+export function roundPlayerAnimSprite(appearance, equipment, facing = 'down', TILE = 32, state = {}, now = Date.now()) {
+  const { anim, f } = roundAnimState(state, now);
+  const dir = ['up', 'left', 'right'].includes(facing) ? facing : 'down';
+  return roundSprite(roundPlayerDef(appearance, equipment), dir, TILE, anim, f);
 }
 
 /** Los cuatro sprites del personaje (misma interfaz que generateCustomCharacterSprites) */
