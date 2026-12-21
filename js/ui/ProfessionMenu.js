@@ -10,7 +10,7 @@ import { createItemIconImg } from '../graphics/sprites/CozyItems.js';
 import { countItem } from '../systems/Carpentry.js';
 import {
     getProfessionRecipes, professionLevel, maxCraftableRecipe, recipeMaterialsText, itemName,
-    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, tameAttemptExp, petCombatTamingExp
+    craftProfession, needsForge, requestSmithCraft, applySmithCrafted, smithFailMessage, findNearbyForge, NO_FORGE_MSG, findTameTarget, isWildHorseNpc, canClassTameHorse, tameAttemptExp, petCombatTamingExp
 } from '../systems/ProfessionCrafting.js';
 import socketClient from '../api/SocketClient.js';
 import { onlineSocket, serverCraft, applyServerTraining } from '../systems/ServerEconomy.js';
@@ -161,6 +161,7 @@ export function hideProfessionMenu() {
 
 // ==================== DOMADOR ====================
 
+const HORSE_CLASS_CANNOT_MSG = '🐴 Tu clase no sabe domar caballos. Cómpralo al Mercader general o pide a otro jugador que te lo dé por comercio.';
 let tameListener = false;
 let pendingTame = null;
 
@@ -191,7 +192,7 @@ function onHorseTameResult(data, name) {
     const p = gameState.player;
     if (data.reason === 'has_horse') { notify('🐴 Ya tienes un caballo. No puedes llevar otro.'); return; }
     if (data.reason === 'class_cannot') {
-        notify('🐴 Tu clase no sabe domar caballos. Cómpralo al Mercader general o pide a otro jugador que te lo dé por comercio.');
+        notify(HORSE_CLASS_CANNOT_MSG);
         return;
     }
     if (data.reason === 'low_skill') {
@@ -221,6 +222,10 @@ export function tryTame() {
     if (!target) {
         notify('🐺 No hay ningún animal a 2 casillas. Acércate a uno para domarlo.');
         return 'none';
+    }
+    if (isWildHorseNpc(target) && !canClassTameHorse(gameState.player?.class)) {
+        notify(HORSE_CLASS_CANNOT_MSG);
+        return 'class_cannot';
     }
     if (!tameListener) { socket.on('tame_result', onTameResult); tameListener = true; }
     pendingTame = target.instanceId;

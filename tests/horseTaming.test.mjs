@@ -33,6 +33,18 @@ tryTame();
 handlers.tame_result({ instanceId: 'npc_h', success: false, horse: true, reason: 'class_cannot', name: 'Caballo' });
 assert.ok(!hasHorse(p));
 
+// El frontal ya bloquea a las clases que no doman caballos: no llega a pedirlo al servidor
+const prevClass = p.class, nSent = sent.length;
+for (const cls of ['PIRATE', 'shapeshifter', 'Ladrón', 'bandido']) {
+    p.class = cls;
+    assert.strictEqual(tryTame(), 'class_cannot', cls);
+}
+assert.strictEqual(sent.length, nSent, 'no manda tame_npc');
+p.class = 'MAGE';
+assert.strictEqual(tryTame(), 'sent', 'el mago sí puede intentarlo');
+handlers.tame_result({ instanceId: 'npc_h', success: false, horse: true, reason: 'low_skill', required: 30, taming: 5, name: 'Caballo' });
+p.class = prevClass;
+
 // Domado: el caballo llega en el inventario del servidor
 tryTame();
 handlers.tame_result({ instanceId: 'npc_h', success: true, horse: true, name: 'Caballo', itemId: 'HORSE',
