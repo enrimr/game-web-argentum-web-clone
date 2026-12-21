@@ -208,11 +208,33 @@ function headH(P, Q, D, dir, hy) {
         P.b(x, y - .2, 1.5, 1.6, hr); P.p(x - .5, y - 1.2 - h, 1.2, h + .4, hr); } P.p(.3, hy - 9.4, .8, 2, lt(hr)); }
     else { P.p(-1.6, hy - 8.4, 3.2, 3.4, hr); P.p(-1.4, hy - 11, 2.8, 2.8, hr); P.p(-.8, hy - 12.4, 1.6, 1.6, hr); P.p(-1, hy - 5.2, 2, 1, hr); P.p(-.5, hy - 4.4, 1, 1, hr); P.p(-.6, hy - 11, .8, 4.6, lt(hr));
       P.e(0, hy, 7.8, 7.2, dk(sk), hy - 7.6, hy - 6.6); } }
-  else if (!D.bald && D.hat !== 'hood' && !D.mohawk) {
-    if (up) { if (D.long) P.b(0, hy + 4, 6.4, 4.6, hr); }
-    else { P.e(0, hy, 7.9, 7.4, hr, hy - 9, hy - 2.6); P.e(-2.6, hy - 5, 3, 1.1, lt(hr));
-      if (side) P.b(-3.4 - Math.abs(hl) * .6, hy - .4 + hl * .6, 4.6, 6.4, hr);
-      else { const ly = (D.long ? 2.5 : .5) + hl, lr = D.long ? 5 : 3.4; P.b(-6.5, hy + ly, 1.9, lr, hr); P.b(6.5, hy + ly, 1.9, lr, hr); } }
+  else if (!D.bald && D.hat !== 'hood' && !D.mohawk) { // corto / largo / coleta / trenzas: mismo volumen (8.3×7.9) en todas las direcciones
+    const hd = dk(hr), hh = lt(hr), RX = 8.3, RY = 7.9, cy = hy - .4;
+    const tuft = (x, y, w, d, col) => P.g([[x - w, y], [x + w, y], [x + w * .2, y + d]], col); // mechón en punta
+    if (up) { // de espaldas: el pelo cubre toda la cabeza
+      if (D.long) { P.e(0, hy + 6 + hl * .4, 7.9, 6.2, hd); for (const x of [-5, -1.6, 1.8, 5.2]) tuft(x, hy + 11 + hl * .4, 1.7, 1.6, hr); }
+      if (D.ponytail) { P.b(0, hy + 2.6, 1.6, 1.2, '#c0504a'); for (let i = 0; i < 4; i++) P.b(hl * i * .25, hy + 5 + i * 2.2, 2.3 - i * .3, 1.8, i % 2 ? hd : hr); }
+      P.e(0, cy, RX, RY, hd); P.e(-.3, cy - .4, RX - .6, RY - .6, hr);
+      if (!D.long) for (const x of [-5.2, -1.8, 1.6, 5]) tuft(x, cy + 5.6, 1.8, 2.4, hr); // nuca
+      if (D.ponytail) P.b(0, hy + 3.6, 1.7, 1.2, '#c0504a');
+      if (D.long) { P.e(-.3, hy + 5.6 + hl * .4, 7.3, 5.8, hr); P.l(-2.6, hy + 4, -3, hy + 10, hd); P.l(2.2, hy + 4, 2.6, hy + 10, hd); }
+      P.e(-2.4, cy - 4.4, 3, 1.3, hh); P.p(1.6, cy - 5.2, 2, 1, hh); P.l(-.6, cy - 6.6, .6, cy - 2.6, hd); }
+    else if (side) { // de perfil (izquierda = espejo): casquete + parte trasera del cráneo, sin la bola "auricular"
+      if (D.long) { P.b(-3.8 - Math.abs(hl) * .6, hy + 4.6 + hl * .6, 4.4, 6.2, hr); tuft(-4.2 - Math.abs(hl) * .6, hy + 10.4 + hl * .6, 2.6, 1.8, hr); }
+      if (D.ponytail) for (let i = 0; i < 4; i++) P.b(-8 - i * .5 - Math.abs(hl) * i * .3, hy - 1 + i * 2.4 + hl * i * .3, 2.2 - i * .3, 1.9, i % 2 ? hd : hr);
+      P.e(-.4, cy, RX, RY, hd, hy - 9, hy - 1.8); P.e(-.6, cy - .4, RX - .6, RY - .6, hr, hy - 9, hy - 2.6);
+      P.e(-3.6, hy + .2, 5, 7.4, hd); P.e(-3.6, hy - .2, 4.4, 6.8, hr);
+      if (!D.long) for (const x of [-6, -3]) tuft(x, hy + 5.4, 1.6, 2.2, hr);
+      tuft(4.8, hy - 2.8, 1.6, 1.4, hr); tuft(1.8, hy - 2.8, 1.6, 1.8, hr); // flequillo
+      if (D.ponytail) P.b(-7.4, hy - 1.4, 1.2, 1.2, '#c0504a');
+      P.e(-1.6, cy - 4.6, 3.2, 1.2, hh); P.p(3, cy - 5.4, 1.6, 1, hh); }
+    else { // de frente: casquete con flequillo en puntas y mechones laterales
+      if (D.ponytail) for (const m of [-1, 1]) P.b(m * 7.4, hy - 3.6, 1.5, 1.6, hd); // asoma la coleta por detrás
+      P.e(0, cy, RX, RY, hd, hy - 9, hy - 1.8); P.e(-.3, cy - .4, RX - .6, RY - .6, hr, hy - 9, hy - 2.6);
+      for (const [x, d] of [[-5.4, 1.6], [-2.6, 2.2], [.4, 1.6], [3.2, 2.2], [5.8, 1.4]]) tuft(x, hy - 2.8, 1.7, d, hr);
+      const ly = (D.long ? 3 : .6) + hl, lr = D.long ? 5.4 : 3;
+      for (const m of [-1, 1]) { P.b(m * 7, hy + ly, 1.9, lr, hr); P.p(m * 7 - .5 + m * .6, hy + ly - lr + 1, 1, lr * 1.4, hd); }
+      P.e(-2.6, cy - 4.6, 3, 1.2, hh); P.p(1.8, cy - 5.4, 2, 1, hh); }
     if (D.braids) for (const x of side ? [-3.2] : [-6.4, 6.4]) { P.b(x, hy + 4.6 + hl * .5, 1.7, 2, hr); P.b(x - (side ? Math.abs(hl) * .5 : 0), hy + 8 + hl, 1.5, 1.8, hr); P.p(x - .5, hy + 9.8 + hl, 1, 1, '#d9a441'); }
   }
   if (D.race === 'triton') { const fn = D.fin, glow = 'rgba(140,255,225,.9)'; // aletas en abanico en lugar de orejas, con radios y punta luminosa
@@ -741,7 +763,7 @@ const SKIN_INDEX = { light: 1, medium: 2, tan: 3, dark: 5, gray: 3, green: 2 };
 const HAIR = { black: '#1e1a16', brown: '#5a3a2a', blonde: '#e8d08a', red: '#8a3b22', white: '#eef0ff', gray: '#c9c3d6', grey: '#c9c3d6', blue: '#3a5fa8', green: '#3aa7a0', purple: '#c9c0ff' };
 // Color de túnica del juego (TUNIC_COLORS) → camisa cuando no lleva nada en el cuerpo
 const TUNIC = { blue: '#3e6fb5', red: '#a63d40', green: '#3f8a52', yellow: '#d9a441', purple: '#6a3aa8', brown: '#8a5a33', black: '#34343e', white: '#ece6d4', orange: '#c9702e', pink: '#d97a9a', gray: '#7a7a86', grey: '#7a7a86' };
-const STYLE = { 1: 'short', 2: 'long', 3: 'bald', 4: 'long', 5: 'braids', 6: 'buzz', 7: 'mohawk', short: 'short', long: 'long', bald: 'bald', ponytail: 'long', braids: 'braids', buzz: 'buzz', crest: 'mohawk', mohawk: 'mohawk' };
+const STYLE = { 1: 'short', 2: 'long', 3: 'bald', 4: 'ponytail', 5: 'braids', 6: 'buzz', 7: 'mohawk', short: 'short', long: 'long', bald: 'bald', ponytail: 'ponytail', braids: 'braids', buzz: 'buzz', crest: 'mohawk', mohawk: 'mohawk' };
 
 // Objetos del juego (js/systems/ItemTypes.js) → cómo se ven en el muñeco
 const GEAR = {
@@ -823,7 +845,7 @@ export function roundPlayerDef(a = {}, eq = {}) {
   if (Array.isArray(skin)) [skin, sec] = skin; // tritón: piel y aletas; gallotia: piel y escamas
   const style = STYLE[a.hairStyle] || (fem ? (race === 'dwarf' ? 'braids' : 'long') : 'short');
   Object.assign(D, { g: 'none', fem: fem ? 1 : null, skin, hair: HAIR[String(a.hairColor || '').toLowerCase()] || D.hair,
-    long: style === 'long' ? 1 : null, braids: style === 'braids' ? 1 : null, bald: style === 'bald' ? 1 : null,
+    long: style === 'long' ? 1 : null, ponytail: style === 'ponytail' ? 1 : null, braids: style === 'braids' ? 1 : null, bald: style === 'bald' ? 1 : null,
     buzz: style === 'buzz' ? 1 : null, mohawk: style === 'mohawk' ? 1 : null,
     beard: fem ? null : race === 'dwarf' ? 'big' : null, stache: null });
   if (race === 'triton') D.fin = sec;
