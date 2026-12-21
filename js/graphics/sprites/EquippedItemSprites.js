@@ -25,10 +25,10 @@ const OUTLINE = '#2b211d';
 
 /** Formas de icono que se ven puestas, por hueco de equipo */
 const WORN_SHAPES = {
-    weapon: ['sword', 'bow', 'axe', 'pickaxe', 'fishingRod'],
+    weapon: ['sword', 'bow', 'axe', 'pickaxe', 'fishingRod', 'club', 'spear', 'trident'],
     shield: ['shield'],
     body: ['armor', 'robe'],
-    head: ['helmet', 'cap', 'hood'],
+    head: ['helmet', 'cap', 'hood', 'featherCap'],
 };
 
 /**
@@ -135,6 +135,16 @@ function paintCap(g, geo) {
     for (let x = L + 1; x <= R - 1; x++) if (inHead(geo, x, band, 2)) put(g, x, band, 'b');
 }
 
+/** Tres plumas ('f' con la punta 'F') clavadas en lo alto del gorro */
+function paintPlumes(g, geo) {
+    const { cx, cy, r } = geo.head;
+    const top = Math.floor(cy - r - 1);
+    for (const dx of [-3, 0, 3]) {
+        const x = Math.round(cx + dx) - 1;
+        for (let i = 1; i <= 3; i++) put(g, x + Math.sign(dx) * (i > 2 ? 1 : 0), top - i, i === 3 ? 'F' : 'f');
+    }
+}
+
 /** Capucha/turbante: rodea la cabeza dejando la cara al aire, con sombra interior ('s') */
 function paintHood(g, geo, back) {
     const { cx, cy, r } = geo.head;
@@ -172,9 +182,9 @@ export function buildWornShape(shapeName, race = 'human', facing = 'down') {
     let g = emptyGrid();
     switch (shapeName) {
         // Arma en la mano izquierda de pantalla, espejada para que apunte hacia fuera
-        case 'sword': case 'axe': case 'pickaxe':
+        case 'sword': case 'axe': case 'pickaxe': case 'club': case 'spear':
             stampIcon(g, ITEM_SHAPES[shapeName], -6 + lx, 9 + dy, true); break;
-        case 'bow': case 'fishingRod':
+        case 'bow': case 'fishingRod': case 'trident':
             stampIcon(g, ITEM_SHAPES[shapeName], -5 + lx, 6 + dy, true); break;
         // Escudo por delante, en el lado derecho
         case 'shield': stampIcon(g, ITEM_SHAPES.shield, 16 + rx, 11 + dy); break;
@@ -182,11 +192,12 @@ export function buildWornShape(shapeName, race = 'human', facing = 'down') {
         case 'robe': paintTorso(g, true, geo, back); break;
         case 'helmet': paintHelmet(g, geo, back); break;
         case 'cap': paintCap(g, geo); break;
+        case 'featherCap': paintCap(g, geo); paintPlumes(g, geo); break;
         case 'hood': paintHood(g, geo, back); break;
         default: return null;
     }
     // De espaldas o mirando a la derecha, mano del arma y del escudo cambian de lado
-    const handheld = !['armor', 'robe', 'helmet', 'cap', 'hood'].includes(shapeName);
+    const handheld = !['armor', 'robe', 'helmet', 'cap', 'hood', 'featherCap'].includes(shapeName);
     if (handheld && (facing === 'up' || facing === 'right')) g = mirrorGrid(g);
     return g;
 }
