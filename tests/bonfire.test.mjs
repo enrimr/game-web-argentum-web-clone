@@ -17,6 +17,7 @@ const p = { hp: 3, maxHp: 50, mana: 0, maxMana: 40, isGhost: false };
 assert.strictEqual(handleBonfireResult(p, { success: true, action: 'rest', hp: 50, maxHp: 50, mana: 40, maxMana: 40,
   bonfire: { id: b.id, name: b.name } }, { doc: null }), true);
 assert.deepStrictEqual([p.hp, p.mana, p.bonfire.id], [50, 40, b.id]);
+assert.strictEqual(p.pose, 'rest', 'al descansar se sienta junto al fuego');
 
 // Rechazo: no cambia nada
 const g = { hp: 0, maxHp: 50, isGhost: true };

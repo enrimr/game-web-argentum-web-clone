@@ -77,4 +77,21 @@ pl.pose = 'ride'; P.syncPoseState(client, pl); P.syncPoseState(client, pl);
 pl.animation.attackAt = 5; P.syncPoseState(client, pl);
 pl.pose = 'ride'; P.syncPoseState(client, pl, false);
 assert.deepStrictEqual(sent, [['pose_state', { pose: 'ride' }], ['attack_swing', { facing: 'left' }], ['pose_state', { pose: null }]]);
+
+// Caballo de verdad: hace falta llevarlo y se anda más rápido
+const rider = { inventory: [] };
+assert.ok(P.togglePose(rider, 'ride').includes('No tienes caballo')); assert.strictEqual(rider.pose, undefined);
+rider.inventory.push({ type: 'HORSE', quantity: 1 });
+assert.ok(P.togglePose(rider, 'ride', { sailing: true }).includes('barca')); assert.ok(rider.pose !== 'ride');
+P.togglePose(rider, 'ride'); assert.strictEqual(rider.pose, 'ride');
+assert.ok(P.moveDelayFor(rider, 150) < 150, 'a caballo se anda más rápido');
+assert.strictEqual(P.moveDelayFor(rider, 150, true), 150, 'en el agua no cuenta el caballo');
+assert.strictEqual(P.moveDelayFor({ pose: 'sleep' }, 150), 150);
+assert.strictEqual(P.dismountIfNoHorse(rider), false);
+rider.inventory = []; assert.strictEqual(P.dismountIfNoHorse(rider), true); assert.strictEqual(rider.pose, null);
+// Descansar junto a la hoguera: pose «rest», se sincroniza y se quita al andar
+assert.ok(P.POSES.includes('rest'));
+assert.strictEqual(P.poseAfterMove('rest'), null);
+const camper = { x: 0, y: 0, pose: 'rest', animation: { state: 'walking' } };
+localPlayerAnim(camper, false, 0); assert.strictEqual(camper.pose, null);
 console.log('✅ roundAnims OK');

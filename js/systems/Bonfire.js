@@ -67,6 +67,8 @@ export function handleBonfireResult(player, data, io = {}) {
         addChatMessage('system', `🔥 Has reavivado en ${name}. Vuelves a estar vivo.`);
         showBonfireBanner('HAS REAVIVADO', doc);
     } else {
+        player.meditating = false;
+        player.pose = 'rest'; // se sienta junto al fuego (sprite «rest») hasta que se mueva
         addChatMessage('system', `🔥 Descansas en ${name}: vida y maná al máximo. Si mueres, podrás reavivar aquí.`);
         showBonfireBanner('HOGUERA ENCENDIDA', doc);
     }
