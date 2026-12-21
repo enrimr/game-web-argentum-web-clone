@@ -54,6 +54,40 @@ export const RACES = {
             MAGIC: 0.8,
             MEDITATE: 0.8
         }
+    },
+    TRITON: {
+        id: 'triton',
+        name: 'Tritón',
+        description: 'Hijo del mar, de aletas que brillan de noche; gran pescador y nadador',
+        icon: '🧜',
+        stats: {
+            strengthBonus: 0,
+            dexterityBonus: 1,
+            constitutionBonus: 1,
+            intelligenceBonus: 0,
+            charismaBonus: -1
+        },
+        skillBonus: {
+            FISHING: 0.8,
+            NAVIGATION: 0.8
+        }
+    },
+    GALLOTIA: {
+        id: 'gallotia',
+        name: 'Gallotia',
+        description: 'Lagarto de las islas, ágil y curtido por el sol',
+        icon: '🦎',
+        stats: {
+            strengthBonus: 1,
+            dexterityBonus: 2,
+            constitutionBonus: 0,
+            intelligenceBonus: -1,
+            charismaBonus: -1
+        },
+        skillBonus: {
+            STEALTH: 0.8,
+            TAMING: 0.8
+        }
     }
 };
 

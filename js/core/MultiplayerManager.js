@@ -276,7 +276,7 @@ class MultiplayerManager {
         // Esto es necesario para que updatePlayerAppearance funcione correctamente
         if (!player.race && characterData.appearance?.race) {
             // Mapear race de número a string
-            const raceMap = { 1: 'human', 2: 'dwarf', 3: 'creature' };
+            const raceMap = { 1: 'human', 2: 'dwarf', 3: 'creature', 4: 'triton', 5: 'gallotia' };
             player.race = raceMap[characterData.appearance.race] || 'human';
             console.log(`✅ Race asignado al jugador: ${player.race}`);
         }

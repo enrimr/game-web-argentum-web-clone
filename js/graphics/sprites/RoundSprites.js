@@ -500,8 +500,8 @@ const KIND = {
   },
   bird(P, Q, D, dir, anim, f) { const hop = anim === 'walk' ? [0, 1.5, 2.5, 2.5, 1.5, 0][f] : 0, fl = anim === 'act' || hop > 1 ? (f % 2 ? 2 : -1) : 0, y = -4.6 - hop;
     P.l(-.5, y + 2, -.5, -0, '#e0902a'); P.l(1, y + 2, 1, 0, '#e0902a'); P.b(-3.6, y - .6, 1.8, 1, dk(D.col));
-    P.b(0, y, 3.4, 3, D.col); P.e(0, y + 1, 2.4, 1.6, '#f0e6d0', y + 1); P.b(-.6, y - .4 - fl, 2.6, 1.5, dk(D.col));
-    P.b(2.6, y - 2.6, 2.2, 2, D.col); P.p(4.6, y - 2.6, 1.6, 1, '#f0a030'); P.p(2.8, y - 3.2, 1, 1, '#1c1424'); },
+    P.b(0, y, 3.4, 3, D.col); P.e(0, y + 1, 2.4, 1.6, D.breast || '#f0e6d0', y + 1); P.b(-.6, y - .4 - fl, 2.6, 1.5, dk(D.col));
+    P.b(2.6, y - 2.6, 2.2, 2, D.col); P.p(4.6, y - 2.6, 1.6, 1, D.beak || '#f0a030'); P.p(2.8, y - 3.2, 1, 1, '#1c1424'); },
   chicken(P, Q, D, dir, anim, f) { const pk = anim === 'act' ? [0, 2, 4, 2, 4, 0][f] : 0, w = anim === 'walk' ? Math.sin(f / 6 * 6.283) : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0;
     P.l(-1 + w, -3, -1 - w, 0, '#e0902a'); P.l(1.6 - w, -3, 1.6 + w, 0, '#e0902a');
     P.b(-5, -9 + bob, 2, 2.8, '#e8e0d0'); P.b(0, -6 + bob, 5, 4.4, '#f4f0e6'); P.b(-1, -6.4 + bob, 2.8, 1.8, '#e0d8c8');
@@ -653,7 +653,11 @@ const SKIN = {
   human: ['#f6d3b3', '#f0bf96', '#d9a07a', '#b97a52', '#8a5a3a', '#5e3c28'],
   dwarf: ['#f2c09a', '#e8ad86', '#c98a62', '#9a6040'],
   creature: ['#9eaaf0', '#b9a0f0', '#8ac0f0', '#c8b4e8'],
+  triton: [['#76c7b4', '#2f8f9a'], ['#5fb0c8', '#2f6f9a'], ['#8ad0a0', '#3a8a5a'], ['#4f9a9a', '#2a6a7a']],
+  lizard: [['#8a7a52', '#5f5236'], ['#6f7a4a', '#4a5530'], ['#9a6a42', '#6a4428'], ['#5a5a4a', '#3a3a30']],
 };
+/** Raza del juego → raza de la propuesta (el gallotia es el lagarto) */
+const RACE_OF = { dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard', lizard: 'lizard' };
 // Tono de piel del juego (SKIN_COLORS) → índice de la tabla de cada raza
 const SKIN_INDEX = { light: 1, medium: 2, tan: 3, dark: 5, gray: 3, green: 2 };
 // Color de pelo del juego (HAIR_COLORS) → color de la propuesta
@@ -693,12 +697,13 @@ const GEAR = {
   BOW: ['weapon', { item: 'bow', act: 'shoot' }],
   BOW_ELVEN: ['weapon', { item: 'bow', bowCol: '#d9c27a', act: 'shoot' }],
   BOW_LONG_ELVEN: ['weapon', { item: 'bow', bowCol: '#efe6b8', act: 'shoot' }],
-  STAFF_MAGE: ['weapon', { item: 'staff', orb: '#9ff3ff', fx: [111, 232, 255] }],
+  STAFF_MAGE: ['weapon', { item: 'staff', orb: '#9ff3ff', fx: [111, 232, 255], light: { x: 7, y: -24, r: 24, i: .6, c: [111, 232, 255] } }],
   MACE: ['weapon', { item: 'mace' }],
   SHIELD: ['shield', { shield: 1 }],
   SHIELD_IRON: ['shield', { shield: 1, shCol: '#8a96a8', shRim: '#c7d2de' }],
   SHIELD_BRONZE: ['shield', { shield: 1, shCol: '#b0703a', shRim: '#d9a441' }],
 };
+const RACE_LIGHT = { creature: { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] }, triton: { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } };
 const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null },
   body: { robe: null, plate: null, plateCol: null, apron: null }, weapon: { item: null, blade: null, bowCol: null, orb: null, light: null },
   shield: { shield: null, shCol: null, shRim: null } };
@@ -723,7 +728,7 @@ function baseClass(cls) {
  */
 export function roundPlayerDef(a = {}, eq = {}) {
   const cls = baseClass(a.class), base = SP[cls];
-  const race = ['dwarf', 'creature'].includes(String(a.race || '').toLowerCase()) ? String(a.race).toLowerCase() : 'human';
+  const race = RACE_OF[String(a.race || '').toLowerCase()] || 'human';
   const fem = a.gender === 'female' || a.gender === 2 || a.gender === 'f';
   const D = Object.assign({}, base, race === 'human' ? {} : RACE[race].ov(cls === 'shapeshifter' ? 'warrior' : cls, base));
   // Ropa base: camisa del color de la túnica elegida; el equipo puesto la tapa
@@ -733,15 +738,19 @@ export function roundPlayerDef(a = {}, eq = {}) {
     const g = GEAR[baseItem(eq && eq[slot])]; if (!g || g[0] !== slot) continue;
     const { act: ac, ...set } = g[1]; Object.assign(D, set); if (ac) act = ac;
   }
+  if (!D.light && RACE_LIGHT[race]) D.light = RACE_LIGHT[race]; // brillo propio de la raza (criatura, tritón)
   D.act = act || (base.act === 'shoot' ? 'wave' : base.act);
   if (D.item !== 'staff') D.fx = base.fx;
   const skins = SKIN[race], si = SKIN_INDEX[String(a.skinColor || '').toLowerCase()];
-  const skin = skins[Math.min(skins.length - 1, si ?? (race === 'human' ? 1 : 0))];
+  let skin = skins[Math.min(skins.length - 1, si ?? (race === 'human' ? 1 : 0))], sec = null;
+  if (Array.isArray(skin)) [skin, sec] = skin; // tritón: piel y aletas; gallotia: piel y escamas
   const style = STYLE[a.hairStyle] || (fem ? (race === 'dwarf' ? 'braids' : 'long') : 'short');
   Object.assign(D, { g: 'none', fem: fem ? 1 : null, skin, hair: HAIR[String(a.hairColor || '').toLowerCase()] || D.hair,
     long: style === 'long' ? 1 : null, braids: style === 'braids' ? 1 : null, bald: style === 'bald' ? 1 : null,
     buzz: style === 'buzz' ? 1 : null, mohawk: style === 'mohawk' ? 1 : null,
     beard: fem ? null : race === 'dwarf' ? 'big' : null, stache: null });
+  if (race === 'triton') D.fin = sec;
+  if (race === 'lizard') Object.assign(D, { scale: sec, bald: 1, long: null, braids: null, buzz: null, mohawk: null, ears: null });
   if (String(a.outfit || '').toLowerCase() === 'nude' && !(eq && GEAR[baseItem(eq.body)]))
     Object.assign(D, { body: skin, boot: dk(skin), belt: null, bare: 1, ribs: null, cross: null });
   return D;
@@ -777,6 +786,10 @@ export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) 
   cv = mk(fr.w, fr.h);
   const c = cv.getContext('2d'); c.drawImage(fr.base, 0, 0); c.drawImage(fr.emis, 0, 0);
   cv.round = true;
+  // Luz que emite (orbe, ojos, llama...): de noche ilumina el entorno (NightLight.js)
+  const L = SP[id].light, sk = SP[id].k || 1;
+  if (fr.noSh) cv.lt = { x: fr.ox + (fr.lx ?? (dir === 'left' ? 16 : -16)), y: fr.oy + (fr.ly ?? -18), r: 44, i: .75, c: [255, 200, 110] }; // farol del barco
+  else if (L) cv.lt = { x: fr.ox + (dir === 'left' ? -1 : 1) * (L.x || 0) * sk, y: fr.oy + (L.y || 0) * sk, r: L.r * sk, i: L.i, c: L.c };
   cv.ax = Math.round(fr.ox - TILE / 2);   // centrado en la casilla
   cv.ay = Math.round(fr.oy - (TILE - 3)); // pies a 3 px del borde inferior, como los sprites del juego
   spriteCache.set(key, cv);
@@ -855,4 +868,52 @@ export function generateRoundWorldSprites(TILE = 32) {
     out[id] = roundSprite(id, kd === 'hum' || kd === 'mono' || kd === 'golem' ? 'down' : 'right', TILE);
   }
   return out;
+}
+
+/**
+ * Dibuja el muñeco redondo del personaje (de frente, sin equipo salvo el que se pase) recortado y
+ * ampliado a píxeles enteros para que llene el canvas: vista previa de crear y elegir personaje.
+ * @returns {boolean} si se ha dibujado
+ */
+export function drawRoundPreview(canvas, appearance = {}, equipment = {}, { alpha = 1, now = 0 } = {}) {
+  if (!canvas || typeof document === 'undefined') return false;
+  const sp = roundSprite(roundPlayerDef(appearance, equipment), 'down', 32, 'idle', Math.floor(now / ROUND_ANIMS.idle[1]) % ROUND_ANIMS.idle[0]);
+  if (!sp) return false;
+  const bb = bbox(sp), bw = bb.x1 - bb.x0 + 1, bh = bb.y1 - bb.y0 + 1, W = canvas.width, H = canvas.height;
+  const s = Math.max(1, Math.floor(Math.min(W / bw, H / bh)));
+  const c = canvas.getContext('2d');
+  c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.globalAlpha = alpha;
+  c.drawImage(sp, bb.x0, bb.y0, bw, bh, Math.round((W - bw * s) / 2), Math.round((H - bh * s) / 2), bw * s, bh * s);
+  c.globalAlpha = 1;
+  return true;
+}
+
+/**
+ * Variantes de dibujo que manda el servidor (`variant`): pelaje del caballo y color del pájaro,
+ * mismas tablas que GodotEnemySprites (HORSE_COATS, BIRD_COLORS) y Godot.
+ */
+const VARIANT_COLORS = {
+  horse: [['#8a5a32', '#3a2618'], ['#2a2420', '#141010'], ['#e4e0d8', '#a8a098'], ['#b0602a', '#7a3a18'], ['#d8b060', '#f2ead0'], ['#f0ece4', '#3a2618', '#7a4a28']],
+  bird: [['#8a6a4a', '#e8d8c0', '#e0a020'], ['#c02828', '#e86a5a', '#f0b020'], ['#3a6ac8', '#e8eef8', '#e0a020'], ['#e8c020', '#f8ec90', '#e08020'],
+    ['#2a2a2a', '#3e3a36', '#f0a020'], ['#4a9a3a', '#c8e8a0', '#e0a020'], ['#7a6a5a', '#e06a30', '#d09030']],
+};
+/** Id del catálogo para la variante v de un dibujo (o el id normal si no tiene variantes) */
+export function roundVariantId(look, v) {
+  const T = VARIANT_COLORS[look];
+  if (!T || !SP[look] || !Number.isInteger(v)) return SP[look] ? look : null;
+  const n = ((v % T.length) + T.length) % T.length, id = look + '#' + n;
+  if (!SP[id]) {
+    const [a, b, c] = T[n];
+    SP[id] = Object.assign({}, SP[look], look === 'horse'
+      ? { fur: a, hmane: b, belly: c || lt(a), snout: c || lt(a) }
+      : { col: a, breast: b, beak: c });
+  }
+  return id;
+}
+/** Sprite redondo de un monstruo/animal con su variante (como generateRoundWorldSprites) */
+export function roundVariantSprite(look, v, TILE = 32) {
+  const id = roundVariantId(look, v);
+  if (!id) return null;
+  const kd = SP[id].kind;
+  return roundSprite(id, kd === 'hum' || kd === 'mono' || kd === 'golem' ? 'down' : 'right', TILE);
 }

@@ -117,4 +117,4 @@ export function hydrateIcons(root = document) {
 }
 
 /** Avatar del personaje según su raza (1 humano, 2 enano, 3 criatura) */
-export const RACE_KEYS = { 1: 'human', 2: 'dwarf', 3: 'creature' };
+export const RACE_KEYS = { 1: 'human', 2: 'dwarf', 3: 'creature', 4: 'triton', 5: 'gallotia' };

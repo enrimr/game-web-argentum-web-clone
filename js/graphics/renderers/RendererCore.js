@@ -24,6 +24,7 @@ import { drawWorkAnimation } from './WorkAnimation.js';
 import { drawWithStatusFx } from './StatusFx.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { equipmentFromServer } from '../../systems/CharacterFormat.js';
+import { beginLights, renderNightLight } from './NightLight.js';
 import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -96,6 +97,7 @@ export const layerVisibility = {
  */
 export function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    beginLights();
 
     const camera = getCameraPosition();
 
@@ -136,6 +138,9 @@ export function render() {
 
     // Mar de nubes en los mapas altos
     renderCloudSea(ctx, gameState.currentMap, camera, TILE_SIZE);
+
+    // Noche: oscurece el mundo y lo que brilla ilumina su entorno (dentro de los edificios no)
+    renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding });
 
     // Draw meditation effects on top of everything else (highest layer)
     // Verificamos tanto el estado de animación como la propiedad meditating
@@ -344,7 +349,7 @@ function renderOnlinePlayers(camera, ctx) {
                 let raceForSprite = player.race;
                 if (player.appearance.race) {
                     // Si viene como número, convertir: 1=human, 2=dwarf, 3=creature
-                    const raceMap = { 1: 'human', 2: 'dwarf', 3: 'creature' };
+                    const raceMap = { 1: 'human', 2: 'dwarf', 3: 'creature', 4: 'triton', 5: 'gallotia' };
                     raceForSprite = raceMap[player.appearance.race] || player.race;
                 }
                 

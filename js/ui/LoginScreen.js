@@ -5,7 +5,7 @@
 
 import { characterManager, RACES, TUNIC_COLORS, SKIN_COLORS, HAIR_COLORS, HAIR_STYLES, GENDERS } from '../systems/CharacterManager.js';
 import { CHARACTER_CLASSES } from '../systems/Classes.js';
-import { generateCustomCharacterSprites } from '../graphics/sprites/CustomCharacterSprites.js';
+import { drawRoundPreview } from '../graphics/sprites/RoundSprites.js';
 import apiClient from '../api/ApiClient.js';
 import socketClient from '../api/SocketClient.js';
 import { SERVER_CONFIG } from '../config.js';
@@ -715,7 +715,9 @@ export class LoginScreen {
         const raceMapReverse = {
             1: 'human',
             2: 'dwarf',
-            3: 'creature'
+            3: 'creature',
+            4: 'triton',
+            5: 'gallotia'
         };
 
         return {
@@ -921,7 +923,7 @@ export class LoginScreen {
                 <div class="character-slot ${isOnline ? 'online' : ''} ${isDead ? 'dead' : ''}" data-character-id="${char.id}">
                     <div class="character-info">
                         <div class="character-avatar ${isDead ? 'ghost' : ''}">
-                            <canvas id="${canvasId}" width="32" height="32" class="character-sprite-preview"></canvas>
+                            <canvas id="${canvasId}" width="48" height="48" class="character-sprite-preview"></canvas>
                             ${isOnline ? '<div class="online-badge" title="Conectado">🟢</div>' : ''}
                             ${isDead ? '<div class="ghost-badge" title="Muerto">👻</div>' : ''}
                         </div>
@@ -992,16 +994,8 @@ export class LoginScreen {
             const canvas = document.getElementById(canvasId);
             if (canvas && char.appearance) {
                 const ctx = canvas.getContext('2d');
-                const TILE_SIZE = 32;
-                
-                const appearance = {
-                    race: char.race,
-                    skinColor: char.appearance.skinColor,
-                    tunicColor: char.appearance.tunicColor
-                };
-                
-                const sprites = generateCustomCharacterSprites(appearance, TILE_SIZE);
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                // Muñeco redondo (propuesta 5) recortado y ampliado para que se vea en el hueco
+                const appearance = { ...char.appearance, race: char.race, class: char.class };
                 
                 // Si el personaje está muerto, aplicar efecto fantasma
                 const isDead = char.state?.isAlive === false;
@@ -1010,7 +1004,7 @@ export class LoginScreen {
                     ctx.filter = 'grayscale(100%) brightness(1.5)'; // Gris y brillante
                 }
                 
-                ctx.drawImage(sprites.player, 0, 0);
+                drawRoundPreview(canvas, appearance);
                 
                 // Restaurar estilos
                 if (isDead) {
@@ -1240,19 +1234,21 @@ export class LoginScreen {
         const skinColor = SKIN_COLORS[data.skinColor.toUpperCase()];
 
         // Generar sprite personalizado
-        const TILE_SIZE = 48; // Tamaño más grande para vista previa
+        const PREVIEW_SIZE = 96; // Muñeco redondo ampliado para que se vean los detalles
         const appearance = {
             race: data.race,
+            class: data.class,
             skinColor: data.skinColor,
-            tunicColor: data.tunicColor
+            tunicColor: data.tunicColor,
+            hairColor: data.hairColor,
+            hairStyle: data.hairStyle,
+            gender: data.gender
         };
-        
-        const sprites = generateCustomCharacterSprites(appearance, TILE_SIZE);
 
         preview.innerHTML = `
             <div class="character-preview-display">
                 <div class="preview-sprite-container">
-                    <canvas id="previewCanvas" width="${TILE_SIZE}" height="${TILE_SIZE}"></canvas>
+                    <canvas id="previewCanvas" width="${PREVIEW_SIZE}" height="${PREVIEW_SIZE}"></canvas>
                 </div>
                 <div class="preview-info">
                     <h3>${data.name || 'Tu Personaje'}</h3>
@@ -1277,9 +1273,7 @@ export class LoginScreen {
 
         // Renderizar el sprite en el canvas
         const canvas = document.getElementById('previewCanvas');
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(sprites.player, 0, 0);
+        drawRoundPreview(canvas, appearance);
     }
 
     /**
@@ -1338,7 +1332,9 @@ export class LoginScreen {
         const raceMap = {
             'human': 1,
             'dwarf': 2,
-            'creature': 3
+            'creature': 3,
+            'triton': 4,
+            'gallotia': 5
         };
 
         return {
