@@ -5,7 +5,7 @@ import fs from 'fs';
 import { MAP_DEFINITIONS, WORLD_CONNECTIONS } from '../js/world/MapDefinitions.js';
 import { parseLevelRange, portalDangerWarning, createPortalDangerGate } from '../js/world/PortalStep.js';
 import { ENEMY_STATS, LOCAL_ANIMAL_SPAWNS } from '../js/entities/EnemyTypes.js';
-import { canopyHidesEntity } from '../js/graphics/renderers/CanopyReveal.js';
+import { canopyHidesEntity, buildCanopyRevealTiles, tileUnderCanopy } from '../js/graphics/renderers/CanopyReveal.js';
 
 const json = (id) => JSON.parse(fs.readFileSync(new URL(`../js/world/maps/${id}.json`, import.meta.url)));
 
@@ -47,6 +47,17 @@ assert.ok(!botManager.bots.some(b => b.id === 'b0'), 'se quitan antes los fantas
 const occ = new Set(['10,9']);
 assert.ok(canopyHidesEntity(occ, 10, 10, -8, 48, 40));
 assert.ok(!canopyHidesEntity(occ, 20, 10, -8, 48, 40));
+// Solo el propio jugador (y los monstruos) aclaran la copa: los demás jugadores quedan tapados
+const reveal = buildCanopyRevealTiles({ enemies: [{ x: 3, y: 3, hp: 5 }, { x: 4, y: 4, hp: 0 }], player: { x: 10, y: 9 } });
+assert.ok(reveal.has('10,9') && reveal.has('3,3') && !reveal.has('4,4'));
+assert.strictEqual(reveal.size, 2, 'jugadores online y bots no aclaran la copa');
+// Quien está bajo una copa no muestra su nombre; fuera de ella, sí
+const canopies = [{ worldX: 10, worldY: 10, offX: -8, width: 48, h: 32 }];
+assert.ok(tileUnderCanopy(10, 9, canopies));
+assert.ok(tileUnderCanopy(9.6, 9, canopies), 'redondea la posición interpolada');
+assert.ok(!tileUnderCanopy(10, 10, canopies), 'en la casilla del tronco no queda escondido');
+assert.ok(!tileUnderCanopy(10, 8, canopies));
+assert.ok(!tileUnderCanopy(5, 9, canopies));
 
 // 5) Animales en modo local con los datos del servidor
 for (const [map, table] of Object.entries(LOCAL_ANIMAL_SPAWNS)) {

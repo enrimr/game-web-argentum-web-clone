@@ -21,3 +21,28 @@ export function canopyHidesEntity(occupied, worldX, worldY, offX, width, h) {
     return false;
 }
 
+
+/**
+ * Casillas ("x,y") cuya copa se aclara: solo el propio jugador (se ve a trasluz)
+ * y los monstruos vivos. Los demás jugadores y bots quedan tapados por la copa
+ * para que puedan esconderse detrás de los árboles.
+ */
+export function buildCanopyRevealTiles({ enemies = [], player = null } = {}) {
+    const set = new Set();
+    const add = (e) => { if (e && Number.isFinite(e.x) && Number.isFinite(e.y)) set.add(`${Math.round(e.x)},${Math.round(e.y)}`); };
+    for (const e of enemies || []) if (!(e.hp <= 0) && !e.isDead) add(e);
+    add(player);
+    return set;
+}
+
+/**
+ * ¿Alguna de las copas `canopies` ({ worldX, worldY, offX, width, h }) tapa la casilla (tx, ty)?
+ * Sirve para no dibujar el nombre de quien está escondido bajo una copa.
+ */
+export function tileUnderCanopy(tx, ty, canopies) {
+    const occ = new Set([`${Math.round(tx)},${Math.round(ty)}`]);
+    for (const c of canopies || []) {
+        if (c && canopyHidesEntity(occ, c.worldX, c.worldY, c.offX, c.width, c.h)) return true;
+    }
+    return false;
+}
