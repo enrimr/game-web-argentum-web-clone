@@ -41,4 +41,20 @@ human.inventory = [{ type: 'SEAHORSE', quantity: 1 }];
 assert.deepStrictEqual(availablePoseButtons(human), ['sleep'], 'solo el tritón lo monta');
 
 assert.deepStrictEqual([43, 44, 45].map(id => getMonsterLook({ npcTypeId: id })), ['seahorse', 'jellyfish', 'sea_turtle']);
+// 🌊 Sumergirse al entrar al agua y salir del agua al volver a tierra (una vez, luego nada o anda)
+{
+    const { waterTransition } = await import('../js/graphics/renderers/RoundAnim.js');
+    const t = {};
+    assert.deepStrictEqual(waterTransition(t, false, 0), { waterMove: null, waterAge: null }, 'sin cruce al aparecer');
+    const d = waterTransition(t, true, 1000);
+    assert.strictEqual(d.waterMove, 'dive');
+    assert.strictEqual(roundAnimState({ swimming: true, ...d }, 1000).anim, 'dive', 'se sumerge');
+    assert.strictEqual(roundAnimState({ swimming: true, ...waterTransition(t, true, 1300) }, 1300).anim, 'dive');
+    assert.strictEqual(roundAnimState({ swimming: true, ...waterTransition(t, true, 2000) }, 2000).anim, 'swim', 'después nada');
+    const e = waterTransition(t, false, 3000);
+    assert.strictEqual(e.waterMove, 'emerge');
+    assert.strictEqual(roundAnimState({ ...e }, 3000).anim, 'emerge', 'sale del agua');
+    assert.strictEqual(roundAnimState({ ...waterTransition(t, false, 4000) }, 4000).anim, 'idle', 'después, en tierra');
+    assert.strictEqual(roundAnimState({ sailing: true, ...d }, 1000).anim, 'boat', 'en barca no se sumerge');
+}
 console.log('✅ tritonSwim OK');

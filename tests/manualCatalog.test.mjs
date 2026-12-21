@@ -14,7 +14,7 @@ for (const e of enemiesData) {
     assert.ok(GODOT_ENEMY_TYPES.includes(e.look), `${e.name}: dibujo "${e.look}" existe`);
     assert.ok(e.hp > 0 && e.maxHit >= e.minHit && e.zones.length > 0, `${e.name}: datos completos`);
 }
-assert.deepStrictEqual(animalsData.map(a => a.look).sort(), ['bird', 'camel', 'chicken', 'cow', 'horse', 'majorera_goat', 'sheep', 'worm'], 'los ocho animales en el manual');
+assert.deepStrictEqual(animalsData.map(a => a.look).sort(), ['bird', 'camel', 'chicken', 'cow', 'horse', 'jellyfish', 'majorera_goat', 'sea_turtle', 'seahorse', 'sheep', 'worm'], 'los once animales en el manual');
 for (const a of animalsData) {
     assert.ok(GODOT_ENEMY_TYPES.includes(a.look), `${a.name}: dibujo "${a.look}" existe`);
     assert.ok(a.hp > 0 && a.maxHit >= a.minHit && a.zones.length > 0 && a.zones.every(Boolean), `${a.name}: datos completos`);

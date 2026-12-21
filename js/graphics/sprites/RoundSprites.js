@@ -586,7 +586,7 @@ function post(fr, pad, dx, dy, tc, ta) {
 const note = (g, x, y, c) => { px(g, x, y, 2, 2, c); px(g, x + 1, y - 4, 1, 4, c); px(g, x + 2, y - 4, 1, 1, c); px(g, x + 3, y - 3, 1, 1, c); };
 const zee = (g, x, y, n, c) => { px(g, x, y, n, 1, c); for (let i = 1; i < n - 1; i++) px(g, x + n - 1 - i, y + i, 1, 1, c); px(g, x, y + n - 1, n, 1, c); };
 const SFC = new Map();
-const STATES = ['sleep', 'rest', 'play', 'ride', 'boat', 'swim', 'sride'];
+const STATES = ['sleep', 'rest', 'play', 'ride', 'boat', 'swim', 'sride', 'dive', 'emerge'];
 function stateFrame(id, dir, st, f, sub) {
   const key = id + dir + st + f + (sub || ''); let r = SFC.get(key); if (r) return r;
   if (dir === 'left' && (st === 'ride' || st === 'boat' || st === 'sleep' || st === 'sride')) { const o = stateFrame(id, 'right', st, f, sub); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
@@ -608,6 +608,35 @@ function swimState(id, dir, f) {
   if (side) px(b, ax - sx * .9, ay - 1, 4, 1, '#d8f0ff');
   return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, swim: 1 };
 }
+// 🌊 Tritón entrando al agua: se hunde poco a poco hasta los hombros entre un anillo de espuma y salpicaduras
+function diveState(id, dir, f) {
+  const rd = frame(vid(id, 0), dir, 'walk', f % 6), full = Math.round(13 * (SP[id].k || 1)), t = Math.min(1, (f + 1) / 6), sink = Math.round(full * t);
+  const w = Math.max(48, rd.w + 14), ay = rd.oy + 6, h = ay + 7, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d'), ax = w / 2;
+  const rx = 9 + 8 * t; ell(b, ax, ay, rx + 1.5, 4.5, '#244e7a'); ell(b, ax, ay - .4, rx, 3.6, '#3a7ab0');
+  const C = mk(w, h), cc = C.getContext('2d'), G = mk(w, h), gg = G.getContext('2d'), yy = ay - rd.oy + sink - Math.round(3 * Math.sin(t * Math.PI)); // saltito al tirarse
+  cc.drawImage(rd.base, ax - rd.ox, yy); gg.drawImage(rd.emis, ax - rd.ox, yy);
+  for (const k of [cc, gg]) { k.globalCompositeOperation = 'destination-out'; k.fillRect(0, ay - 1, w, h); }
+  b.drawImage(C, 0, 0); g.drawImage(G, 0, 0);
+  ell(b, ax, ay - .6, rx - 2, 1.6, '#3a7ab0');
+  // Espuma alrededor y gotas que saltan hacia arriba y caen
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, d = rx - 1; px(b, ax + Math.cos(a) * d, ay + Math.sin(a) * 2.6, 2, 1, '#d8f0ff'); }
+  for (let i = 0; i < 5; i++) { const sx = (i - 2) * 5, up = Math.round(10 * Math.sin(Math.min(1, t * 1.4) * Math.PI) * (1 - Math.abs(i - 2) * .25));
+    if (up > 0) px(b, ax + sx + (i - 2) * f * .6, ay - 4 - up, i % 2 ? 1 : 2, i % 2 ? 1 : 2, i === 2 ? '#ffffff' : '#d8f0ff'); }
+  return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0, swim: 1 };
+}
+// 🌊 Tritón saliendo del agua: sube de un salto, se sacude el agua y gotea sobre un charco que se seca
+function emergeState(id, dir, f) {
+  const rd = frame(vid(id, 0), dir, f < 3 ? 'walk' : 'idle', f % (f < 3 ? 6 : 4)), t = Math.min(1, f / 5);
+  const w = Math.max(44, rd.w + 12), ay = rd.oy + 6, h = ay + 5, B = mk(w, h), E = mk(w, h), b = B.getContext('2d'), g = E.getContext('2d'), ax = w / 2;
+  ell(b, ax, ay, 11 - 4 * t, 3.2 - t, `rgba(58,122,176,${.85 - .6 * t})`); // charco a los pies
+  const hop = Math.round(4 * Math.sin(Math.min(1, t * 1.6) * Math.PI)), shake = f >= 3 ? (f % 2 ? 1 : -1) : 0;
+  b.drawImage(rd.base, ax - rd.ox + shake, ay - rd.oy - hop); g.drawImage(rd.emis, ax - rd.ox + shake, ay - rd.oy - hop);
+  const top = ay - rd.oy - hop;
+  for (let i = 0; i < 6; i++) { const dx = (i % 3 - 1) * 7 + (i > 2 ? 3 : -3), fall = (f * 4 + i * 5) % 20;
+    px(b, ax + dx, top + 6 + fall, 1, 2, i % 2 ? '#8ac8f0' : '#d8f0ff'); }
+  if (f >= 3) for (const s of [-1, 1]) px(b, ax + s * (10 + f), top + 14 - f, 2, 1, '#d8f0ff'); // se sacude
+  return { base: B, emis: E, w, h, ox: ax, oy: ay, sr: 0 };
+}
 // 🌊 Tritón a lomos del caballito de mar (de lado, el izquierdo es el espejo)
 function seaRideState(id, f, sub) {
   const walk = sub === 'walk', hs = frame('seahorse', 'right', walk ? 'walk' : 'idle', f % 6), rd = frame(vid(id, 0), 'right', 'ride', 0), bob = [0, -1, -1, 0, 1, 1][f % 6];
@@ -619,6 +648,8 @@ function seaRideState(id, f, sub) {
 }
 function makeState(id, dir, st, f, sub) {
   if (st === 'swim') return swimState(id, dir, f);
+  if (st === 'dive') return diveState(id, dir, f);
+  if (st === 'emerge') return emergeState(id, dir, f);
   if (st === 'sride') return seaRideState(id, f, sub);
   if (st === 'sleep' && dir !== 'right') { const fr = frame(vid(id, 1), dir, 'idle', f % 4), NW = 2 * Math.ceil(Math.max(30, fr.w) / 2), hd = 20 * (SP[id].k || 1), NH = Math.ceil(fr.h - 6 + 28), B = mk(NW, NH), E = mk(NW, NH), b = B.getContext('2d'), cx = NW / 2, top = NH - fr.h + 2;
     const hy = top + fr.oy - hd; ell(b, cx + 1, (hy - 8 + NH - 2) / 2, 12, (NH - 2 - hy + 8) / 2, '#2c3350'); ball(b, cx, hy + 2, 8, 4.5, '#e8e4ec');
@@ -849,6 +880,7 @@ export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) 
 export const ROUND_ANIMS = {
   idle: [4, 260], walk: [6, 95], act: [6, 70], med: [8, 160], sleep: [8, 260], rest: [6, 110],
   play: [8, 150], ride: [4, 220], 'ride:walk': [6, 60], boat: [8, 180], swim: [6, 150], 'swim:walk': [6, 90], sride: [6, 200], 'sride:walk': [6, 90],
+  dive: [6, 85], emerge: [6, 85],
 };
 export const ROUND_ACT_MS = ROUND_ANIMS.act[0] * ROUND_ANIMS.act[1];
 
@@ -861,6 +893,11 @@ export const ROUND_ACT_MS = ROUND_ANIMS.act[0] * ROUND_ANIMS.act[1];
 export function roundAnimState(s = {}, now = Date.now()) {
   const loop = anim => { const [n, ms] = ROUND_ANIMS[anim]; return { anim, f: Math.floor(now / ms) % n }; };
   if (s.sailing) return loop('boat');
+  // 🌊 Al cruzar la orilla nadando: se sumerge (entra al agua) o sale del agua, una sola vez
+  if (s.waterAge != null && s.waterAge >= 0 && (s.waterMove === 'dive' || s.waterMove === 'emerge')) {
+    const [n, ms] = ROUND_ANIMS[s.waterMove];
+    if (s.waterAge < n * ms) return { anim: s.waterMove, f: Math.floor(s.waterAge / ms) };
+  }
   // 🌊 Tritón en el agua sin barca: nada (o cabalga su caballito de mar)
   if (s.swimming) return loop(s.pose === 'ride' ? (s.moving ? 'sride:walk' : 'sride') : (s.moving ? 'swim:walk' : 'swim'));
   if (s.pose === 'ride') return loop(s.moving ? 'ride:walk' : 'ride');
