@@ -12,6 +12,7 @@ import { gameState } from '../state.js';
 import socketClient from '../api/SocketClient.js';
 import { requestHide } from '../systems/Hiding.js';
 import { syncMeditationState } from '../systems/MeditationSync.js';
+import { syncPoseState, poseAfterMove } from '../systems/PoseSync.js';
 import { toggleShapeshift, mapShapeshiftAnimals, breakStillForm, syncShapeshiftState, updateShapeshiftButton } from '../systems/Shapeshift.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
@@ -63,6 +64,8 @@ export function gameLoop(timestamp) {
     if (gameState.isOnline) applyServerDoors(gameState);
     // Online: los demás ven si estamos meditando (solo se envía al cambiar)
     if (gameState.isOnline) syncMeditationState(socketClient, gameState.player, isPlayerAlive());
+    // Pose (dormir, tocar, cabalgar) y golpes: los demás los ven animados
+    if (gameState.isOnline) syncPoseState(socketClient, gameState.player, isPlayerAlive());
     // 🎭 Trampantojo: forma actual a los demás (y vuelve a la normal al morir)
     syncShapeshiftState(gameState.isOnline ? socketClient : null, gameState.player, isPlayerAlive());
     if (typeof document !== 'undefined') updateShapeshiftButton(document, gameState.player);
@@ -178,6 +181,7 @@ function handleMovement(timestamp) {
 
     // 🎭 Árbol y piedra no andan: al intentar moverse el Trampantojo vuelve a su forma
     if (moved) {
+        gameState.player.pose = poseAfterMove(gameState.player.pose); // deja de dormir o tocar
         const msg = breakStillForm(gameState.player);
         if (msg) addChatMessage('system', msg);
     }

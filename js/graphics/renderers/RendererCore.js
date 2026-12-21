@@ -8,8 +8,9 @@ import { CONFIG, updateViewportTiles } from '../../config.js';
 import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
-import { generateVersionedCharacterSprites } from '../sprites/versions/index.js';
-import { roundPlayerSprite } from '../sprites/RoundSprites.js';
+import { generateVersionedCharacterSprites, resolveSpriteVersion, CURRENT_SPRITE_VERSION } from '../sprites/versions/index.js';
+import { roundPlayerAnimSprite } from '../sprites/RoundSprites.js';
+import { onlinePlayerAnim } from './RoundAnim.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
@@ -320,7 +321,10 @@ function renderOnlinePlayers(camera, ctx) {
         
         // ⛵ Solo se puede estar en el agua con barca: se dibuja dentro de ella
         const sailing = !isGhost && isSailingAt(player.x, player.y);
-        if (sailing) drawBoat(ctx, screenPos.x, screenPos.y, TILE_SIZE, false);
+        // Con el muñeco redondeado la barca va en el propio sprite (pose «boat»)
+        const roundLook = !!player.appearance && !player.shapeshift && resolveSpriteVersion(player.appearance.spriteVersion || '') === CURRENT_SPRITE_VERSION;
+        const oldBoat = sailing && !roundLook;
+        if (oldBoat) drawBoat(ctx, screenPos.x, screenPos.y, TILE_SIZE, false);
 
         // Renderizar sprite del jugador
         if (isGhost) {
@@ -387,7 +391,7 @@ function renderOnlinePlayers(camera, ctx) {
                 // Propuesta 5: el muñeco redondeado se dibuja con su clase y su equipo puestos
                 const roundBody = !!bodySprite?.round;
                 const equipped = player.equipment ? equipmentFromServer(player.equipment) : {};
-                if (roundBody) bodySprite = roundPlayerSprite({ ...appearanceData, class: player.class }, equipped, player.facing, TILE_SIZE) || bodySprite;
+                if (roundBody) bodySprite = roundPlayerAnimSprite({ ...appearanceData, class: player.class }, equipped, player.facing, TILE_SIZE, onlinePlayerAnim(player, sailing)) || bodySprite;
                 drawWithStatusFx(ctx, player, bodySprite, screenPos.x, screenPos.y, () => {
                 drawOutlinedSprite(ctx, bodySprite, screenPos.x, screenPos.y, TILE_SIZE);
                 
@@ -413,7 +417,7 @@ function renderOnlinePlayers(camera, ctx) {
             console.warn(`Jugador ${player.username} sin datos de apariencia completos:`, { appearance: player.appearance, race: player.race });
             renderPlayerFallback(ctx, screenPos, isGhost);
         }
-        if (sailing) drawBoat(ctx, screenPos.x, screenPos.y, TILE_SIZE, true);
+        if (oldBoat) drawBoat(ctx, screenPos.x, screenPos.y, TILE_SIZE, true);
 
         // Restablecer alpha para el texto
         ctx.globalAlpha = 1.0;
