@@ -4,7 +4,7 @@
  */
 
 import { canAttackSyncedNPC, getMonsterLook } from '../entities/MonsterLook.js';
-import { canPlayerEnter, trainNavigation } from '../systems/Boat.js';
+import { canPlayerEnter, trainNavigation, isWaterAt } from '../systems/Boat.js';
 import { gainSkillExperience } from '../systems/Skills.js';
 import { predictSkillExp } from '../systems/SkillPrediction.js';
 import { updateBoatButton } from '../ui/BoatButton.js';
@@ -12,7 +12,7 @@ import { gameState } from '../state.js';
 import socketClient from '../api/SocketClient.js';
 import { requestHide } from '../systems/Hiding.js';
 import { syncMeditationState } from '../systems/MeditationSync.js';
-import { syncPoseState, poseAfterMove } from '../systems/PoseSync.js';
+import { syncPoseState, poseAfterMove, moveDelayFor, dismountIfNoHorse } from '../systems/PoseSync.js';
 import { toggleShapeshift, mapShapeshiftAnimals, breakStillForm, syncShapeshiftState, updateShapeshiftButton } from '../systems/Shapeshift.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
@@ -212,7 +212,10 @@ function handleMovement(timestamp) {
 
     // Only move if not on cooldown and position is valid
     // Aplicar super velocidad al delay de movimiento si está activada
-    const moveDelay = superSpeedEnabled ? MOVE_DELAY / superSpeedMultiplier : MOVE_DELAY;
+    // 🐎 A caballo se anda más rápido (sin caballo en el inventario se baja)
+    if (dismountIfNoHorse(gameState.player)) addChatMessage('system', '🐎 Ya no tienes caballo: vas a pie.');
+    const baseDelay = moveDelayFor(gameState.player, MOVE_DELAY, isWaterAt(gameState.player.x, gameState.player.y));
+    const moveDelay = superSpeedEnabled ? baseDelay / superSpeedMultiplier : baseDelay;
     if (moved && timestamp - lastMoveTime >= moveDelay && canPlayerEnter(isWalkable(gameState.map, newX, newY), newX, newY)) {
         // Check if there's an enemy in the target position (fantasmas también tienen colisión con enemigos)
         const enemyInPosition = gameState.enemies.some(e => e.x === newX && e.y === newY);

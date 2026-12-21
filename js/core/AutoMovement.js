@@ -12,6 +12,8 @@ import { toggleDoor } from '../systems/BuildingSystem.js';
 import { updatePlayerFacingTowardsTarget } from './CoordinateUtils.js';
 import { setPlayerAnimationState } from './Renderer.js';
 import { nextStepTowards, closestReachable } from './Pathfinding.js';
+import { isWaterAt } from '../systems/Boat.js';
+import { moveDelayFor } from '../systems/PoseSync.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -58,7 +60,7 @@ export function updateAutoMovement(timestamp) {
     }
 
     // Aplicar el mismo delay que el movimiento manual
-    if (timestamp - lastAutoMoveTime < MOVE_DELAY) {
+    if (timestamp - lastAutoMoveTime < moveDelayFor(gameState.player, MOVE_DELAY, isWaterAt(gameState.player.x, gameState.player.y))) {
         return true; // Continuar esperando
     }
 

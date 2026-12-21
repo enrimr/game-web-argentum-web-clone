@@ -147,6 +147,16 @@ export const BASE_ITEM_TYPES = {
     },
     // Herramienta de construcción: hace falta para construir la barca (js/systems/Boat.js).
     // Al usarla convierte madera en flechas y entrena Carpintería.
+    HORSE: {
+        name: 'Caballo',
+        icon: '🐎',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'horse',
+        type: 'tool',
+        sellPrice: 600,
+        description: 'Caballo de monta. Escribe /cabalgar para subirte: a caballo andas más rápido. Otra vez /cabalgar para bajarte'
+    },
     CARPENTER_SAW: {
         name: 'Serrucho de Carpintero',
         icon: '🪚',

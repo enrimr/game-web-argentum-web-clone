@@ -519,6 +519,14 @@ function setupMultiplayerListeners() {
     });
 
     socketClient.on('player_pose', (data) => {
+        // El servidor rechaza montar sin caballo: se baja también aquí
+        if (data.socketId && data.socketId === (socketClient.mySocketId || socketClient.socket?.id)) {
+            if (gameState.player && data.reason === 'no_horse') {
+                gameState.player.pose = null;
+                addChatMessage('system', '🐎 No tienes caballo. El Mercader general vende caballos.');
+            }
+            return;
+        }
         const player = gameState.onlinePlayers.get(data.socketId);
         if (player) player.pose = data.pose || null;
     });
