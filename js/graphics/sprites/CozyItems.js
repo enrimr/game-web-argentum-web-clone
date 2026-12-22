@@ -488,6 +488,44 @@ export const ITEM_SHAPES = {
         '................',
     ],
     // ── Civilizaciones de Calima ──
+    // Antorcha: palo inclinado con llama arriba (f/F/y = llama, w/W = madera, b = atadura)
+    torch: [
+        '..........y.....',
+        '.........yFy....',
+        '........yFFFy...',
+        '.......fFFyFf...',
+        '.......fFyyFf...',
+        '........ffff....',
+        '........bbbb....',
+        '.......wwbW.....',
+        '......wwW.......',
+        '.....wwW........',
+        '....wwW.........',
+        '...wwW..........',
+        '..wwW...........',
+        '.wwW............',
+        '.ww.............',
+        '................',
+    ],
+    // Hada: cuerpo luminoso con dos pares de alas (g/G = brillo, a/A = alas)
+    fairy: [
+        '................',
+        '..aaa......aaa..',
+        '.aAAAa....aAAAa.',
+        '.aAAAAa..aAAAAa.',
+        '..aAAAAggAAAAa..',
+        '...aAAgGGgAAa...',
+        '....aagGGgaa....',
+        '......gGGg......',
+        '....aagGGgaa....',
+        '...aAAagggAAa...',
+        '...aAAa..aAAa...',
+        '....aa....aa....',
+        '.......gg.......',
+        '................',
+        '................',
+        '................',
+    ],
     club: [
         '................',
         '...........kkk..',
@@ -692,6 +730,11 @@ export const ITEM_ICONS = {
     FRANCISCA_FRANCA: ['axe', { l: '#e6edf5', m: '#a8b4c0', d: '#6a7684', b: '#3c444e', h: '#8a5a33', H: '#4a2f1e' }],
     LORIGA_FRANCA: ['armor', { l: '#c3cad2', m: '#8a96a3', d: '#545e6a', b: '#7a5129', e: '#2f4fa8' }],
     ESCUDO_UMBO_FRANCO: ['shield', { r: '#3a2a1e', l: '#5a7ad0', m: '#2f4fa8', d: '#1f3478', e: '#c9d2dc' }],
+    // Luces portátiles (de noche agrandan el halo del jugador, ver PlayerLight.js)
+    TORCH: ['torch', { f: '#ff6a1f', F: '#ffc23e', y: '#fff3b0', w: '#8a5a33', W: '#5a3a1e', b: '#3a2a1a' }],
+    SWORD_GLOW: ['sword', { s: '#b8ffe0', b: '#4ee0a0', g: '#2f8a6a', h: '#1f4a3e', p: '#7affc8' }],
+    SPEAR_GLOW: ['spear', { s: '#e0b8ff', t: '#b06aff', T: '#6a2ab8', b: '#4a3a6a' }],
+    FAIRY: ['fairy', { g: '#fff6c0', G: '#ffffff', a: '#7ab8e0', A: '#d0f0ff' }],
 };
 
 // Forma y paleta por nombre de sprite antiguo (objetos sin entrada propia)

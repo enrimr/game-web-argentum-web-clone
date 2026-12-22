@@ -460,6 +460,56 @@ export const BASE_ITEM_TYPES = {
         description: '+25 daño de ataque'
     },
 
+    // Luces portátiles: de noche agrandan el halo de luz del jugador (js/systems/PlayerLight.js).
+    // light.radius en casillas, light.color [r, g, b]
+    SWORD_GLOW: {
+        name: 'Espada Fluorescente',
+        icon: '🗡️',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'sword',
+        type: 'weapon',
+        slot: 'weapon',
+        damage: 20,
+        light: { radius: 3.5, color: [110, 255, 190] },
+        description: '+20 daño de ataque. De noche brilla y agranda tu halo de luz'
+    },
+    SPEAR_GLOW: {
+        name: 'Lanza Fluorescente',
+        icon: '🔱',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'sword',
+        type: 'weapon',
+        slot: 'weapon',
+        damage: 22,
+        light: { radius: 3.5, color: [190, 130, 255] },
+        description: '+22 daño de ataque. De noche brilla y agranda tu halo de luz'
+    },
+    TORCH: {
+        name: 'Antorcha',
+        icon: '🔥',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'shield',
+        type: 'tool',
+        slot: 'shield',
+        defense: 2,
+        light: { radius: 4.5, color: [255, 160, 70] },
+        description: '+2 defensa. Se lleva en la mano del escudo y de noche ilumina mucho a tu alrededor'
+    },
+    FAIRY: {
+        name: 'Hada Acompañante',
+        icon: '🧚',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'spellBook',
+        type: 'companion',
+        companion: 'fairy',
+        light: { radius: 4, color: [200, 230, 255] },
+        description: 'Te sigue revoloteando a tu alrededor y de noche te da luz. Equípala para llamarla o despedirla'
+    },
+
     // Arcos (arma a distancia)
     BOW: {
         name: 'Arco',
