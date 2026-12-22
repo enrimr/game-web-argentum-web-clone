@@ -765,6 +765,11 @@ export const WORLD_MAP_LAYOUT = {
   [
    "elf_village",
    "fairy_glade",
+   "road"
+  ],
+  [
+   "elf_village",
+   "fairy_glade",
    "waystone"
   ],
   [
