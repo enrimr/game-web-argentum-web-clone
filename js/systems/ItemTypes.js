@@ -507,7 +507,7 @@ export const BASE_ITEM_TYPES = {
         type: 'companion',
         companion: 'fairy',
         light: { radius: 4, color: [200, 230, 255] },
-        description: 'Te sigue revoloteando a tu alrededor y de noche te da luz. Equípala para llamarla o despedirla'
+        description: 'Acompaña a los novatos hasta nivel 7: te sigue, de noche te da luz, recoge objetos, te cura y ataca a tu lado. Equípala para llamarla o despedirla'
     },
 
     // Arcos (arma a distancia)

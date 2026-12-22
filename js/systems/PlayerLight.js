@@ -1,7 +1,7 @@
 /**
  * PlayerLight.js
  * Halo de luz del jugador de noche y sus fuentes: arma fluorescente (hueco de arma),
- * antorcha (mano del escudo) y hada acompañante (objeto del inventario).
+ * antorcha (mano del escudo) y hada acompañante (de los novatos, hasta nivel 7).
  *
  * Se apoya en el ciclo de día y noche de NightLight.js: el halo es una luz más que se
  * registra con addLight y que solo se ve de noche (de día renderNightLight no hace nada).
@@ -33,9 +33,17 @@ export function findFairyItem(player) {
     return inv.find(i => i && i.quantity !== 0 && ITEM_TYPES[i.type]?.companion === 'fairy') || null;
 }
 
-/** ¿Le acompaña el hada? (la tiene en el inventario y no la ha despedido) */
+/** El hada solo acompaña a los novatos: hasta este nivel (incluido); al pasarlo se va */
+export const FAIRY_MAX_LEVEL = 7;
+
+/** ¿Es novato (nivel ≤ FAIRY_MAX_LEVEL)? Sin nivel cuenta como nivel 1 */
+export function isNewbie(player) {
+    return !!player && (Number(player.level) || 1) <= FAIRY_MAX_LEVEL;
+}
+
+/** ¿Le acompaña el hada? (es novato, está vivo y no la ha despedido) */
 export function hasFairy(player) {
-    return !!player && !player.isGhost && !player.fairyAway && !!findFairyItem(player);
+    return isNewbie(player) && !player.isGhost && !player.fairyAway;
 }
 
 /**
@@ -49,7 +57,7 @@ export function playerLightSources(player) {
         if (l) out.push({ source: slot, itemType: type, radius: l.radius, color: l.color });
     }
     if (hasFairy(player)) {
-        const type = findFairyItem(player).type, l = itemLight(type);
+        const type = 'FAIRY', l = itemLight(type);
         if (l) out.push({ source: 'fairy', itemType: type, radius: l.radius, color: l.color });
     }
     return out;
@@ -83,7 +91,7 @@ export function mixColors(colors) {
  * @returns {boolean} true si ahora acompaña al jugador
  */
 export function toggleFairy(player) {
-    if (!findFairyItem(player)) return false;
+    if (!isNewbie(player)) return false;
     player.fairyAway = !player.fairyAway;
     return !player.fairyAway;
 }

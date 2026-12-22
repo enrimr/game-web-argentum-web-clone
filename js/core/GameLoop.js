@@ -17,7 +17,8 @@ import { toggleShapeshift, mapShapeshiftAnimals, breakStillForm, syncShapeshiftS
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
 import { isWalkable } from '../world/MapGenerator.js';
-import { playerAttack, enemyAttack, shootArrow, updateProjectiles, isPlayerAlive, checkEnemyRespawns } from '../systems/Combat.js';
+import { updateFairyAssist, createFairyState } from '../systems/FairyHelper.js';
+import { playerAttack, handleEnemyDeath, enemyAttack, shootArrow, updateProjectiles, isPlayerAlive, checkEnemyRespawns } from '../systems/Combat.js';
 import { applyServerDoors } from '../systems/DoorSync.js';
 import { checkDoorEntry, checkBuildingExit, toggleDoor, getDoorInFrontOfPlayer } from '../systems/BuildingSystem.js';
 import { toggleEquipItem, addItemToInventory } from '../systems/Inventory.js';
@@ -103,6 +104,8 @@ export function gameLoop(timestamp) {
         updateProjectiles();
         updateEnemies(effectiveTimestamp);
         enemyAttacks(effectiveTimestamp);
+        // 🧚 Hada de los novatos: recoge, cura y ataca (online curar/atacar lo hace el servidor)
+        runFairyAssist();
         
         // Update bots
         botManager.update(effectiveTimestamp - (gameLoop.lastTimestamp || effectiveTimestamp), gameState);
@@ -682,6 +685,32 @@ function enemyAttacks(timestamp) {
             enemy.lastAttackTime = timestamp;
         }
     }
+}
+
+const fairyState = createFairyState();
+function runFairyAssist() {
+    const player = gameState.player;
+    updateFairyAssist({
+        player, objects: gameState.objects, enemies: gameState.enemies || [], isOnline: !!gameState.isOnline,
+        now: Date.now(), state: fairyState,
+        actions: {
+            say: (text) => addChatMessage('system', text),
+            pickUp: (obj) => {
+                addChatMessage('system', '🧚 ¡Tu hada te trae algo del suelo!');
+                import('./ObjectInteraction.js').then(({ handleObjectInteraction }) => handleObjectInteraction(obj, { fairy: true }));
+            },
+            heal: (amount) => {
+                player.hp = Math.min(player.maxHp, player.hp + amount);
+                addChatMessage('system', `🧚 Tu hada te cura: +${amount} vida`);
+                updateUI();
+            },
+            attack: (enemy, damage) => {
+                enemy.hp -= damage;
+                addChatMessage('player', `🧚 Tu hada pica al ${enemy.type} causando ${damage} de daño`);
+                if (enemy.hp <= 0) handleEnemyDeath(enemy);
+            }
+        }
+    });
 }
 
 /**

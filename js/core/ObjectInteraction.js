@@ -10,7 +10,8 @@ import { addChatMessage } from '../ui/UI.js';
  * Manejar interacción con objeto
  * @param {Object} obj - Objeto a interactuar
  */
-export function handleObjectInteraction(obj) {
+export function handleObjectInteraction(obj, opts = {}) {
+    // opts.fairy: lo trae el hada de los novatos desde unas casillas (FairyHelper.js)
     const px = gameState.player.x;
     const py = gameState.player.y;
 
@@ -25,7 +26,7 @@ export function handleObjectInteraction(obj) {
     }
 
     // Solo procesar otros objetos si está en la posición del jugador
-    if (obj.x === px && obj.y === py) {
+    if ((obj.x === px && obj.y === py) || opts.fairy) {
         if (obj.type === 'chest' && !obj.opened) {
             // Solo jugadores vivos pueden abrir cofres
             if (gameState.player.isGhost) {
@@ -55,7 +56,7 @@ export function handleObjectInteraction(obj) {
             // Lingotes tirados en el modo online: los devuelve el servidor (ground_pickup)
             if (obj.groundDropId) {
                 import('../systems/GroundSmelted.js').then(({ requestGroundPickup }) => {
-                    if (!requestGroundPickup(obj)) addChatMessage('system', '📦 Sin conexión: no puedes recoger esos lingotes ahora.');
+                    if (!requestGroundPickup(obj, { fairy: !!opts.fairy })) addChatMessage('system', '📦 Sin conexión: no puedes recoger esos lingotes ahora.');
                 });
                 return;
             }

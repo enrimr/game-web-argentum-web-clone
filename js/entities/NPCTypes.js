@@ -281,9 +281,8 @@ export const NPC_DEFINITIONS = {
             { itemType: 'SPELLBOOK_STRENGTHEN', quantity: 3, price: 700 },
             { itemType: 'SCROLL_LIGHTNING', quantity: 10, price: 150 },
             { itemType: 'SCROLL_POISON', quantity: 10, price: 100 },
-            { itemType: 'POTION_BLUE', quantity: 100, price: 18 },  // Poción de maná más barata
-            // Hada acompañante: te sigue y de noche te da luz
-            { itemType: 'FAIRY', quantity: 3, price: 3000 }
+            { itemType: 'POTION_BLUE', quantity: 100, price: 18 }  // Poción de maná más barata
+            // (El hada ya no se vende: acompaña sola a los novatos hasta nivel 7, ver js/systems/FairyHelper.js)
         ]
     },
     

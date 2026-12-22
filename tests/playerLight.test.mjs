@@ -9,7 +9,9 @@ import { beginLights, getLights, getDaylight } from '../js/graphics/renderers/Ni
 import { resolveItemIcon } from '../js/graphics/sprites/CozyItems.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
 
-const player = (over = {}) => ({ inventory: [], equipped: { weapon: null, shield: null }, ...over });
+// Nivel 10 por defecto: sin hada (solo acompaña a los novatos, nivel ≤ 7)
+const player = (over = {}) => ({ level: 10, inventory: [], equipped: { weapon: null, shield: null }, ...over });
+const NEWBIE = 3;
 const NIGHT = 0, DAY = 1;
 
 // Objetos: se equipan en su hueco (o el hada va en el inventario), tienen icono y se venden
@@ -21,8 +23,9 @@ const sold = new Set(Object.values(NPC_DEFINITIONS).flatMap(n => (n.inventory ||
 for (const id of ['SWORD_GLOW', 'SPEAR_GLOW', 'TORCH', 'FAIRY']) {
     assert.ok(itemLight(id), `${id} da luz`);
     assert.ok(resolveItemIcon(id), `${id} tiene icono`);
-    assert.ok(sold.has(id), `${id} se vende en alguna tienda`);
+    if (id !== 'FAIRY') assert.ok(sold.has(id), `${id} se vende en alguna tienda`);
 }
+assert.ok(!sold.has('FAIRY'), 'el hada no se vende: es de los novatos');
 assert.equal(itemLight('SWORD'), null, 'una espada normal no da luz');
 
 // Sin fuentes: halo base pequeño de noche
@@ -31,7 +34,7 @@ assert.equal(playerLightRadius(bare, NIGHT), BASE_LIGHT.radius);
 assert.deepEqual(playerLightSources(bare), []);
 
 // Cada fuente por separado agranda el halo
-const withFairy = player({ inventory: [{ type: 'FAIRY', quantity: 1 }] });
+const withFairy = player({ level: NEWBIE });
 const withGlow = player({ equipped: { weapon: 'SWORD_GLOW' } });
 const withTorch = player({ equipped: { shield: 'TORCH' } });
 for (const [name, p] of [['hada', withFairy], ['arma fluorescente', withGlow], ['antorcha', withTorch]]) {
@@ -43,7 +46,7 @@ assert.equal(holdsTorch(withTorch), true);
 assert.equal(holdsTorch(withGlow), false);
 
 // Varias fuentes: manda la mayor y las demás suman un poco, con tope
-const all = player({ inventory: [{ type: 'FAIRY', quantity: 1 }], equipped: { weapon: 'SWORD_GLOW', shield: 'TORCH' } });
+const all = player({ level: NEWBIE, equipped: { weapon: 'SWORD_GLOW', shield: 'TORCH' } });
 const rAll = playerLightRadius(all, NIGHT), rTorch = playerLightRadius(withTorch, NIGHT);
 assert.ok(rAll > rTorch, 'antorcha + hada + arma > solo antorcha');
 assert.ok(rAll <= MAX_RADIUS);
@@ -64,13 +67,13 @@ assert.equal(getLights()[0].x, 64 + 16);
 assert.ok(playerLightRadius(withTorch, getDaylight(0, 0.5)) > 0);
 
 // Despedir y volver a llamar al hada
-const fp = player({ inventory: [{ type: 'FAIRY', quantity: 1 }] });
+const fp = player({ level: NEWBIE });
 assert.equal(toggleFairy(fp), false);
 assert.equal(hasFairy(fp), false);
 assert.equal(playerLightRadius(fp, NIGHT), BASE_LIGHT.radius);
 assert.equal(toggleFairy(fp), true);
 assert.equal(hasFairy(fp), true);
-assert.equal(toggleFairy(player()), false, 'sin hada no hay nada que llamar');
+assert.equal(toggleFairy(player()), false, 'pasado el nivel 7 no hay hada que llamar');
 
 // Movimiento del hada: da vueltas alrededor del jugador, flota y pasa por delante y por detrás
 const pts = Array.from({ length: 48 }, (_, i) => fairyOffset(i * ORBIT_MS / 48));
