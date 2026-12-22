@@ -53,7 +53,7 @@ const map = {
     description: 'Poblado oculto donde viven las hadas que los jugadores liberan al pasar de nivel 7.',
     type: 'city',
     safeZone: true,
-    worldPosition: null,
+    worldPosition: { x: 6, y: 4 }, // celda del mapa del mundo junto a elf_village (5,4)
     layers: { base, props: [], roofs: empty(), doors: empty(), windows: empty() },
     portals: [{ x: 30, y: 37, targetMap: 'elf_village', targetX: 33, targetY: 26, name: '🌀 Piedra de viaje: Aldea Élfica de Sylvaran' }],
     npcs: [],
