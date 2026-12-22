@@ -31,7 +31,7 @@ import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { resolveDisguise } from './DisguiseSprite.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
-import { roundPlayerAnimSprite, generateRoundCharacterSprites, roundSprite, roundAnimState } from '../sprites/RoundSprites.js';
+import { roundPlayerAnimSprite, generateRoundCharacterSprites, roundSprite, roundAnimState, roundMobSprite } from '../sprites/RoundSprites.js';
 import { localPlayerAnim, isEntityMoving } from './RoundAnim.js';
 import { ROUND_NPCS } from '../sprites/RoundSprites.js';
 /** Poses fijas de algunos PNJ (como en la escena de la propuesta 5) */
@@ -338,6 +338,18 @@ export function renderNPCs(camera, ctx) {
  * @param {Object} camera - Camera position {x, y}
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  */
+/**
+ * Sprite redondo orientado hacia donde camina el monstruo (de frente, de espaldas o de lado).
+ * Ya viene orientado: la pose se devuelve sin volteo. Si no hay dibujo redondo, el de siempre.
+ */
+function orientMobSprite(type, variant, baseSprite, pose) {
+    if (baseSprite && baseSprite.round) {
+        const s = roundMobSprite(type, variant, pose.dir, pose.facing, TILE_SIZE);
+        if (s) return [s, { ...pose, facing: 1 }];
+    }
+    return [baseSprite, pose];
+}
+
 export function renderEnemies(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.enemies) return;
@@ -355,9 +367,9 @@ export function renderEnemies(camera, ctx) {
             const screenPos = worldToScreen(pose.x, pose.y);
 
             // Choose sprite based on enemy type
-            const enemySprite = getEnemySprite(enemy.type);
+            const [enemySprite, drawPose] = orientMobSprite(enemy.type, undefined, getEnemySprite(enemy.type), pose);
 
-            drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose);
+            drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, drawPose);
 
             // Draw enemy health bar
             renderHealthBar(screenPos.x, screenPos.y, enemy.hp, enemy.maxHp, ctx);
@@ -548,13 +560,14 @@ export function renderSyncedNPCs(camera, ctx) {
                 // Usar sprite de enemigo
                 // Variante del servidor (pelaje, color): en el estilo redondo si el dibujo base lo es
                 const baseSprite = getEnemySprite(enemyType), variant = getLookVariant(npc, look);
-                const enemySprite = (baseSprite && baseSprite.round
+                const [oriented, drawPose] = orientMobSprite(enemyType, variant, baseSprite, pose);
+                const enemySprite = oriented || (baseSprite && baseSprite.round
                     ? roundVariantSprite(enemyType, variant, TILE_SIZE)
                     : getVariantEnemySprite(enemyType, variant, TILE_SIZE)) || baseSprite;
                 if (enemySprite) {
                     // Daño, parálisis y veneno encima (la pose animada deforma el sprite: sin tinte de silueta)
                     drawWithStatusFx(ctx, npc, enemySprite, screenPos.x, screenPos.y,
-                        () => drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, pose), { tint: false });
+                        () => drawAnimatedEnemy(ctx, enemySprite, screenPos.x, screenPos.y, TILE_SIZE, drawPose), { tint: false });
                 }
             }
             
