@@ -459,7 +459,7 @@ function paintRuins(g, seed) {
 // ── Elección del suelo bajo un elemento ─────────────────────────────────────
 
 const GROUND_OF = {
-    [TILES.GRASS]: 'grass', [TILES.TREE]: 'grass', [TILES.DEAD_TREE]: 'grass', [TILES.DOOR_SHADOW]: 'grass',
+    [TILES.GRASS]: 'grass', [TILES.DOOR_SHADOW]: 'grass',
     [TILES.PATH]: 'path', [TILES.BRIDGE]: 'path',
     [TILES.SAND]: 'sand', [TILES.DUNE]: 'dune', [TILES.SEASHELL]: 'sand',
     [TILES.PUMICE]: 'pumice', [TILES.ASH]: 'ash',
@@ -1019,6 +1019,23 @@ export function getCozyNatureSprite(sprites, map, tile, x, y, TILE_SIZE) {
             };
             const [top, k] = TOP[tile];
             return stack(`${tile}:${ground.key}:${k}`, [ground.sprite, top]);
+        }
+        // Árboles grandes (se pintan en la capa de árboles) y flora canaria: sobre el suelo
+        // que los rodea, no sobre un cuadro de hierba que destaca en ceniza, pómez o camino
+        case TILES.TREE:
+        case TILES.DEAD_TREE:
+            if (!sprites.bigTrees) return null;
+            return groundSprite(sprites, groundKind(map, x, y, 'grass'), x, y).sprite || null;
+        case TILES.DRAGO:
+        case TILES.CANARY_PINE:
+        case TILES.CARDON:
+        case TILES.TABAIBA: {
+            const top = { [TILES.DRAGO]: sprites.drago, [TILES.CANARY_PINE]: sprites.canaryPine, [TILES.CARDON]: sprites.cardon, [TILES.TABAIBA]: sprites.tabaiba }[tile];
+            if (!top) return null;
+            const fallback = tile === TILES.DRAGO || tile === TILES.CANARY_PINE ? 'grass' : 'sand';
+            const ground = groundSprite(sprites, groundKind(map, x, y, fallback), x, y);
+            if (!ground.sprite) return null;
+            return stack(`${tile}:${ground.key}`, [ground.sprite, top]);
         }
         case TILES.BUILDING: {
             const below = map[y + 1] ? map[y + 1][x] : undefined;

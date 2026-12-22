@@ -385,7 +385,131 @@ function castFx(g, C, dir, f, part) {
 }
 
 // ---------- Criaturas (de lado, mirando a la derecha) ----------
+// ---------- Vistas de frente (down) y de espaldas (up) de las criaturas de perfil ----------
+// Mismo dibujo y colores que su perfil, visto en la perspectiva 3/4 del resto del juego:
+// de frente la cabeza queda delante y abajo; de espaldas, arriba y medio tapada por el lomo.
+function fbAnim(anim, f) {
+  const ph = anim === 'walk' ? f / 6 * 6.283 : 0, walk = anim === 'walk';
+  return { ph, walk, bob: anim === 'idle' ? (f >= 2 ? .5 : 0) : walk && f % 3 === 1 ? -.6 : 0, lu: anim === 'act' ? [0, -1, 2, 3.5, 2, 0][f] : 0,
+    wag: walk ? Math.sin(ph) * 1.4 : anim === 'idle' ? [0, 1, 0, -1][f % 4] : 0 };
+}
+function quadFB(P, Q, D, dir, anim, f) {
+  const { ph, walk, bob, lu, wag } = fbAnim(anim, f), down = dir === 'down';
+  const { L, brx, bry, fur } = D, fd = dk(fur), bw = Math.max(bry * 1.25, brx * .72), by = -L - bry * .55 + bob, hc = D.head || fur, hr = D.hr;
+  const leg = (x, o, far) => { const lift = walk ? Math.max(0, Math.sin(ph + o)) * 1.2 : 0, y0 = far ? -1.6 : 0;
+    P.e(x, y0 - L / 2 - .6 - lift, 1.5 * D.lw, L / 2 + .6, far ? fd : fur); P.b(x, y0 - 1.3 - lift, 1.8 * D.lw, 1.3, far ? dk(D.hoof) : D.hoof); };
+  const ears = (hx, hy, back) => { const ec = back ? dk(hc) : hc;
+    for (const s of [-1, 1]) {
+      if (D.ear === 'point') P.b(hx + s * hr * .7, hy - hr * .85, 1.2, 2, ec);
+      if (D.ear === 'round') P.b(hx + s * hr * .8, hy - hr * .8, 1.5, 1.5, ec);
+      if (D.ear === 'floppy') P.e(hx + s * (hr + .6), hy - hr * .1, 1.1, 2.2, ec);
+      if (D.bigHorn) { P.b(hx + s * hr * .65, hy - hr - .8, 1.3, 2.4, D.horn); P.b(hx + s * (hr * .65 + 1.6), hy - hr - 1.6, 1.1, 1.6, D.horn); }
+      else if (D.horn) P.b(hx + s * hr * .45, hy - hr - .3, .8, 1.4, D.horn);
+    } };
+  const tail = () => { const ty = by + bry * .2;
+    if (D.tail === 'thin' || D.tail === 'tuft') { P.l(0, ty, wag * .6, ty + bry + 1.4, fd); if (D.tail === 'tuft') P.b(wag * .6, ty + bry + 1.8, 1.4, 1.4, D.tuft || D.mane); }
+    if (D.tail === 'bushy') P.b(wag * .4, ty + 1, 1.8, 3, fur);
+    if (D.tail === 'long') P.b(wag * .3, ty + 1.6, 1.6, 4, D.hmane); };
+  const body = () => { if (D.hump) P.b(0, by - bry * 1.05, 3.6, 3.2, fur);
+    P.b(0, by, bw, bry, fur);
+    if (D.belly && down) P.e(0, by + bry * .45, bw * .7, bry * .4, D.belly);
+    if (D.spots) { P.e(-bw * .4, by - 1, 1.8, 1.4, D.spots); P.e(bw * .35, by + .6, 1.6, 1.2, D.spots); }
+    if (D.wool) for (const [x, y] of [[-.6, -.4], [0, -.7], [.6, -.4], [-.65, .3], [0, .1], [.65, .3]]) P.b(x * bw, by + y * bry, 2.6, 2.4, fur); };
+  if (down) {
+    const hy = by - bry * .1 - D.hup * .8 + (lu > 2 ? 1 : 0) + lu * .3;
+    leg(-bw * .55, Math.PI, 1); leg(bw * .55, 0, 1);
+    body();
+    leg(-bw * .5, 0, 0); leg(bw * .5, Math.PI, 0);
+    if (D.hup) { P.b(0, (by + hy) / 2, 2.6, D.hup * .6 + 1.6, fur); if (D.hmane) P.b(0, (by + hy) / 2 - 1.4, 1.2, D.hup * .5 + 1.4, D.hmane); }
+    if (D.mane) P.b(0, hy + .3, hr + 2.4, hr + 2.1, D.mane);
+    ears(0, hy, 0);
+    P.b(0, hy, hr, hr * .92, hc);
+    for (const s of [-1, 1]) { P.p(s * hr * .45 - .7, hy - hr * .3, 1.4, 1.8, '#1c1424'); P.p(s * hr * .45 - .7, hy - hr * .3, 1, 1, '#ffffff'); }
+    P.b(0, hy + hr * .55, D.sn, D.sn * .75, D.snout || hc); P.p(-1.1, hy + hr * .5, 1, 1, '#2a1e24'); P.p(.6, hy + hr * .5, 1, 1, '#2a1e24');
+    if (D.goatee) P.b(0, hy + hr + 1, .9, 1.6, D.belly);
+  } else {
+    const hy = by - bry * .75 - D.hup * .8;
+    leg(-bw * .5, 0, 1); leg(bw * .5, Math.PI, 1);
+    if (D.hup) P.b(0, (by + hy) / 2, 2.6, D.hup * .6 + 1.6, fur);
+    ears(0, hy, 1);
+    P.b(0, hy, hr, hr * .92, D.mane ? D.mane : hc);
+    if (D.hup && D.hmane) P.b(0, (by + hy) / 2 - .6, 1.2, D.hup * .6 + 1.8, D.hmane);
+    body();
+    tail();
+    leg(-bw * .55, Math.PI, 0); leg(bw * .55, 0, 0);
+  }
+}
+function lizardFB(P, Q, D, dir, anim, f) {
+  const { ph, walk, lu, wag } = fbAnim(anim, f), c = D.col, down = dir === 'down';
+  const by = -4.2 + (anim === 'idle' && f >= 2 ? -.4 : walk && f % 3 === 1 ? -.5 : 0);
+  // Pata abierta hacia el lado s, con el pie (y los dedos claros) en el suelo
+  const leg = (s, hy, fy, o, far) => { const lift = walk ? Math.max(0, Math.sin(ph + o)) * 1.1 : 0, col = far ? dk(c) : c, fx = s * 7.2;
+    P.b(s * 3.6, hy, 1.6, 1.6, col); P.l(s * 3.6, hy + .6, fx, fy - 1 - lift, col, 1);
+    P.e(fx, fy - .4 - lift, 1.6, .8, dk(col)); P.p(fx + s * 1.2 - .5, fy - .8 - lift, 1, 1, '#efe6cf'); };
+  const tailBalls = (pts) => pts.forEach(([x, y, rx, ry], i) => P.b(x, y, rx, ry, i % 2 ? dk(c) : c));
+  if (down) {
+    // Cola por detrás del lomo, curvada hacia un lado
+    tailBalls([[0, by - 6.2, 2.4, 1.8], [-2 + wag * .3, by - 8.4, 2, 1.5], [-4.6 + wag * .6, by - 9.8, 1.6, 1.2], [-7.2 + wag, by - 10.4, 1.2, 1], [-9.2 + wag, by - 10.4, .8, .7]]);
+    leg(-1, by - 3.6, by + 1.2, Math.PI, 1); leg(1, by - 3.6, by + 1.2, 0, 1);
+    P.b(0, by - 3.2, 4.2, 3.6, c);
+    for (const [x, y] of [[-2, -5], [2, -5], [0, -4], [-2.6, -2.6], [2.6, -2.6]]) P.p(x - .5, by + y, 1.4, 1, D.scale);
+    leg(-1, by - .6, 0, 0, 0); leg(1, by - .6, 0, Math.PI, 0);
+    const hy = by + .2 + lu * .4, open = lu > 2;
+    P.b(0, hy, 3.4, 2.6, c); P.b(0, hy + 1.6, 2.6, 1.4, c);
+    if (open) P.p(-1.6, hy + 2.2, 3.2, 1, '#7a2a2a');
+    for (const s of [-1, 1]) { P.p(s * 3 - .6, hy + .6, 1.4, 1, D.cheek); P.p(s * 1.8 - .7, hy - 1.2, 1.4, 1.4, '#1c1424'); P.p(s * 1.8 - .7, hy - 1.2, 1, 1, '#f0d070'); }
+    if (anim === 'idle' && f === 3) P.l(0, hy + 2.6, .4, hy + 4.4, '#d0506e');
+  } else {
+    // De espaldas: la cabeza asoma arriba, el lomo con su cresta y la cola hacia el que mira
+    leg(-1, by - 6.4, by - 3, 0, 1); leg(1, by - 6.4, by - 3, Math.PI, 1);
+    const hy = by - 8.6 - lu * .3;
+    P.b(0, hy, 3, 2.4, dk(c)); for (const s of [-1, 1]) { P.p(s * 2.8 - .6, hy, 1.2, 1, D.cheek); P.p(s * 2.2 - .5, hy - 1.2, 1, 1, '#1c1424'); }
+    P.b(0, by - 4, 3.8, 4.6, c);
+    for (const [x, y] of [[-2.2, -5], [2.2, -5], [-2.6, -2.4], [2.6, -2.4], [-1.6, -.6], [1.6, -.6]]) P.p(x - .5, by + y, 1.4, 1, D.scale);
+    for (let y = -7.6; y <= -.4; y += 1.8) P.p(-.5, by + y, 1, 1, dk(c)); // cresta del espinazo
+    leg(-1, by - 1.6, 0, Math.PI, 0); leg(1, by - 1.6, 0, 0, 0);
+    tailBalls([[0, by + 1.4, 2.4, 1.8], [2.4 + wag * .3, by + 2.8, 2, 1.4], [5.2 + wag * .5, by + 3.4, 1.6, 1.1], [8 + wag, by + 3.2, 1.2, .9], [10.4 + wag, by + 2.6, .8, .7]]);
+  }
+}
+function spiderFB(P, Q, D, dir, anim, f) {
+  const { ph, walk, lu } = fbAnim(anim, f), c = D.col, down = dir === 'down', bob = anim === 'idle' ? [0, 0, .6, .3][f % 4] : walk ? [0, -.6, 0, 0, -.6, 0][f] : 0;
+  // Cuatro patas por lado: las de delante bajan hacia el que mira (down) o se alejan (up)
+  const legs = () => [0, 1, 2, 3].forEach(i => { for (const s of [-1, 1]) { const o = ph + (i % 2 ? Math.PI : 0) + (s < 0 ? Math.PI : 0), up = walk ? Math.max(0, Math.sin(o)) * 1.2 : 0;
+    const j = down ? i : 3 - i, kx = s * (6.5 + j * .9), ky = -12.6 + j * 1.1 + bob - up, fx = s * (9.5 + (3 - Math.abs(1.5 - j)) * 1.6), fy = -(j * 1.6) - up * 1.6;
+    const col = j >= 2 ? c : lt(c);
+    P.l(s * 1.6, -7 + bob, kx, ky, col); P.l(kx, ky, fx, fy, col); P.p(kx - .5, ky - .5, 1.2, 1.2, j >= 2 ? lt(c) : '#efe6cf'); } });
+  if (down) {
+    P.b(0, -10.6 + bob, 5.2, 4.2, c); // abdomen detrás
+    legs();
+    P.b(0, -6.4 + bob + lu * .3, 3.8, 3, c);
+    for (const s of [-1, 1]) { P.b(s * 1.2, -3.8 + bob + lu * .3, .9, 1.3, dk(c)); P.p(s * 1.2 - .5, -2.8 + bob + lu * .3, 1, 1.4, '#efe6cf'); }
+    for (const [x, y, sz] of [[-2, -7.6, 1.6], [.4, -7.6, 1.6], [-2.6, -9, 1], [1.6, -9, 1]]) { P.p(x, y + bob + lu * .3, sz, sz, '#ff4458'); Q.p(x, y + bob + lu * .3, sz, sz, '#ff5a6a'); }
+    for (const x of [-2, .4]) P.p(x, -7.6 + bob + lu * .3, 1, 1, '#ffe0e4');
+  } else {
+    P.b(0, -9.6 + bob, 3.6, 2.8, dk(c)); // cefalotórax, al fondo
+    legs();
+    P.b(0, -6.4 + bob, 5.4, 4.6, c);
+    P.p(-1.1, -8.4 + bob, 2.2, 1.2, '#d8405a'); P.p(-.5, -7.4 + bob, 1, 1, '#d8405a'); P.p(-1.1, -6.6 + bob, 2.2, 1.2, '#d8405a');
+  }
+}
+function scorpionFB(P, Q, D, dir, anim, f) {
+  const w = anim === 'walk' ? f / 6 * 6.283 : 0, st = anim === 'act' ? [0, -1, 2, 5, 3, 0][f] : 0, c = D.col, down = dir === 'down';
+  const legs = () => { for (let i = 0; i < 3; i++) for (const s of [-1, 1]) P.l(s * 3, -3.4 + i * .8, s * (7 + i * .6), -1.4 + i * .8 + Math.sin(w + i * 2 + (s > 0 ? Math.PI : 0)) * 1, dk(c)); };
+  const claws = (y, far) => { for (const s of [-1, 1]) { const col = far ? dk(c) : c; P.l(s * 3, y, s * 6, y + (far ? -1.4 : 1.4), col); P.b(s * 6.6, y + (far ? -2 : 2) + (st > 2 ? s * .4 : 0), 2, 1.5, col); P.p(s * 6.6 - .5, y + (far ? -3.4 : 3.2), 1, 1, dk(col)); } };
+  const tail = (seg) => { seg.forEach(([x, y, r]) => P.b(x, y, r, r, c)); };
+  if (down) {
+    tail([[0, -6, 2.2], [0, -9, 2], [0, -12, 1.8], [0, -14.6 + st * .3, 1.6]]);
+    P.b(0, -12.8 + st * .8, 1.2, 1.2, '#e8d46a');
+    legs(); P.b(0, -4, 4.4, 3, c); claws(-3, 0); P.b(0, -2.6, 2.6, 1.8, c);
+    for (const s of [-1, 1]) P.p(s * 1.2 - .5, -3.6, 1, 1, '#1c1424');
+  } else {
+    claws(-5, 1); legs(); P.b(0, -4.4, 4.4, 3.2, c);
+    tail([[0, -2.4, 2.2], [0, -5.4, 2], [0, -8.6, 1.8], [0, -11.6, 1.6], [0, -14 - st * .4, 1.4]]);
+    P.b(0, -16 - st * .6, 1, 1.2, '#e8d46a');
+  }
+}
 function quad(P, Q, D, dir, anim, f) {
+  if (dir === 'up' || dir === 'down') return quadFB(P, Q, D, dir, anim, f);
   const ph = anim === 'walk' ? f / 6 * Math.PI * 2 : 0, bob = anim === 'idle' ? (f >= 2 ? .5 : 0) : anim === 'walk' && f % 3 === 1 ? -.6 : 0;
   const lunge = anim === 'act' ? [0, -1, 2, 3.5, 2, 0][f] : 0, wag = anim === 'idle' ? [0, 1, 0, -1][f] : 0;
   const { L, brx, bry, fur } = D, by = -L - bry * .55 + bob, fd = dk(fur);
@@ -465,7 +589,8 @@ const KIND = {
   hum, quad, golem, dragon, tree, rock,
   // Araña en 3/4 mirando a la derecha: abdomen grande detrás, cefalotórax delante, 8 patas articuladas
   // (rodilla por encima del cuerpo y pie en el suelo), las 4 del lado lejano más oscuras y detrás del cuerpo
-  spider(P, Q, D, dir, anim, f) { const c = D.col, ph = anim === 'walk' ? f / 6 * 6.283 : 0, walk = anim === 'walk',
+  spider(P, Q, D, dir, anim, f) { if (dir === 'up' || dir === 'down') return spiderFB(P, Q, D, dir, anim, f);
+    const c = D.col, ph = anim === 'walk' ? f / 6 * 6.283 : 0, walk = anim === 'walk',
       bob = anim === 'idle' ? [0, 0, .6, .3][f % 4] : walk ? [0, -.6, 0, 0, -.6, 0][f] : 0, lu = anim === 'act' ? [0, -1, 1.5, 3, 1.5, 0][f] : 0, rear = anim === 'act' ? [0, 1, 3, 4, 2, 0][f] : 0;
     // [cadera x, rodilla x, rodilla y, pie x] de delante a atrás
     const L = [[4, 9.5, -12.5, 14.5], [3, 5, -14, 8.5], [2, -2.5, -14, -5.5], [1, -8.5, -12, -14]];
@@ -486,7 +611,8 @@ const KIND = {
     // Ojos: dos grandes delante y otros pequeños encima, brillan de noche
     for (const [x, y, s] of [[5.2, -8.4, 1.6], [6.8, -7.6, 1.6], [3.8, -9.4, 1], [5.8, -9.8, 1]]) { P.p(x + lu, y + bob, s, s, '#ff4458'); Q.p(x + lu, y + bob, s, s, '#ff5a6a'); }
     for (const [x, y] of [[5.2, -8.4], [6.8, -7.6]]) P.p(x + lu, y + bob, 1, 1, '#ffe0e4'); },
-  scorpion(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, st = anim === 'act' ? [0, -1, 2, 5, 3, 0][f] : 0, c = D.col;
+  scorpion(P, Q, D, dir, anim, f) { if (dir === 'up' || dir === 'down') return scorpionFB(P, Q, D, dir, anim, f);
+    const w = anim === 'walk' ? f / 6 * 6.283 : 0, st = anim === 'act' ? [0, -1, 2, 5, 3, 0][f] : 0, c = D.col;
     for (let i = 0; i < 3; i++) P.l(-4 + i * 3, -3, -5 + i * 3 + Math.sin(w + i * 2) * 1.2, 0, dk(c));
     [[-6, -5, 2.4], [-8.5, -8, 2.2], [-8.4, -11.5, 2], [-6.6 + st * .4, -14.4, 1.8], [-3.6 + st, -15 + st * .4, 1.6]].forEach(([x, y, r]) => P.b(x, y, r, r, c));
     P.b(-1.6 + st * 1.3, -13.6 + st * .6, 1.2, 1.2, '#e8d46a'); P.b(-1, -4, 6, 3.2, c); P.b(5, -4, 3, 2.6, c);
@@ -574,7 +700,8 @@ const KIND = {
     P.e(0, -12 + b, 6 + sq, 4.4 - sq * .5, D.col); P.e(-1.6, -13.4 + b, 2, 1.2, 'rgba(255,240,255,.9)');
     Q.e(0, -12 + b, 4.5, 3, 'rgba(230,160,255,.45)'); Q.p(-1, -11 + b, 2, 1, 'rgba(255,220,255,.9)'); seaFront(P, f, 8); },
   // Lagarto gigante canario: cuerpo largo y bajo, patas abiertas a los lados, cola gruesa y manchas azules en la mejilla
-  lizard(P, Q, D, dir, anim, f) { const c = D.col, ph = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? -.4 : anim === 'walk' && f % 3 === 1 ? -.5 : 0;
+  lizard(P, Q, D, dir, anim, f) { if (dir === 'up' || dir === 'down') return lizardFB(P, Q, D, dir, anim, f);
+    const c = D.col, ph = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? -.4 : anim === 'walk' && f % 3 === 1 ? -.5 : 0;
     const lu = anim === 'act' ? [0, -1, 2, 3.5, 2, 0][f] : 0, wag = anim === 'walk' ? Math.sin(ph) * 1.4 : anim === 'idle' ? [0, .5, 1, .5][f] : 0, by = -4.2 + bob;
     const leg = (x, o, far) => { const sw = anim === 'walk' ? Math.sin(ph + o) * 2 : 0, lift = anim === 'walk' ? Math.max(0, Math.cos(ph + o)) * 1.1 : 0, col = far ? dk(c) : c;
       P.b(x + sw * .3, by + 1.6 - lift * .4, 1.6, 1.7, col); P.l(x + sw * .3, by + 2.4, x + sw * .8, -1.2 - lift, col, 1);
@@ -631,9 +758,11 @@ function flip(src) { const n = mk(src.width, src.height), c = n.getContext('2d')
 function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, n.width, n.height); return n; }
 let SOFT = false; // movimiento blando (aplastar al pisar, respirar, pelo con retraso) o el rígido de antes, para compararlos
 
+/** Dibujos con vista propia de frente (down) y de espaldas (up); el resto solo de perfil */
+const DIR4_KINDS = new Set(['hum', 'mono', 'golem', 'quad', 'lizard', 'spider', 'scorpion']);
 const cache = new Map();
 function frame(id, dir, anim, f) {
-  const kd = SP[id].kind; if (kd !== 'hum' && kd !== 'mono' && (kd !== 'golem' || dir === 'left') && dir !== 'left') dir = kd === 'golem' && dir === 'up' ? 'up' : 'right';
+  const kd = SP[id].kind; if (!DIR4_KINDS.has(kd) && dir !== 'left') dir = 'right';
   if (kd === 'golem' && dir === 'left') dir = 'right';
   const key = id + dir + anim + f; let r = cache.get(key); if (r) return r;
   if (dir === 'left') { const o = frame(id, 'right', anim, f); r = Object.assign({}, o, { base: flip(o.base), emis: flip(o.emis) }); }
@@ -956,7 +1085,7 @@ export function roundSprite(who, dir = 'down', TILE = 32, anim = 'idle', f = 0) 
   // Luz que emite (orbe, ojos, llama...): de noche ilumina el entorno (NightLight.js)
   const L = SP[id].light, sk = SP[id].k || 1;
   if (fr.noSh) cv.lt = { x: fr.ox + (fr.lx ?? (dir === 'left' ? 16 : -16)), y: fr.oy + (fr.ly ?? -18), r: 44, i: .75, c: [255, 200, 110] }; // farol del barco
-  else if (L) cv.lt = { x: fr.ox + (dir === 'left' ? -1 : 1) * (L.x || 0) * sk, y: fr.oy + (L.y || 0) * sk, r: L.r * sk, i: L.i, c: L.c };
+  else if (L) cv.lt = { x: fr.ox + (dir === 'left' ? -1 : 1) * ((dir === 'up' || dir === 'down') && SP[id].kind !== 'hum' ? 0 : L.x || 0) * sk, y: fr.oy + (L.y || 0) * sk, r: L.r * sk, i: L.i, c: L.c };
   cv.ax = Math.round(fr.ox - TILE / 2);   // centrado en la casilla
   cv.ay = Math.round(fr.oy - (TILE - 3)); // pies a 3 px del borde inferior, como los sprites del juego
   spriteCache.set(key, cv);
@@ -1098,4 +1227,19 @@ export function roundVariantSprite(look, v, TILE = 32) {
   if (!id) return null;
   const kd = SP[id].kind;
   return roundSprite(id, kd === 'hum' || kd === 'mono' || kd === 'golem' ? 'down' : 'right', TILE);
+}
+
+/**
+ * Sprite redondo de un monstruo/animal mirando hacia `dir` (up|down|left|right), ya orientado
+ * (no hay que voltearlo). Los dibujos que solo existen de perfil usan `facing` (<0 izquierda)
+ * al ir arriba/abajo. Sin `dir` (aún no se ha movido): los humanoides de frente, el resto de perfil.
+ */
+export function roundMobSprite(look, variant, dir, facing = 1, TILE = 32) {
+  const id = roundVariantId(look, variant);
+  if (!id) return null;
+  const kd = SP[id].kind, side = facing < 0 ? 'left' : 'right';
+  let d = dir;
+  if (!d) d = kd === 'hum' || kd === 'mono' || kd === 'golem' ? 'down' : side;
+  if ((d === 'up' || d === 'down') && !DIR4_KINDS.has(kd)) d = side;
+  return roundSprite(id, d, TILE);
 }

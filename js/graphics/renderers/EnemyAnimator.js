@@ -78,6 +78,14 @@ export function notifyEnemyAttack(key, targetX, targetY, now = Date.now()) {
     st.attackDirX = dx / len;
     st.attackDirY = dy / len;
     if (dx) st.facing = dx < 0 ? -1 : 1;
+    st.dir = directionOf(dx, dy) || st.dir;
+}
+
+/** Dirección (up|down|left|right) de un desplazamiento; manda el eje con más recorrido */
+export function directionOf(dx, dy) {
+    if (!dx && !dy) return null;
+    if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? 'up' : 'down';
+    return dx < 0 ? 'left' : 'right';
 }
 
 /** Olvida el estado de un monstruo (muerte/respawn) */
@@ -89,7 +97,7 @@ export function resetEnemyAnimation(key) {
 /**
  * Calcula la pose del monstruo para este frame.
  * @returns {{x:number,y:number,offsetX:number,offsetY:number,rotation:number,
- *            scaleX:number,scaleY:number,facing:number,flash:number,moving:boolean,shadowScale:number}}
+ *            scaleX:number,scaleY:number,facing:number,dir:?string,flash:number,moving:boolean,shadowScale:number}}
  *  x/y en casillas (interpolados); offsets en píxeles.
  */
 export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'goblin') {
@@ -99,7 +107,7 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
     if (!st) {
         st = {
             fromX: tileX, fromY: tileY, toX: tileX, toY: tileY, moveStart: -Infinity,
-            facing: 1, lastHp: hp, hitStart: -Infinity, attackStart: -Infinity,
+            facing: 1, dir: null, lastHp: hp, hitStart: -Infinity, attackStart: -Infinity,
             attackDirX: 0, attackDirY: 0, phase: hashPhase(key), steps: 0, lastSeen: now
         };
         save(st);
@@ -128,6 +136,7 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
             st.steps++;
         }
         if (tileX !== st.toX) st.facing = tileX < st.toX ? -1 : 1;
+        st.dir = directionOf(tileX - st.toX, tileY - st.toY) || st.dir;
         st.toX = tileX; st.toY = tileY;
     }
 
@@ -196,7 +205,7 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
             x: st.fromX + (st.toX - st.fromX) * e2,
             y: st.fromY + (st.toY - st.fromY) * e2,
             offsetX, offsetY, rotation, scaleX, scaleY,
-            facing: st.facing, flash: 0, moving: true, shadowScale: Math.max(0.3, 1 - lift * 0.7), flying: true
+            facing: st.facing, dir: st.dir, flash: 0, moving: true, shadowScale: Math.max(0.3, 1 - lift * 0.7), flying: true
         };
     }
 
@@ -225,7 +234,7 @@ export function getEnemyPose(key, tileX, tileY, hp, now = Date.now(), look = 'go
         x: moving ? st.fromX + (st.toX - st.fromX) * easeInOut(moveP) : st.toX,
         y: moving ? st.fromY + (st.toY - st.fromY) * easeInOut(moveP) : st.toY,
         offsetX, offsetY, rotation, scaleX, scaleY,
-        facing: st.facing, flash, moving, shadowScale
+        facing: st.facing, dir: st.dir, flash, moving, shadowScale
     };
 }
 
