@@ -145,6 +145,7 @@ function setupLoginEvents() {
                 gameState.player.characterClass = event.detail.character.class;
                 // El panel, las skills y los modificadores leen player.class (si no, se queda en WORKER)
                 if (event.detail.character.class) gameState.player.class = event.detail.character.class;
+                if (event.detail.character.fairyRole) gameState.player.fairyRole = event.detail.character.fairyRole;
                 gameState.player.race = event.detail.character.race;
                 gameState.player.appearance = event.detail.character.appearance;
                 // Facción guardada en el servidor (ids comunes: ciudadano, criminal, armada, caos, neutral)
@@ -1295,6 +1296,7 @@ function setupMultiplayerListeners() {
             : data.ability === 'lava_eruption'
             ? `🌋 ¡La lava de ${data.npcName} te quema y te causa ${data.damage} de daño!`
             : `⚠️ ${data.npcName} te ataca y te causa ${data.damage} de daño!`);
+        if (data.fairyBlocked > 0) addChatMessage('combat', `🧚 Tu hada de defensa para ${data.fairyBlocked} de daño`);
         if (gameState.player && data.instanceId !== undefined) {
             notifyEnemyAttack(data.instanceId, gameState.player.x, gameState.player.y);
         }

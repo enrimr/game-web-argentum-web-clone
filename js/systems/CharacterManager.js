@@ -4,6 +4,7 @@
  * Maneja la creación, almacenamiento y carga de personajes
  */
 
+import { randomFairyRole } from './FairyHelper.js';
 /**
  * Razas disponibles
  */
@@ -285,6 +286,8 @@ export class CharacterManager {
                 id: Date.now().toString(),
                 name: characterData.name.trim(),
                 class: characterData.class,
+                // Hada de los novatos: ataque, defensa o curación, al azar y para siempre
+                fairyRole: randomFairyRole(),
                 race: characterData.race,
                 gender: characterData.gender,
                 appearance: {

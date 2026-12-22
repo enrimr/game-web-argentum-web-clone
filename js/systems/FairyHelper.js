@@ -5,6 +5,10 @@
  *  - Curar: con poca vida cura un poco (enfriamiento largo).
  *  - Atacar: pica a los monstruos que pelean con el jugador o que él ataca.
  *
+ * Cada hada tiene un rol fijo (player.fairyRole, sorteado al crear el personaje y guardado en el servidor):
+ * 'attack' solo ataca, 'heal' solo cura y 'defense' protege (fairyShield: quita un 30% del daño de los
+ * monstruos). Las tres recogen.
+ *
  * Online, curar y atacar los decide el servidor (src/systems/FairySystem.js, evento fairy_action)
  * con los mismos valores; aquí solo se recoge. Sin conexión el cliente hace las tres.
  * Una ayuda como mucho cada FAIRY_ACTION_GAP_MS, cada una con su enfriamiento.
@@ -19,6 +23,24 @@ export const FAIRY_ATTACK = { range: 4, combatRange: 2, cooldownMs: 5000, lastAt
 export const FAIRY_ACTION_GAP_MS = 2000;
 /** Objetos del suelo que el hada sabe traer */
 export const FAIRY_PICKUP_TYPES = new Set(['gold', 'item', 'dropped_item']);
+
+export const FAIRY_ROLES = ['attack', 'defense', 'heal'];
+export const FAIRY_DEFENSE = { ratio: 0.3 };
+export const FAIRY_ROLE_NAMES = { attack: 'de ataque', defense: 'de defensa', heal: 'de curación' };
+export const isFairyRole = (r) => FAIRY_ROLES.includes(r);
+
+/** Sorteo equiprobable del rol (como en el servidor) */
+export function randomFairyRole(rand = Math.random) {
+    const i = Math.floor(rand() * FAIRY_ROLES.length);
+    return FAIRY_ROLES[Math.min(FAIRY_ROLES.length - 1, Math.max(0, i))];
+}
+
+/** Daño que llega tras la protección del hada de defensa (mínimo 1 punto parado; sin ella, el mismo) */
+export function fairyShield(player, damage) {
+    const d = Math.max(0, Math.floor(Number(damage) || 0));
+    if (d <= 0 || !hasFairy(player) || player.fairyRole !== 'defense') return d;
+    return d - Math.min(d, Math.max(1, Math.ceil(d * FAIRY_DEFENSE.ratio)));
+}
 
 const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
@@ -82,16 +104,20 @@ export function updateFairyAssist({ player, objects = [], enemies = [], isOnline
         }
         return null;
     }
+    // Sin conexión (o personaje antiguo local) sin rol: se sortea una vez y se queda en el jugador
+    if (!isOnline && !isFairyRole(player.fairyRole)) player.fairyRole = randomFairyRole();
+    const role = player.fairyRole;
+    if (wasPresent === null && isFairyRole(role)) actions.say?.(`🧚 Te acompaña un hada ${FAIRY_ROLE_NAMES[role]}`);
     if (now - state.lastAction < FAIRY_ACTION_GAP_MS) return null;
 
     if (!isOnline) {
-        const heal = now - state.lastHeal >= FAIRY_HEAL.cooldownMs ? fairyHealAmount(player) : 0;
+        const heal = role === 'heal' && now - state.lastHeal >= FAIRY_HEAL.cooldownMs ? fairyHealAmount(player) : 0;
         if (heal > 0) {
             state.lastHeal = state.lastAction = now;
             actions.heal?.(heal);
             return { type: 'heal', amount: heal };
         }
-        if (now - state.lastAttack >= FAIRY_ATTACK.cooldownMs) {
+        if (role === 'attack' && now - state.lastAttack >= FAIRY_ATTACK.cooldownMs) {
             const enemy = findFairyTarget(player, enemies, player.lastAttackedEnemy, now);
             if (enemy) {
                 const damage = fairyDamage(player.level);
