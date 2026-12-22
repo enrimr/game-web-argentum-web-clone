@@ -6,6 +6,8 @@ import { TILES } from '../../world/TileTypes.js';
 
 import { isSwimming } from '../../systems/Boat.js';
 import { drawBonfire } from '../../systems/Bonfire.js';
+import { drawPortal } from './PortalRenderer.js';
+import { getDaylight } from './NightLight.js';
 import { getMonsterLook, getLookVariant, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { getVariantEnemySprite } from '../sprites/GodotEnemySprites.js';
 import { roundVariantSprite } from '../sprites/RoundSprites.js';
@@ -372,6 +374,7 @@ export function renderObjects(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.objects) return;
     
+    const now = Date.now(), night = 1 - getDaylight(now);
     for (const obj of gameState.objects) {
         // Si estamos dentro de un edificio, solo mostrar objetos dentro del mismo
         if (gameState.playerInBuilding && !isInsideCurrentBuilding(obj.x, obj.y)) {
@@ -392,16 +395,8 @@ export function renderObjects(camera, ctx) {
                     ctx.drawImage(itemSprite, screenPos.x, screenPos.y);
                 }
             } else if (obj.type === 'portal') {
-                // Draw portal (magical gateway)
-                // Different sprites for different types of destinations
-                if (obj.targetMap === 'city' || obj.targetMap === 'market' || obj.targetMap === 'castle') {
-                    ctx.drawImage(sprites.portal, screenPos.x, screenPos.y);
-                } else if (obj.targetMap === 'dungeon' || obj.targetMap === 'deep_dungeon') {
-                    ctx.drawImage(sprites.dungeonDoor, screenPos.x, screenPos.y);
-                } else {
-                    // Default portal sprite for other destinations
-                    ctx.drawImage(sprites.portal, screenPos.x, screenPos.y);
-                }
+                // Arco mágico (o boca de mazmorra) en 3/4, anclado al suelo de su casilla
+                drawPortal(ctx, obj, screenPos.x, screenPos.y, TILE_SIZE, now, night);
             } else if (obj.type === 'dropped_item') {
                 // Draw dropped item (only visible to ghosts or all players?)
                 const itemSprite = getItemGroundSprite(obj.droppedItem.type, TILE_SIZE) || sprites[ITEM_TYPES[obj.droppedItem.type]?.sprite];
