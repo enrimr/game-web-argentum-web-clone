@@ -99,7 +99,7 @@ const SP = {
   bear: Q4({ name: 'Oso', g: 'mob', k: 1.55, fur: '#6b4a33', belly: '#8a6a4a', snout: '#c9a27a', brx: 8, bry: 5.6, L: 4, hr: 4, ear: 'round', tail: 'none' }),
   mountain_goat: Q4({ name: 'Cabra montés', g: 'mob', fur: '#d8cfc0', belly: '#efe8dc', snout: '#efe8dc', L: 6, horn: '#7a6a5a', bigHorn: 1, goatee: 1 }),
   monoloco: { kind: 'mono', g: 'mob', name: 'Monoloco', k: 1, col: '#7fb3a3', face: '#efe9d6' },
-  spider: { kind: 'spider', g: 'mob', name: 'Araña', k: 1, col: '#4a3a5a' },
+  spider: { kind: 'spider', g: 'mob', name: 'Araña', k: 1, col: '#4a3a5a', light: { x: 6, y: -8.5, r: 12, i: .35, c: [255, 80, 100] } },
   scorpion: { kind: 'scorpion', g: 'mob', name: 'Escorpión', k: 1, col: '#c98a3a' },
   crab: { kind: 'crab', g: 'mob', name: 'Cangrejo', k: 1, col: '#d9533a' },
   slime: { kind: 'slime', g: 'mob', name: 'Slime', k: 1, col: '#5fcf6a' },
@@ -143,7 +143,7 @@ const RACE = {
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
 const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40], seahorse: [28, 34], jelly: [28, 30], turtle: [36, 22], lizard: [46, 22] };
-const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 7, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0, seahorse: 0, jelly: 0, turtle: 0, lizard: 8 };
+const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 9, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0, seahorse: 0, jelly: 0, turtle: 0, lizard: 8 };
 const SLASH = { down: [-1.2, -1.7, -0.3, 0.9, 2.0, 1.6], right: [-1.6, -2.2, -0.8, 0.3, 1.0, 0.8], up: [1.2, 1.7, 0.3, -0.9, -2.0, -1.6] };
 const MET = '#c7d2de', WOOD = '#8b5a2b';
 // ---------- Humanoides ----------
@@ -463,11 +463,29 @@ function rock(P, Q, D, dir, anim, f) {
 }
 const KIND = {
   hum, quad, golem, dragon, tree, rock,
-  spider(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, bob = anim === 'idle' && f >= 2 ? .5 : 0, lu = anim === 'act' ? [0, -1, 1.5, 3, 1.5, 0][f] : 0, c = D.col;
-    const legs = far => { for (let i = 0; i < 4; i++) { const bx = -2 + i * 1.6 + (far ? -1 : 0), kx = -6 + i * 3.4 + Math.sin(w + i * Math.PI + (far ? Math.PI : 0)) * 1.5 + (far ? -1 : 0);
-      P.l(bx, -6 + bob, kx - 1, -10.5 + bob, far ? dk(c) : lt(c)); P.l(kx - 1, -10.5 + bob, kx + 1, 0, far ? dk(c) : lt(c)); } };
-    legs(1); P.b(-3.5, -7 + bob, 6, 5.2, c); P.b(-4.5, -9 + bob, 1.6, 1.4, '#c84a6a'); legs(0); P.b(3.2 + lu, -5.5 + bob, 3.6, 3.2, c);
-    for (const [x, y] of [[4.2, -6.8], [5.6, -6.2], [4.8, -5.2]]) { P.p(x + lu, y + bob, 1, 1, '#ff5060'); Q.p(x + lu, y + bob, 1, 1, '#ff5060'); } P.p(6 + lu, -3.6, 1, 1.4, '#e8e0d0'); },
+  // Araña en 3/4 mirando a la derecha: abdomen grande detrás, cefalotórax delante, 8 patas articuladas
+  // (rodilla por encima del cuerpo y pie en el suelo), las 4 del lado lejano más oscuras y detrás del cuerpo
+  spider(P, Q, D, dir, anim, f) { const c = D.col, ph = anim === 'walk' ? f / 6 * 6.283 : 0, walk = anim === 'walk',
+      bob = anim === 'idle' ? [0, 0, .6, .3][f % 4] : walk ? [0, -.6, 0, 0, -.6, 0][f] : 0, lu = anim === 'act' ? [0, -1, 1.5, 3, 1.5, 0][f] : 0, rear = anim === 'act' ? [0, 1, 3, 4, 2, 0][f] : 0;
+    // [cadera x, rodilla x, rodilla y, pie x] de delante a atrás
+    const L = [[4, 9.5, -12.5, 14.5], [3, 5, -14, 8.5], [2, -2.5, -14, -5.5], [1, -8.5, -12, -14]];
+    const legs = far => L.forEach(([hx, kx, ky, fx], i) => { const o = ph + (i % 2 ? Math.PI : 0) + (far ? Math.PI : 0), up = walk ? Math.max(0, Math.sin(o)) : 0,
+        sw = walk ? Math.cos(o) * 1.4 : 0, fr = i === 0 ? rear : 0, col = far ? c : lt(c);
+      const X = x => far ? x * .78 - .6 : x, ay = far ? -2.4 : .6; // lado lejano: algo más estrecho y más arriba (perspectiva)
+      const k = [X(kx + lu * .5 + sw * .5), ky + bob + (far ? -1 : 0) - up * 1.2 - fr * 1.2], ft = [X(fx + lu * .6 + sw - fr * .5), ay - up * 2 - fr * 2.6];
+      P.l(X(hx + lu), -6.5 + bob + (far ? -1 : 0), k[0], k[1], col); P.l(k[0], k[1], ft[0], ft[1], col);
+      P.p(k[0] - .5, k[1] - .5, 1.2, 1.2, far ? lt(c) : '#efe6cf'); });
+    legs(1);
+    // Abdomen (con marca roja de reloj de arena) y cefalotórax unidos por una cintura estrecha
+    P.b(-5, -8 + bob, 6, 4.8, c); P.p(-6, -11.6 + bob, 2.2, 1.2, '#d8405a'); P.p(-5.4, -10.6 + bob, 1, 1, '#d8405a'); P.p(-6, -9.8 + bob, 2.2, 1.2, '#d8405a');
+    P.e(1 + lu * .5, -6.6 + bob, 1.3, 1.1, dk(c));
+    legs(0);
+    P.b(3.4 + lu, -6.6 + bob, 3.8, 3, c);
+    // Quelíceros con colmillos y pedipalpos
+    P.b(6.8 + lu, -4.4 + bob, 1.2, 1.4, dk(c)); P.p(7 + lu, -3.4 + bob, 1, 1.4, '#efe6cf'); P.l(6.4 + lu, -5.8 + bob, 8.8 + lu, -5 + bob, lt(c)); P.p(8.6 + lu, -5.4 + bob, 1.2, 1.2, lt(c));
+    // Ojos: dos grandes delante y otros pequeños encima, brillan de noche
+    for (const [x, y, s] of [[5.2, -8.4, 1.6], [6.8, -7.6, 1.6], [3.8, -9.4, 1], [5.8, -9.8, 1]]) { P.p(x + lu, y + bob, s, s, '#ff4458'); Q.p(x + lu, y + bob, s, s, '#ff5a6a'); }
+    for (const [x, y] of [[5.2, -8.4], [6.8, -7.6]]) P.p(x + lu, y + bob, 1, 1, '#ffe0e4'); },
   scorpion(P, Q, D, dir, anim, f) { const w = anim === 'walk' ? f / 6 * 6.283 : 0, st = anim === 'act' ? [0, -1, 2, 5, 3, 0][f] : 0, c = D.col;
     for (let i = 0; i < 3; i++) P.l(-4 + i * 3, -3, -5 + i * 3 + Math.sin(w + i * 2) * 1.2, 0, dk(c));
     [[-6, -5, 2.4], [-8.5, -8, 2.2], [-8.4, -11.5, 2], [-6.6 + st * .4, -14.4, 1.8], [-3.6 + st, -15 + st * .4, 1.6]].forEach(([x, y, r]) => P.b(x, y, r, r, c));
