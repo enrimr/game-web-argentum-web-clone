@@ -24,7 +24,7 @@ export function fairyOffset(t) {
     const r = 0.78 + 0.12 * Math.sin(t / 1700);
     const x = Math.cos(a) * r + 0.18 * Math.sin(a * 2 + t / 2300);
     const y = Math.sin(a) * r * 0.42 + 0.08 * Math.sin(a * 3);
-    const lift = 0.75 + 0.14 * Math.sin(t / 260) + 0.06 * Math.sin(t / 97);
+    const lift = 0.88 + 0.14 * Math.sin(t / 260) + 0.06 * Math.sin(t / 97);
     return { x, y, lift, front: Math.sin(a) >= 0 };
 }
 
@@ -53,10 +53,24 @@ export function updateFairy(id, wx, wy, now = Date.now()) {
 export function resetFairy(id) { follow.delete(id); }
 
 /**
+ * Colores del hada según su rol (ataque, defensa o curación); sin rol, blanco azulado.
+ * glow: [r, g, b] del halo, body: color del cuerpo.
+ */
+export function fairyColors(role) {
+    switch (role) {
+        case 'attack': return { glow: [255, 140, 110], body: '#fff0e8' };
+        case 'defense': return { glow: [130, 190, 255], body: '#eef6ff' };
+        case 'heal': return { glow: [130, 240, 150], body: '#f0fff2' };
+        default: return { glow: [190, 230, 255], body: '#ffffff' };
+    }
+}
+
+/**
  * Dibuja el hada del portador id. toScreen(wx, wy) -> {x, y} en píxeles. layer: 'back' | 'front'
  * (se llama antes y después de dibujar al jugador para que pase por detrás y por delante).
+ * role tiñe su halo (ataque rojo, defensa azul, curación verde).
  */
-export function drawFairy(ctx, id, wx, wy, toScreen, tile, layer, now = Date.now(), night = 0) {
+export function drawFairy(ctx, id, wx, wy, toScreen, tile, layer, now = Date.now(), night = 0, role = null) {
     const st = follow.get(id);
     const pos = layer === 'back' || !st ? updateFairy(id, wx, wy, now) : st.pos;
     const o = fairyOffset(now);
@@ -68,43 +82,51 @@ export function drawFairy(ctx, id, wx, wy, toScreen, tile, layer, now = Date.now
     // Sombra en el suelo
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.beginPath();
-    ctx.ellipse(cx, ground, 4 * s, 1.6 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, ground, 5 * s, 2 * s, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Halo
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 9 * s);
-    glow.addColorStop(0, 'rgba(255,255,240,0.95)');
-    glow.addColorStop(0.35, 'rgba(190,230,255,0.55)');
-    glow.addColorStop(1, 'rgba(160,210,255,0)');
+    // Halo (grande y con pulso para que se vea también de día)
+    const { glow: g, body } = fairyColors(role);
+    const rgb = g.join(',');
+    const pulse = 1 + 0.12 * Math.sin(now / 180);
+    const R = 15 * s * pulse;
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    glow.addColorStop(0, 'rgba(255,255,240,1)');
+    glow.addColorStop(0.3, `rgba(${rgb},0.75)`);
+    glow.addColorStop(1, `rgba(${rgb},0)`);
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy, 9 * s, 0, Math.PI * 2);
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
     // Alas que aletean
     const flap = 0.45 + 0.55 * Math.abs(Math.sin(now / 45));
-    ctx.fillStyle = 'rgba(220,245,255,0.75)';
+    ctx.fillStyle = 'rgba(230,250,255,0.85)';
+    ctx.strokeStyle = `rgba(${rgb},0.9)`;
+    ctx.lineWidth = Math.max(1, 0.6 * s);
     for (const dir of [-1, 1]) {
         ctx.beginPath();
-        ctx.ellipse(cx + dir * 3.2 * s, cy - 1.5 * s, 3.4 * s * flap, 2 * s, dir * 0.5, 0, Math.PI * 2);
+        ctx.ellipse(cx + dir * 4.8 * s, cy - 2.2 * s, 5 * s * flap, 3 * s, dir * 0.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
         ctx.beginPath();
-        ctx.ellipse(cx + dir * 2.6 * s, cy + 1.4 * s, 2.2 * s * flap, 1.3 * s, -dir * 0.4, 0, Math.PI * 2);
+        ctx.ellipse(cx + dir * 3.8 * s, cy + 2 * s, 3.2 * s * flap, 1.9 * s, -dir * 0.4, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
     }
     // Cuerpo
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = body;
     ctx.beginPath();
-    ctx.arc(cx, cy, 2.2 * s, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 3.2 * s, 0, Math.PI * 2);
     ctx.fill();
     // Chispitas que deja detrás
     ctx.fillStyle = 'rgba(255,250,200,0.8)';
     for (let i = 1; i <= 3; i++) {
         const p = fairyOffset(now - i * 120);
         const px = base.x + tile / 2 + p.x * tile, py = base.y + tile * 0.85 + p.y * tile - p.lift * tile;
-        const r = (1.3 - i * 0.3) * s;
+        const r = (2.2 - i * 0.5) * s;
         ctx.fillRect(px - r / 2, py - r / 2, r, r);
     }
     ctx.restore();
-    if (night > 0) addLight(cx, cy, tile * 1.6, 0.7, [200, 230, 255]); // su propio brillo
+    if (night > 0) addLight(cx, cy, tile * 1.6, 0.7, g); // su propio brillo
 }
 
 /** Antorcha en la mano del escudo (lado izquierdo de la casilla del personaje) */

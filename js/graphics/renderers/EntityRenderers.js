@@ -146,7 +146,7 @@ export function renderPlayer(camera, ctx) {
     // 🧚 Hada acompañante: por detrás del jugador en la mitad de su vuelta
     const now = Date.now(), daylight = getDaylight(now);
     const fairy = hasFairy(gameState.player);
-    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'back', now, 1 - daylight);
+    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'back', now, 1 - daylight, gameState.player.fairyRole);
 
     // ⛵ Navegando (sprites antiguos): el jugador va dentro de una barca (casco delante de las piernas)
     if (sailing && !round) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
@@ -178,7 +178,7 @@ export function renderPlayer(camera, ctx) {
     }
     
     // 🧚 Hada por delante y halo de luz de noche (más grande con hada, arma fluorescente o antorcha)
-    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'front', now, 1 - daylight);
+    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'front', now, 1 - daylight, gameState.player.fairyRole);
     addPlayerHalo(gameState.player, playerScreenPos, TILE_SIZE, daylight);
 
     // El efecto de meditación del jugador se pinta en RendererCore (capa superior)
