@@ -27,9 +27,10 @@ assert.ok(playerLightSources({ level: 7, equipped: {} }).some(s => s.source === 
 // Al subir de 7 a 8 se despide y deja de ayudar
 const said = [];
 let st = createFairyState();
-const p7 = { level: 7, hp: 10, maxHp: 100, x: 5, y: 5 };
+const p7 = { level: 7, hp: 10, maxHp: 100, x: 5, y: 5, fairyRole: 'heal' };
 updateFairyAssist({ player: p7, now: 1, state: st, actions: { say: t => said.push(t) } });
 assert.equal(st.present, true);
+assert.deepEqual(said.splice(0), ['🧚 Te acompaña un hada de curación'], 'al aparecer dice su rol');
 p7.level = 8;
 const bye = updateFairyAssist({ player: p7, now: 100000, state: st, actions: { say: t => said.push(t), heal: () => assert.fail('no cura') } });
 assert.equal(bye.type, 'farewell');
@@ -43,7 +44,7 @@ assert.equal(updateFairyAssist({ player: { level: 12, hp: 1, maxHp: 100, x: 0, y
 assert.equal(fairyHealAmount({ hp: 90, maxHp: 100 }), 0);
 assert.equal(fairyHealAmount({ hp: 20, maxHp: 100 }), 20);
 st = createFairyState();
-const hurt = { level: 2, hp: 20, maxHp: 100, x: 5, y: 5 };
+const hurt = { level: 2, hp: 20, maxHp: 100, x: 5, y: 5, fairyRole: 'heal' };
 const heal = (a) => { hurt.hp = Math.min(hurt.maxHp, hurt.hp + a); };
 let r = updateFairyAssist({ player: hurt, now: 50000, state: st, actions: { heal } });
 assert.deepEqual(r, { type: 'heal', amount: 20 });
@@ -59,7 +60,7 @@ assert.equal(updateFairyAssist({ player: { ...hurt, hp: 5 }, isOnline: true, now
 
 // --- Atacar ---
 for (let l = 1; l <= 7; l++) assert.ok(fairyDamage(l) >= 3 && fairyDamage(l) <= 6, 'daño moderado');
-const me = { level: 4, hp: 100, maxHp: 100, x: 10, y: 10 };
+const me = { level: 4, hp: 100, maxHp: 100, x: 10, y: 10, fairyRole: 'attack' };
 const lobo = { type: 'lobo', x: 11, y: 10, hp: 20 };
 const lejos = { type: 'orco', x: 20, y: 20, hp: 50 };
 const conejo = { type: 'conejo', x: 10, y: 11, hp: 5, animal: true };
@@ -73,6 +74,47 @@ assert.equal(lobo.hp, 20 - fairyDamage(4));
 r = updateFairyAssist({ player: me, enemies: [lobo], now: 60000 + FAIRY_ACTION_GAP_MS, state: st, actions: { attack: () => assert.fail('enfriamiento') } });
 assert.equal(r, null);
 assert.equal(updateFairyAssist({ player: me, enemies: [lobo], now: 60000 + FAIRY_ATTACK.cooldownMs, state: st, actions: { attack: () => {} } }).type, 'attack');
+
+// --- Rol: cada hada solo hace lo suyo ---
+const {
+    FAIRY_ROLES, randomFairyRole, fairyShield, FAIRY_DEFENSE, FAIRY_ROLE_NAMES,
+} = await import('../js/systems/FairyHelper.js');
+assert.deepEqual([...FAIRY_ROLES].sort(), ['attack', 'defense', 'heal']);
+assert.equal(randomFairyRole(() => 0), 'attack');
+assert.equal(randomFairyRole(() => 0.5), 'defense');
+assert.equal(randomFairyRole(() => 0.99), 'heal');
+assert.equal(randomFairyRole(() => 1), 'heal');
+for (const r of FAIRY_ROLES) assert.ok(FAIRY_ROLE_NAMES[r]);
+const lobo2 = { type: 'lobo', x: 11, y: 10, hp: 20 };
+for (const role of ['defense', 'heal']) {
+    st = createFairyState();
+    assert.equal(updateFairyAssist({ player: { ...me, fairyRole: role }, enemies: [lobo2], now: 70000, state: st, actions: { attack: () => assert.fail(`el hada ${role} no ataca`) } }), null);
+}
+for (const role of ['defense', 'attack']) {
+    st = createFairyState();
+    assert.equal(updateFairyAssist({ player: { ...hurt, hp: 5, fairyRole: role }, now: 70000, state: st, actions: { heal: () => assert.fail(`el hada ${role} no cura`) } }), null);
+}
+// Defensa: quita un 30% de cada golpe (mínimo 1), solo con hada de defensa
+assert.equal(FAIRY_DEFENSE.ratio, 0.3);
+assert.equal(fairyShield({ level: 3, fairyRole: 'defense' }, 10), 7);
+assert.equal(fairyShield({ level: 3, fairyRole: 'defense' }, 1), 0);
+assert.equal(fairyShield({ level: 3, fairyRole: 'attack' }, 10), 10);
+assert.equal(fairyShield({ level: 8, fairyRole: 'defense' }, 10), 10, 'sin hada no protege');
+// Sin conexión, un personaje sin rol recibe uno y no cambia en los siguientes pasos
+const local = { level: 2, hp: 100, maxHp: 100, x: 0, y: 0 };
+st = createFairyState();
+updateFairyAssist({ player: local, now: 1, state: st });
+assert.ok(FAIRY_ROLES.includes(local.fairyRole));
+const fixed = local.fairyRole;
+for (let i = 2; i < 30; i++) updateFairyAssist({ player: local, now: i * 10000, state: st });
+assert.equal(local.fairyRole, fixed);
+// Online no se inventa el rol: lo manda el servidor
+const onl = { level: 2, hp: 100, maxHp: 100, x: 0, y: 0 };
+updateFairyAssist({ player: onl, isOnline: true, now: 1, state: createFairyState() });
+assert.equal(onl.fairyRole, undefined);
+// Crear personaje (sin conexión) sortea y guarda el rol
+const cmSrc = (await import('node:fs')).readFileSync(new URL('../js/systems/CharacterManager.js', import.meta.url), 'utf8');
+assert.match(cmSrc, /fairyRole: randomFairyRole\(\)/);
 
 // --- Recoger: los objetos cercanos llegan al inventario ---
 const P = gameState.player;

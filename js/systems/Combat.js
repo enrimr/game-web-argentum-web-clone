@@ -4,6 +4,7 @@
  */
 
 import { getClassData } from './Classes.js';
+import { fairyShield } from './FairyHelper.js';
 import { gameState } from '../state.js';
 import { ENEMY_STATS, rollEnemyLoot } from '../entities/EnemyTypes.js';
 import { addItemToInventory, getEquippedWeaponDamage, getEquippedArmorDefense, hasAmmunitionEquipped, hasRangedWeaponEquipped, getItemQuantity } from './Inventory.js';
@@ -58,7 +59,8 @@ export function enemyAttack(enemy) {
 
     // 🎭 Clases frágiles (Trampantojo) reciben más daño (como CLASS_DAMAGE_TAKEN del servidor)
     const taken = getClassData(gameState.player.class)?.damageTakenMultiplier || 1;
-    const damage = Math.round(calculateEnemyDamage(enemy) * taken);
+    // 🧚 Hada de defensa (novatos): para parte del golpe
+    const damage = fairyShield(gameState.player, Math.round(calculateEnemyDamage(enemy) * taken));
     gameState.player.hp -= damage;
 
     if (gameState.player.hp < 0) gameState.player.hp = 0;

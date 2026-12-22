@@ -272,6 +272,9 @@ class MultiplayerManager {
             console.log(`✅ Hechizos cargados: ${characterData.spells.length} hechizos`);
         }
 
+        // Rol del hada de los novatos (ataque, defensa o curación): lo sortea y guarda el servidor
+        if (characterData.fairyRole) player.fairyRole = characterData.fairyRole;
+
         // IMPORTANTE: Asegurar que race y appearance estén establecidos en el jugador
         // Esto es necesario para que updatePlayerAppearance funcione correctamente
         if (!player.race && characterData.appearance?.race) {
