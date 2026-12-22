@@ -18,6 +18,7 @@ import { getSpellsUIState, handleTargetSelection } from '../ui/SpellsUI.js';
 import { canvasPointFromClient } from './CanvasPoint.js';
 import { isServerGuard, attackGuardFromClick } from './GuardAttack.js';
 import { isTapToMoveDisabled } from '../ui/MobileControls.js';
+import { talkToVillageFairy } from '../graphics/renderers/FairyVillageRenderer.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -109,6 +110,9 @@ export function handleCanvasClick(event) {
         console.log(`❌ Coordenadas fuera del mapa: (${worldCoords.x}, ${worldCoords.y}) - Mapa: ${CONFIG.MAP_WIDTH}x${CONFIG.MAP_HEIGHT}`);
         return; // Fuera del mapa
     }
+
+    // Poblado de las hadas: tocar un hada es hablar con ella (responde en idioma hada)
+    if (talkToVillageFairy(gameState, worldCoords.x, worldCoords.y, addChatMessage)) return;
 
     console.log(`✅ Coordenadas válidas en mapa`);
 

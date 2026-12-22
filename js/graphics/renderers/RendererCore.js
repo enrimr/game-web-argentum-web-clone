@@ -27,6 +27,7 @@ import { equipmentFromServer } from '../../systems/CharacterFormat.js';
 import { beginLights, renderNightLight, getDaylight } from './NightLight.js';
 import { drawLightGear, addPlayerHalo } from './FairyRenderer.js';
 import { renderWorldLights } from './WorldLightRenderer.js';
+import { renderFairyVillageGround, renderFairyVillageFairies } from './FairyVillageRenderer.js';
 import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -111,6 +112,8 @@ export function render() {
     
     // Draw prop layer (decorative objects)
     renderPropLayer(camera, ctx);
+    // Poblado de las hadas: flores brillantes y casas (solo en fairy_glade)
+    renderFairyVillageGround(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
     // Antorchas, farolas, faros... (de noche iluminan su entorno)
     renderWorldLights(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
 
@@ -129,6 +132,7 @@ export function render() {
     // Draw player at correct position in viewport
     renderPlayer(camera, ctx);
     renderBreathFx(ctx, worldToScreen, TILE_SIZE); // Aliento de fuego de los dragones
+    renderFairyVillageFairies(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
 
     // Copas de los árboles por encima de quien camina por detrás de ellos
     renderTreeCanopyLayer(camera, ctx);
