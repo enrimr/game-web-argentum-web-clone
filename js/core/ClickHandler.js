@@ -22,6 +22,7 @@ import { pickSpellTarget } from './SpellTargeting.js';
 import { checkSpellTarget } from '../systems/MagicSystem.js';
 import { SPELLS, SPELL_TARGETS } from '../systems/SpellTypes.js';
 import { talkToVillageFairy } from '../graphics/renderers/FairyVillageRenderer.js';
+import { FAIRY_VILLAGE_MAP, fairyHouseDoorAt } from '../world/FairyVillage.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -89,7 +90,7 @@ export function handleCanvasClick(event) {
     const camera = getCameraPosition();
 
     // Convertir a coordenadas del mundo usando Math.floor para consistencia con renderizado
-    const worldCoords = screenToWorld(screenX, screenY);
+    let worldCoords = screenToWorld(screenX, screenY);
     
     // Verificar primero si estamos en modo de selección de objetivo para un hechizo
     const spellsUIState = getSpellsUIState();
@@ -117,6 +118,11 @@ export function handleCanvasClick(event) {
 
     // Poblado de las hadas: tocar un hada es hablar con ella (responde en idioma hada)
     if (talkToVillageFairy(gameState, worldCoords.x, worldCoords.y, addChatMessage)) return;
+    // Tocar una casa de hada (no se pisa) lleva a su puerta
+    if (gameState.currentMap === FAIRY_VILLAGE_MAP) {
+        const d = fairyHouseDoorAt(worldCoords.x, worldCoords.y);
+        if (d) worldCoords = { ...worldCoords, x: d.x, y: d.y };
+    }
 
     console.log(`✅ Coordenadas válidas en mapa`);
 

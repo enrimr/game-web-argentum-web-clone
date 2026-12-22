@@ -50,3 +50,24 @@ assert.ok(map.portals.some(p => p.targetMap === 'elf_village'));
 const sp = map.playerSpawn;
 assert.ok([0, 8].includes(map.layers.base[sp.y][sp.x]), 'aparece en suelo transitable');
 console.log('✅ fairyVillage tests passed');
+
+// Cada casa tiene su puerta en un camino conectado con la entrada (se llega andando a todas)
+{
+    const { fairyHouseDoor, fairyHouseDoorAt } = await import('../js/world/FairyVillage.js');
+    const map = JSON.parse(fs.readFileSync(new URL('../js/world/maps/fairy_glade.json', import.meta.url)));
+    const base = map.layers.base, walk = v => v === 0 || v === 8;
+    const seen = new Set(), st = [[map.playerSpawn.x, map.playerSpawn.y]];
+    while (st.length) {
+        const [x, y] = st.pop(), k = `${x},${y}`;
+        if (seen.has(k) || !walk(base[y]?.[x])) continue;
+        seen.add(k); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    for (const h of FAIRY_HOUSES) {
+        const d = fairyHouseDoor(h);
+        assert.strictEqual(base[d.y][d.x], 8, `puerta de ${h.kind} (${h.x},${h.y}) sin camino`);
+        assert(seen.has(`${d.x},${d.y}`), `puerta de ${h.kind} (${h.x},${h.y}) inalcanzable`);
+        assert.deepStrictEqual(fairyHouseDoorAt(h.x, h.y), d);
+    }
+    assert.strictEqual(fairyHouseDoorAt(30, 30), null);
+    console.log('✅ todas las puertas de las casas de hadas son alcanzables');
+}
