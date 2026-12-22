@@ -3,7 +3,7 @@
  * Sistema de gestión de inventario
  */
 
-import { toggleFairy } from './PlayerLight.js';
+import { toggleFairy, isNewbie, FAIRY_MAX_LEVEL } from './PlayerLight.js';
 import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
@@ -210,6 +210,10 @@ export function equipItem(slotIndex) {
 
     // 🧚 Hada acompañante: equiparla la llama o la despide (sigue en el inventario)
     if (itemDef.companion === 'fairy') {
+        if (!isNewbie(gameState.player)) {
+            addChatMessage('system', `🧚 Tu hada solo acompaña a los novatos (hasta nivel ${FAIRY_MAX_LEVEL}).`);
+            return;
+        }
         const out = toggleFairy(gameState.player);
         addChatMessage('system', out ? `🧚 ${itemDef.name} revolotea a tu alrededor.` : `🧚 Has despedido a tu ${itemDef.name.toLowerCase()}.`);
         updateUI();

@@ -1087,6 +1087,19 @@ function setupMultiplayerListeners() {
         console.log('  ✅ npc_reward procesado completamente\n');
     });
 
+    // 🧚 El hada de los novatos (nivel ≤ 7) cura o ataca: lo decide el servidor
+    socketClient.on('fairy_action', (data) => {
+        if (!gameState.player || !data) return;
+        if (data.type === 'heal') {
+            if (Number.isFinite(data.hp)) gameState.player.hp = data.hp;
+            if (Number.isFinite(data.maxHp)) gameState.player.maxHp = data.maxHp;
+            addChatMessage('system', `🧚 Tu hada te cura: +${data.amount} vida`);
+        } else if (data.type === 'attack') {
+            addChatMessage('player', `🧚 Tu hada pica a ${data.npcName || 'el monstruo'} causando ${data.damage} de daño`);
+        }
+        updateUI();
+    });
+
     // Cuando un NPC dropea loot
     socketClient.on('npc_loot_dropped', (data) => {
         console.log('📦 EVENTO npc_loot_dropped recibido:', data);

@@ -36,6 +36,8 @@ export function playerAttack(enemy) {
 
     const damage = calculatePlayerDamage();
     enemy.hp -= damage;
+    // El hada de los novatos ataca también a lo que ataca el jugador (FairyHelper.js)
+    gameState.player.lastAttackedEnemy = { enemy, at: Date.now() };
     addChatMessage('player', `¡Atacas al ${enemy.type} causando ${damage} de daño!`);
 
     // Check if enemy died

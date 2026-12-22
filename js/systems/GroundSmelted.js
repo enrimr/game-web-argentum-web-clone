@@ -107,11 +107,11 @@ export function requestGroundDrop(itemType, quantity) {
     return true;
 }
 
-export function requestGroundPickup(obj) {
+export function requestGroundPickup(obj, { fairy = false } = {}) {
     const socket = onlineSocket();
     if (!socket || !obj?.groundDropId) return false;
     listen(socket);
-    socket.emit('ground_pickup', { dropId: obj.groundDropId, inventory: inventoryToServer(gameState.player.inventory) });
+    socket.emit('ground_pickup', { dropId: obj.groundDropId, inventory: inventoryToServer(gameState.player.inventory), ...(fairy ? { fairy: true } : {}) });
     return true;
 }
 
