@@ -631,6 +631,10 @@ function showContextMenu(e, slotIndex, item) {
         useOption.innerHTML = isEquipped ? 
             '<span class="icon">📤</span> Desequipar' : 
             '<span class="icon">⚔️</span> Equipar';
+    } else if (itemDef.companion === 'fairy') {
+        // 🧚 Hada: llamarla o despedirla (js/systems/PlayerLight.js)
+        useOption.innerHTML = gameState.player.fairyAway ?
+            '<span class="icon">🧚</span> Llamar' : '<span class="icon">👋</span> Despedir';
     } else {
         useOption.innerHTML = '<span class="icon">✨</span> Usar';
     }

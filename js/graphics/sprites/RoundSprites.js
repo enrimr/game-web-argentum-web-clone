@@ -965,6 +965,9 @@ const GEAR = {
   HABIT_CLERIC: ['body', { body: '#ece6d4', robe: 1, belt: '#d9a441' }],
   SWORD: ['weapon', { item: 'sword', act: 'slash' }],
   SWORD_IRON: ['weapon', { item: 'sword', blade: '#eef3fa', act: 'slash' }],
+  // Armas fluorescentes (de noche brillan, ver PlayerLight.js)
+  SWORD_GLOW: ['weapon', { item: 'sword', blade: '#9effd8', act: 'slash' }],
+  SPEAR_GLOW: ['weapon', { item: 'spear', blade: '#d6a8ff', act: 'slash' }],
   SCIMITAR: ['weapon', { item: 'scimitar', blade: '#f0e2b0', act: 'slash' }],
   AXE: ['weapon', { item: 'axe', blade: '#a8b0b8', act: 'slash' }],
   AXE_IRON: ['weapon', { item: 'axe', act: 'slash' }],

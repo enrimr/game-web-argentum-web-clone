@@ -3,6 +3,7 @@
  * Sistema de gestión de inventario
  */
 
+import { toggleFairy } from './PlayerLight.js';
 import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
@@ -72,7 +73,7 @@ export function toggleEquipItem(slotIndex) {
 
     // Los fantasmas no pueden usar consumibles ni equiparse items
     if (gameState.player.isGhost) {
-        if (itemDef.type === 'consumable' || itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition') {
+        if (itemDef.type === 'consumable' || itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition' || itemDef.type === 'companion') {
             addChatMessage('system', '👻 Los fantasmas no pueden usar items ni equiparse objetos.');
             return;
         }
@@ -102,8 +103,8 @@ export function toggleEquipItem(slotIndex) {
         return;
     }
 
-    // Handle equipment (weapons, armor, tools)
-    if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition') {
+    // Handle equipment (weapons, armor, tools) y el hada acompañante (llamarla / despedirla)
+    if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition' || itemDef.type === 'companion') {
         equipItem(slotIndex);
         return;
     }
@@ -206,6 +207,14 @@ export function equipItem(slotIndex) {
 
     const itemDef = ITEM_TYPES[item.type];
     if (!itemDef) return;
+
+    // 🧚 Hada acompañante: equiparla la llama o la despide (sigue en el inventario)
+    if (itemDef.companion === 'fairy') {
+        const out = toggleFairy(gameState.player);
+        addChatMessage('system', out ? `🧚 ${itemDef.name} revolotea a tu alrededor.` : `🧚 Has despedido a tu ${itemDef.name.toLowerCase()}.`);
+        updateUI();
+        return;
+    }
 
     // Determine equipment slot
     const equipSlot = itemDef.slot;

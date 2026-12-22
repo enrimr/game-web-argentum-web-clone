@@ -26,7 +26,7 @@ const OUTLINE = '#2b211d';
 /** Formas de icono que se ven puestas, por hueco de equipo */
 const WORN_SHAPES = {
     weapon: ['sword', 'bow', 'axe', 'pickaxe', 'fishingRod', 'club', 'spear', 'trident'],
-    shield: ['shield'],
+    shield: ['shield', 'torch'],
     body: ['armor', 'robe'],
     head: ['helmet', 'cap', 'hood', 'featherCap'],
 };
@@ -188,6 +188,8 @@ export function buildWornShape(shapeName, race = 'human', facing = 'down') {
             stampIcon(g, ITEM_SHAPES[shapeName], -5 + lx, 6 + dy, true); break;
         // Escudo por delante, en el lado derecho
         case 'shield': stampIcon(g, ITEM_SHAPES.shield, 16 + rx, 11 + dy); break;
+        // Antorcha en la mano del escudo, con la llama por encima del hombro
+        case 'torch': stampIcon(g, ITEM_SHAPES.torch, 14 + rx, 4 + dy); break;
         case 'armor': paintTorso(g, false, geo, back); break;
         case 'robe': paintTorso(g, true, geo, back); break;
         case 'helmet': paintHelmet(g, geo, back); break;

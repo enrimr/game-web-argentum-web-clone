@@ -24,7 +24,8 @@ import { drawWorkAnimation } from './WorkAnimation.js';
 import { drawWithStatusFx } from './StatusFx.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { equipmentFromServer } from '../../systems/CharacterFormat.js';
-import { beginLights, renderNightLight } from './NightLight.js';
+import { beginLights, renderNightLight, getDaylight } from './NightLight.js';
+import { drawLightGear, addPlayerHalo } from './FairyRenderer.js';
 import { renderWorldLights } from './WorldLightRenderer.js';
 import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
 
@@ -413,7 +414,10 @@ function renderOnlinePlayers(camera, ctx) {
                 }
                 // 🪓 Trabajando: herramienta en la mano con animación
                 if (player.work) drawWorkAnimation(ctx, screenPos, TILE_SIZE, player.work);
+                // 🔥 Antorcha y arma fluorescente (el hada de los demás no se ve: su inventario no se sincroniza)
+                if (!isGhost) drawLightGear(ctx, { equipped, facing: player.facing }, screenPos, TILE_SIZE, Date.now(), getDaylight(), { round: roundBody });
                 });
+                if (!isGhost) addPlayerHalo({ equipped }, screenPos, TILE_SIZE, getDaylight());
                 // 🧘 Meditando: el mismo aura que ve uno mismo, según su nivel de Meditación
                 if (player.meditation && !isGhost) drawDBZMeditationEffects(screenPos, ctx, player.meditation.level);
             } catch (error) {

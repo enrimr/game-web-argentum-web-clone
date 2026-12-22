@@ -61,7 +61,9 @@ export const NPC_DEFINITIONS = {
             // Caballo de monta: /cabalgar para ir más rápido (js/systems/PoseSync.js)
             { itemType: 'HORSE', quantity: 5, price: 1500 },
             // Laúd: /tocar (js/systems/PoseSync.js)
-            { itemType: 'LUTE', quantity: 5, price: 250 }
+            { itemType: 'LUTE', quantity: 5, price: 250 },
+            // Antorcha: de noche agranda tu halo de luz (js/systems/PlayerLight.js)
+            { itemType: 'TORCH', quantity: 20, price: 60 }
         ]
     },
     
@@ -97,7 +99,10 @@ export const NPC_DEFINITIONS = {
             { itemType: 'CELADA_CASTELLANA', quantity: 3, price: 1100 },
             { itemType: 'FRANCISCA_FRANCA', quantity: 3, price: 1300 },
             { itemType: 'LORIGA_FRANCA', quantity: 2, price: 2600 },
-            { itemType: 'ESCUDO_UMBO_FRANCO', quantity: 3, price: 1300 }
+            { itemType: 'ESCUDO_UMBO_FRANCO', quantity: 3, price: 1300 },
+            // Armas fluorescentes: de noche brillan y agrandan tu halo de luz
+            { itemType: 'SWORD_GLOW', quantity: 2, price: 1800 },
+            { itemType: 'SPEAR_GLOW', quantity: 2, price: 2000 }
         ],
         crafting: {
             canCraft: true,
@@ -276,7 +281,9 @@ export const NPC_DEFINITIONS = {
             { itemType: 'SPELLBOOK_STRENGTHEN', quantity: 3, price: 700 },
             { itemType: 'SCROLL_LIGHTNING', quantity: 10, price: 150 },
             { itemType: 'SCROLL_POISON', quantity: 10, price: 100 },
-            { itemType: 'POTION_BLUE', quantity: 100, price: 18 }  // Poción de maná más barata
+            { itemType: 'POTION_BLUE', quantity: 100, price: 18 },  // Poción de maná más barata
+            // Hada acompañante: te sigue y de noche te da luz
+            { itemType: 'FAIRY', quantity: 3, price: 3000 }
         ]
     },
     

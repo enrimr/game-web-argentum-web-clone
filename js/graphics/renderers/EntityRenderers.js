@@ -8,6 +8,8 @@ import { isSwimming } from '../../systems/Boat.js';
 import { drawBonfire } from '../../systems/Bonfire.js';
 import { drawPortal } from './PortalRenderer.js';
 import { getDaylight } from './NightLight.js';
+import { hasFairy } from '../../systems/PlayerLight.js';
+import { drawFairy, drawLightGear, addPlayerHalo } from './FairyRenderer.js';
 import { getMonsterLook, getLookVariant, isAnimalNPC } from '../../entities/MonsterLook.js';
 import { getVariantEnemySprite } from '../sprites/GodotEnemySprites.js';
 import { roundVariantSprite } from '../sprites/RoundSprites.js';
@@ -141,6 +143,11 @@ export function renderPlayer(camera, ctx) {
     const hidden = isPlayerHidden();
     if (hidden) { ctx.save(); ctx.globalAlpha = 0.4; }
 
+    // 🧚 Hada acompañante: por detrás del jugador en la mitad de su vuelta
+    const now = Date.now(), daylight = getDaylight(now);
+    const fairy = hasFairy(gameState.player);
+    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'back', now, 1 - daylight);
+
     // ⛵ Navegando (sprites antiguos): el jugador va dentro de una barca (casco delante de las piernas)
     if (sailing && !round) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
 
@@ -163,11 +170,17 @@ export function renderPlayer(camera, ctx) {
     }
     // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
+    // 🔥 Antorcha en la mano y brillo del arma fluorescente
+    if (!gameState.player.isGhost) drawLightGear(ctx, gameState.player, playerScreenPos, TILE_SIZE, now, daylight, { round });
     });
     if (sailing && !round) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, true);
     if (hidden) ctx.restore();
     }
     
+    // 🧚 Hada por delante y halo de luz de noche (más grande con hada, arma fluorescente o antorcha)
+    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'front', now, 1 - daylight);
+    addPlayerHalo(gameState.player, playerScreenPos, TILE_SIZE, daylight);
+
     // El efecto de meditación del jugador se pinta en RendererCore (capa superior)
 
     // Draw player name below sprite if available (from character selection)
