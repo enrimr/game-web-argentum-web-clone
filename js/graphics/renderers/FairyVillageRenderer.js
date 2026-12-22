@@ -8,6 +8,7 @@
  */
 import { addLight, getDaylight } from './NightLight.js';
 import { fairyColors } from './FairyRenderer.js';
+import { isFairyRole } from '../../systems/FairyHelper.js';
 import {
     FAIRY_VILLAGE_MAP, FAIRY_VILLAGE_BASE, FAIRY_HOUSES, FAIRY_TALK_RANGE, villageFairies, assignedFairy,
     fairyFlight, fairyGlow, fairySpeech, fairyAtTile, hashId
@@ -19,13 +20,19 @@ let requester = null;
 /** Quién pide los datos al servidor (lo pone Game.js con el socket). Devuelve false si no hay conexión */
 export function setFairyVillageRequester(fn) { requester = fn; }
 
-/** Datos del servidor: { population, assigned, freed } */
-export function setFairyVillageData(data) {
+/**
+ * Datos del servidor: { population, assigned, freed, role }. Tu hada del poblado es la misma que te
+ * acompañaba: toma su tipo/color (role del servidor o, si no viene, ownRole = player.fairyRole).
+ */
+export function setFairyVillageData(data, ownRole = null) {
     if (!data || !Number.isFinite(data.population)) return null;
     village.population = Math.max(1, data.population);
     village.assigned = Number.isFinite(data.assigned) ? data.assigned : null;
     village.freed = Number(data.freed) || 0;
     village.fairies = villageFairies(village.population);
+    const role = isFairyRole(data.role) ? data.role : ownRole;
+    const mine = village.fairies[village.assigned];
+    if (mine && isFairyRole(role)) mine.role = role;
     return village;
 }
 
@@ -36,7 +43,7 @@ function ensureData(gameState, now) {
         village.requestedAt = now;
         if (!(requester && requester() !== false) && village.population == null) {
             // Sin servidor: las hadas ancianas y asignación por hash del nombre
-            setFairyVillageData({ population: FAIRY_VILLAGE_BASE, assigned: assignedFairy(gameState.player?.name || 'jugador', FAIRY_VILLAGE_BASE) });
+            setFairyVillageData({ population: FAIRY_VILLAGE_BASE, assigned: assignedFairy(gameState.player?.name || 'jugador', FAIRY_VILLAGE_BASE) }, gameState.player?.fairyRole);
         }
     }
 }

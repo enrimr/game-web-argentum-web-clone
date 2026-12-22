@@ -1110,7 +1110,7 @@ function setupMultiplayerListeners() {
         return true;
     });
     socketClient.on('fairy_village', (data) => {
-        if (!setFairyVillageData(data)) return;
+        if (!setFairyVillageData(data, gameState.player?.fairyRole)) return;
         if (gameState.currentMap === FAIRY_VILLAGE_MAP) announceAssigned(addChatMessage);
     });
 

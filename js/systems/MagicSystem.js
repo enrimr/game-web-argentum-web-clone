@@ -177,7 +177,7 @@ export function castSpell(spellKey, target = null) {
  * @param {Object} target - Objetivo del hechizo
  * @returns {boolean} True si el objetivo es válido
  */
-function isValidTarget(spell, target) {
+function isValidTarget(spell, target, ignoreRange = false) {
     if (!target) {
         return spell.target === SPELL_TARGETS.SELF;
     }
@@ -201,11 +201,11 @@ function isValidTarget(spell, target) {
         case SPELL_TARGETS.ENEMY:
             // Monstruo del servidor (partida online): debe ser hostil, atacable y estar al alcance
             if (isSyncedNPC(target)) {
-                return isAttackableSyncedNPC(target) && isInSpellRange(spell, target);
+                return isAttackableSyncedNPC(target) && (ignoreRange || isInSpellRange(spell, target));
             }
             // Guardia de ciudad en partida online (lo gestiona el servidor)
             if (isServerGuard(target)) {
-                return isInSpellRange(spell, target);
+                return ignoreRange || isInSpellRange(spell, target);
             }
             // Verificar si el objetivo es un enemigo
             return target.type && gameState.enemies.includes(target);
@@ -222,6 +222,18 @@ function isValidTarget(spell, target) {
         default:
             return false;
     }
+}
+
+/**
+ * Comprobación de objetivo para el apuntado: 'ok', 'range' (válido pero fuera de alcance) o 'invalid'.
+ * @param {string} spellKey
+ * @param {Object} target
+ */
+export function checkSpellTarget(spellKey, target) {
+    const spell = SPELLS[spellKey];
+    if (!spell) return 'invalid';
+    if (isValidTarget(spell, target)) return 'ok';
+    return isValidTarget(spell, target, true) ? 'range' : 'invalid';
 }
 
 /** Clave del hechizo en SPELLS (los objetos de hechizo no la guardan) */
