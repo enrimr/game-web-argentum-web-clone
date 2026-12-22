@@ -38,6 +38,34 @@ for (const h of FAIRY_HOUSES) {
     for (let y = h.y; y < h.y + h.h; y++) for (let x = h.x; x < h.x + h.w; x++) set(x, y, T.BUILDING);
     for (let x = h.x; x < h.x + h.w; x++) set(x, h.y + h.h, T.PATH);
 }
+// Cada puerta se une a la red de caminos: camino más corto (BFS) por hierba hasta el camino más cercano
+const doorTile = h => ({ x: h.x + Math.floor(h.w / 2), y: h.y + h.h });
+// Red principal: caminos conectados con el anillo del estanque (se amplía con cada puerta unida)
+const net = new Set();
+for (const st = [[30, 30]]; st.length;) {
+    const [x, y] = st.pop(), k = `${x},${y}`;
+    if (net.has(k) || base[y]?.[x] !== T.PATH) continue;
+    net.add(k); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+}
+for (const h of FAIRY_HOUSES) {
+    const d = doorTile(h), own = (x, y) => y === h.y + h.h && x >= h.x && x < h.x + h.w;
+    const prev = new Map([[`${d.x},${d.y}`, null]]), q = [d];
+    let goal = null;
+    while (q.length && !goal) {
+        const c = q.shift();
+        for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+            const x = c.x + dx, y = c.y + dy, k = `${x},${y}`;
+            if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2 || prev.has(k)) continue;
+            const v = base[y][x];
+            if (v === T.BUILDING || v === T.WATER) continue;
+            prev.set(k, c);
+            if (net.has(k)) { goal = { x, y }; break; }
+            q.push({ x, y });
+        }
+    }
+    for (let c = goal; c; c = prev.get(`${c.x},${c.y}`)) { if (base[c.y][c.x] !== T.PATH) set(c.x, c.y, T.PATH); net.add(`${c.x},${c.y}`); }
+    for (let x = h.x; x < h.x + h.w; x++) net.add(`${x},${h.y + h.h}`);
+}
 // Arbolillos sueltos sin tapar casas, caminos ni la entrada
 for (let i = 0; i < 40; i++) {
     const x = 3 + Math.floor(rand() * (W - 6)), y = 3 + Math.floor(rand() * (H - 6));

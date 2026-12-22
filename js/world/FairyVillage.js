@@ -46,6 +46,17 @@ export const FAIRY_HOUSES = [
     { kind: 'acorn', x: 54, y: 28, w: 2, h: 2 }
 ];
 
+/** Casilla de la puerta (delante de la casa, en su camino) */
+export function fairyHouseDoor(h) {
+    return { x: h.x + Math.floor(h.w / 2), y: h.y + h.h };
+}
+
+/** Si (x, y) cae en una casa (su huella o el dibujo que sobresale por encima), la casilla de su puerta */
+export function fairyHouseDoorAt(x, y) {
+    const h = FAIRY_HOUSES.find(h => x >= h.x && x < h.x + h.w && y >= h.y - 1 && y < h.y + h.h);
+    return h ? fairyHouseDoor(h) : null;
+}
+
 /** Población del poblado a partir de las hadas liberadas (proporcional, con tope) */
 export function villagePopulation(freed) {
     const n = Math.max(0, Math.floor(Number(freed) || 0));

@@ -168,7 +168,7 @@ function item(P, Q, D, dir, W, ang, af, act, bob) {
     const blade = it === 'sword' || it === 'dagger' || it === 'scimitar', b0 = it === 'spear' ? 5 : 0;
     P.l(x - ca * b0, y - sa * b0, ex, ey, blade ? D.blade || MET : WOOD, it === 'club');
     if (it === 'scimitar') P.b(ex - sa * 1.2, ey + ca * 1.2, 1.6, 1.6, D.blade || MET);
-    if (blade) P.b(x, y, 1.4, 1.4, '#d9a441');
+    if (blade) P.b(x + ca * 2.4, y + sa * 2.4, 1.4, 1.4, '#d9a441'); // guarda: sobre la hoja, no encima de la mano
     if (it === 'spear') { P.b(ex, ey, 1.4, 1.8, D.blade || MET); // punta (de tea, bronce u oricalco)
       if (D.prongs) for (const k of [-2, 2]) P.b(ex - sa * k - ca * 1.2, ey + ca * k - sa * 1.2, .9, 1.5, D.blade || MET); } // tridente
     if (it === 'club') P.b(ex, ey, 2.6, 2.6, '#7a5230');
@@ -329,7 +329,7 @@ function hum(P, Q, D, dir, anim, f, X) {
   const hand = (p, back, T = P) => T.b(p[0], p[1], 2.2, 2.1, back ? dk(D.skin) : D.skin);
   const WH = up ? L : R, pull = act === 'shoot' ? [1, 3, 4, 0, 0, 0][af] : 0, rel = act === 'shoot' && (af === 3 || af === 4);
   if (side) hand(L, 1);
-  if (up) { if (hb) { hand(L, 0, PB); hand(R, 0, PB); } item(PB, QB, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(PB, QB, dir, pull, rel, bob, D.bowCol);
+  if (up) { if (hb) { hand(L, 0, PB); hand(R, 0, PB); } item(PB, QB, D, dir, WH, ang, af, act, bob); if (hb && D.item && D.item !== 'bow') hand(WH, 0, PB); if (D.item === 'bow') bowD(PB, QB, dir, pull, rel, bob, D.bowCol);
     if (pose === 'play') { const x = 1.5, y = by + 2.4; PB.b(x, y, 3.8, 3.2, '#8a5a2c'); PB.l(x - 1.5, y - 1.5, x - 10, y - 10, '#5a3a22', 1); PB.b(x - 10.5, y - 10.6, 1.4, 1.2, '#5a3a22'); } }
   if (down && D.bag) P.b(-6.8, -12, 3.2, 3.4, '#8a5a33');
   if (pose && pose !== 'play') { } else if (!side) { const lL = anim === 'walk' ? Math.max(0, s) * 1.6 : 0, lR = anim === 'walk' ? Math.max(0, -s) * 1.6 : 0; P.b(-3, -1.6 - lL, 2.6, 1.9, D.boot); P.b(3, -1.6 - lR, 2.6, 1.9, D.boot); }
@@ -363,7 +363,8 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (!side && !hb) { hand(L); hand(R); }
   HLAG = !SOFT ? 0 : anim === 'walk' ? (bob < 0 ? 1 : -.4) : !pose && anim === 'idle' ? (bob ? -.6 : 0) : 0; headH(P, Q, D, dir, hy); HLAG = 0;
   if (side) hand(R);
-  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob, D.bowCol, down && !act ? R : null); }
+  if (!up) { item(P, Q, D, dir, WH, ang, af, act, bob); if (D.item && D.item !== 'bow') hand(WH); // el puño (color de piel) por encima de la empuñadura
+    if (D.item === 'bow') bowD(P, Q, dir, pull, rel, bob, D.bowCol, down && !act ? R : null); }
   if (down && D.shield) { P.e(L[0] - .5, L[1] + .5, 4.6, 5.2, dk(D.shRim || MET)); P.b(L[0] - .5, L[1] + .5, 3.8, 4.4, D.shCol || '#7a4f2c'); P.b(L[0] - .5, L[1] + .5, 1.2, 1.2, '#d9a441'); }
   if (act === 'cast') for (const [g, part] of up ? [[X.g, 'ring'], [QB.c, 'glow']] : [[X.g]]) { g.save(); g.translate(X.ox - 16, X.oy - 37); castFx(g, D, dir, af, part); g.restore(); }
   if (BK) { const bc = BK[1].getContext('2d'); bc.globalCompositeOperation = 'destination-out'; bc.drawImage(P.c.canvas, 0, 0);
