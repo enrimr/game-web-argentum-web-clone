@@ -12,7 +12,7 @@ export const DAY_MS = 40 * 60 * 1000;
 // Fases del día (fracción del ciclo): día, atardecer, noche y amanecer
 const DUSK_START = 0.55, NIGHT_START = 0.65, NIGHT_END = 0.9;
 /** Luz ambiente de noche (multiplica la escena) */
-export const NIGHT_AMBIENT = [64, 74, 132];
+export const NIGHT_AMBIENT = [82, 92, 150];
 const FORCED = { night: 0, dusk: 0.5, day: 1 };
 
 function forcedTime() {
