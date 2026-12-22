@@ -101,7 +101,7 @@ const SKILL_ICONS = {
     'Carpintería': ['item', 'WOOD'], 'Supervivencia': ['item', 'POTION_GREEN'], 'Apuñalar': ['item', 'SWORD'],
     'Combate Cuerpo a Cuerpo': ['item', 'HELMET_LEATHER'], 'Comercio': ['item', 'POTION_RED']
 };
-const RESOURCE_ICONS = { 'Árbol': 'WOOD', 'Veta de Hierro': 'IRON_ORE', 'Veta de Plata': 'SILVER_ORE', 'Veta de Oro': 'GOLD_ORE' };
+const RESOURCE_ICONS = { 'Árbol': 'WOOD', 'Veta de Hierro': 'IRON_ORE', 'Veta de Plata': 'SILVER_ORE', 'Veta de Oro': 'GOLD_ORE', 'Zona de Pesca': 'FISH' };
 
 function decorateSkills(section) {
     section.querySelectorAll('table tbody tr td:first-child').forEach(cell => {
