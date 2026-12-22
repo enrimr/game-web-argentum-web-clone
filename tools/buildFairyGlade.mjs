@@ -44,6 +44,9 @@ for (let i = 0; i < 40; i++) {
     const nearHouse = FAIRY_HOUSES.some(h => x >= h.x - 1 && x <= h.x + h.w && y >= h.y - 1 && y <= h.y + h.h + 1);
     if (base[y][x] === T.GRASS && !nearHouse && Math.abs(x - 30) > 3) set(x, y, T.TREE);
 }
+// Salida oeste a pie hacia la Aldea Élfica (borde x=0, filas 18-23, igual que el borde este de elf_village)
+for (let y = 18; y <= 23; y++) set(0, y, T.PATH), set(1, y, T.PATH);
+for (let x = 2; x <= 20; x++) set(x, 18, T.PATH), set(x, 19, T.PATH);
 // Entrada: piedra de viaje de vuelta a la Aldea Élfica
 set(30, 37, T.PATH); set(29, 37, T.PATH);
 
@@ -57,7 +60,7 @@ const map = {
     layers: { base, props: [], roofs: empty(), doors: empty(), windows: empty() },
     portals: [{ x: 30, y: 37, targetMap: 'elf_village', targetX: 33, targetY: 26, name: '🌀 Piedra de viaje: Aldea Élfica de Sylvaran' }],
     npcs: [],
-    adjacentMaps: {},
+    adjacentMaps: { west: 'elf_village' },
     enemies: { enabled: false },
     playerSpawn: { x: 30, y: 35 }
 };
