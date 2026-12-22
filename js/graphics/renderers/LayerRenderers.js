@@ -17,6 +17,7 @@ import { getCozyNatureSprite } from '../sprites/CozyNature.js';
 import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
+import { addWindowLight } from './WorldLightRenderer.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -368,6 +369,7 @@ export function renderWindowLayer(camera, ctx) {
                     if (sprite) {
                         const screenPos = worldToScreen(worldX, worldY);
                         ctx.drawImage(sprite, screenPos.x, screenPos.y);
+                        addWindowLight(screenPos.x, screenPos.y, TILE_SIZE); // de noche brillan
                     }
                 }
             }

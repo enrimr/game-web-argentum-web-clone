@@ -25,6 +25,7 @@ import { drawWithStatusFx } from './StatusFx.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { equipmentFromServer } from '../../systems/CharacterFormat.js';
 import { beginLights, renderNightLight } from './NightLight.js';
+import { renderWorldLights } from './WorldLightRenderer.js';
 import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -109,6 +110,8 @@ export function render() {
     
     // Draw prop layer (decorative objects)
     renderPropLayer(camera, ctx);
+    // Antorchas, farolas, faros... (de noche iluminan su entorno)
+    renderWorldLights(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
 
     // Draw door layer over the map but under entities
     renderDoorLayer(camera, ctx);
