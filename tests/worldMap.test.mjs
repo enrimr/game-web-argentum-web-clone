@@ -16,8 +16,9 @@ assert.strictEqual(png.readUInt32BE(20), L.height);
 const want = new Set();
 for (const [id, m] of Object.entries(maps)) {
   if (!L.maps[id]) continue;
-  for (const to of Object.values(m.adjacentMaps || {})) want.add([id, to].sort().join('|'));
-  for (const p of m.portals || []) want.add([id, p.targetMap].sort().join('|'));
+  // Los mapas ocultos (sin worldPosition, p. ej. fairy_glade) no salen en el mapa ni sus conexiones
+  for (const to of Object.values(m.adjacentMaps || {})) if (L.maps[to]) want.add([id, to].sort().join('|'));
+  for (const p of m.portals || []) if (L.maps[p.targetMap]) want.add([id, p.targetMap].sort().join('|'));
 }
 const got = new Set(L.links.map(([a, b]) => [a, b].sort().join('|')));
 assert.deepStrictEqual([...got].sort(), [...want].sort());

@@ -77,6 +77,7 @@ export function preloadAllMaps() {
         // ===== CIUDADES NUEVAS =====
         { id: 'desert_city', path: 'js/world/maps/desert_city.json' }, // al oeste de desert_ruins
         { id: 'elf_village', path: 'js/world/maps/elf_village.json' }, // al norte de dark_forest_east
+        { id: 'fairy_glade', path: 'js/world/maps/fairy_glade.json' }, // poblado de las hadas (portal desde elf_village)
 
         // ===== CAMPOS ALREDEDOR DE ULLATHORPE (dos anillos al oeste, norte y sur) =====
         { id: 'fields_west', path: 'js/world/maps/fields_west.json' },

@@ -341,6 +341,15 @@ export const MAP_CONFIG = {
         worldPosition: null,
         fileSource: 'elf_village.json'
     },
+    fairy_glade: {
+        type: 'static',
+        generator: 'StaticMapLoader',
+        cache: true,
+        safeZone: true,
+        description: 'Poblado oculto de las hadas liberadas (piedra de viaje desde la Aldea Élfica).',
+        worldPosition: null,
+        fileSource: 'fairy_glade.json'
+    },
 
     // Mapas intermedios inspirados en Canarias
     tamadaba_pines: {

@@ -265,6 +265,8 @@ class SocketClient {
 
         // Evento: el hada de los novatos cura o ataca (src/systems/FairySystem.js del servidor)
         this.socket.on('fairy_action', (data) => this.emit('fairy_action', data));
+        // Evento: población del poblado de las hadas y hada asignada (src/systems/FairyVillage.js)
+        this.socket.on('fairy_village', (data) => this.emit('fairy_village', data));
 
         // Evento: Acción de combate de NPC
         this.socket.on('npc_combat_action', (data) => {

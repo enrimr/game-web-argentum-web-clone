@@ -11,6 +11,8 @@ import { isTileWalkable, TILES } from '../world/TileTypes.js';
 import { applyBoatBuilt, applyBoatBuildFailed, canSail, BOAT_WOOD_COST } from '../systems/Boat.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
+import { setFairyVillageRequester, setFairyVillageData, announceAssigned } from '../graphics/renderers/FairyVillageRenderer.js';
+import { FAIRY_VILLAGE_MAP } from '../world/FairyVillage.js';
 import { applyHideResult, applyPlayerHidden, updateHideButton } from '../systems/Hiding.js';
 import multiplayerManager from './MultiplayerManager.js';
 import { initInput } from './Input.js';
@@ -1099,6 +1101,17 @@ function setupMultiplayerListeners() {
             addChatMessage('player', `🧚 Tu hada pica a ${data.npcName || 'el monstruo'} causando ${data.damage} de daño`);
         }
         updateUI();
+    });
+
+    // 🧚 Poblado de las hadas: cuántas viven allí (según las liberadas) y cuál es la del jugador
+    setFairyVillageRequester(() => {
+        if (!socketClient.isConnected) return false;
+        socketClient.send('fairy_village_get');
+        return true;
+    });
+    socketClient.on('fairy_village', (data) => {
+        if (!setFairyVillageData(data)) return;
+        if (gameState.currentMap === FAIRY_VILLAGE_MAP) announceAssigned(addChatMessage);
     });
 
     // Cuando un NPC dropea loot

@@ -44,6 +44,7 @@ export const LIGHT_KINDS = {
 export function lightZone(mapId = '') {
     const id = String(mapId);
     if (/elf_village/.test(id)) return { lamp: 'crystal', gap: 6 };
+    if (/fairy_glade/.test(id)) return { lamp: 'crystal', gap: 5 };
     if (/desert_city/.test(id)) return { lamp: 'brazier', gap: 6 };
     if (/city|village/.test(id)) return { lamp: 'lamp', gap: 6 };
     if (/cave|dungeon|crypt|tube|test_arena/.test(id)) return { lamp: null, gap: 0, dungeon: true };
