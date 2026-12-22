@@ -4,7 +4,7 @@ import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import {
     BASE_LIGHT, MAX_RADIUS, playerHalo, playerLightRadius, playerLightSources, hasFairy, toggleFairy, itemLight,
 } from '../js/systems/PlayerLight.js';
-import { fairyOffset, followStep, updateFairy, resetFairy, ORBIT_MS, holdsTorch, addPlayerHalo } from '../js/graphics/renderers/FairyRenderer.js';
+import { fairyOffset, followStep, updateFairy, resetFairy, ORBIT_MS, holdsTorch, addPlayerHalo, fairyColors } from '../js/graphics/renderers/FairyRenderer.js';
 import { beginLights, getLights, getDaylight } from '../js/graphics/renderers/NightLight.js';
 import { resolveItemIcon } from '../js/graphics/sprites/CozyItems.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
@@ -101,3 +101,11 @@ assert.ok(moved.x > 5 && moved.x < 6, 'al moverse el jugador el hada le sigue');
 resetFairy('t');
 
 console.log('✅ playerLight: OK');
+
+// El hada se tiñe según su rol (y sin rol, blanco azulado)
+{
+    const roles = ['attack', 'defense', 'heal'].map(r => fairyColors(r).glow.join(','));
+    assert.equal(new Set(roles).size, 3, 'cada rol tiene su color');
+    assert.deepEqual(fairyColors(undefined).glow, [190, 230, 255]);
+    assert.ok(fairyOffset(0).lift >= 0.8, 'sobrevuela a la altura de la cabeza');
+}
