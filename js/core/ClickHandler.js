@@ -17,6 +17,7 @@ import { setAutoMoveTarget } from './AutoMovement.js';
 import { getSpellsUIState, handleTargetSelection } from '../ui/SpellsUI.js';
 import { canvasPointFromClient } from './CanvasPoint.js';
 import { isServerGuard, attackGuardFromClick } from './GuardAttack.js';
+import { isTapToMoveDisabled } from '../ui/MobileControls.js';
 
 const { TILE_SIZE } = CONFIG;
 
@@ -121,6 +122,8 @@ export function handleCanvasClick(event) {
         handleEntityClick(clickedEntity, worldCoords);
     } else if (isWalkable(gameState.map, worldCoords.x, worldCoords.y)) {
         // Posición vacía walkable - moverse hacia allí
+        // (salvo en móvil con controles de HUD: ahí se anda solo con la cruceta)
+        if (isTapToMoveDisabled()) return;
         console.log(`🚶 Posición walkable encontrada`);
         setAutoMoveTarget(worldCoords.x, worldCoords.y, 'position', null);
         addChatMessage('system', `🎯 Moviendo hacia posición (${worldCoords.x}, ${worldCoords.y})`);
@@ -129,6 +132,7 @@ export function handleCanvasClick(event) {
         import('../world/TileTypes.js').then(({ TILES }) => {
             const tile = gameState.map[worldCoords.y][worldCoords.x];
             if (tile === TILES.WATER && wantsToSwim(gameState.player)) {
+                if (isTapToMoveDisabled()) return; // controles de HUD: sin «toca para nadar»
                 // 🌊 El tritón entra al agua nadando (sin barca): se sumerge al pisar la orilla
                 setAutoMoveTarget(worldCoords.x, worldCoords.y, 'position', null);
                 addChatMessage('system', `🌊 Nadando hacia (${worldCoords.x}, ${worldCoords.y})`);

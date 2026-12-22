@@ -273,6 +273,18 @@ export function applyTouchControlsHidden(doc = document, hidden) {
     return !!hidden;
 }
 
+/**
+ * Con la consola táctil (cruceta + acciones) visible en móvil, tocar el suelo del
+ * mapa no mueve al personaje: así el joystick y el «toca para andar» no se mezclan.
+ * Se evalúa en cada toque, por lo que cambiar de modo se aplica al momento.
+ * En escritorio (o con los controles ocultos) el clic para moverse sigue igual.
+ */
+export function isTapToMoveDisabled(doc = document, width) {
+    if (!isMobileViewport(width)) return false;
+    if (!doc.querySelector('.touch-controls')) return false;
+    return !doc.body.classList.contains('touch-controls-hidden');
+}
+
 /** Alterna (o fuerza) la visibilidad y la guarda */
 export function toggleTouchControls(doc = document, force, storage = defaultStorage()) {
     const hidden = force !== undefined ? !!force : !doc.body.classList.contains('touch-controls-hidden');
