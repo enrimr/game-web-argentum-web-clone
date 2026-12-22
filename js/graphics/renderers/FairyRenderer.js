@@ -10,6 +10,9 @@ import { addLight } from './NightLight.js';
 import { ITEM_TYPES } from '../../systems/ItemTypes.js';
 import { playerHalo, itemLight } from '../../systems/PlayerLight.js';
 
+/** Escala del dibujo del hada (intermedia: visible pero sin tapar al personaje) */
+export const FAIRY_SCALE = 0.75;
+
 /** Vuelta completa alrededor del jugador (ms) */
 export const ORBIT_MS = 4200;
 
@@ -71,13 +74,18 @@ export function fairyColors(role) {
  * role tiñe su halo (ataque rojo, defensa azul, curación verde).
  */
 export function drawFairy(ctx, id, wx, wy, toScreen, tile, layer, now = Date.now(), night = 0, role = null) {
+    // El seguimiento se hace en coordenadas de pantalla (en casillas): la cámara salta de
+    // casilla en casilla con el jugador, así que seguir su posición en el mundo hacía que el
+    // hada diera un tirón hacia atrás en cada paso. En pantalla el jugador apenas se mueve
+    // (solo en los bordes del mapa) y el hada lo acompaña sin saltos.
+    const anchor = toScreen(wx, wy);
     const st = follow.get(id);
-    const pos = layer === 'back' || !st ? updateFairy(id, wx, wy, now) : st.pos;
+    const pos = layer === 'back' || !st ? updateFairy(id, anchor.x / tile, anchor.y / tile, now) : st.pos;
     const o = fairyOffset(now);
     if ((layer === 'front') !== o.front) return;
-    const base = toScreen(pos.x, pos.y);
+    const base = { x: pos.x * tile, y: pos.y * tile };
     const cx = base.x + tile / 2 + o.x * tile, ground = base.y + tile * 0.85 + o.y * tile;
-    const cy = ground - o.lift * tile, s = tile / 32;
+    const cy = ground - o.lift * tile, s = (tile / 32) * FAIRY_SCALE;
     ctx.save();
     // Sombra en el suelo
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
@@ -126,7 +134,7 @@ export function drawFairy(ctx, id, wx, wy, toScreen, tile, layer, now = Date.now
         ctx.fillRect(px - r / 2, py - r / 2, r, r);
     }
     ctx.restore();
-    if (night > 0) addLight(cx, cy, tile * 1.6, 0.7, g); // su propio brillo
+    if (night > 0) addLight(cx, cy, tile * 1.4, 0.7, g); // su propio brillo
 }
 
 /** Antorcha en la mano del escudo (lado izquierdo de la casilla del personaje) */
