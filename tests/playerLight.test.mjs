@@ -4,7 +4,7 @@ import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import {
     BASE_LIGHT, MAX_RADIUS, playerHalo, playerLightRadius, playerLightSources, hasFairy, toggleFairy, itemLight,
 } from '../js/systems/PlayerLight.js';
-import { fairyOffset, followStep, updateFairy, resetFairy, ORBIT_MS, holdsTorch, addPlayerHalo, fairyColors } from '../js/graphics/renderers/FairyRenderer.js';
+import { drawFairy, fairyOffset, followStep, updateFairy, resetFairy, ORBIT_MS, holdsTorch, addPlayerHalo, fairyColors } from '../js/graphics/renderers/FairyRenderer.js';
 import { beginLights, getLights, getDaylight } from '../js/graphics/renderers/NightLight.js';
 import { resolveItemIcon } from '../js/graphics/sprites/CozyItems.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
@@ -99,6 +99,24 @@ assert.deepEqual(updateFairy('t', 5, 5, 1000), { x: 5, y: 5 });
 const moved = updateFairy('t', 6, 5, 1100);
 assert.ok(moved.x > 5 && moved.x < 6, 'al moverse el jugador el hada le sigue');
 resetFairy('t');
+
+// Con la cámara centrada el jugador no se mueve en pantalla al andar: el hada tampoco debe dar tirones
+{
+    const calls = [];
+    const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : (k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : (...a) => { if (k === 'arc') calls.push(a[0]); }), set: (o, k, v) => { o[k] = v; return true; } });
+    const cam = px => (x, y) => ({ x: (x - (px - 5)) * 32, y: (y - 5) * 32 });
+    resetFairy('cam');
+    const t0 = 0;
+    drawFairy(ctx, 'cam', 10, 10, cam(10), 32, 'back', t0);
+    drawFairy(ctx, 'cam', 10, 10, cam(10), 32, 'front', t0);
+    const before = calls.length ? calls[calls.length - 1] : null;
+    calls.length = 0;
+    drawFairy(ctx, 'cam', 11, 10, cam(11), 32, 'back', t0);
+    drawFairy(ctx, 'cam', 11, 10, cam(11), 32, 'front', t0);
+    const after = calls[calls.length - 1];
+    assert.ok(before !== null && Math.abs(after - before) < 0.001, 'el hada no salta al moverse la cámara con el jugador');
+    resetFairy('cam');
+}
 
 console.log('✅ playerLight: OK');
 
