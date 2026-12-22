@@ -18,9 +18,49 @@ import { getSpellsUIState, handleTargetSelection } from '../ui/SpellsUI.js';
 import { canvasPointFromClient } from './CanvasPoint.js';
 import { isServerGuard, attackGuardFromClick } from './GuardAttack.js';
 import { isTapToMoveDisabled } from '../ui/MobileControls.js';
+import { pickSpellTarget } from './SpellTargeting.js';
+import { checkSpellTarget } from '../systems/MagicSystem.js';
+import { SPELLS, SPELL_TARGETS } from '../systems/SpellTypes.js';
 import { talkToVillageFairy } from '../graphics/renderers/FairyVillageRenderer.js';
 
 const { TILE_SIZE } = CONFIG;
+
+/**
+ * Toque con un hechizo seleccionado: se apunta al personaje/enemigo válido más cercano al toque
+ * (no hace falta acertar la casilla exacta; ver SpellTargeting.js). Si no hay objetivo válido se
+ * avisa y se sigue apuntando (se cancela con el botón «Cancelar»).
+ */
+function handleSpellTargetClick(spellKey, screenX, screenY, worldCoords, camera) {
+    const spell = SPELLS[spellKey];
+    if (!spell) { handleTargetSelection(null); return; }
+
+    if (spell.target === SPELL_TARGETS.TERRAIN) {
+        handleTargetSelection(worldCoords);
+        return;
+    }
+
+    const fx = camera.x + screenX / TILE_SIZE;
+    const fy = camera.y + screenY / TILE_SIZE;
+    const candidates = [gameState.player];
+    if (gameState.isOnline && gameState.syncedNPCs) {
+        for (const npc of gameState.syncedNPCs.values()) {
+            if (npc.map === gameState.currentMap && npc.isAlive !== false) candidates.push(npc);
+        }
+    }
+    candidates.push(...(gameState.npcs || []), ...(gameState.enemies || []));
+
+    const { target, outOfRange } = pickSpellTarget(candidates, fx, fy, (e) => checkSpellTarget(spellKey, e));
+    if (target) {
+        handleTargetSelection(target);
+        return;
+    }
+    if (outOfRange) {
+        const name = outOfRange.name || outOfRange.type || 'El objetivo';
+        addChatMessage('system', `📏 ${name} está demasiado lejos para ${spell.name} (alcance ${spell.range || 6}). Acércate.`);
+    } else {
+        addChatMessage('system', `❌ Ahí no hay un objetivo válido para ${spell.name}. Toca sobre el objetivo o pulsa Cancelar.`);
+    }
+}
 
 /**
  * Manejar clics en el canvas
@@ -54,43 +94,7 @@ export function handleCanvasClick(event) {
     // Verificar primero si estamos en modo de selección de objetivo para un hechizo
     const spellsUIState = getSpellsUIState();
     if (spellsUIState && spellsUIState.waitingForTarget) {
-        console.log('🔮 Modo de selección de objetivo para hechizo');
-        
-        // Verificar si estamos haciendo clic en la posición del jugador
-        if (worldCoords.x === gameState.player.x && worldCoords.y === gameState.player.y) {
-            // Si es el jugador, pasar directamente el objeto gameState.player
-            const success = handleTargetSelection(gameState.player);
-            if (success) {
-                console.log('✨ Hechizo lanzado con éxito sobre el jugador');
-                return;
-            }
-        }
-        // Si no es el jugador, verificar si hay otra entidad
-        else {
-            const clickedEntity = getEntityAtPosition(worldCoords.x, worldCoords.y);
-            
-            if (clickedEntity) {
-                // Si hay una entidad, intentar lanzar el hechizo sobre ella
-                const success = handleTargetSelection(clickedEntity.entity);
-                if (success) {
-                    console.log('✨ Hechizo lanzado con éxito sobre objetivo');
-                    return; // Salir si el hechizo se lanzó con éxito
-                }
-            } 
-            else {
-                // Si no hay entidad, intentar usar las coordenadas como objetivo
-                // (útil para hechizos de área o de terreno)
-                const success = handleTargetSelection(worldCoords);
-                if (success) {
-                    console.log('✨ Hechizo lanzado con éxito en ubicación');
-                    return; // Salir si el hechizo se lanzó con éxito
-                }
-            }
-        }
-        
-        // Si llegamos aquí, el objetivo no era válido para el hechizo
-        console.log('❌ Objetivo no válido para el hechizo seleccionado');
-        addChatMessage('system', '❌ Objetivo no válido para este hechizo.');
+        handleSpellTargetClick(spellsUIState.currentSpellKey, screenX, screenY, worldCoords, camera);
         return; // No continuar con la lógica normal de clic
     }
 
