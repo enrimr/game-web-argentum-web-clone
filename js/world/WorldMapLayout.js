@@ -134,10 +134,33 @@ export const WORLD_MAP_LAYOUT = {
    "h": 120,
    "portals": [
     {
+     "x": 1035,
+     "y": 591,
+     "to": "fairy_glade",
+     "name": "🧚 Piedra de viaje: Claro de las Hadas"
+    },
+    {
      "x": 1017,
      "y": 594,
      "to": "dark_forest_center",
      "name": "🌀 Piedra de viaje: Claro del Ermitaño"
+    }
+   ]
+  },
+  "fairy_glade": {
+   "name": "🧚 Claro de las Hadas",
+   "description": "Poblado oculto donde viven las hadas que los jugadores liberan al pasar de nivel 7.",
+   "type": "city",
+   "x": 1116,
+   "y": 516,
+   "w": 180,
+   "h": 120,
+   "portals": [
+    {
+     "x": 1206,
+     "y": 627,
+     "to": "elf_village",
+     "name": "🌀 Piedra de viaje: Aldea Élfica de Sylvaran"
     }
    ]
   },
@@ -738,6 +761,11 @@ export const WORLD_MAP_LAYOUT = {
    "elf_village",
    "garajonay_forest",
    "road"
+  ],
+  [
+   "elf_village",
+   "fairy_glade",
+   "waystone"
   ],
   [
    "elf_village",
