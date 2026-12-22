@@ -37,6 +37,8 @@
             <ul>
                 <li><a href="#introduccion">📖 Introducción</a></li>
                 <li><a href="#version">🏷️ Versión 1</a></li>
+                <li><a href="#controles">🕹️ Controles</a></li>
+                <li><a href="#mundo-visual">🌙 Día y noche</a></li>
                 <li><a href="#clases">🎭 Clases</a></li>
                 <li><a href="#habilidades">🎯 Habilidades</a></li>
                 <li><a href="#recursos">🌲 Recursos</a></li>
@@ -76,7 +78,8 @@
                     <li>🎒 <strong>Equipo inicial por clase:</strong> cada clase empieza con su arma y equipo puestos (p. ej. el guerrero con espada, escudo y 5 pociones rojas; el trabajador con hacha, pico y caña).</li>
                     <li>⚖️ <strong>Equilibrio:</strong> las armas suman daño, las armaduras reducen un % del daño recibido y los monstruos, la experiencia y los precios están ajustados por zona.</li>
                     <li>🎨 <strong>Estilo pixel-art "cozy":</strong> mapas, árboles, casas, minas, objetos y hechizos con iconos pixel-art (los mismos que verás en este manual).</li>
-                    <li>👹 <strong>Monstruos animados:</strong> se deslizan entre casillas, miran hacia donde van, respiran, se lanzan al atacar y destellan al recibir daño.</li>
+                    <li>👹 <strong>Monstruos animados:</strong> se deslizan entre casillas, miran hacia donde van (también de frente y de espaldas al ir hacia abajo o hacia arriba), respiran, se lanzan al atacar y destellan al recibir daño.</li>
+                    <li>🌙 <strong>Día y noche:</strong> un día del juego dura 40 minutos y de noche el mundo se ilumina con antorchas, farolas, faros, braseros, cristales, setas y ventanas encendidas (ver <a href="#mundo-visual">Día y noche</a>).</li>
                     <li>📱 <strong>Móvil:</strong> joystick deslizable, botones Atacar / Acción / Disparar, barra de 4 objetos y 3 hechizos con botón de Meditar, chat compacto, minimapa y menú con mapa del mundo, hechizos, misiones y estadísticas. Funciona en vertical y en horizontal.</li>
                     <li>💬 <strong>Chat:</strong> abre el chat con Enter (o el botón de chat en móvil) para hablar con los jugadores cercanos.</li>
                     <li>🗺️ <strong>Mundo:</strong> mapas conectados por portales, cuevas, mazmorras y zonas como la Playa de las Caracolas, Ruinas del Desierto y Cráter Ardiente.</li>
@@ -85,6 +88,55 @@
                     <li>⛪ <strong>Sacerdote:</strong> al curarte o resucitarte también te quita el veneno, la parálisis, la confusión y los demás estados alterados. Te atiende aunque tengas la vida llena si estás envenenado.</li>
                     <li>🗨️ <strong>Diálogo con NPCs pacíficos:</strong> hablar con mascotas, animales y otros NPCs no hostiles abre un diálogo.</li>
                     <li>🔔 <strong>Subida de nivel:</strong> suena un aviso cada vez que tu personaje sube de nivel.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- CONTROLES -->
+        <section id="controles">
+            <h2>🕹️ Controles</h2>
+            <h3>⌨️ Teclado y ratón (ordenador)</h3>
+            <table>
+                <thead>
+                    <tr><th>Tecla</th><th>Acción</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Flechas</strong> o <strong>W A S D</strong></td><td>Moverse</td></tr>
+                    <tr><td><strong>Shift</strong> + dirección</td><td>Girarse sin moverse</td></tr>
+                    <tr><td><strong>Espacio</strong></td><td>Interactuar con lo que tienes delante: atacar al enemigo, hablar con el NPC, recoger un objeto o entrar en un portal</td></tr>
+                    <tr><td><strong>E</strong></td><td>Abrir o cerrar la puerta de delante</td></tr>
+                    <tr><td><strong>X</strong></td><td>Disparar (arco y flechas)</td></tr>
+                    <tr><td><strong>H</strong></td><td>Ocultarse</td></tr>
+                    <tr><td><strong>T</strong></td><td>Cambiar de forma (solo el trampantojo): animal del mapa → árbol o piedra → normal</td></tr>
+                    <tr><td><strong>M</strong></td><td>Meditar y abrir o cerrar el panel de hechizos</td></tr>
+                    <tr><td><strong>1</strong> a <strong>9</strong></td><td>Elegir hechizo (con el panel de hechizos abierto)</td></tr>
+                    <tr><td><strong>Enter</strong></td><td>Abrir el chat y enviar el mensaje</td></tr>
+                    <tr><td><strong>Esc</strong></td><td>Cerrar el chat, los diálogos y las ventanas (los diálogos también se cierran con <strong>Q</strong>)</td></tr>
+                    <tr><td><strong>Clic</strong></td><td>Caminar hasta la casilla, interactuar con lo que hay en ella, pescar si es agua o elegir el objetivo del hechizo seleccionado</td></tr>
+                </tbody>
+            </table>
+            <h3>📱 Móvil</h3>
+            <div class="intro">
+                <p>Joystick deslizable para moverse y botones <strong>Atacar</strong>, <strong>Acción</strong> (abre la puerta de delante o interactúa, como Espacio) y <strong>Disparar</strong>. Debajo tienes la barra de 4 objetos y 3 hechizos con el botón de <strong>Meditar</strong>; las clases que pueden tienen botones de <strong>Ocultar</strong> y <strong>Forma</strong>. El menú abre el mapa del mundo, los hechizos, las misiones y las estadísticas. Funciona en vertical y en horizontal.</p>
+            </div>
+        </section>
+
+        <!-- DÍA Y NOCHE / ASPECTO DEL MUNDO -->
+        <section id="mundo-visual">
+            <h2>🌙 Día, noche y aspecto del mundo</h2>
+            <div class="intro">
+                <h4>🕰️ Ciclo de día y noche</h4>
+                <p>Un día del juego dura <strong>40 minutos</strong>: unos 22 minutos de día, 4 de atardecer, 10 de noche cerrada y 4 de amanecer. La hora sale del reloj (UTC), así que <strong>todos los jugadores ven la misma hora</strong>. De noche el mundo se tiñe de una luz azulada, pero se sigue viendo y leyendo todo.</p>
+                <h4 style="margin-top: 15px;">🔥 Luces de noche</h4>
+                <p>Cada mapa coloca sus luces según lo que tiene: <strong>antorchas</strong> junto a las puertas, <strong>farolas</strong> en los caminos, <strong>faros</strong> en la costa, <strong>braseros</strong>, <strong>cristales</strong> en las cuevas, <strong>setas que brillan</strong> en los bosques, el resplandor de la lava y las <strong>ventanas encendidas</strong> de las casas. Los portales y las entradas de mazmorra también brillan, igual que los ojos de algunas criaturas (por ejemplo, los ojos rojos de la araña).</p>
+                <h4 style="margin-top: 15px;">🧪 Forzar la noche</h4>
+                <p>Para ver el juego de noche sin esperar, añade <strong><code>?time=night</code></strong> a la URL del juego (por ejemplo <code>https://…/?time=night</code>). También valen <code>?time=dusk</code> (atardecer) y <code>?time=day</code> (pleno día). Lo mismo se consigue guardando <code>night</code>, <code>dusk</code> o <code>day</code> en <code>localStorage.calima_time</code> desde la consola del navegador. Solo cambia lo que ves tú: es una ayuda para probar, no cambia la hora de los demás jugadores. Está en <code>js/graphics/renderers/NightLight.js</code>.</p>
+                <h4 style="margin-top: 15px;">🎨 Sprites del mundo</h4>
+                <ul>
+                    <li>🌀 <strong>Portales:</strong> arcos de piedra con un remolino animado, centrados en su casilla y apoyados en el suelo. Las entradas de mazmorra son un arco de roca con escalones y antorchas a los lados.</li>
+                    <li>🌲 <strong>Árboles y plantas:</strong> pinos canarios, dragos, cardones, tabaibas y árboles grandes se dibujan sobre el suelo real de su casilla (picón, ceniza, camino, arena…), sin el cuadro verde de fondo de antes.</li>
+                    <li>🕷️ <strong>Araña:</strong> se reconoce a simple vista: cuerpo en dos partes (abdomen grande con una marca roja de reloj de arena y cabeza con colmillos), <strong>ocho patas</strong> articuladas que se mueven al andar y <strong>ojos</strong> rojos que se encienden de noche.</li>
+                    <li>🦎 <strong>Vistas de frente y de espaldas:</strong> el lagarto gigante, la araña, el escorpión y los cuadrúpedos (lobo, oso, león, cabras, caballo, vaca, oveja y camello) tienen dibujo propio al ir hacia arriba y hacia abajo, no solo de lado. Las criaturas humanoides se ven de espaldas al caminar hacia arriba.</li>
                 </ul>
             </div>
         </section>
@@ -102,7 +154,11 @@
             <h2>🎯 Sistema de Habilidades</h2>
             
             <div class="intro">
-                <p>Las <strong>habilidades (skills)</strong> son capacidades que mejoran con la práctica. Hay <strong>20 habilidades</strong> divididas en 6 categorías.</p>
+                <p>Las <strong>habilidades (skills)</strong> van del nivel 1 al 100. Hay <strong>24 habilidades</strong> y suben de dos formas:</p>
+                <ul>
+                    <li>🎓 <strong>Con puntos de habilidad:</strong> ganas <strong>10 puntos por cada nivel</strong> de personaje y cada punto sube 1 nivel una habilidad. Así suben las de combate, Magia, Meditar, Ocultarse, Supervivencia, Liderazgo, Robar, Abrir Cerraduras y Apuñalar.</li>
+                    <li>🔁 <strong>Con la práctica:</strong> las de trabajo (Minería, Talar, Pesca, Herrería, Carpintería, Sastrería…) suben trabajando; <strong>Comercio</strong>, comprando y vendiendo; <strong>Navegación</strong>, navegando en barca; y <strong>Domar Animales</strong>, al intentar domar y cuando tu mascota pelea.</li>
+                </ul>
             </div>
 
             <h3>⚔️ Habilidades de Combate</h3>
@@ -111,35 +167,23 @@
                     <tr>
                         <th>Habilidad</th>
                         <th>Descripción</th>
-                        <th>Cómo se sube</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>⚔️ Combate con Armas</td>
-                        <td>Efectividad en combate cuerpo a cuerpo</td>
-                        <td>Atacando con armas</td>
-                    </tr>
-                    <tr>
-                        <td>🛡️ Defensa con Escudos</td>
-                        <td>Capacidad de bloquear ataques</td>
-                        <td>Recibiendo ataques con escudo</td>
-                    </tr>
-                    <tr>
-                        <td>🏹 Combate a Distancia</td>
-                        <td>Puntería con arcos</td>
-                        <td>Disparando flechas</td>
-                    </tr>
-                    <tr>
-                        <td>👊 Wrestling</td>
-                        <td>Lucha sin armas</td>
-                        <td>Peleando sin arma</td>
-                    </tr>
-                    <tr>
-                        <td>🤸 Tácticas</td>
-                        <td>Esquivar ataques</td>
-                        <td>Recibiendo ataques</td>
-                    </tr>
+                    <tr><td>⚔️ Combate con Armas</td><td>Efectividad en combate cuerpo a cuerpo</td></tr>
+                    <tr><td>🛡️ Defensa con Escudos</td><td>Capacidad de bloquear ataques</td></tr>
+                    <tr><td>🏹 Combate a Distancia</td><td>Puntería con arcos y proyectiles</td></tr>
+                    <tr><td>👊 Combate Cuerpo a Cuerpo</td><td>Lucha sin armas</td></tr>
+                    <tr><td>🤸 Evasión en Combate</td><td>Esquivar ataques enemigos</td></tr>
+                </tbody>
+            </table>
+
+            <h3>✨ Habilidades de Magia</h3>
+            <table>
+                <thead><tr><th>Habilidad</th><th>Descripción</th></tr></thead>
+                <tbody>
+                    <tr><td>✨ Magia</td><td>Aumenta el poder de tus hechizos</td></tr>
+                    <tr><td>🧘 Meditar</td><td>Recupera maná más rápido</td></tr>
                 </tbody>
             </table>
 
@@ -188,18 +232,42 @@
                         <td>🪚 Carpintería</td>
                         <td>Crea items de madera</td>
                         <td>Serrucho, madera</td>
-                        <td>Arcos, flechas, barcos</td>
+                        <td>Flechas, caña, arcos, escudos y barcas</td>
                     </tr>
+                    <tr>
+                        <td>🍳 Cocina</td>
+                        <td>Cocina el pescado y la carne para recuperar vida</td>
+                        <td>Pescado o carne</td>
+                        <td>Comida</td>
+                    </tr>
+                    <tr>
+                        <td>⚗️ Alquimia</td>
+                        <td>Prepara pociones</td>
+                        <td>Ingredientes</td>
+                        <td>Pociones de vida, maná y antídotos</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>👥 Habilidades Sociales y Especiales</h3>
+            <table>
+                <thead><tr><th>Habilidad</th><th>Uso en el juego</th></tr></thead>
+                <tbody>
+                    <tr><td>💰 Comercio</td><td>Sube al comprar y vender en las tiendas (más oro, más experiencia)</td></tr>
+                    <tr><td>🥷 Ocultarse</td><td>Volverte invisible un tiempo (tecla H o botón Ocultar)</td></tr>
+                    <tr><td>🐺 Domar Animales</td><td>Domar caballos salvajes (ver <a href="#animales">Animales</a>)</td></tr>
+                    <tr><td>⛵ Navegación</td><td>Se entrena navegando en barca y desbloquea la Carabela, la Nao y el Barco pirata</td></tr>
+                    <tr><td>👑 Liderazgo · 🦹 Robar · 🔓 Abrir Cerraduras · 🗡️ Apuñalar · 🏕️ Supervivencia</td><td>Aparecen en tu hoja de habilidades y se suben con puntos, pero en la versión 1 todavía no tienen un efecto propio en el juego</td></tr>
                 </tbody>
             </table>
 
             <h3>🎲 Sistema de Probabilidad</h3>
             <div class="intro">
-                <p><strong>Fórmula de Éxito:</strong></p>
+                <p>Lo usa el servidor en cada intento de recolección (talar, minar, pescar). <strong>Fórmula:</strong></p>
                 <p style="margin-top: 10px; font-family: monospace; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px;">
-                    Suerte = -0.00125 × (Skill²) - 0.3 × Skill + 49
+                    Suerte = -0.00125 × (Skill²) - 0.3 × Skill + 49 (redondeado hacia abajo, mínimo 1)
                 </p>
-                <p style="margin-top: 15px;">Cada acción hace un <strong>roll aleatorio entre 1 y Suerte</strong>. Si el roll es ≤ 3, tienes éxito.</p>
+                <p style="margin-top: 15px;">Cada intento hace un <strong>número al azar entre 1 y Suerte</strong>. Si sale ≤ 3, tienes éxito.</p>
             </div>
 
             <table style="margin-top: 20px;">
@@ -212,59 +280,29 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td><strong>1</strong></td>
-                        <td>~48</td>
-                        <td>~2% (3/48)</td>
-                        <td>Fallas 48 de cada 50 intentos</td>
-                    </tr>
-                    <tr>
-                        <td><strong>10</strong></td>
-                        <td>~43</td>
-                        <td>~7%</td>
-                        <td>1 éxito cada 15 intentos</td>
-                    </tr>
-                    <tr>
-                        <td><strong>25</strong></td>
-                        <td>~31</td>
-                        <td>~10%</td>
-                        <td>1 éxito cada 10 intentos</td>
-                    </tr>
-                    <tr>
-                        <td><strong>50</strong></td>
-                        <td>~19</td>
-                        <td>~16%</td>
-                        <td>1 éxito cada 6 intentos</td>
-                    </tr>
-                    <tr>
-                        <td><strong>75</strong></td>
-                        <td>~11</td>
-                        <td>~27%</td>
-                        <td>1 éxito cada 4 intentos</td>
-                    </tr>
-                    <tr>
-                        <td><strong>100</strong></td>
-                        <td>~5</td>
-                        <td>~60%</td>
-                        <td>3 éxitos cada 5 intentos</td>
-                    </tr>
+                    <tr><td><strong>1</strong></td><td>48</td><td>~6% (3/48)</td><td>1 éxito cada 16 intentos</td></tr>
+                    <tr><td><strong>10</strong></td><td>45</td><td>~7% (3/45)</td><td>1 éxito cada 15 intentos</td></tr>
+                    <tr><td><strong>25</strong></td><td>40</td><td>~7,5% (3/40)</td><td>1 éxito cada 13 intentos</td></tr>
+                    <tr><td><strong>50</strong></td><td>30</td><td>10% (3/30)</td><td>1 éxito cada 10 intentos</td></tr>
+                    <tr><td><strong>75</strong></td><td>19</td><td>~16% (3/19)</td><td>1 éxito cada 6 intentos</td></tr>
+                    <tr><td><strong>100</strong></td><td>6</td><td>50% (3/6)</td><td>1 éxito cada 2 intentos</td></tr>
                 </tbody>
             </table>
 
             <div class="intro" style="margin-top: 20px;">
                 <h4>📈 Progresión de Experiencia</h4>
-                <p><strong>Ganancia de EXP por acción:</strong></p>
+                <p><strong>Ganancia de EXP por acción</strong> (habilidades que suben con la práctica):</p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
                     <li>✅ <strong>Éxito:</strong> +10 exp base</li>
                     <li>❌ <strong>Fallo:</strong> +5 exp base</li>
-                    <li>🎭 <strong>Modificador de clase:</strong> Divide la exp ganada</li>
+                    <li>🎭 <strong>Modificador de clase:</strong> divide la exp ganada y multiplica la exp necesaria; las clases con modificador alto en una habilidad la suben más despacio</li>
                 </ul>
-                <p style="margin-top: 15px;"><strong>Experiencia necesaria por nivel:</strong></p>
+                <p style="margin-top: 15px;"><strong>Experiencia necesaria por nivel</strong> (nivel × 50 × (1 + nivel/100), antes del modificador de clase):</p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
                     <li>Nivel 1→2: 50 exp</li>
                     <li>Nivel 10→11: 550 exp</li>
-                    <li>Nivel 50→51: 3,750 exp</li>
-                    <li>Nivel 99→100: 14,850 exp</li>
+                    <li>Nivel 50→51: 3.750 exp</li>
+                    <li>Nivel 99→100: 9.850 exp</li>
                 </ul>
                 <p style="margin-top: 15px; font-style: italic;">
                     💡 <strong>Consejo:</strong> Incluso fallando ganas experiencia, así que no te desanimes. 
@@ -278,26 +316,24 @@
             <h2>🌲 Recolección de Recursos</h2>
             
             <div class="intro">
-                <p>Los recursos son elementos del mundo que puedes recolectar con las herramientas adecuadas. 
-                Cada recurso tiene una <strong>cantidad aleatoria entre 50 y 10,000 unidades</strong> y se agota gradualmente.</p>
+                <p>Los árboles, vetas y zonas de pesca los reparte el <strong>servidor</strong>: están siempre en los mismos sitios y son los mismos para todos los jugadores. Cada uno tiene una <strong>cantidad de recursos al azar</strong> (según su tipo) y se agota poco a poco. Necesitas la herramienta <strong>equipada</strong> y estar al lado.</p>
             </div>
 
             <h3>🌲 Árboles</h3>
             <div class="grid">
                 <div class="card">
                     <div class="card-title"><span class="icon">🌲</span><span>Árbol</span></div>
-                    <span class="tag tag-consumable">Recurso Renovable</span>
+                    <span class="tag tag-consumable">Recurso de madera</span>
                     <div class="stat-line"><span class="stat-label">Herramienta:</span><span class="stat-value">Hacha 🪓</span></div>
                     <div class="stat-line"><span class="stat-label">Skill:</span><span class="stat-value">Talar</span></div>
-                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-10,000 unidades</span></div>
-                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">1-5 (según skill)</span></div>
-                    <div class="stat-line"><span class="stat-label">Tiempo:</span><span class="stat-value">2.5 seg base</span></div>
+                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-200 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">3-8 (según skill)</span></div>
+                    <div class="stat-line"><span class="stat-label">Tiempo:</span><span class="stat-value">2,5 seg base</span></div>
                     <div class="description">
                         <strong>Productos:</strong><br>
                         • Madera (nivel 1+)<br>
-                        • Madera de Roble (nivel 15+, 30% chance)<br>
-                        • Madera Élfica (nivel 50+, 10% chance)<br><br>
-                        <strong>Trabajador:</strong> Extrae el doble de recursos
+                        • Madera de Roble (nivel 15+, 30%)<br>
+                        • Madera Élfica (nivel 50+, 10%)
                     </div>
                 </div>
             </div>
@@ -309,67 +345,74 @@
                     <span class="tag tag-consumable">Recurso Mineral</span>
                     <div class="stat-line"><span class="stat-label">Herramienta:</span><span class="stat-value">Pico ⛏️</span></div>
                     <div class="stat-line"><span class="stat-label">Skill:</span><span class="stat-value">Minería</span></div>
-                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-10,000 unidades</span></div>
-                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">1-4 (según skill)</span></div>
+                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-200 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">3-7 (según skill)</span></div>
+                    <div class="stat-line"><span class="stat-label">Tiempo:</span><span class="stat-value">3 seg base</span></div>
                     <div class="description">
                         <strong>Productos:</strong><br>
-                        • Mineral de Hierro (nivel 1+, 80% chance)<br>
-                        • Carbón (nivel 5+, 40% chance)
+                        • Mineral de Hierro (nivel 1+, 80%)<br>
+                        • Carbón (nivel 5+, 40%)
                     </div>
                 </div>
-
                 <div class="card">
                     <div class="card-title"><span class="icon">🗻</span><span>Veta de Plata</span></div>
                     <span class="tag tag-consumable">Recurso Mineral</span>
                     <div class="stat-line"><span class="stat-label">Herramienta:</span><span class="stat-value">Pico ⛏️</span></div>
                     <div class="stat-line"><span class="stat-label">Skill:</span><span class="stat-value">Minería 20+</span></div>
-                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-10,000 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-10.000 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">1-3 (según skill)</span></div>
+                    <div class="stat-line"><span class="stat-label">Tiempo:</span><span class="stat-value">3,2 seg base</span></div>
                     <div class="description">
                         <strong>Productos:</strong><br>
-                        • Mineral de Plata (60% chance)<br>
-                        Más valioso que el hierro.
+                        • Mineral de Plata (nivel 20+, 60%)
                     </div>
                 </div>
-
                 <div class="card">
                     <div class="card-title"><span class="icon">🏔️</span><span>Veta de Oro</span></div>
                     <span class="tag tag-consumable">Recurso Mineral</span>
                     <div class="stat-line"><span class="stat-label">Herramienta:</span><span class="stat-value">Pico ⛏️</span></div>
                     <div class="stat-line"><span class="stat-label">Skill:</span><span class="stat-value">Minería 40+</span></div>
-                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-10,000 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">50-150 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">2-5 (según skill)</span></div>
+                    <div class="stat-line"><span class="stat-label">Tiempo:</span><span class="stat-value">3,5 seg base</span></div>
                     <div class="description">
                         <strong>Productos:</strong><br>
-                        • Mineral de Oro (50% chance)<br>
+                        • Mineral de Oro (nivel 40+, 50%)<br>
                         El mineral más valioso.
+                    </div>
+                </div>
+            </div>
+
+            <h3>🎣 Pesca</h3>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-title"><span class="icon">🎣</span><span>Zona de Pesca</span></div>
+                    <span class="tag tag-consumable">Se repuebla cada minuto</span>
+                    <div class="stat-line"><span class="stat-label">Herramienta:</span><span class="stat-value">Caña de pescar 🎣</span></div>
+                    <div class="stat-line"><span class="stat-label">Skill:</span><span class="stat-value">Pesca</span></div>
+                    <div class="stat-line"><span class="stat-label">Recursos:</span><span class="stat-value">100-300 unidades</span></div>
+                    <div class="stat-line"><span class="stat-label">Por golpe:</span><span class="stat-value">2-5 (según skill)</span></div>
+                    <div class="stat-line"><span class="stat-label">Tiempo:</span><span class="stat-value">4 seg base</span></div>
+                    <div class="description">
+                        <strong>Productos:</strong><br>
+                        • Pez (nivel 1+, 70%)<br>
+                        • Pez Grande (nivel 20+, 30%)<br>
+                        • Pez Raro (nivel 50+, 10%)<br>
+                        • Pez Dorado (nivel 75+, 5%)<br><br>Haz clic en el agua con la caña equipada.
                     </div>
                 </div>
             </div>
 
             <div class="intro" style="margin-top: 30px;">
                 <h4>📊 Mecánicas de Recolección</h4>
-                <p><strong>1. Cada recurso tiene cantidad única:</strong></p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>Árbol A: podría tener 150 recursos</li>
-                    <li>Árbol B: podría tener 8,500 recursos</li>
-                    <li>Veta C: podría tener 450 recursos</li>
+                    <li>⏱️ <strong>Tiempo por intento:</strong> el tiempo base se reduce con tu skill hasta la mitad a nivel 100.</li>
+                    <li>🎲 <strong>Éxito:</strong> cada intento puede salir bien o mal según tu skill (ver <a href="#habilidades">Sistema de Probabilidad</a>); fallando también ganas experiencia.</li>
+                    <li>📦 <strong>Cantidad:</strong> con más skill sacas más unidades por golpe y te llevas más producto. Los productos de nivel alto (roble, madera élfica, plata, oro, peces raros) necesitan el nivel de skill indicado.</li>
+                    <li>📊 <strong>Barra de recurso:</strong> encima del árbol o la veta ves una barra que pasa de verde a rojo según lo que queda.</li>
+                    <li>🪵 <strong>Agotamiento:</strong> cuando llega a 0 ya no da más. Las zonas de pesca se repueblan al cabo de un minuto.</li>
+                    <li>🎒 Si tu inventario está lleno, el intento no cuenta.</li>
                 </ul>
-                <p style="margin-top: 15px;"><strong>2. Agotamiento gradual:</strong></p>
-                <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>🟢 Verde: >70% recursos restantes</li>
-                    <li>🟡 Amarillo: 30-70% recursos</li>
-                    <li>🔴 Rojo: <30% recursos</li>
-                    <li>🪵 Tocón: 0% - Completamente agotado</li>
-                </ul>
-                <p style="margin-top: 15px;"><strong>3. Éxito basado en skill:</strong></p>
-                <ul style="margin-left: 20px; margin-top: 10px;">
-                    <li>Skill 1: ~2% de éxito por golpe</li>
-                    <li>Skill 50: ~16% de éxito</li>
-                    <li>Skill 100: ~60% de éxito</li>
-                </ul>
-                <p style="margin-top: 15px; font-style: italic;">
-                    💡 <strong>Consejo Trabajador:</strong> Como trabajador extraes el DOBLE de recursos por cada golpe exitoso, 
-                    ¡la mejor clase para recolección!
-                </p>
             </div>
 
             <div class="info-box" id="barca">
@@ -401,7 +444,7 @@
         <!-- ANIMALES -->
         <section id="animales">
             <h2>🐄 Animales</h2>
-            <p class="section-note">Fauna pacífica de ciudades, granjas, prados y bosques: caballos, gallinas, pájaros, gusanos, vacas y ovejas. <strong>Nunca atacan por su cuenta</strong>; si les pegas te devuelven el golpe (muy flojo) y se calman si te alejas unas casillas. Dan muy poca experiencia y no sueltan oro. Los pájaros salen volando cuando alguien se acerca y aterrizan en otro punto del mapa. <strong>Los caballos salvajes se pueden domar</strong> (Domar, a 2 casillas): si sale bien, el caballo pasa a tu inventario y puedes cabalgar con <code>/cabalgar</code>. Hace falta un mínimo de Domar que depende de la clase (druida 15, cazador 18, clérigo, arquero y bardo 23, paladín y trabajador 27, guerrero y mago 30, asesino 38) y de la raza (las criaturas necesitan un 25% menos y los enanos un 25% más). <strong>Piratas, trampantojos, ladrones y bandidos no pueden domar caballos</strong>: tienen que comprarlo o recibirlo de otro jugador por comercio. Con el mínimo justo sale 3 de cada 10 veces y cada punto de más suma un 1% (máximo 90%); si falla, el caballo cocea. Solo puedes llevar un caballo; también se compra al Mercader general.</p>
+            <p class="section-note">Fauna pacífica de ciudades, granjas, prados, desiertos, bosques y mar: gallinas, pájaros, gusanos, vacas, ovejas, cabras majoreras, caballos, camellos y, en el agua, caballitos de mar, medusas y tortugas marinas. <strong>Nunca atacan por su cuenta</strong>; si les pegas te devuelven el golpe (muy flojo) y se calman si te alejas unas casillas. Dan muy poca experiencia y no sueltan oro. Los pájaros salen volando cuando alguien se acerca y aterrizan en otro punto del mapa. <strong>Los caballos salvajes se pueden domar</strong> (Domar, a 2 casillas): si sale bien, el caballo pasa a tu inventario y puedes cabalgar con <code>/cabalgar</code>. Hace falta un mínimo de Domar que depende de la clase (druida 15, cazador 18, clérigo, arquero y bardo 23, paladín y trabajador 27, guerrero y mago 30, asesino 38) y de la raza (las criaturas necesitan un 25% menos y los enanos un 25% más). <strong>Piratas, trampantojos, ladrones y bandidos no pueden domar caballos</strong>: tienen que comprarlo o recibirlo de otro jugador por comercio. Con el mínimo justo sale 3 de cada 10 veces y cada punto de más suma un 1% (máximo 90%); si falla, el caballo cocea. Solo puedes llevar un caballo; también se compra al Mercader general.</p>
             <p class="section-note">⚠️ <strong>Atacar animales dentro de una ciudad sube tu criminalidad</strong> (<span id="animal-crime">+2 por golpe y +5 más si lo matas</span>). Fuera de las ciudades no hay penalización.</p>
             <div id="catalog-animals"><p class="loading">Cargando animales…</p></div>
         </section>
