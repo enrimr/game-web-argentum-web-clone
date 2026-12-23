@@ -45,119 +45,76 @@ export function drawMeditationEffects(playerScreenPos, ctx) {
 }
 
 /**
- * Draw Dragon Ball Z style meditation effects (espirales de energía).
- * El efecto crece y se vuelve más espectacular con el nivel de la skill meditar.
- * @param {Object} playerScreenPos - Position on screen {x, y}
+ * Efecto de meditar según el nivel de la skill (diseño de la propuesta 5, propuesta-sprites-5.html):
+ * anillo a los pies, espirales de energía y partículas que suben, que crecen con el nivel;
+ * runas (20+), destellos (40+), halo (50+), rayos (70+) y ondas expansivas (90+).
+ * Se dibuja en píxeles a escala 1:1 con el sprite (pies a 3 px del borde inferior de la casilla),
+ * con 8 fotogramas de 160 ms como en la propuesta.
+ * @param {Object} playerScreenPos - Position on screen {x, y} (esquina de la casilla)
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  * @param {number} [level=0] - Nivel de la skill MEDITATE (0-100)
+ * @param {number} [now=Date.now()] - reloj en ms
  */
-export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0) {
-    const tier = getMeditationTier(level);
-    const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.max(0, Math.min(1, a)).toFixed(2)})`;
+export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0, now = Date.now()) {
+    const M = getMeditationTier(level), T = M.t, P = M.pal, col = P[2];
+    const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+    const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+    const f = Math.floor(now / 160) % 8, a = f / 8 * Math.PI * 2;
+    const cx = Math.round(playerScreenPos.x + TILE_SIZE / 2), fy = Math.round(playerScreenPos.y + TILE_SIZE - 3);
+    const top = fy - 22, bodyW = 14; // silueta sentada de la propuesta
     ctx.save();
-    if (tier.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.lineWidth = 1;
+    const ring = (x, y, r, c) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.36, 0, 0, Math.PI * 2); ctx.stroke(); };
 
-    // Centro del jugador
-    const centerX = playerScreenPos.x + TILE_SIZE/2;
-    const centerY = playerScreenPos.y + TILE_SIZE/2;
-    const feetY = playerScreenPos.y + TILE_SIZE - 3;
-
-    const currentTime = Date.now();
-    const pulseRate = 500;
-    const pulse = Math.sin((currentTime % (pulseRate * 2)) / pulseRate * Math.PI);
-    const pulseIntensity = 0.75 + Math.abs(pulse) * 0.25;
-
-    // Círculo de energía a los pies (nivel 20+)
-    if (tier.groundRing) {
-        const rx = tier.auraRadius * 0.9;
-        const ry = rx * 0.35;
-        ctx.lineWidth = 1.5 + tier.t * 2;
-        ctx.strokeStyle = rgba(tier.palette[0], 0.5 + Math.abs(pulse) * 0.3);
-        ctx.beginPath();
-        ctx.ellipse(centerX, feetY, rx * pulseIntensity, ry * pulseIntensity, 0, 0, Math.PI * 2);
+    // Halo alrededor del cuerpo (desde nivel 50)
+    if (M.halo) {
+        const hr = bodyW / 2 + 4 + T * 6, hy = (top + fy) / 2;
+        const gr = ctx.createRadialGradient(cx, hy, 2, cx, hy, hr + (fy - top) / 2);
+        gr.addColorStop(0, rgba(P[0], 0.14 + 0.05 * Math.sin(a))); gr.addColorStop(1, rgba(P[0], 0));
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(cx, hy, hr, (fy - top) / 2 + 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // Ondas expansivas (desde nivel 90)
+    if (M.shock) for (let k = 0; k < 2; k++) {
+        const ph = (f / 8 + k / 2) % 1;
+        ring(cx, fy, 8 + ph * M.ring * 1.6, rgba(P[1], (1 - ph) * 0.8));
+    }
+    // Anillo a los pies (y círculo de runas desde nivel 20)
+    const rx = M.ring + Math.sin(a);
+    ring(cx, fy, rx, rgba(col, 0.55 + 0.3 * Math.sin(a)));
+    if (M.runes) {
+        const R = rx + 3; ring(cx, fy, R, rgba(P[0], 0.5));
+        for (let k = 0; k < M.runes; k++) {
+            const an = a / 2 + k / M.runes * Math.PI * 2, x = cx + Math.cos(an) * (R + 1.5), y = fy + Math.sin(an) * (R + 1.5) * 0.36;
+            px(x - 1, y, 3, 1, rgba(P[2], 0.95)); px(x, y - 1, 1, 3, rgba(P[2], 0.95));
+        }
+    }
+    // Espirales de energía (la mitad de atrás queda tapada por el cuerpo)
+    for (let s = 0; s < M.spirals; s++) for (let j = 0; j < M.sp; j++) {
+        const ph = (j / M.sp + f / 8 / 2) % 1, an = ph * 4 * Math.PI + a + s / M.spirals * Math.PI * 2;
+        if (Math.cos(an) < 0) continue;
+        px(cx + Math.sin(an) * M.sr * (1 - ph * 0.4), fy - 2 - ph * M.h, 1, 1, rgba(P[s % 3], (1 - ph) * 0.95));
+    }
+    // Partículas que suben
+    for (let k = 0; k < M.parts; k++) {
+        const ph = (f / 8 + k / M.parts) % 1, x = cx + Math.sin(k * 2.3 + ph * 6) * M.sr * 0.8, y = fy - 1 - ph * M.h;
+        px(x, y, 1, k % 3 ? 1 : 2, rgba(P[k % 3], 1 - ph));
+    }
+    // Destellos (desde nivel 40)
+    for (let k = 0; k < M.sparks; k++) {
+        const tw = (f + k * 3) % 8; if (tw > 2) continue;
+        const an = k * 2.399, d = 0.45 + (k * 0.37 % 0.55);
+        const x = cx + Math.cos(an) * M.sr * 1.2 * d, y = fy - 4 - ((k * 0.618) % 1) * M.h * 0.9;
+        px(x, y, 1, 1, '#fff');
+        if (tw === 1) { px(x - 1, y, 3, 1, rgba(P[2], 0.9)); px(x, y - 1, 1, 3, rgba(P[2], 0.9)); }
+    }
+    // Rayos (desde nivel 70)
+    if (M.bolts) for (let k = 0; k < 2; k++) {
+        if ((f + k * 4) % 8 > 1) continue;
+        const sd = k ? 1 : -1; let x = cx + sd * (M.sr * 0.6), y = top - 2;
+        ctx.strokeStyle = rgba(P[2], 0.95); ctx.beginPath(); ctx.moveTo(x, y);
+        for (let q = 0; q < 4; q++) { x += sd * (2 + q % 2); y += 4 + (q % 2) * 2; ctx.lineTo(Math.round(x) + ((q + f) % 2 ? 2 : -2) * sd, Math.round(y)); }
         ctx.stroke();
-        // Runas giratorias sobre el círculo
-        const runes = 4 + Math.floor(tier.t * 8);
-        ctx.fillStyle = rgba(tier.palette[2], 0.8);
-        for (let i = 0; i < runes; i++) {
-            const a = currentTime * 0.0015 + i * (Math.PI * 2 / runes);
-            ctx.fillRect(centerX + Math.cos(a) * rx - 1, feetY + Math.sin(a) * ry - 1, 2, 2);
-        }
     }
-
-    // Ondas expansivas (nivel 90+)
-    if (tier.shockwave) {
-        for (let i = 0; i < 2; i++) {
-            const phase = ((currentTime / 1400) + i * 0.5) % 1;
-            ctx.strokeStyle = rgba(tier.palette[2], 0.6 * (1 - phase));
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(centerX, feetY, tier.auraRadius * (0.6 + phase * 1.2), tier.auraRadius * (0.6 + phase * 1.2) * 0.35, 0, 0, Math.PI * 2);
-            ctx.stroke();
-        }
-    }
-
-    // Aura resplandeciente alrededor del personaje
-    const auraR = tier.auraRadius * pulseIntensity;
-    const gradient = ctx.createRadialGradient(centerX, centerY, 4, centerX, centerY, auraR);
-    gradient.addColorStop(0, rgba(tier.palette[0], tier.auraAlpha));
-    gradient.addColorStop(0.7, rgba(tier.palette[1], tier.auraAlpha * 0.5));
-    gradient.addColorStop(1, rgba(tier.palette[1], 0));
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, auraR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Espirales ascendentes: más numerosas, altas y anchas con el nivel
-    const maxHeight = tier.spiralHeight + Math.sin(currentTime * 0.003) * 5;
-    for (let i = 0; i < tier.spirals; i++) {
-        const offset = i * (Math.PI * 2 / tier.spirals);
-        const color = tier.palette[i % tier.palette.length];
-        for (let y = 0; y < maxHeight; y += 1) {
-            const progress = y / maxHeight;
-            const radius = tier.spiralRadius * Math.pow(progress, 0.7) * (1 + Math.sin(progress * 5 + currentTime * 0.01) * 0.1);
-            const angle = currentTime * 0.01 + y * 0.2 + offset;
-            const x = centerX + Math.cos(angle) * radius;
-            const yPos = centerY - y - 5;
-            const size = tier.particleSize + Math.sin(currentTime * 0.005 + y * 0.2) * 1.2;
-            ctx.fillStyle = rgba(color, (tier.additive ? 0.45 : 0.8) * (1 - Math.pow(progress, 2)));
-            ctx.fillRect(x - size/2, yPos - size/2, size, size);
-        }
-    }
-
-    // Chispas que suben (nivel 40+)
-    for (let i = 0; i < tier.sparkles; i++) {
-        const seed = i * 97.13;
-        const phase = ((currentTime / (900 + (i % 5) * 180)) + (seed % 1)) % 1;
-        const sx = centerX + Math.sin(seed) * tier.auraRadius * 0.9;
-        const sy = feetY - phase * (tier.spiralHeight + 10);
-        const s = 1 + (i % 3);
-        ctx.fillStyle = rgba(tier.palette[2], 0.9 * (1 - phase));
-        ctx.fillRect(sx - s/2, sy - s/2, s, s);
-    }
-
-    // Rayos de energía alrededor del aura (nivel 70+)
-    if (tier.lightning) {
-        const bolts = 2 + Math.floor((tier.level - 70) / 10);
-        const tick = Math.floor(currentTime / 90);
-        ctx.strokeStyle = rgba(tier.palette[2], 0.85);
-        ctx.lineWidth = 1.5;
-        for (let b = 0; b < bolts; b++) {
-            const rnd = (k) => { const v = Math.sin((tick + 1) * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
-            if (rnd(0) < 0.35) continue; // parpadeo
-            const a = rnd(1) * Math.PI * 2;
-            const r0 = tier.auraRadius * 0.45, r1 = tier.auraRadius * 1.05;
-            ctx.beginPath();
-            ctx.moveTo(centerX + Math.cos(a) * r0, centerY + Math.sin(a) * r0);
-            for (let k = 1; k <= 3; k++) {
-                const r = r0 + (r1 - r0) * (k / 3);
-                const aa = a + (rnd(k + 1) - 0.5) * 0.5;
-                ctx.lineTo(centerX + Math.cos(aa) * r, centerY + Math.sin(aa) * r);
-            }
-            ctx.stroke();
-        }
-    }
-
     ctx.restore();
 }
 
