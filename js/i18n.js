@@ -209,6 +209,74 @@
 
         // Item rarity
         'Raro': 'Rare', 'Mágico': 'Magic', 'Legendario': 'Legendary', 'Común': 'Common', 'Épico': 'Epic',
+
+        // Creatures (server onlineSpawns.js + client EnemyTypes.js). Canarian names
+        // (Guayota, Tibicena) are proper nouns and stay as they are.
+        'Gallina': 'Chicken', 'Pájaro': 'Bird', 'Gusano': 'Worm', 'Vaca': 'Cow', 'Oveja': 'Sheep',
+        'Caballo': 'Horse', 'Caballito de mar': 'Seahorse', 'Camello': 'Camel', 'Medusa': 'Jellyfish',
+        'Tortuga marina': 'Sea Turtle', 'Cabra Majorera': 'Majorera Goat', 'Cabra Montesa': 'Mountain Goat',
+        'Cangrejo Gigante': 'Giant Crab', 'Lagarto Gigante': 'Giant Lizard', 'Escorpión Gigante': 'Giant Scorpion',
+        'Araña Gigante': 'Giant Spider', 'Araña de Cueva': 'Cave Spider', 'Tejedora Abisal': 'Abyssal Weaver',
+        'Murciélago': 'Bat', 'Esqueleto': 'Skeleton', 'Slime': 'Slime', 'Goblin': 'Goblin',
+        'Goblin Bandido': 'Goblin Bandit', 'Orco Guerrero': 'Orc Warrior', 'Señor de la Guerra Orco': 'Orc Warlord',
+        'Lobo Salvaje': 'Wild Wolf', 'Lobo Sombrío': 'Shadow Wolf', 'Huargo de Montaña': 'Mountain Warg',
+        'Oso Pardo': 'Brown Bear', 'León Fiero': 'Fierce Lion', 'Monoloco': 'Crazy Monkey',
+        'Troll': 'Troll', 'Troll de Montaña': 'Mountain Troll', 'Troll de las Cavernas': 'Cave Troll',
+        'Gólem de Piedra': 'Stone Golem', 'Gigante de Montaña': 'Mountain Giant', 'Elemental de Hielo': 'Ice Elemental',
+        'Demonio de Lava': 'Lava Demon', 'Guardián Ancestral': 'Ancient Guardian', 'Dragoncillo': 'Whelp',
+        'Dragón': 'Dragon', 'Dragón de Magma': 'Magma Dragon', 'Gran Dragón Ancestral': 'Great Ancient Dragon',
+        'Guayota': 'Guayota', 'Tibicena': 'Tibicena', 'este animal': 'this animal', 'objetivo': 'target',
+
+        // Gathering resources and tools (ResourceGathering.js; lowercase forms are used mid-sentence)
+        'Árbol': 'Tree', 'Veta de Hierro': 'Iron Vein', 'Veta de Oro': 'Gold Vein', 'Veta de Plata': 'Silver Vein',
+        'Zona de Pesca': 'Fishing Spot', 'árbol': 'tree', 'veta de hierro': 'iron vein', 'veta de oro': 'gold vein',
+        'veta de plata': 'silver vein', 'zona de pesca': 'fishing spot', 'oveja': 'sheep',
+        'un hacha': 'an axe', 'un pico': 'a pickaxe', 'unas tijeras de esquilar': 'shears',
+        'una caña de pescar': 'a fishing rod', 'una herramienta': 'a tool',
+
+        // Items (ItemTypes.js)
+        'Poción Roja': 'Red Potion', 'Poción Azul': 'Blue Potion', 'Poción Verde': 'Green Potion', 'Flecha': 'Arrow',
+        'Hacha': 'Axe', 'Hacha de Hierro': 'Iron Axe', 'Laúd': 'Lute', 'Serrucho de Carpintero': "Carpenter's Saw",
+        'Barca': 'Rowboat', 'Carabela': 'Caravel', 'Nao': 'Carrack', 'Barco pirata': 'Pirate Ship',
+        'Pico': 'Pickaxe', 'Pico de Hierro': 'Iron Pickaxe', 'Caña de Pescar': 'Fishing Rod',
+        'Caña de Pescar Buena': 'Good Fishing Rod', 'Madera': 'Wood', 'Madera de Roble': 'Oak Wood',
+        'Madera Élfica': 'Elven Wood', 'Mineral de Hierro': 'Iron Ore', 'Carbón': 'Coal', 'Mineral de Plata': 'Silver Ore',
+        'Mineral de Oro': 'Gold Ore', 'Lingote de Hierro': 'Iron Ingot', 'Lingote de Plata': 'Silver Ingot',
+        'Lingote de Oro': 'Gold Ingot', 'Cuero Curtido': 'Tanned Leather', 'Lana': 'Wool', 'Pez': 'Fish',
+        'Pez Grande': 'Big Fish', 'Pez Raro': 'Rare Fish', 'Gofio': 'Gofio', 'Papas con Mojo': 'Potatoes with Mojo',
+        'Queso Majorero': 'Majorero Cheese', 'Pez Asado': 'Grilled Fish', 'Pez Grande Asado': 'Grilled Big Fish',
+        'Pez Raro Asado': 'Grilled Rare Fish', 'Pez Dorado': 'Golden Fish', 'Gelatina de Slime': 'Slime Jelly',
+        'Ala de Murciélago': 'Bat Wing', 'Colmillo': 'Fang', 'Seda de Araña': 'Spider Silk', 'Oreja de Goblin': 'Goblin Ear',
+        'Cuero de Troll': 'Troll Hide', 'Núcleo de Piedra': 'Stone Core', 'Cetro de los Silbadores': 'Scepter of the Whistlers',
+        'Escama de Dragón': 'Dragon Scale', 'Espada de Hierro': 'Iron Sword', 'Espada Fluorescente': 'Glowing Sword',
+        'Lanza Fluorescente': 'Glowing Spear', 'Antorcha': 'Torch', 'Hada Acompañante': 'Fairy Companion',
+        'Arco': 'Bow', 'Arco Élfico': 'Elven Bow', 'Escudo de Hierro': 'Iron Shield', 'Armadura de Cuero': 'Leather Armor',
+        'Armadura de Placas': 'Plate Armor', 'Armadura Dorada': 'Golden Armor', 'Túnica de Mago': 'Mage Robe',
+        'Casco de Cuero': 'Leather Helmet', 'Casco Completo': 'Full Helmet', 'Casco Dorado': 'Golden Helmet',
+        'Capucha Mágica': 'Magic Hood', 'Cimitarra': 'Scimitar', 'Escudo de Bronce': 'Bronze Shield',
+        'Turbante del Desierto': 'Desert Turban', 'Túnica del Desierto': 'Desert Robe', 'Arco Largo Élfico': 'Elven Longbow',
+        'Capa Élfica': 'Elven Cloak', 'Diadema Élfica': 'Elven Circlet', 'Tezeze de Acebuche': 'Wild Olive Tezeze',
+        'Pellico de Cabra Majorera': 'Majorera Goatskin Pellico', 'Bonete de Plumas Maho': 'Maho Feather Bonnet',
+        'Banot de Tea': 'Pinewood Banot', 'Tamarco de Mencey': "Mencey's Tamarco", 'Tarja de Drago': 'Dragon Tree Shield',
+        'Espada Castellana': 'Castilian Sword', 'Cota de Malla Castellana': 'Castilian Chainmail',
+        'Celada Castellana': 'Castilian Sallet', 'Tridente de Oricalco': 'Orichalcum Trident',
+        'Coraza de Oricalco': 'Orichalcum Cuirass', 'Elixir de la Atlántida': 'Elixir of Atlantis',
+        'Jopesh de Bronce de Tiro': 'Tyrian Bronze Khopesh', 'Túnica de Púrpura de Tiro': 'Tyrian Purple Robe',
+        'Ánfora de Garum': 'Amphora of Garum', 'Arco Largo de Tejo Bretón': 'Breton Yew Longbow',
+        'Brigantina Bretona': 'Breton Brigandine', 'Hidromiel de Armórica': 'Armorican Mead', 'Francisca': 'Francisca',
+        'Loriga Franca': 'Frankish Lorica', 'Escudo Franco de Umbo': 'Frankish Boss Shield',
+
+        // Debug panels (DebugPanel.js / DebugSkills.js)
+        'Panel de depuración': 'Debug panel', 'Capas del mapa': 'Map layers', 'Mapa base': 'Base map',
+        'Árboles': 'Trees', 'Casas completas': 'Full houses', 'Mostrar bots en minimapa': 'Show bots on minimap',
+        'Edificios individuales': 'Individual buildings', 'Actualizar lista de edificios': 'Refresh building list',
+        'Panel de Habilidades': 'Skills Panel', 'Oro (Debug)': 'Gold (Debug)', 'Vida (Debug)': 'Health (Debug)',
+        'Matar Jugador': 'Kill Player', 'Super Velocidad': 'Super Speed', 'Desactivar Super Velocidad': 'Disable Super Speed',
+        'Activar Super Velocidad': 'Enable Super Speed', 'Velocidad: Normal (1x)': 'Speed: Normal (1x)',
+        'Teletransportar': 'Teleport', '-- Seleccionar mapa --': '-- Select map --',
+        'No hay edificios detectados': 'No buildings detected', 'Super velocidad desactivada': 'Super speed disabled',
+        'Panel de Debug: Habilidades': 'Debug Panel: Skills',
+        'Habilidades Mágicas': 'Magic Skills', 'Meditación': 'Meditation', 'MapaID': 'MapID',
     };
 
     // Dynamic strings: [regex on Spanish, replacement]

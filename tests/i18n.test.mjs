@@ -38,3 +38,21 @@ assert.strictEqual(tr('Sistema:'), 'System:');
 assert.strictEqual(tr('🎉 ¡HAS SUBIDO AL NIVEL 7!'), '🎉 YOU REACHED LEVEL 7!');
 assert.strictEqual(tr('❌ No tienes suficiente maná'), '❌ Not enough mana', 'motivo del servidor');
 console.log('i18n chat OK');
+
+// Nombres de criaturas, recolección y paneles de depuración
+assert.strictEqual(tr('⚠️ ¿Atacar a Gallina?'), '⚠️ Attack Chicken?', 'nombre de criatura dentro del aviso');
+assert.strictEqual(tr('⚔️ ¡Has matado a Lobo Salvaje!'), '⚔️ You killed Wild Wolf!');
+assert.strictEqual(tr('🪓 Comenzaste a talar el Árbol...'), '🪓 You start chopping the Tree...');
+assert.strictEqual(tr('⛏️ Comenzaste a picar el Veta de Hierro...'), '⛏️ You start mining the Iron Vein...');
+assert.strictEqual(tr('🎣 Comenzaste a pescar en el Zona de Pesca...'), '🎣 You start fishing at the Fishing Spot...');
+assert.strictEqual(tr('❌ Necesitas equipar un hacha para talar árbol.'), '❌ You need to equip an axe to chop the tree.');
+assert.strictEqual(tr('✅ ¡Obtuviste 2x Madera!'), '✅ You obtained 2x Wood!');
+assert.strictEqual(tr('💰 [DEBUG] Agregado 1000 oro. Total: 1500'), '💰 [DEBUG] Added 1000 gold. Total: 1500');
+assert.strictEqual(tr('🛠️ Panel de Debug: Habilidades'), '🛠️ Debug Panel: Skills');
+assert.strictEqual(tr('Guayota'), 'Guayota');
+// Todas las criaturas del cliente tienen nombre en inglés
+const { ENEMY_STATS } = await import('../js/entities/EnemyTypes.js');
+for (const e of Object.values(ENEMY_STATS)) {
+    if (e?.name) assert.notStrictEqual(tr(e.name), e.name, `criatura sin traducir: ${e.name}`);
+}
+console.log('i18n creatures OK');
