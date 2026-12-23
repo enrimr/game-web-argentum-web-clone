@@ -4,6 +4,7 @@
  */
 
 import { gameState } from '../../state.js';
+import { reportError } from '../../core/SafeRun.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
 import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
@@ -105,61 +106,90 @@ export function render() {
     const camera = getCameraPosition();
 
     // Draw base map (only visible tiles)
-    renderMap(camera, ctx);
+    layer('renderMap', () => renderMap(camera, ctx));
 
     // Draw tree layer over the map but under other entities
-    renderTreeLayer(camera, ctx);
+    layer('renderTreeLayer', () => renderTreeLayer(camera, ctx));
     
     // Draw prop layer (decorative objects)
-    renderPropLayer(camera, ctx);
+    layer('renderPropLayer', () => renderPropLayer(camera, ctx));
     // Poblado de las hadas: flores brillantes y casas (solo en fairy_glade)
-    renderFairyVillageGround(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
+    layer('renderFairyVillageGround', () => renderFairyVillageGround(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen));
     // Antorchas, farolas, faros... (de noche iluminan su entorno)
-    renderWorldLights(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
+    layer('renderWorldLights', () => renderWorldLights(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen));
 
     // Draw door layer over the map but under entities
-    renderDoorLayer(camera, ctx);
+    layer('renderDoorLayer', () => renderDoorLayer(camera, ctx));
 
     // Draw objects, entities, NPCs, etc.
-    renderObjects(camera, ctx);
-    renderEnemies(camera, ctx);
-    renderNPCs(camera, ctx);
-    renderSyncedNPCs(camera, ctx); // Draw synced NPCs from server
-    renderBots(camera, ctx); // Draw bots after NPCs but before player
-    renderOnlinePlayers(camera, ctx); // Draw online players
-    renderProjectiles(camera, ctx);
+    layer('renderObjects', () => renderObjects(camera, ctx));
+    layer('renderEnemies', () => renderEnemies(camera, ctx));
+    layer('renderNPCs', () => renderNPCs(camera, ctx));
+    layer('renderSyncedNPCs', () => renderSyncedNPCs(camera, ctx)); // Draw synced NPCs from server
+    layer('renderBots', () => renderBots(camera, ctx)); // Draw bots after NPCs but before player
+    layer('renderOnlinePlayers', () => renderOnlinePlayers(camera, ctx)); // Draw online players
+    layer('renderProjectiles', () => renderProjectiles(camera, ctx));
 
     // Draw player at correct position in viewport
-    renderPlayer(camera, ctx);
-    renderBreathFx(ctx, worldToScreen, TILE_SIZE); // Aliento de fuego de los dragones
-    renderFairyVillageFairies(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen);
+    layer('renderPlayer', () => renderPlayer(camera, ctx));
+    layer('renderBreathFx', () => renderBreathFx(ctx, worldToScreen, TILE_SIZE)); // Aliento de fuego de los dragones
+    layer('renderFairyVillageFairies', () => renderFairyVillageFairies(gameState, camera, ctx, TILE_SIZE, CONFIG.VIEWPORT_WIDTH, CONFIG.VIEWPORT_HEIGHT, worldToScreen));
 
     // Copas de los árboles por encima de quien camina por detrás de ellos
-    renderTreeCanopyLayer(camera, ctx);
-    renderResourceCanopies(camera, ctx);
+    layer('renderTreeCanopyLayer', () => renderTreeCanopyLayer(camera, ctx));
+    layer('renderResourceCanopies', () => renderResourceCanopies(camera, ctx));
 
     // Draw window layer, so it appears on top of player but below roofs
-    renderWindowLayer(camera, ctx);
+    layer('renderWindowLayer', () => renderWindowLayer(camera, ctx));
 
     // Draw roof layer last, so it appears on top of everything
-    renderRoofLayer(camera, ctx);
+    layer('renderRoofLayer', () => renderRoofLayer(camera, ctx));
 
     // Mar de nubes en los mapas altos
-    renderCloudSea(ctx, gameState.currentMap, camera, TILE_SIZE);
+    layer('renderCloudSea', () => renderCloudSea(ctx, gameState.currentMap, camera, TILE_SIZE));
 
     // Noche: oscurece el mundo y lo que brilla ilumina su entorno (dentro de los edificios no)
-    renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding });
+    layer('renderNightLight', () => renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding }));
 
     // Draw meditation effects on top of everything else (highest layer)
     // Verificamos tanto el estado de animación como la propiedad meditating
-    if (gameState.player.animation.state === 'meditating' || gameState.player.meditating) {
-        const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
-        // Usar los efectos Dragon Ball Z para el jugador también
-        drawDBZMeditationEffects(playerScreenPos, ctx, gameState.player.skills?.MEDITATE || 0);
+    if (gameState.player.animation?.state === 'meditating' || gameState.player.meditating) {
+        layer('meditation', () => {
+            const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
+            // Usar los efectos Dragon Ball Z para el jugador también
+            drawDBZMeditationEffects(playerScreenPos, ctx, gameState.player.skills?.MEDITATE || 0);
+        });
     }
 
     // Draw chat overhead messages above everything
-    renderOverheadMessages(ctx);
+    layer('renderOverheadMessages', () => renderOverheadMessages(ctx));
+}
+
+/**
+ * Dibuja una capa aislando sus errores: si una capa falla (p. ej. un NPC del
+ * servidor con datos incompletos), el resto del mapa se sigue viendo en vez de
+ * quedarse en negro. Tras un fallo se restaura el estado del contexto, que la
+ * capa pudo dejar a medias (transparencia, transformación, modo de mezcla...).
+ */
+function layer(name, fn) {
+    try {
+        fn();
+    } catch (error) {
+        reportError(`render:${name}`, error);
+        resetContextState(ctx);
+    }
+}
+
+export function resetContextState(c) {
+    if (!c) return;
+    try {
+        c.setTransform?.(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = 'source-over';
+        if ('filter' in c) c.filter = 'none';
+        c.shadowBlur = 0;
+        c.shadowColor = 'transparent';
+    } catch (e) { /* contexto no estándar */ }
 }
 
 /**

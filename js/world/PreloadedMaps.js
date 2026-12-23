@@ -2,6 +2,7 @@
  * PreloadedMaps.js
  * Sistema para precargar mapas JSON y tenerlos disponibles para el juego
  */
+import { fetchWithTimeout } from '../core/SafeRun.js';
 
 // Inicializar objeto global de mapas precargados
 window.__PRELOADED_MAPS__ = {};
@@ -13,7 +14,8 @@ window.__PRELOADED_MAPS__ = {};
  * @returns {Promise} - Promesa que se resuelve cuando el mapa está cargado
  */
 export function loadMapFromJson(mapId, filePath) {
-    return fetch(filePath)
+    // Con tiempo límite: un JSON colgado bloqueaba Promise.all y el juego no arrancaba
+    return fetchWithTimeout((...a) => fetch(...a), filePath, 15000)
         .then(response => {
             if (!response.ok) {
                 throw new Error(`Error cargando mapa ${mapId}: ${response.statusText}`);
@@ -38,7 +40,12 @@ export function loadMapFromJson(mapId, filePath) {
  * Inicializa la precarga de todos los mapas necesarios
  * @returns {Promise} - Promesa que se resuelve cuando todos los mapas están cargados
  */
+let preloadPromise = null;
+
 export function preloadAllMaps() {
+    // Se llama al cargar el módulo y otra vez en initGame: reutilizar la misma carga
+    // en vez de descargar de nuevo los ~50 JSON en el momento de entrar al juego.
+    if (preloadPromise) return preloadPromise;
     console.log('🗺️ Iniciando precarga de mapas...');
     
     // Lista de mapas a precargar
@@ -120,13 +127,14 @@ export function preloadAllMaps() {
     // Cargar todos los mapas en paralelo
     const loadPromises = mapsList.map(map => loadMapFromJson(map.id, map.path));
     
-    return Promise.all(loadPromises)
+    preloadPromise = Promise.all(loadPromises)
         .then(() => {
             console.log('🎮 Todos los mapas han sido precargados correctamente');
         })
         .catch(error => {
             console.error('❌ Error durante la precarga de mapas:', error);
         });
+    return preloadPromise;
 }
 
 // Exportar los mapas precargados

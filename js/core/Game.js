@@ -55,6 +55,7 @@ import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
 import { POSE_MISSING_MSG } from '../systems/PoseSync.js';
+import { safeCall, reportError, withTimeout } from './SafeRun.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -158,12 +159,21 @@ function setupLoginEvents() {
             
             // El servidor es el maestro de los mapas: descargar los nuevos/actualizados
             // antes de procesar posiciones y generar el mapa inicial
-            await syncMapsFromServer({ expectedVersion: window.__MULTIPLAYER_INIT_DATA__?.mapsVersion });
+            // Un fallo aquí no debe impedir initGame(): el personaje ya está conectado en el servidor
+            try {
+                await syncMapsFromServer({ expectedVersion: window.__MULTIPLAYER_INIT_DATA__?.mapsVersion });
+            } catch (error) {
+                reportError('syncMapsFromServer', error);
+            }
 
             // NUEVO: Procesar datos de multiplayer si ya están disponibles
             if (window.__MULTIPLAYER_INIT_DATA__) {
                 console.log('📦 Datos de multiplayer ya disponibles, procesándolos...');
-                await processMultiplayerInitData(window.__MULTIPLAYER_INIT_DATA__);
+                try {
+                    await processMultiplayerInitData(window.__MULTIPLAYER_INIT_DATA__);
+                } catch (error) {
+                    reportError('processMultiplayerInitData', error);
+                }
                 console.log('📊 gameState.onlinePlayers después de procesar:', gameState.onlinePlayers.size);
                 delete window.__MULTIPLAYER_INIT_DATA__; // Limpiar después de usar
             }
@@ -1461,49 +1471,64 @@ async function initGame() {
     // Precargar todos los mapas JSON antes de inicializar el juego
     try {
         console.log('🗺️ Iniciando precarga de mapas JSON...');
-        await preloadAllMaps();
+        await withTimeout(preloadAllMaps(), 20000, 'preloadAllMaps');
         console.log('✅ Mapas JSON precargados con éxito');
     } catch (error) {
         console.error('❌ Error al precargar mapas JSON:', error);
     }
 
     // Initialize input handling
-    initInput();
+    safeCall('initInput', () => initInput());
 
     // Initialize mouse controls
-    initMouseControls();
+    safeCall('initMouseControls', () => initMouseControls());
 
     // Initialize UI
-    initUI();
+    safeCall('initUI', () => initUI());
 
     // Initialize dialogue system
-    initDialogue();
+    safeCall('initDialogue', () => initDialogue());
 
     // Initialize trading system
-    initTrading();
+    safeCall('initTrading', () => initTrading());
 
     // Initialize world map
-    initWorldMap();
+    safeCall('initWorldMap', () => initWorldMap());
 
     // Initialize map editor
-    initMapEditor();
+    safeCall('initMapEditor', () => initMapEditor());
 
     // Initialize chat system FIRST (needs to be before other systems that might interfere)
     console.log("🎯 Inicializando chat system antes que otros sistemas...");
-    initChat();
+    safeCall('initChat', () => initChat());
     
     // Initialize magic system
-    initMagicSystem();
+    safeCall('initMagicSystem', () => initMagicSystem());
     
     // Initialize spells UI
-    initSpellsUI();
+    safeCall('initSpellsUI', () => initSpellsUI());
     
     // Initialize debug panel
-    initDebugPanel();
+    safeCall('initDebugPanel', () => initDebugPanel());
 
     // Initialize bot system
-    botManager.init(gameState);
+    safeCall('botManager.init', () => botManager.init(gameState));
 
+    // El bucle de dibujo debe arrancar siempre, aunque falle algo al preparar el mapa
+    try {
+        setupInitialWorld();
+    } catch (error) {
+        reportError('initGame.setupInitialWorld', error);
+    }
+
+    // Start game loop
+    requestAnimationFrame(gameLoopWrapper);
+}
+
+/**
+ * Genera el mapa inicial y su contenido, equipo, apariencia, UI y música
+ */
+function setupInitialWorld() {
     // Generate initial map first
     const mapResult = generateMap(gameState.currentMap);
     
@@ -1641,9 +1666,6 @@ async function initGame() {
         audioManager.playMusic(musicTrack);
         console.log(`🎵 Iniciando música: ${musicTrack} para mapa tipo ${currentMapDef.type}`);
     }
-
-    // Start game loop
-    requestAnimationFrame(gameLoopWrapper);
 }
 
 /**
@@ -1651,45 +1673,42 @@ async function initGame() {
  * @param {number} timestamp - Current timestamp
  */
 function gameLoopWrapper(timestamp) {
+    // Programar el siguiente fotograma ANTES de nada: si algo lanza en este,
+    // el bucle sigue vivo. Antes una sola excepción lo paraba para siempre y
+    // el mapa quedaba en negro mientras el HUD seguía recibiendo datos del servidor.
+    // (Se mantiene también para fantasmas: isPlayerAlive() es true para ellos.)
+    requestAnimationFrame(gameLoopWrapper);
+
     // Calculate delta time for animations
     const deltaTime = timestamp - (gameLoopWrapper.lastTimestamp || timestamp);
     gameLoopWrapper.lastTimestamp = timestamp;
 
     // Run game logic
-    gameLoop(timestamp);
+    safeCall('gameLoop', () => gameLoop(timestamp));
 
     // Update player animations
-    updatePlayerAnimation(deltaTime);
+    safeCall('updatePlayerAnimation', () => updatePlayerAnimation(deltaTime));
 
     // Si está en modo online, actualizar jugadores online y sincronizar posición
     if (gameState.isOnline) {
-        // Actualizar jugadores online (interpolación de movimiento) y sincronizar estado completo
-        multiplayerManager.update(gameState, timestamp, {
-            camera: getCameraPosition(),
-            viewWidth: CONFIG.VIEWPORT_WIDTH,
-            viewHeight: CONFIG.VIEWPORT_HEIGHT
+        safeCall('multiplayerManager.update', () => {
+            // Actualizar jugadores online (interpolación de movimiento) y sincronizar estado completo
+            multiplayerManager.update(gameState, timestamp, {
+                camera: getCameraPosition(),
+                viewWidth: CONFIG.VIEWPORT_WIDTH,
+                viewHeight: CONFIG.VIEWPORT_HEIGHT
+            });
+            // Sincronizar posición del jugador local con el servidor
+            multiplayerManager.syncPlayerPosition(gameState.player, gameState.currentMap, timestamp);
         });
-        
-        // Sincronizar posición del jugador local con el servidor
-        multiplayerManager.syncPlayerPosition(gameState.player, gameState.currentMap, timestamp);
     }
 
     // Render the game
-    render();
+    safeCall('render', () => render());
 
     // Update minimap in real-time if visible
     if (isMinimapVisible()) {
-        updateMinimap();
-    }
-
-    // Continue the loop always (even for ghosts)
-    // isPlayerAlive() retorna true tanto para jugadores vivos como fantasmas
-    if (isPlayerAlive()) {
-        requestAnimationFrame(gameLoopWrapper);
-    } else {
-        // Caso especial: si el jugador acaba de morir pero aún no es fantasma,
-        // continuar el loop para que se active el modo fantasma
-        requestAnimationFrame(gameLoopWrapper);
+        safeCall('updateMinimap', () => updateMinimap());
     }
 }
 

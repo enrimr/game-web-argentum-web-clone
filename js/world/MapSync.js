@@ -13,6 +13,7 @@
  */
 
 import { SERVER_CONFIG } from '../config.js';
+import { fetchWithTimeout } from '../core/SafeRun.js';
 
 export const MAP_CACHE_KEY = 'calima_server_maps_v1';
 
@@ -67,13 +68,18 @@ function publish(cache, target) {
  * @param {string} [opts.expectedVersion] - mapsVersion recibido en game_joined
  * @param {string} [opts.apiUrl]
  * @param {Function} [opts.fetchFn]
+ * @param {number} [opts.timeoutMs=10000] - Tiempo máximo por petición
  * @param {Storage} [opts.storage]
  * @param {Object} [opts.target] - Destino de los mapas (por defecto window.__PRELOADED_MAPS__)
  * @returns {Promise<{ version: string|null, downloaded: string[], removed: string[], fromCache: boolean, error?: string }>}
  */
 export async function syncMapsFromServer(opts = {}) {
     const apiUrl = opts.apiUrl || SERVER_CONFIG.API_URL;
-    const fetchFn = opts.fetchFn || ((...a) => fetch(...a));
+    const rawFetch = opts.fetchFn || ((...a) => fetch(...a));
+    // Sin tiempo límite, una petición colgada dejaba el juego sin arrancar (mapa negro)
+    // con el personaje ya conectado en el servidor. Si vence, se usan caché/mapas locales.
+    const timeoutMs = opts.timeoutMs ?? 10000;
+    const fetchFn = (url, ms = timeoutMs) => fetchWithTimeout(rawFetch, url, ms);
     const storage = opts.storage !== undefined ? opts.storage : (typeof localStorage !== 'undefined' ? localStorage : null);
     if (!opts.target) window.__PRELOADED_MAPS__ = window.__PRELOADED_MAPS__ || {};
     const target = opts.target || window.__PRELOADED_MAPS__;
@@ -97,7 +103,8 @@ export async function syncMapsFromServer(opts = {}) {
 
         if (toDownload.length > 0) {
             console.log(`⬇️ Descargando ${toDownload.length} mapa(s) del servidor: ${toDownload.join(', ')}`);
-            const bundleRes = await fetchFn(`${apiUrl}/maps/bundle?ids=${encodeURIComponent(toDownload.join(','))}`);
+            // El bundle puede pesar varios MB: más margen que el manifest
+            const bundleRes = await fetchFn(`${apiUrl}/maps/bundle?ids=${encodeURIComponent(toDownload.join(','))}`, timeoutMs * 3);
             if (!bundleRes.ok) throw new Error(`bundle HTTP ${bundleRes.status}`);
             const bundle = await bundleRes.json();
             for (const [id, entry] of Object.entries(bundle.maps || {})) {
