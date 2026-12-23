@@ -15,7 +15,7 @@ import { onlinePlayerAnim } from './RoundAnim.js';
 import { renderMap, renderTreeLayer, renderTreeCanopyLayer, isTileUnderCanopy, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer, renderSeasonPlazaLayer, renderSeasonHouseLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
-import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
+import { drawMeditationEffects, drawDBZMeditationEffects, addMeditationLight } from './EffectRenderers.js';
 import { renderBreathFx } from './DragonBreath.js';
 import { renderCloudSea } from './CloudSea.js';
 import { renderOverheadMessages } from '../../ui/Chat.js';
@@ -154,6 +154,10 @@ export function render() {
     // Mar de nubes en los mapas altos
     layer('renderCloudSea', () => renderCloudSea(ctx, gameState.currentMap, camera, TILE_SIZE));
 
+    // 🧘 Meditando: de noche da luz según el nivel de Meditar (su aura se dibuja después, por encima)
+    if (gameState.player.animation?.state === 'meditating' || gameState.player.meditating) {
+        layer('meditationLight', () => addMeditationLight(worldToScreen(gameState.player.x, gameState.player.y), gameState.player.skills?.MEDITATE || 0));
+    }
     // Noche: oscurece el mundo y lo que brilla ilumina su entorno (dentro de los edificios no)
     layer('renderNightLight', () => renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding }));
 
@@ -465,7 +469,7 @@ function renderOnlinePlayers(camera, ctx) {
                 });
                 if (!isGhost) addPlayerHalo({ equipped }, screenPos, TILE_SIZE, getDaylight());
                 // 🧘 Meditando: el mismo aura que ve uno mismo, según su nivel de Meditación
-                if (player.meditation && !isGhost) drawDBZMeditationEffects(screenPos, ctx, player.meditation.level);
+                if (player.meditation && !isGhost) { addMeditationLight(screenPos, player.meditation.level); drawDBZMeditationEffects(screenPos, ctx, player.meditation.level); }
             } catch (error) {
                 console.warn(`Error generando sprite personalizado para ${player.username}, usando fallback:`, error);
                 console.warn('Datos del jugador:', { appearance: player.appearance, race: player.race, class: player.class });
