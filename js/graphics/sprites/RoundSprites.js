@@ -761,6 +761,8 @@ let SOFT = false; // movimiento blando (aplastar al pisar, respirar, pelo con re
 
 /** Dibujos con vista propia de frente (down) y de espaldas (up); el resto solo de perfil */
 const DIR4_KINDS = new Set(['hum', 'mono', 'golem', 'quad', 'lizard', 'spider', 'scorpion']);
+/** ¿Tiene el dibujo `id` vista de frente y de espaldas (no solo de perfil)? */
+export function hasFrontBackView(id) { return !!(SP[id] && DIR4_KINDS.has(SP[id].kind)); }
 const cache = new Map();
 function frame(id, dir, anim, f) {
   const kd = SP[id].kind; if (!DIR4_KINDS.has(kd) && dir !== 'left') dir = 'right';
