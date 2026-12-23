@@ -358,6 +358,8 @@ async function processMultiplayerInitData(data) {
         gameState.player.x = data.startPosition.x;
         gameState.player.y = data.startPosition.y;
         gameState.currentMap = data.startPosition.map;
+        // Al entrar en una ciudad, a los novatos se les indica dónde está la zona de entrenamiento
+        try { showZoneBanner(getStaticMap(gameState.currentMap), gameState.player?.level); } catch (e) { /* sin datos del mapa */ }
         console.log(`🎯 Posición inicial del jugador establecida: (${gameState.player.x}, ${gameState.player.y}) en mapa ${gameState.currentMap}`);
     }
     

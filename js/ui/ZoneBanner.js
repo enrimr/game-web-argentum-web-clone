@@ -5,6 +5,10 @@
  * rojo intermitente con calavera (letal).
  */
 import { parseLevelRange, PORTAL_DANGER_LEVEL_GAP, PORTAL_LETHAL_LEVEL_GAP } from '../world/PortalStep.js';
+import { trainingZoneHint } from '../systems/CityAnimalGuard.js';
+
+/** Hasta este nivel, al entrar en una ciudad se indica dónde está la zona de entrenamiento */
+export const TRAINING_HINT_MAX_LEVEL = 8;
 
 export const ZONE_BANNER_MS = 4000;
 
@@ -13,10 +17,21 @@ export const ZONE_BANNER_MS = 4000;
  * @param {{name?: string, description?: string}} mapInfo
  * @param {number} playerLevel
  */
-export function zoneBannerInfo(mapInfo, playerLevel) {
+export function zoneBannerInfo(mapInfo, playerLevel, getMap) {
     const range = parseLevelRange(mapInfo?.description);
-    if (!range) return null;
     const level = Number(playerLevel) || 1;
+    if (!range) {
+        // Ciudades: a los novatos se les indica por dónde se sale a entrenar
+        if (!mapInfo?.safeZone || level > TRAINING_HINT_MAX_LEVEL) return null;
+        const z = trainingZoneHint(mapInfo, getMap);
+        if (!z) return null;
+        return {
+            name: (mapInfo.name || '').replace(/^[^\p{L}\p{N}]+/u, ''),
+            title: 'Zona segura',
+            hint: `🏞️ Para entrenar: ${z.name}, salida ${z.direction}`,
+            danger: 'low'
+        };
+    }
     const gap = range.min - level;
     const danger = gap >= PORTAL_LETHAL_LEVEL_GAP ? 'lethal' : gap >= PORTAL_DANGER_LEVEL_GAP ? 'high' : gap > 0 ? 'medium' : 'low';
     const name = (mapInfo.name || '').replace(/^[^\p{L}\p{N}]+/u, '');
@@ -30,7 +45,7 @@ let hideTimer = null;
 
 /** Muestra el cartel (si el mapa tiene niveles). Devuelve la info mostrada o null. */
 export function showZoneBanner(mapInfo, playerLevel, doc = typeof document !== 'undefined' ? document : null) {
-    const info = zoneBannerInfo(mapInfo, playerLevel);
+    const info = zoneBannerInfo(mapInfo, playerLevel, undefined);
     if (!info || !doc?.body) return info;
     let el = doc.getElementById('zone-banner');
     if (!el) {
