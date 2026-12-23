@@ -345,7 +345,10 @@ export class LoginScreen {
                         <!-- Nombre -->
                         <div class="form-section">
                             <label>Nombre del Personaje</label>
-                            <input type="text" id="characterName" class="auth-input" placeholder="Nombre (3-20 caracteres)" required>
+                            <div class="input-group">
+                                <span class="icon">🏷️</span>
+                                <input type="text" id="characterName" class="auth-input" placeholder="Nombre (3-20 caracteres)" required>
+                            </div>
                             <small>Solo letras, números, guiones y guiones bajos</small>
                         </div>
 
@@ -929,10 +932,10 @@ export class LoginScreen {
                         </div>
                         <div class="character-details">
                             <h3>${char.name} ${isDead ? '👻' : ''}</h3>
-                            <p class="character-class">${classData.name} ${classData.icon} - ${raceData.name} ${raceData.icon}</p>
+                            <p class="character-class"><span><span>${classData.name}</span> ${classData.icon} - <span>${raceData.name}</span> ${raceData.icon}</span></p>
                             <p class="character-level">Nivel ${char.level}</p>
                             <p class="character-location">📍 ${mapDisplayName}</p>
-                            <p class="character-date">Última vez: ${this.formatDate(char.lastPlayed)}</p>
+                            <p class="character-date"><span>Última vez:</span> <span>${this.formatDate(char.lastPlayed)}</span></p>
                             ${isOnline ? '<p class="character-status" style="color: #10b981; font-weight: bold;">🟢 Conectado</p>' : ''}
                             ${isDead ? '<p class="character-status" style="color: #ef4444; font-weight: bold;">💀 Muerto - Modo Fantasma</p>' : ''}
                         </div>
@@ -1151,6 +1154,12 @@ export class LoginScreen {
 
         // Eventos de selección
         this.initCharacterCreationEvents();
+
+        // Preseleccionar la primera opción de cada grupo: la vista previa se ve
+        // desde el principio y basta con poner nombre para crear el personaje.
+        ['class', 'race', 'gender', 'tunicColor', 'skinColor', 'hairColor', 'hairStyle'].forEach(type => {
+            document.querySelector(`#createCharacterPanel [data-type="${type}"]`)?.click();
+        });
     }
 
     /**
@@ -1204,6 +1213,8 @@ export class LoginScreen {
         // Evento para nombre
         document.getElementById('characterName').addEventListener('input', (e) => {
             this.characterCreationData.name = e.target.value;
+            const title = document.querySelector("#characterPreview .preview-info h3");
+            if (title) title.textContent = e.target.value || "Tu Personaje";
         });
 
         // Evento para el botón de crear personaje (está fuera del form)
@@ -1252,8 +1263,8 @@ export class LoginScreen {
                 </div>
                 <div class="preview-info">
                     <h3>${data.name || 'Tu Personaje'}</h3>
-                    <p><strong>Clase:</strong> ${classData.name} ${classData.icon}</p>
-                    <p><strong>Raza:</strong> ${raceData.name} ${raceData.icon}</p>
+                    <p><strong>Clase:</strong> <span>${classData.name}</span> ${classData.icon}</p>
+                    <p><strong>Raza:</strong> <span>${raceData.name}</span> ${raceData.icon}</p>
                     ${data.gender ? `<p><strong>Género:</strong> ${GENDERS[data.gender.toUpperCase()].name}</p>` : ''}
                 </div>
                 <div class="preview-appearance">
@@ -1679,7 +1690,9 @@ export class LoginScreen {
         const diffHours = Math.floor(diffMs / 3600000);
         const diffDays = Math.floor(diffMs / 86400000);
 
-        if (diffMins < 60) {
+        if (diffMins < 1) {
+            return 'Ahora mismo';
+        } else if (diffMins < 60) {
             return `Hace ${diffMins} minuto${diffMins !== 1 ? 's' : ''}`;
         } else if (diffHours < 24) {
             return `Hace ${diffHours} hora${diffHours !== 1 ? 's' : ''}`;
