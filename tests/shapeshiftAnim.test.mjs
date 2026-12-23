@@ -17,7 +17,7 @@ const A = await import('../js/graphics/renderers/ShapeshiftAnim.js');
 const { SHAPESHIFT_ANIMALS } = await import('../js/systems/Shapeshift.js');
 
 const base = R.roundSprite('wolf', 'right', 32);
-const wolf = (o = {}) => ({ x: 5, y: 5, facing: 'down', shapeshift: 'animal', shapeshiftAnimal: 'wolf', ...o });
+const wolf = (o = {}) => ({ x: 5, y: 5, facing: 'right', shapeshift: 'animal', shapeshiftAnimal: 'wolf', ...o });
 
 // Quieto: reposo del animal (primer fotograma, sin respirar aún)
 const p = wolf();
@@ -30,14 +30,22 @@ const { f } = R.roundAnimState({ moving: true }, 1000);
 assert.strictEqual(walking, R.roundSprite('wolf', 'right', 32, 'walk', f), 'anda con su animación');
 assert.ok(A.shapeshiftAnimalAnim(p, 1000).moving);
 
-// Las cuatro direcciones: izquierda y derecha giran; arriba y abajo mantienen el último lado
+// Las cuatro direcciones: el lobo tiene vista de frente y de espaldas
 p.x = 5; p.facing = 'left';
 assert.strictEqual(A.shapeshiftAnimalSprite(p, base, 32, 1100), R.roundSprite('wolf', 'left', 32, 'walk', R.roundAnimState({ moving: true }, 1100).f));
 p.y = 4; p.facing = 'up';
-assert.strictEqual(A.animalFacing(p), 'left', 'hacia arriba sigue mirando a la izquierda');
+assert.strictEqual(A.animalFacing(p), 'up', 'hacia arriba: de espaldas');
 assert.strictEqual(A.shapeshiftAnimalAnim(p, 1200).moving, true);
+assert.strictEqual(A.shapeshiftAnimalSprite(p, base, 32, 1200), R.roundSprite('wolf', 'up', 32, 'walk', R.roundAnimState({ moving: true }, 1200).f), 'anda hacia arriba');
 p.y = 5; p.facing = 'down';
-assert.strictEqual(A.animalFacing(p), 'left');
+assert.strictEqual(A.animalFacing(p), 'down', 'hacia abajo: de frente');
+assert.strictEqual(A.shapeshiftAnimalSprite(p, base, 32, 1250), R.roundSprite('wolf', 'down', 32, 'walk', R.roundAnimState({ moving: true }, 1250).f), 'anda hacia abajo');
+assert.notStrictEqual(R.roundSprite('wolf', 'down', 32), R.roundSprite('wolf', 'right', 32));
+// Animales que solo existen de perfil (pájaro): arriba/abajo mantienen el último lado
+const bird = wolf({ shapeshiftAnimal: 'bird', facing: 'left' });
+assert.strictEqual(A.animalFacing(bird), 'left');
+bird.facing = 'up';
+assert.strictEqual(A.animalFacing(bird), 'left', 'pájaro hacia arriba sigue de perfil');
 p.x = 6; p.facing = 'right';
 assert.strictEqual(A.animalFacing(p), 'right');
 const moveAt = 1300;

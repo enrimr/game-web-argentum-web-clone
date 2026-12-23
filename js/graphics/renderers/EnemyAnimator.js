@@ -11,7 +11,7 @@
  */
 
 import { addSpriteLight } from './NightLight.js';
-import { drawGroundShadow, drawSpriteOutline, getSilhouette } from './EntityOutline.js';
+import { drawGroundShadow, getSilhouette } from './EntityOutline.js';
 
 export const MOVE_DURATION = 280;   // ms para cruzar una casilla
 export const HIT_DURATION = 260;    // ms de destello/retroceso
@@ -256,7 +256,7 @@ function getFlashSprite(sprite) {
 }
 
 /**
- * Dibuja el sprite con la pose (sombra en el suelo, contorno, sprite y destello).
+ * Dibuja el sprite con la pose (sombra en el suelo, sprite y destello).
  * (x, y) es la esquina superior izquierda de la casilla en pantalla.
  */
 export function drawAnimatedEnemy(ctx, sprite, x, y, size, pose) {
@@ -280,7 +280,7 @@ export function drawAnimatedEnemy(ctx, sprite, x, y, size, pose) {
     const dx = -w / 2, dy = -h;
     // Luz de noche (ojos, runas, llamas): en pantalla, sin la deformación de la pose
     addSpriteLight(sprite, Math.round(x + size / 2 + pose.offsetX) - w / 2, Math.round(y + size + pose.offsetY) - h, pose.facing < 0);
-    drawSpriteOutline(ctx, sprite, dx, dy);
+    // Sin contorno oscuro: la iluminación ya los separa del terreno
     ctx.drawImage(sprite, dx, dy);
     if (pose.flash > 0) {
         const flashSprite = getFlashSprite(sprite);
