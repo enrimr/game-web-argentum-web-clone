@@ -25,6 +25,10 @@
         'Iniciando...': 'Starting...',
         'Algunos recursos no se pudieron cargar': 'Some resources could not be loaded',
         'Reintentar': 'Retry',
+        // Temporadas
+        '¡Feliz Navidad!': 'Merry Christmas!', 'Nieva sobre las islas y los árboles se visten de luces': 'Snow falls over the islands and the trees light up',
+        '¡Feliz Año Nuevo!': 'Happy New Year!', 'Fuegos artificiales iluminan el cielo': 'Fireworks light up the sky',
+        '¡Felices Reyes!': 'Happy Epiphany!', 'La estrella guía a los Reyes Magos': 'The star guides the Three Wise Men',
         'Continuar de todos modos': 'Continue anyway',
         '¡Bienvenido a': 'Welcome to',
         'Personaje': 'Character', 'Jugador': 'Player', 'Clase': 'Class', 'Facción': 'Faction',
