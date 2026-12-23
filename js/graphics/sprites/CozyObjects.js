@@ -16,6 +16,7 @@
 import { createSprite } from './SpriteCore.js';
 import { TILES } from '../../world/TileTypes.js';
 import { PX, hash2, N, E, S, W } from './CozyTerrain.js';
+import { FAIRY_VILLAGE_MAP, fairyHouseAt } from '../../world/FairyVillage.js';
 
 export const HOUSE_PALETTE = {
     roof: '#c0573e', roofLight: '#d9724f', roofDark: '#97412f', roofOutline: '#5c2620', ridge: '#7d3328',
@@ -29,6 +30,48 @@ export const HOUSE_PALETTE = {
     floor: '#b8875a', floorDark: '#9a6e46', floorLight: '#cf9f6f',
     lamp: '#ffe08a',
 };
+
+/**
+ * Casas del Claro de las Hadas: misma estructura y sprites que las de Ullathorpe, con otra paleta
+ * por tipo de casa y algún detalle (motas en el tejado, enredaderas, ventanas que brillan,
+ * puerta redonda de una sola hoja). La clave es `kind` de FAIRY_HOUSES (FairyVillage.js).
+ */
+const FAIRY_BASE = {
+    ...HOUSE_PALETTE, fairy: true,
+    timber: '#5f8f3e', timberLight: '#7fb153', timberDark: '#3d6129',
+    stone: '#b8b0d8', stoneLight: '#d6d0f0', stoneDark: '#8e86b4', mortar: '#736b99',
+    glass: '#ffd97a', glassDark: '#f0a94a', glassLight: '#fff6c8',
+    box: '#6b4a2a', leaf: '#4f9a48', flowerRed: '#ff7fb8', flowerYellow: '#ffe066', flowerPink: '#c9a6ff',
+    door: '#6aa04a', doorDark: '#40702f', doorLight: '#8cc466', iron: '#3d6129', knob: '#ffd34d',
+    inside: '#3a2440', insideFloor: '#5b3d55',
+    floor: '#c99a78', floorDark: '#a77a5c', floorLight: '#e0b896', rug: '#8fc46a', rugDark: '#6aa04a',
+    lamp: '#c8f7ff', vine: '#4f9a48', vineLight: '#7fc45e', spot: null,
+};
+export const FAIRY_THEMES = {
+    mushroom: { ...FAIRY_BASE,
+        roof: '#d0443e', roofLight: '#ea6a5a', roofDark: '#a32f30', roofOutline: '#5a1820', ridge: '#b83a36', spot: '#fff4e8',
+        plaster: '#f4ead6', plasterShade: '#e2d4b8', plasterDark: '#c6b392' },
+    flower: { ...FAIRY_BASE,
+        roof: '#e88ac0', roofLight: '#f7b2da', roofDark: '#c0629c', roofOutline: '#6a2a55', ridge: '#d470ac', spot: '#ffe680',
+        plaster: '#f3ecf7', plasterShade: '#e2d6ec', plasterDark: '#c4b2d4',
+        door: '#9a6ad0', doorDark: '#6a44a0', doorLight: '#b994e6', rug: '#ffb3d9', rugDark: '#e88ac0' },
+    acorn: { ...FAIRY_BASE,
+        roof: '#8a5a34', roofLight: '#a8744a', roofDark: '#6a4024', roofOutline: '#3a2414', ridge: '#5a3a20', spot: '#b8875a',
+        plaster: '#e8c28a', plasterShade: '#d4a86c', plasterDark: '#b88a4e',
+        door: '#9c6a3c', doorDark: '#6e4526', doorLight: '#c08a52', rug: '#d9a25a', rugDark: '#b88a4e' },
+    great_tree: { ...FAIRY_BASE,
+        roof: '#4f9a48', roofLight: '#74bf5e', roofDark: '#357036', roofOutline: '#1c3d22', ridge: '#3f8040', spot: '#ffb3d9',
+        plaster: '#9a6e48', plasterShade: '#86603e', plasterDark: '#6e4c30',
+        timber: '#5e3b22', timberLight: '#7f5232', timberDark: '#3e2716', vine: '#74bf5e', vineLight: '#a6e07a',
+        door: '#d9a441', doorDark: '#a8742a', doorLight: '#f2c766', rug: '#c9a6ff', rugDark: '#9a6ad0' },
+};
+
+/** Tema de la casa que ocupa (x, y): una clave de FAIRY_THEMES en el Claro de las Hadas, o null */
+export function houseTheme(state, x, y) {
+    if (state?.currentMap !== FAIRY_VILLAGE_MAP) return null;
+    const h = fairyHouseAt(x, y);
+    return h && FAIRY_THEMES[h.kind] ? h.kind : null;
+}
 
 // Paletas de copa: [contorno, oscuro, medio, claro, brillo]
 const LEAF_PALETTES = [
@@ -242,13 +285,16 @@ export function treeDrawOffset(x, y, TILE_SIZE) {
 // ── Casas ───────────────────────────────────────────────────────────────────
 
 const houseCache = new Map();
-function cached(key, TILE_SIZE, paint) {
+function cached(key, TILE_SIZE, paint, theme = null) {
+    key = `${theme || 'town'}:${key}:${TILE_SIZE}`;
     let s = houseCache.get(key);
     if (!s) {
         s = createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             const n = 16;
             const g = makeGrid(n, n);
-            paint(g, n);
+            // La paleta activa (P) es la del tema mientras se pinta (pintado síncrono)
+            P = (theme && FAIRY_THEMES[theme]) || HOUSE_PALETTE;
+            try { paint(g, n); } finally { P = HOUSE_PALETTE; }
             ctx.save();
             ctx.scale(w / (n * PX), h / (n * PX));
             paintGrid(ctx, g);
@@ -259,16 +305,17 @@ function cached(key, TILE_SIZE, paint) {
     return s;
 }
 
-const P = HOUSE_PALETTE;
+let P = HOUSE_PALETTE;
 const fill = (g, x0, y0, x1, y1, c) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (g[y] && x >= 0 && x < g[y].length) g[y][x] = c; };
 
 /**
  * Tejado de tejas. `mask` = vecinos (N/E/S/W) que también son tejado:
  * sin vecino al norte → cumbrera; sin vecino al sur → alero; laterales → contorno.
  */
-export function getRoofSprite(mask, x, y, TILE_SIZE) {
+export function getRoofSprite(mask, x, y, TILE_SIZE, theme = null) {
     const v = hash2(x, y, 31) < 0.5 ? 0 : 1;
-    return cached(`roof:${mask}:${v}`, TILE_SIZE, (g, n) => {
+    const spots = theme ? Math.floor(hash2(x, y, 34) * 3) : 0;
+    return cached(`roof:${mask}:${v}:${spots}`, TILE_SIZE, (g, n) => {
         for (let cy = 0; cy < n; cy++) {
             const row = Math.floor(cy / 4), r = cy % 4;
             for (let cx = 0; cx < n; cx++) {
@@ -284,7 +331,39 @@ export function getRoofSprite(mask, x, y, TILE_SIZE) {
         if (!(mask & S)) { fill(g, 0, n - 3, n, n - 1, P.roofDark); fill(g, 0, n - 1, n, n, P.roofOutline); }
         if (!(mask & W)) { fill(g, 0, 0, 1, n, P.roofOutline); fill(g, 1, 0, 2, n, P.roofLight); }
         if (!(mask & E)) { fill(g, n - 2, 0, n - 1, n, P.roofDark); fill(g, n - 1, 0, n, n, P.roofOutline); }
-    });
+        if (P.fairy) fairyRoof(g, n, mask, spots);
+    }, theme);
+}
+
+/** Detalles de hada en el tejado: esquinas redondeadas y motas (seta), polen (flor) o flores (árbol) */
+function fairyRoof(g, n, mask, spots) {
+    // Esquinas redondeadas del sombrero
+    const round = (cx, cy, ox, oy) => { g[cy][cx] = null; g[cy + oy][cx] = P.roofOutline; g[cy][cx + ox] = P.roofOutline; };
+    if (!(mask & N) && !(mask & W)) round(0, 0, 1, 1);
+    if (!(mask & N) && !(mask & E)) round(n - 1, 0, -1, 1);
+    if (!(mask & S) && !(mask & W)) round(0, n - 1, 1, -1);
+    if (!(mask & S) && !(mask & E)) round(n - 1, n - 1, -1, -1);
+    if (!P.spot) return;
+    const SPOTS = [[[4, 6, 3], [11, 10, 2]], [[9, 5, 2], [3, 11, 2], [12, 13, 1]], [[6, 9, 3]]][spots];
+    for (const [sx, sy, r] of SPOTS) {
+        for (let cy = sy - r; cy <= sy + r; cy++) for (let cx = sx - r; cx <= sx + r; cx++) {
+            if (cy < 4 || cy > n - 3 || cx < 2 || cx > n - 3) continue;
+            if ((cx - sx) ** 2 + (cy - sy) ** 2 <= r * r) g[cy][cx] = P.spot;
+        }
+        if (g[sy - r + 1]?.[sx - 1] === P.spot) g[sy - r + 1][sx - 1] = '#ffffff';
+    }
+}
+
+/** Enredadera que cae por el lado de la pared de las casas de hada */
+function fairyVine(g, n, seed) {
+    if (!P.fairy) return;
+    const x0 = 2 + Math.floor(hash2(seed, 1, 35) * (n - 4));
+    const len = 4 + Math.floor(hash2(seed, 2, 35) * 6);
+    for (let cy = 0; cy < len; cy++) {
+        const cx = x0 + (cy % 4 === 1 ? 1 : cy % 4 === 3 ? -1 : 0);
+        g[cy][cx] = P.vine;
+        if (cy % 3 === 2) { g[cy][cx + 1] = P.vineLight; if (cy === len - 1) g[cy][cx] = P.flowerRed; }
+    }
 }
 
 /** Yeso con algo de textura */
@@ -308,9 +387,10 @@ function wallSides(g, n, mask) {
 }
 
 /** Fila de la fachada con ventana (WINDOW) */
-export function getWindowSprite(mask, x, y, TILE_SIZE) {
+export function getWindowSprite(mask, x, y, TILE_SIZE, theme = null) {
     const flowers = hash2(x, y, 32) < 0.65;
-    return cached(`win:${mask}:${flowers}`, TILE_SIZE, (g, n) => {
+    const vine = theme && hash2(x, y, 36) < 0.5 ? x % 4 : -1;
+    return cached(`win:${mask}:${flowers}:${vine}`, TILE_SIZE, (g, n) => {
         plaster(g, n, 50);
         eaveShadow(g, n);
         // Marco
@@ -337,18 +417,37 @@ export function getWindowSprite(mask, x, y, TILE_SIZE) {
         } else {
             fill(g, 3, 13, 13, 14, 'rgba(0,0,0,0.15)');
         }
+        if (P.fairy) {
+            // Ventana redonda: esquinas del marco con la pared
+            for (const [cx, cy] of [[3, 4], [12, 4], [3, 12], [12, 12]]) g[cy][cx] = P.plaster;
+            for (const [cx, cy] of [[4, 5], [11, 5]]) g[cy][cx] = P.timberDark;
+            if (vine >= 0) fairyVine(g, n, vine);
+        }
         wallSides(g, n, mask);
-    });
+    }, theme);
 }
 
 /**
  * Pared sobre la puerta (WINDOW_WALKABLE): dintel de madera y farolillo.
  * `side` = 'L' si es la mitad izquierda del portal, 'R' si es la derecha.
  */
-export function getLintelSprite(mask, side, TILE_SIZE) {
-    return cached(`lintel:${mask}:${side}`, TILE_SIZE, (g, n) => {
+export function getLintelSprite(mask, side, TILE_SIZE, theme = null, open = true) {
+    return cached(`lintel:${mask}:${side}:${side === 'C' && open}`, TILE_SIZE, (g, n) => {
         plaster(g, n, 51);
         eaveShadow(g, n);
+        if (side === 'C') {
+            // Portal de una sola hoja: arco redondo que corona la puerta de abajo y farolillo encima
+            for (let cy = 6; cy < n; cy++) for (let cx = 0; cx < n; cx++) {
+                const d = Math.hypot(cx + 0.5 - n / 2, (cy + 0.5 - n) * 1.25);
+                if (d <= 8 && d > 6) g[cy][cx] = d > 7 ? P.timberDark : P.timber;
+                else if (d <= 6) g[cy][cx] = open ? P.inside : (cx - 2) % 3 === 2 ? P.doorDark : P.door;
+            }
+            fill(g, 7, 1, 9, 3, P.iron);
+            fill(g, 6, 3, 10, 6, P.iron);
+            fill(g, 7, 4, 9, 6, P.lamp);
+            wallSides(g, n, mask);
+            return;
+        }
         fill(g, 0, 12, n, 13, P.timberLight);
         fill(g, 0, 13, n, 15, P.timber);
         fill(g, 0, 15, n, 16, P.timberDark);
@@ -359,12 +458,13 @@ export function getLintelSprite(mask, side, TILE_SIZE) {
         fill(g, lx + 1, 7, lx + 2, 9, P.lamp);
         fill(g, lx - 1, 10, lx + 4, 11, 'rgba(255,224,138,0.35)');
         wallSides(g, n, mask);
-    });
+    }, theme);
 }
 
 /** Fachada baja (FACADE): yeso, viga y zócalo de piedra */
-export function getFacadeSprite(mask, x, y, TILE_SIZE) {
-    return cached(`facade:${mask}`, TILE_SIZE, (g, n) => {
+export function getFacadeSprite(mask, x, y, TILE_SIZE, theme = null) {
+    const deco = theme ? Math.floor(hash2(x, y, 37) * 3) : 0;
+    return cached(`facade:${mask}:${deco}`, TILE_SIZE, (g, n) => {
         plaster(g, n, 52, 0, 9);
         fill(g, 0, 9, n, 10, P.timberLight);
         fill(g, 0, 10, n, 11, P.timberDark);
@@ -375,15 +475,26 @@ export function getFacadeSprite(mask, x, y, TILE_SIZE) {
             g[cy][cx] = cy === 11 ? P.stoneLight : (cy === 13 || seam) ? P.mortar : P.stone;
         }
         fill(g, 0, n - 1, n, n, P.stoneDark);
+        if (P.fairy && deco === 1) {
+            // Setitas al pie de la pared
+            for (const [cx, h] of [[4, 3], [10, 2]]) {
+                fill(g, cx, n - h, cx + 1, n, P.plasterShade);
+                fill(g, cx - 1, n - h - 2, cx + 2, n - h, P.flowerRed);
+                g[n - h - 2][cx] = P.glassLight;
+            }
+        } else if (P.fairy && deco === 2) {
+            for (const cx of [3, 6, 11]) { g[n - 2][cx] = P.leaf; g[n - 3][cx] = cx === 6 ? P.flowerYellow : P.flowerPink; }
+        }
         wallSides(g, n, mask);
-    });
+    }, theme);
 }
 
 /**
  * Puerta de tablones. `side` 'L'/'R' = mitad izquierda/derecha del portal
  * (el marco va en el lado exterior), `open` = abierta.
  */
-export function getDoorSprite(side, open, TILE_SIZE) {
+export function getDoorSprite(side, open, TILE_SIZE, theme = null) {
+    if (side === 'C') return getSingleDoorSprite(open, TILE_SIZE, theme);
     return cached(`door:${side}:${open}`, TILE_SIZE, (g, n) => {
         const mirror = (cx) => (side === 'L' ? cx : n - 1 - cx);
         const set = (cx, cy, c) => { g[cy][mirror(cx)] = c; };
@@ -404,7 +515,51 @@ export function getDoorSprite(side, open, TILE_SIZE) {
         }
         if (!open) { set(13, 8, P.knob); set(13, 9, P.doorDark); }
         else { for (let cx = 5; cx < n; cx++) set(cx, 1, 'rgba(0,0,0,0.5)'); }
-    });
+    }, theme);
+}
+
+/**
+ * Puerta de una sola hoja (una celda): marco a los dos lados; la parte de arriba del arco la
+ * pone el dintel (getLintelSprite 'C'). Abierta se ve la hoja de canto y el interior.
+ */
+function getSingleDoorSprite(open, TILE_SIZE, theme) {
+    return cached(`door:C:${open}`, TILE_SIZE, (g, n) => {
+        for (let cy = 0; cy < n; cy++) for (let cx = 0; cx < n; cx++) {
+            let c;
+            if (cx === 0 || cx === n - 1) c = P.timberDark;
+            else if (cx === 1 || cx === n - 2) c = P.timber;
+            else if (open) {
+                if (cx <= 4) c = cx === 4 ? P.doorDark : P.doorLight;
+                else c = cy >= 10 ? P.insideFloor : P.inside;
+            } else {
+                c = (cx - 2) % 3 === 2 ? P.doorDark : P.door;
+                if (cy === 4 || cy === 11) c = P.iron;
+            }
+            g[cy][cx] = c;
+        }
+        fill(g, 0, n - 1, n, n, P.timberDark);
+        if (!open) { g[8][11] = P.knob; g[9][11] = P.doorDark; }
+        else for (let cx = 5; cx < n - 2; cx++) g[0][cx] = 'rgba(0,0,0,0.5)';
+    }, theme);
+}
+
+/** Suelo interior de las casas de hada: tablones claros con una alfombra de hojas en el centro */
+export function getFairyFloorSprite(x, y, TILE_SIZE, theme) {
+    const rug = hash2(x, y, 38) < 0.35;
+    return cached(`floor:${rug}`, TILE_SIZE, (g, n) => {
+        for (let cy = 0; cy < n; cy++) {
+            const plank = Math.floor(cy / 4);
+            for (let cx = 0; cx < n; cx++) {
+                let c = cy % 4 === 3 ? P.floorDark : cy % 4 === 0 ? P.floorLight : P.floor;
+                if ((cx + plank * 5) % 11 === 0 && cy % 4 !== 3) c = P.floorDark;
+                g[cy][cx] = c;
+            }
+        }
+        if (rug) for (let cy = 3; cy < 13; cy++) for (let cx = 3; cx < 13; cx++) {
+            const d = Math.hypot(cx - 7.5, cy - 7.5);
+            if (d <= 5) g[cy][cx] = d > 4 ? P.rugDark : (cx + cy) % 4 === 0 ? P.rugDark : P.rug;
+        }
+    }, theme);
 }
 
 /** Escalón de piedra delante de la puerta (transparente alrededor, va sobre la hierba) */
@@ -459,21 +614,28 @@ export function mask4(x, y, pred) {
  * o null si no aplica y hay que usar el sprite clásico.
  */
 export function getCozyHouseSprite(state, tile, x, y, TILE_SIZE) {
+    const theme = houseTheme(state, x, y);
+    const single = (layer, v) => at(layer, x - 1, y) !== v && at(layer, x + 1, y) !== v;
+    const doorSide = (L) => (single(state.doorLayer, at(state.doorLayer, x, y)) ? 'C' : L);
     switch (tile) {
         case TILES.ROOF:
-            return getRoofSprite(mask4(x, y, (a, b) => at(state.roofLayer, a, b) === TILES.ROOF), x, y, TILE_SIZE);
+            return getRoofSprite(mask4(x, y, (a, b) => at(state.roofLayer, a, b) === TILES.ROOF), x, y, TILE_SIZE, theme);
         case TILES.WINDOW:
-            return getWindowSprite(mask4(x, y, (a, b) => isHouseFront(state, a, b)) & (E | W), x, y, TILE_SIZE);
+            return getWindowSprite(mask4(x, y, (a, b) => isHouseFront(state, a, b)) & (E | W), x, y, TILE_SIZE, theme);
         case TILES.WINDOW_WALKABLE: {
-            const side = at(state.windowLayer, x + 1, y) === TILES.WINDOW_WALKABLE ? 'L' : 'R';
-            return getLintelSprite(mask4(x, y, (a, b) => isHouseFront(state, a, b)) & (E | W), side, TILE_SIZE);
+            const side = single(state.windowLayer, TILES.WINDOW_WALKABLE) ? 'C'
+                : at(state.windowLayer, x + 1, y) === TILES.WINDOW_WALKABLE ? 'L' : 'R';
+            const below = at(state.doorLayer, x, y + 1);
+            const open = below !== TILES.DOOR_CLOSED_LEFT && below !== TILES.DOOR_CLOSED_RIGHT;
+            return getLintelSprite(mask4(x, y, (a, b) => isHouseFront(state, a, b)) & (E | W), side, TILE_SIZE, theme, open);
         }
         case TILES.FACADE:
-            return getFacadeSprite(mask4(x, y, (a, b) => isHouseFront(state, a, b)) & (E | W), x, y, TILE_SIZE);
-        case TILES.DOOR_OPEN_LEFT: return getDoorSprite('L', true, TILE_SIZE);
-        case TILES.DOOR_CLOSED_LEFT: return getDoorSprite('L', false, TILE_SIZE);
-        case TILES.DOOR_OPEN_RIGHT: return getDoorSprite('R', true, TILE_SIZE);
-        case TILES.DOOR_CLOSED_RIGHT: return getDoorSprite('R', false, TILE_SIZE);
+            return getFacadeSprite(mask4(x, y, (a, b) => isHouseFront(state, a, b)) & (E | W), x, y, TILE_SIZE, theme);
+        case TILES.FLOOR_INTERIOR: return theme ? getFairyFloorSprite(x, y, TILE_SIZE, theme) : null;
+        case TILES.DOOR_OPEN_LEFT: return getDoorSprite(doorSide('L'), true, TILE_SIZE, theme);
+        case TILES.DOOR_CLOSED_LEFT: return getDoorSprite(doorSide('L'), false, TILE_SIZE, theme);
+        case TILES.DOOR_OPEN_RIGHT: return getDoorSprite(doorSide('R'), true, TILE_SIZE, theme);
+        case TILES.DOOR_CLOSED_RIGHT: return getDoorSprite(doorSide('R'), false, TILE_SIZE, theme);
         default: return null;
     }
 }

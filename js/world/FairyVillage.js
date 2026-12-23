@@ -11,7 +11,7 @@
  * - Idioma hada: frases inventadas, deterministas a partir de una semilla (sin traducción).
  *
  * Sin DOM ni gameState: se prueba en Node (tests/fairyVillage.test.mjs). El mapa lo genera
- * tools/buildFairyGlade.mjs a partir de FAIRY_HOUSES.
+ * tools/buildFairyGlade.mjs a partir de FAIRY_HOUSES (casas navegables como las de Ullathorpe).
  */
 
 export const FAIRY_VILLAGE_MAP = 'fairy_glade';
@@ -25,33 +25,39 @@ export const FAIRY_GLOW_RANGE = 6;
 export const FAIRY_TALK_RANGE = 3;
 
 /**
- * Casas de las hadas: x, y = esquina superior izquierda de su huella (casillas no transitables),
- * w × h = tamaño de la huella. kind elige el sprite (FairyVillageRenderer.js).
+ * Casas de las hadas, con la misma estructura que las de Ullathorpe (StaticMapLayouts.js):
+ * x, y = esquina superior izquierda, w × h = tamaño. Muros (BUILDING) alrededor, suelo interior
+ * pisable, tejado en la capa de techos (se oculta al entrar), fila de ventanas y fachada abajo con
+ * UNA celda de puerta (abierta) en el centro. kind elige la paleta (CozyObjects.js, FAIRY_THEMES).
+ * w impar para que la puerta quede centrada.
  */
 export const FAIRY_HOUSES = [
-    { kind: 'great_tree', x: 28, y: 4, w: 4, h: 3, name: 'Árbol de la Reina' },
-    { kind: 'mushroom', x: 12, y: 8, w: 2, h: 2 },
-    { kind: 'mushroom', x: 46, y: 8, w: 2, h: 2 },
-    { kind: 'mushroom', x: 8, y: 20, w: 2, h: 2 },
-    { kind: 'mushroom', x: 50, y: 20, w: 2, h: 2 },
-    { kind: 'mushroom', x: 14, y: 30, w: 2, h: 2 },
-    { kind: 'mushroom', x: 44, y: 30, w: 2, h: 2 },
-    { kind: 'flower', x: 6, y: 12, w: 2, h: 2 },
-    { kind: 'flower', x: 52, y: 12, w: 2, h: 2 },
-    { kind: 'flower', x: 22, y: 30, w: 2, h: 2 },
-    { kind: 'flower', x: 36, y: 30, w: 2, h: 2 },
-    { kind: 'acorn', x: 18, y: 4, w: 2, h: 2 },
-    { kind: 'acorn', x: 40, y: 4, w: 2, h: 2 },
-    { kind: 'acorn', x: 4, y: 28, w: 2, h: 2 },
-    { kind: 'acorn', x: 54, y: 28, w: 2, h: 2 }
+    { kind: 'great_tree', x: 26, y: 2, w: 9, h: 6, name: 'Árbol de la Reina' },
+    { kind: 'mushroom', x: 8, y: 4, w: 5, h: 5 },
+    { kind: 'acorn', x: 16, y: 3, w: 5, h: 5 },
+    { kind: 'acorn', x: 39, y: 3, w: 5, h: 5 },
+    { kind: 'mushroom', x: 47, y: 4, w: 5, h: 5 },
+    { kind: 'flower', x: 4, y: 11, w: 5, h: 5 },
+    { kind: 'flower', x: 51, y: 11, w: 5, h: 5 },
+    { kind: 'mushroom', x: 51, y: 19, w: 5, h: 5 },
+    { kind: 'mushroom', x: 5, y: 23, w: 5, h: 5 },
+    { kind: 'acorn', x: 49, y: 27, w: 5, h: 5 },
+    { kind: 'acorn', x: 11, y: 30, w: 5, h: 5 },
+    { kind: 'flower', x: 20, y: 29, w: 5, h: 5 },
+    { kind: 'flower', x: 36, y: 29, w: 5, h: 5 }
 ];
 
-/** Casilla de la puerta (delante de la casa, en su camino) */
+/** Celda de la puerta (fila de fachada, centrada): se pisa para entrar en la casa */
 export function fairyHouseDoor(h) {
-    return { x: h.x + Math.floor(h.w / 2), y: h.y + h.h };
+    return { x: h.x + Math.floor(h.w / 2), y: h.y + h.h - 1 };
 }
 
-/** Si (x, y) cae en una casa (su huella o el dibujo que sobresale por encima), la casilla de su puerta */
+/** Casa de hada que contiene la casilla (x, y), o null */
+export function fairyHouseAt(x, y) {
+    return FAIRY_HOUSES.find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) || null;
+}
+
+/** Si (x, y) cae en una casa (o en el borde del tejado justo encima), la casilla de su puerta */
 export function fairyHouseDoorAt(x, y) {
     const h = FAIRY_HOUSES.find(h => x >= h.x && x < h.x + h.w && y >= h.y - 1 && y < h.y + h.h);
     return h ? fairyHouseDoor(h) : null;

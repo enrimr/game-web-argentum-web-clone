@@ -118,8 +118,8 @@ export function handleCanvasClick(event) {
 
     // Poblado de las hadas: tocar un hada es hablar con ella (responde en idioma hada)
     if (talkToVillageFairy(gameState, worldCoords.x, worldCoords.y, addChatMessage)) return;
-    // Tocar una casa de hada (no se pisa) lleva a su puerta
-    if (gameState.currentMap === FAIRY_VILLAGE_MAP) {
+    // Tocar un muro o el tejado de una casa de hada lleva a su puerta (el interior se pisa)
+    if (gameState.currentMap === FAIRY_VILLAGE_MAP && !isWalkable(gameState.map, worldCoords.x, worldCoords.y)) {
         const d = fairyHouseDoorAt(worldCoords.x, worldCoords.y);
         if (d) worldCoords = { ...worldCoords, x: d.x, y: d.y };
     }

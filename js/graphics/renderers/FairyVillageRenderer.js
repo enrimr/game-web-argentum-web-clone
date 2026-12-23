@@ -1,10 +1,11 @@
 /**
  * FairyVillageRenderer.js
- * Poblado de las hadas (fairy_glade): sprites de las casas (setas, flores, bellotas y el Árbol de la
- * Reina), flores brillantes en la hierba, las hadas que viven allí y el bocadillo cuando hablan.
+ * Poblado de las hadas (fairy_glade): flores brillantes en la hierba, luz de las ventanas de noche, las hadas que viven allí y el bocadillo cuando hablan.
  *
  * Datos del servidor (evento fairy_village): población y hada asignada. Sin conexión se usa la
  * población base y la asignación por hash del nombre. Lógica pura en js/world/FairyVillage.js.
+ * Las casas son casillas del mapa (muros, tejado, ventanas, puerta) como en Ullathorpe; sus sprites
+ * con paleta de hada están en sprites/CozyObjects.js (FAIRY_THEMES).
  */
 import { addLight, getDaylight } from './NightLight.js';
 import { fairyColors } from './FairyRenderer.js';
@@ -50,239 +51,6 @@ function ensureData(gameState, now) {
 
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-// ---------- Sprites de las casas ----------
-const OUT = '#2b211d';
-/** Rellena el trazo actual y le pone el contorno oscuro del estilo cozy */
-function paint(ctx, fill, lw) {
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.strokeStyle = OUT;
-    ctx.lineWidth = lw;
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-}
-function archPath(ctx, cx, by, w, h) {
-    ctx.beginPath();
-    ctx.moveTo(cx - w / 2, by);
-    ctx.lineTo(cx - w / 2, by - h + w / 2);
-    ctx.arc(cx, by - h + w / 2, w / 2, Math.PI, 0);
-    ctx.lineTo(cx + w / 2, by);
-    ctx.closePath();
-}
-/** Puerta en arco con marco, tablones, pomo y escalón de piedra delante (a ras del borde de la huella) */
-function door(ctx, cx, by, w, h, color = '#6b3f22') {
-    const lw = Math.max(1, w * 0.1);
-    // Escalón de piedra que sale hacia el camino
-    ctx.beginPath();
-    ctx.ellipse(cx, by + w * 0.12, w * 0.85, w * 0.22, 0, 0, Math.PI * 2);
-    paint(ctx, '#b9b2a6', lw * 0.8);
-    // Marco
-    archPath(ctx, cx, by, w * 1.3, h + w * 0.15);
-    paint(ctx, '#c8a46a', lw);
-    archPath(ctx, cx, by, w, h);
-    paint(ctx, color, lw * 0.8);
-    // Tablones
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-    ctx.lineWidth = Math.max(1, w * 0.06);
-    for (const k of [-0.18, 0.18]) {
-        ctx.beginPath();
-        ctx.moveTo(cx + k * w, by - lw);
-        ctx.lineTo(cx + k * w, by - h + w * 0.35);
-        ctx.stroke();
-    }
-    ctx.fillStyle = '#ffd86a';
-    ctx.beginPath();
-    ctx.arc(cx + w * 0.25, by - h * 0.45, Math.max(1, w * 0.08), 0, Math.PI * 2);
-    ctx.fill();
-}
-
-function windowGlow(ctx, x, y, r, night) {
-    ctx.beginPath();
-    ctx.arc(x, y, r * 1.25, 0, Math.PI * 2);
-    paint(ctx, '#c8a46a', Math.max(1, r * 0.25));
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    paint(ctx, night > 0.3 ? '#fff2a0' : '#9fd3e8', Math.max(1, r * 0.2));
-    // Cruceta de la ventana
-    ctx.strokeStyle = '#7a4a2a';
-    ctx.lineWidth = Math.max(1, r * 0.22);
-    ctx.beginPath();
-    ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
-    ctx.moveTo(x, y - r); ctx.lineTo(x, y + r);
-    ctx.stroke();
-    if (night > 0) addLight(x, y, r * 6, 0.5 * night, [255, 220, 140]);
-}
-
-/** Casa seta: tronco crema y sombrero rojo con lunares */
-function drawMushroom(ctx, x, y, w, h, t, night) {
-    const cx = x + w / 2, by = y + h;
-    const lw = Math.max(1, w * 0.025);
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.3, by);
-    ctx.quadraticCurveTo(cx - w * 0.36, by - h * 0.5, cx - w * 0.26, by - h * 0.7);
-    ctx.lineTo(cx + w * 0.26, by - h * 0.7);
-    ctx.quadraticCurveTo(cx + w * 0.36, by - h * 0.5, cx + w * 0.3, by);
-    ctx.closePath();
-    paint(ctx, '#f3e6c8', lw);
-    // Zócalo de piedras al pie del tronco
-    ctx.fillStyle = '#a89f92';
-    for (const dx of [-0.24, -0.12, 0.12, 0.24]) { ctx.beginPath(); ctx.ellipse(cx + dx * w, by - h * 0.03, w * 0.06, h * 0.04, 0, 0, Math.PI * 2); ctx.fill(); }
-    door(ctx, cx, by, w * 0.2, h * 0.38);
-    windowGlow(ctx, cx - w * 0.17, by - h * 0.45, w * 0.05, night);
-    windowGlow(ctx, cx + w * 0.17, by - h * 0.5, w * 0.06, night);
-    // Sombrero
-    const capY = by - h * 0.66;
-    const cap = ctx.createLinearGradient(0, capY - h * 0.7, 0, capY);
-    cap.addColorStop(0, '#ff5a6e');
-    cap.addColorStop(1, '#b0213f');
-    // Chimenea con humo
-    ctx.beginPath();
-    ctx.rect(cx + w * 0.22, capY - h * 0.62, w * 0.08, h * 0.22);
-    paint(ctx, '#8a5a3a', lw);
-    for (let i = 0; i < 3; i++) {
-        const k = ((t / 1800 + i / 3) % 1);
-        ctx.fillStyle = `rgba(235,230,240,${0.5 * (1 - k)})`;
-        ctx.beginPath();
-        ctx.arc(cx + w * (0.26 + k * 0.08), capY - h * (0.66 + k * 0.4), w * (0.03 + k * 0.04), 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.beginPath();
-    ctx.ellipse(cx, capY, w * 0.56, h * 0.62, 0, Math.PI, 0);
-    ctx.quadraticCurveTo(cx, capY + h * 0.1, cx - w * 0.56, capY);
-    paint(ctx, cap, lw);
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    for (const [dx, dy, r] of [[-0.3, -0.18, 0.08], [0.05, -0.42, 0.1], [0.32, -0.2, 0.07], [-0.08, -0.12, 0.05], [0.2, -0.48, 0.05]]) {
-        ctx.beginPath();
-        ctx.ellipse(cx + dx * w, capY + dy * h, r * w, r * w * 0.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-    }
-}
-
-/** Torre flor: tallo verde con hojas, cáliz de pétalos rosas y ventana en el centro */
-function drawFlower(ctx, x, y, w, h, t, night) {
-    const cx = x + w / 2, by = y + h;
-    const lw = Math.max(1, w * 0.025);
-    // Tallo-torre ancho (cabe la puerta) con base de raíces
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.24, by);
-    ctx.quadraticCurveTo(cx - w * 0.14, by - h * 0.2, cx - w * 0.13, by - h * 1.0);
-    ctx.lineTo(cx + w * 0.13, by - h * 1.0);
-    ctx.quadraticCurveTo(cx + w * 0.14, by - h * 0.2, cx + w * 0.24, by);
-    ctx.closePath();
-    paint(ctx, '#4f9a48', lw);
-    windowGlow(ctx, cx, by - h * 0.62, w * 0.05, night);
-    ctx.fillStyle = '#6cc35e';
-    for (const dir of [-1, 1]) {
-        ctx.beginPath();
-        ctx.ellipse(cx + dir * w * 0.3, by - h * (dir < 0 ? 0.45 : 0.75), w * 0.18, h * 0.07, dir * -0.5, 0, Math.PI * 2);
-        paint(ctx, '#6cc35e', lw);
-    }
-    door(ctx, cx, by, w * 0.2, h * 0.36, '#3d6b2e');
-    const fy = by - h * 1.15, sway = Math.sin(t / 900) * w * 0.02;
-    const petals = 7;
-    for (let i = 0; i < petals; i++) {
-        const a = (i / petals) * Math.PI * 2 + t / 6000;
-        ctx.fillStyle = i % 2 ? '#ff9ad5' : '#f57ac0';
-        ctx.beginPath();
-        ctx.ellipse(cx + sway + Math.cos(a) * w * 0.3, fy + Math.sin(a) * h * 0.26, w * 0.2, h * 0.12, a, 0, Math.PI * 2);
-        paint(ctx, i % 2 ? '#ff9ad5' : '#f57ac0', lw);
-    }
-    ctx.beginPath();
-    ctx.arc(cx + sway, fy, w * 0.17, 0, Math.PI * 2);
-    paint(ctx, '#ffd34d', lw);
-    windowGlow(ctx, cx + sway, fy, w * 0.08, night);
-}
-
-/** Cabaña bellota: cuerpo marrón y caperuza con escamas */
-function drawAcorn(ctx, x, y, w, h, t, night) {
-    const cx = x + w / 2, by = y + h;
-    const body = ctx.createRadialGradient(cx - w * 0.15, by - h * 0.55, w * 0.05, cx, by - h * 0.45, w * 0.55);
-    body.addColorStop(0, '#d79a5a');
-    body.addColorStop(1, '#8a5428');
-    const lw = Math.max(1, w * 0.025);
-    ctx.beginPath();
-    ctx.ellipse(cx, by - h * 0.47, w * 0.42, h * 0.47, 0, 0, Math.PI * 2);
-    paint(ctx, body, lw);
-    door(ctx, cx, by, w * 0.2, h * 0.36, '#5a3216');
-    windowGlow(ctx, cx + w * 0.2, by - h * 0.42, w * 0.05, night);
-    windowGlow(ctx, cx - w * 0.2, by - h * 0.55, w * 0.07, night);
-    const capY = by - h * 0.78;
-    ctx.beginPath();
-    ctx.ellipse(cx, capY, w * 0.5, h * 0.3, 0, Math.PI, 0);
-    ctx.quadraticCurveTo(cx, capY + h * 0.14, cx - w * 0.5, capY);
-    paint(ctx, '#6a4a2a', lw);
-    ctx.strokeStyle = '#4a3018';
-    ctx.lineWidth = Math.max(1, w * 0.02);
-    for (let i = -2; i <= 2; i++) {
-        ctx.beginPath();
-        ctx.arc(cx + i * w * 0.17, capY - h * 0.05, w * 0.09, Math.PI, 0);
-        ctx.stroke();
-    }
-    ctx.fillStyle = '#4a3018';
-    ctx.fillRect(cx - w * 0.04, capY - h * 0.42, w * 0.08, h * 0.14);
-}
-
-/** Árbol de la Reina: tronco con puerta grande, copa enorme y farolillos que brillan */
-function drawGreatTree(ctx, x, y, w, h, t, night) {
-    const cx = x + w / 2, by = y + h;
-    const lw = Math.max(1, w * 0.012);
-    ctx.beginPath();
-    ctx.moveTo(cx - w * 0.32, by);
-    ctx.quadraticCurveTo(cx - w * 0.2, by - h * 0.5, cx - w * 0.16, by - h * 1.0);
-    ctx.lineTo(cx + w * 0.16, by - h * 1.0);
-    ctx.quadraticCurveTo(cx + w * 0.2, by - h * 0.5, cx + w * 0.32, by);
-    ctx.closePath();
-    paint(ctx, '#7a5130', lw);
-    door(ctx, cx, by, w * 0.14, h * 0.42, '#4a2c14');
-    windowGlow(ctx, cx - w * 0.1, by - h * 0.7, w * 0.035, night);
-    windowGlow(ctx, cx + w * 0.11, by - h * 0.62, w * 0.035, night);
-    const leaves = [[0, -1.35, 0.5, 0.55, '#3f8f5a'], [-0.32, -1.05, 0.3, 0.36, '#4aa368'], [0.32, -1.05, 0.3, 0.36, '#4aa368'], [0, -1.6, 0.34, 0.34, '#5cba78']];
-    for (const [dx, dy, rx, ry, col] of leaves) {
-        ctx.beginPath();
-        ctx.ellipse(cx + dx * w, by + dy * h, rx * w, ry * h, 0, 0, Math.PI * 2);
-        paint(ctx, col, lw);
-    }
-    // Farolillos colgando que parpadean
-    for (let i = 0; i < 6; i++) {
-        const lx = cx + (i - 2.5) * w * 0.16, ly = by - h * (1.0 + (i % 2) * 0.25);
-        const a = 0.65 + 0.35 * Math.sin(t / 400 + i);
-        ctx.fillStyle = `rgba(255,${200 + i * 8},120,${a})`;
-        ctx.beginPath();
-        ctx.arc(lx, ly, w * 0.03, 0, Math.PI * 2);
-        ctx.fill();
-        if (night > 0) addLight(lx, ly, w * 0.35, 0.45 * night * a, [255, 210, 130]);
-    }
-}
-
-const HOUSE_SPRITES = { mushroom: drawMushroom, flower: drawFlower, acorn: drawAcorn, great_tree: drawGreatTree };
-
-/** Dibuja una casa de hada en el rectángulo de su huella (píxeles). Exportado para la vista previa */
-export function drawFairyHouse(ctx, kind, x, y, w, h, t = Date.now(), night = 0) {
-    const fn = HOUSE_SPRITES[kind];
-    if (!fn) return false;
-    ctx.save();
-    // Parcela de musgo que tapa la huella (el suelo del mapa ahí es BUILDING, no transitable)
-    // (sin losa cuadrada: solo un parche de musgo con flores al pie, la casa sobresale hacia arriba)
-    ctx.fillStyle = '#5ea84f';
-    ctx.beginPath();
-    ctx.ellipse(x + w / 2, y + h * 0.8, w * 0.55, h * 0.26, 0, 0, Math.PI * 2);
-    ctx.fill();
-    for (const [dx, col] of [[0.08, '#ff9ad5'], [0.9, '#ffd34d'], [0.16, '#9fd3ff'], [0.82, '#ff9ad5']]) {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(x + dx * w, y + h * (0.82 + (dx > 0.5 ? 0.04 : -0.03)), Math.max(1, w * 0.025), 0, Math.PI * 2);
-        ctx.fill();
-    }
-    // Sombra al pie
-    ctx.fillStyle = 'rgba(30,10,40,0.22)';
-    ctx.beginPath();
-    ctx.ellipse(x + w / 2, y + h - h * 0.02, w * 0.5, h * 0.12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    fn(ctx, x, y, w, h, t, night);
-    ctx.restore();
-    return true;
-}
-
 function inView(x, y, w, h, camera, vw, vh) {
     return x + w >= camera.x - 1 && x <= camera.x + vw + 1 && y + h >= camera.y - 1 && y - 3 <= camera.y + vh + 1;
 }
@@ -319,10 +87,14 @@ export function renderFairyVillageGround(gameState, camera, ctx, tile, vw, vh, w
             if (night > 0 && h % 27 === 0) addLight(fx, fy, tile * 0.9, 0.35 * night * tw, col);
         }
     }
-    for (const house of FAIRY_HOUSES) {
+    // De noche las ventanas y el farolillo de la puerta de cada casa dan luz cálida
+    if (night > 0) for (const house of FAIRY_HOUSES) {
         if (!inView(house.x, house.y, house.w, house.h, camera, vw, vh)) continue;
-        const p = worldToScreen(house.x, house.y);
-        drawFairyHouse(ctx, house.kind, p.x, p.y, house.w * tile, house.h * tile, now, night);
+        const wy = house.y + house.h - 2;
+        for (let x = house.x + 1; x < house.x + house.w - 1; x++) {
+            const p = worldToScreen(x, wy);
+            addLight(p.x + tile / 2, p.y + tile / 2, tile * 1.3, 0.45 * night, [255, 214, 120]);
+        }
     }
     ctx.restore();
 }
