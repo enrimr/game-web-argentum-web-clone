@@ -576,7 +576,7 @@ export const CHARACTER_CLASSES = {
     SHAPESHIFTER: {
         id: 'shapeshifter',
         name: 'Trampantojo',
-        description: 'Ser mágico que adopta la forma de un animal, un árbol o una piedra (tecla T), pero muy frágil: poca vida y recibe un 25% más de daño',
+        description: 'Ser mágico que adopta la forma de un animal, un árbol o una piedra (tecla T), pero muy frágil: poca vida y recibe un 15% más de daño',
         icon: '🎭',
         color: '#65a30d',
         stats: {
@@ -614,7 +614,7 @@ export const CHARACTER_CLASSES = {
         canUseHeavyArmor: false,
         canUseMagic: false,
         canShapeshift: true,        // Se transforma en un animal al azar, árbol o piedra (js/systems/Shapeshift.js)
-        damageTakenMultiplier: 1.25 // Recibe un 25% más de daño (servidor: CLASS_DAMAGE_TAKEN)
+        damageTakenMultiplier: 1.15 // Recibe un 15% más de daño (servidor: CLASS_DAMAGE_TAKEN)
     }
 };
 
