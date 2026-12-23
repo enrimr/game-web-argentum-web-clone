@@ -30,6 +30,11 @@ import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/E
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
+
+// Nombres de criaturas/NPC en el idioma elegido (el canvas no pasa por el traductor del DOM)
+const trName = (name) => globalThis.I18N?.t?.(name) ?? name;
+export const petLabel = (name, owner) => globalThis.I18N?.lang === 'en'
+    ? `🐾 ${owner}'s ${trName(name)}` : `🐾 ${name} de ${owner}`;
 import { resolveDisguise } from './DisguiseSprite.js';
 import { getEnemyPose, drawAnimatedEnemy } from './EnemyAnimator.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
@@ -316,7 +321,7 @@ export function renderNPCs(camera, ctx) {
                 ctx.fillStyle = mine ? '#ffb02e' : '#fbbf24';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';
-                drawOutlinedText(ctx, mine ? `🔥 ${npc.name}` : npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, mine ? `🔥 ${trName(npc.name)}` : trName(npc.name), screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 continue;
             }
             let npcSprite = sprites[npc.sprite];
@@ -335,7 +340,7 @@ export function renderNPCs(camera, ctx) {
                 ctx.fillStyle = '#fbbf24';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';
-                drawOutlinedText(ctx, npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, trName(npc.name), screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
                 
                 // Si el NPC está meditando, mostrar el efecto de meditación
                 if (npc.meditating) {
@@ -594,14 +599,14 @@ export function renderSyncedNPCs(camera, ctx) {
                 ctx.fillStyle = '#4ade80';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';
-                drawOutlinedText(ctx, `🐾 ${npc.name} de ${npc.petOf.name || '?'}`, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, petLabel(npc.name, npc.petOf.name || '?'), screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
             } else
             // Dibujar nombre debajo del NPC (solo si no es hostil o en debug)
             if (npc.behavior && !npc.behavior.hostile && !isAnimalNPC(npc)) {
                 ctx.fillStyle = '#fbbf24';
                 ctx.font = '10px monospace';
                 ctx.textAlign = 'center';
-                drawOutlinedText(ctx, npc.name, screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
+                drawOutlinedText(ctx, trName(npc.name), screenPos.x + TILE_SIZE/2, screenPos.y + TILE_SIZE + 10);
             }
         }
     }

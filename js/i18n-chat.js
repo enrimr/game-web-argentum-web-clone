@@ -481,5 +481,46 @@
         'Debes seleccionar un color de cabello': 'You must choose a hair color',
         'Debes seleccionar un estilo de cabello': 'You must choose a hair style',
         'Servidor online - Conectado': 'Server online - Connected',
+
+        // Recolección de recursos (ResourceGathering.js): verbo y recurso van incrustados
+        'Comenzaste a talar el {0}...': 'You start chopping the {0}...',
+        'Comenzaste a picar el {0}...': 'You start mining the {0}...',
+        'Comenzaste a esquilar el {0}...': 'You start shearing the {0}...',
+        'Comenzaste a pescar en el {0}...': 'You start fishing at the {0}...',
+        'Necesitas equipar {0} para talar {1}.': 'You need to equip {0} to chop the {1}.',
+        'Necesitas equipar {0} para picar {1}.': 'You need to equip {0} to mine the {1}.',
+        'Necesitas equipar {0} para esquilar {1}.': 'You need to equip {0} to shear the {1}.',
+        'Necesitas equipar {0} para pescar en {1}.': 'You need to equip {0} to fish at the {1}.',
+        'Este {0} ya está agotado.': 'This {0} is already depleted.',
+        'El {0} se ha agotado temporalmente.': 'The {0} is temporarily depleted.',
+        'El {0} se ha agotado completamente.': 'The {0} is completely depleted.',
+        'No has conseguido extraer nada del {0}.': 'You did not manage to extract anything from the {0}.',
+        'Te has curado {0} puntos de vida.': 'You healed yourself for {0} HP.',
+
+        // Personajes (LoginScreen.js)
+        '¡Personaje {0} creado exitosamente!': 'Character {0} created successfully!',
+        'Error: Personaje no encontrado': 'Error: Character not found',
+        'Personaje {0} desconectado exitosamente': 'Character {0} disconnected successfully',
+        'Error al desconectar personaje': 'Error disconnecting character',
+        'Personaje {0} eliminado': 'Character {0} deleted',
+        'Error al eliminar personaje del servidor': 'Error deleting character from the server',
+
+        // Domar (ProfessionMenu.js)
+        'Ya tienes un caballo. No puedes llevar otro.': 'You already have a horse. You cannot carry another one.',
+        'Necesitas Domar {0} para domar un caballo (tienes {1}). Practica con otros animales o cómpralo al Mercader general.': 'You need Taming {0} to tame a horse (you have {1}). Practice with other animals or buy one from the General Merchant.',
+        'No te cabe el caballo: libera un hueco en el inventario.': 'The horse does not fit: free an inventory slot.',
+        'Ya tienes un caballito de mar. No puedes llevar otro.': 'You already have a seahorse. You cannot carry another one.',
+        'Necesitas Domar {0} para domar un caballito de mar (tienes {1}). Practica con otros animales.': 'You need Taming {0} to tame a seahorse (you have {1}). Practice with other animals.',
+        'No te cabe el caballito de mar: libera un hueco en el inventario.': 'The seahorse does not fit: free an inventory slot.',
+        '/dormir, /tocar, /cabalgar - Dormir, tocar el laúd o ir a caballo (necesitas laúd o caballo; otra vez para dejarlo). En móvil, botones de dormir, tocar y cabalgar encima de Disparar': '/dormir, /tocar, /cabalgar - Sleep, play the lute or ride (you need a lute or a horse; again to stop). On mobile, sleep, play and ride buttons above Shoot',
+
+        // Paneles de depuración (DebugPanel.js / DebugSkills.js)
+        'Oro actual: {0}': 'Current gold: {0}',
+        'Velocidad: {0}': 'Speed: {0}',
+        'Super velocidad activada ({0})': 'Super speed enabled ({0})',
+        'Casa #{0} ({1}) [{2}]': 'House #{0} ({1}) [{2}]',
+        '💰 [DEBUG] Agregado {0} oro': '💰 [DEBUG] Added {0} gold',
+        '💀 [DEBUG] Jugador eliminado': '💀 [DEBUG] Player killed',
+        '💰 [DEBUG] Agregado {0} oro. Total: {1}': '💰 [DEBUG] Added {0} gold. Total: {1}',
     });
 })(typeof window !== 'undefined' ? window : globalThis);
