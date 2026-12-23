@@ -181,7 +181,7 @@
         'Guerrero': 'Warrior', 'Mago': 'Mage', 'Pícaro': 'Rogue', 'Clérigo': 'Cleric', 'Paladín': 'Paladin',
         'Cazador': 'Hunter', 'Bardo': 'Bard', 'Druida': 'Druid', 'Asesino': 'Assassin', 'Arquero': 'Archer',
         'Ladrón': 'Thief', 'Bandido': 'Bandit', 'Pirata': 'Pirate', 'Trampantojo': 'Shapeshifter', 'Trabajador': 'Worker',
-        'Humano': 'Human', 'Elfo': 'Elf', 'Enano': 'Dwarf', 'Elfo Oscuro': 'Dark Elf', 'Gnomo': 'Gnome',
+        'Última vez': 'Last played', 'Ahora mismo': 'Just now', 'Humano': 'Human', 'Elfo': 'Elf', 'Enano': 'Dwarf', 'Elfo Oscuro': 'Dark Elf', 'Gnomo': 'Gnome',
         'Herrero': 'Blacksmith', 'Carpintero': 'Carpenter', 'Leñador': 'Lumberjack', 'Minero': 'Miner',
         'Pescador': 'Fisher', 'Sastre': 'Tailor', 'Alquimista': 'Alchemist', 'Cocinero': 'Cook',
         'Domador': 'Tamer', 'Navegante': 'Sailor', 'Mercader': 'Merchant',
@@ -225,6 +225,9 @@
         [/^Has ganado (\d+) (?:de )?(?:experiencia|EXP)\.?$/, 'You earned $1 experience.'],
         [/^¡Has subido al nivel (\d+)!$/, 'You reached level $1!'],
         [/^Página (\d+) de (\d+)$/, 'Page $1 of $2'],
+        [/^Hace 1 (minuto|hora|día)$/, (m, u) => `1 ${{ minuto: 'minute', hora: 'hour', día: 'day' }[u]} ago`],
+        [/^Hace (\d+) (minutos|horas|días)$/, (m, n, u) => `${n} ${{ minutos: 'minutes', horas: 'hours', días: 'days' }[u]} ago`],
+        [/^Servidor online - (\d+) jugador(?:es)? conectados?$/, (m, n) => `Server online - ${n} player${n === '1' ? '' : 's'} connected`],
         [/^Libro: (.+)$/, (m, s) => 'Book: ' + translateCore(s)],
         [/^Pergamino: (.+)$/, (m, s) => 'Scroll: ' + translateCore(s)],
     ];
