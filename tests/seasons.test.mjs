@@ -95,5 +95,37 @@ await test('capa del cielo: nada sin temporada o dentro de edificios', () => {
     assert.ok(calls.includes('arc'));
 });
 
+
+// ── Reparto de adornos (no todos los árboles) y plazas ──
+{
+    const { isTreeDecorated, isTownMap, findPlazaCenters, plazaDecor, TREE_DECOR_CHANCE } = await import('../js/graphics/renderers/SeasonalFx.js');
+    await test('solo algunos árboles llevan luces: más en ciudad, muy pocos en el bosque', () => {
+        let town = 0, wild = 0;
+        for (let x = 0; x < 100; x++) for (let y = 0; y < 100; y++) { town += isTreeDecorated(x, y, true); wild += isTreeDecorated(x, y, false); }
+        assert(Math.abs(town / 10000 - TREE_DECOR_CHANCE.town) < 0.03, `ciudad ${town}`);
+        assert(Math.abs(wild / 10000 - TREE_DECOR_CHANCE.wild) < 0.01, `bosque ${wild}`);
+        assert(wild < town / 5);
+        assert.equal(isTreeDecorated(7, 9, true), isTreeDecorated(7, 9, true)); // estable
+    });
+    await test('ciudad o campo', () => {
+        assert.equal(isTownMap('newbie_city', { safeZone: true }), true);
+        assert.equal(isTownMap('dark_forest_center', { safeZone: false }), false);
+        assert.equal(isTownMap('desert_city', null), true);
+        assert.equal(isTownMap('forest_outskirts_1', null), false);
+    });
+    await test('plaza: monumento rodeado de empedrado, con abetos y regalos', () => {
+        const map = Array.from({ length: 30 }, () => Array(40).fill(0));
+        for (let y = 10; y <= 20; y++) for (let x = 15; x <= 25; x++) map[y][x] = 8;
+        map[15][20] = 2;  // monumento de la plaza
+        map[3][3] = 2;    // piedra suelta en la hierba: no es plaza
+        const centers = findPlazaCenters(map);
+        assert.deepEqual(centers, [{ x: 20, y: 15 }]);
+        const decor = plazaDecor(map, centers[0]);
+        assert.equal(decor.filter(d => d.kind === 'tree').length, 2);
+        assert(decor.some(d => d.kind === 'gifts') && decor.some(d => d.kind === 'snowman'));
+        assert(decor.every(d => map[d.y][d.x] === 8));
+    });
+}
+
 console.log(`\n${passed} tests OK`);
 process.exit(0);

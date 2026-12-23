@@ -302,6 +302,11 @@ function headH(P, Q, D, dir, hy) {
   if (hat === 'cap') { P.e(0, hy - 1.6, 8, 7.2, hc, hy - 9, hy - 3.4); P.e(-2, hy - 6, 2.6, 1, lt(hc));
     if (side) P.e(5, hy - 3.2, 4.4, 1.3, dk(hc)); else if (!up) P.e(0, hy - 3.2, 7, 1.4, dk(hc));
     if (D.plume) for (const x of side ? [-1, 1] : [-2.5, 0, 2.5]) { P.p(x - .5, hy - 11.2, 1, 3, D.plume); P.p(x - .5, hy - 12, 1, 1, dk(D.plume)); } } // plumas del bonete maho
+  if (hat === 'stocking') { // gorro navideño: Papá Noel (punta caída y borla) o elfo (alto, con cascabel)
+    P.e(0, hy - 1.6, 8, 7.2, hc, hy - 9, hy - 3.4); let lean = 0;
+    for (let i = 0; i < (D.tall ? 9 : 6); i++) { const w = 5.6 * (1 - i / (D.tall ? 9 : 6)) + .8; lean = (side ? -1 : 1) * (D.tall ? Math.max(0, i - 5) * .5 : i * 1.1);
+      P.e(lean, hy - 7.4 - i * (D.tall ? 1.2 : .9), w, 1.2, i % 2 ? hc : dk(hc)); }
+    P.e(0, hy - 4.2, 8.6, 1.7, D.trim || '#f4f1de'); P.b(lean + (side ? -.8 : .8), hy - (D.tall ? 18 : 12.4), 1.6, 1.6, D.pom || '#f4f1de'); }
   if (hat === 'tophat') { P.e(0, hy - 5.4, 9.2, 1.9, dk(hc)); P.b(0, hy - 10.5, 4.8, 5.4, hc); P.e(0, hy - 10.5, 4.8, 5.4, '#8a2a3a', hy - 7.6, hy - 6.6); }
   if (hat === 'band') { P.e(0, hy, 7.8, 7.2, hc, hy - 5, hy - 3.6); if (!side && !up) { } else P.b(side ? -8 : 2, hy - 3.5, 2.4, 1, hc); }
   if (hat === 'goggles' && !up) for (const x of side ? [3.5] : [-3, 3]) { P.b(x, hy - 4.8, 2, 1.8, '#c98a3a'); Q.p(x - .5, hy - 5.2, 1, 1, 'rgba(170,255,200,.8)'); }
@@ -985,6 +990,12 @@ const GEAR = {
   SHIELD: ['shield', { shield: 1 }],
   SHIELD_IRON: ['shield', { shield: 1, shCol: '#8a96a8', shRim: '#c7d2de' }],
   SHIELD_BRONZE: ['shield', { shield: 1, shCol: '#b0703a', shRim: '#d9a441' }],
+  // Navidad (mismos colores que su icono en CozyItems)
+  SANTA_SUIT: ['body', { body: '#c8262c', robe: 1, belt: '#2a2a33' }],
+  SANTA_HAT: ['head', { hat: 'stocking', hatCol: '#c8262c', trim: '#f4f1de', pom: '#f4f1de' }],
+  ELF_TUNIC: ['body', { body: '#2f9a45', belt: '#c8262c' }],
+  ELF_HAT: ['head', { hat: 'stocking', hatCol: '#2f9a45', trim: '#c8262c', pom: '#ffd84a', tall: 1 }],
+  CANDY_CANE: ['weapon', { item: 'club', blade: '#e8343c', act: 'slash' }],
   // Civilizaciones de Calima (mismos colores que su icono en CozyItems)
   TEZEZE_MAHO: ['weapon', { item: 'club', act: 'slash' }],
   PELLICO_MAHO: ['body', { body: '#b89a6a', robe: 1, belt: '#5a3a1e' }],
@@ -1006,7 +1017,7 @@ const GEAR = {
   ESCUDO_UMBO_FRANCO: ['shield', { shield: 1, shCol: '#2f4fa8', shRim: '#c9d2dc' }],
 };
 const RACE_LIGHT = { creature: { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] }, triton: { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } };
-const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null, plume: null },
+const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, openHelm: null, hatCol: null, plume: null, trim: null, pom: null, tall: null },
   body: { robe: null, plate: null, plateCol: null, apron: null }, weapon: { item: null, blade: null, bowCol: null, orb: null, light: null, prongs: null },
   shield: { shield: null, shCol: null, shRim: null } };
 

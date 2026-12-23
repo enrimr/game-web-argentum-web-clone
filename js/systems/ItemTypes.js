@@ -749,6 +749,35 @@ export const BASE_ITEM_TYPES = {
         description: 'Diadema de plata élfica (+5 defensa, +10 mana máximo)'
     },
 
+    // ===== Navidad (objetos de temporada) =====
+    // Solo salen en Navidad, Fin de Año y Reyes (botín de los monstruos online, ver
+    // server src/data/seasonalLoot.js). `seasonal` los marca como objetos de temporada.
+    SANTA_SUIT: {
+        name: 'Traje de Papá Noel', icon: '🎅', stackable: false, maxStack: 1, sprite: 'armorRobeLightBlue',
+        type: 'armor', slot: 'body', defense: 12, manaBonus: 10, seasonal: 'christmas',
+        description: 'Traje rojo con ribetes de armiño y cinturón con hebilla dorada. Objeto de Navidad (+12 defensa, +10 mana máximo)'
+    },
+    SANTA_HAT: {
+        name: 'Gorro de Papá Noel', icon: '🎅', stackable: false, maxStack: 1, sprite: 'helmetLight',
+        type: 'armor', slot: 'head', defense: 5, manaBonus: 5, seasonal: 'christmas',
+        description: 'Gorro rojo con borla blanca. Objeto de Navidad (+5 defensa, +5 mana máximo)'
+    },
+    ELF_TUNIC: {
+        name: 'Túnica de Elfo Navideño', icon: '🧝', stackable: false, maxStack: 1, sprite: 'armorLeather',
+        type: 'armor', slot: 'body', defense: 14, seasonal: 'christmas',
+        description: 'Túnica verde de los ayudantes del taller, con cinturón rojo. Objeto de Navidad (+14 defensa)'
+    },
+    ELF_HAT: {
+        name: 'Gorro de Elfo', icon: '🧝', stackable: false, maxStack: 1, sprite: 'helmetLight',
+        type: 'armor', slot: 'head', defense: 6, seasonal: 'christmas',
+        description: 'Gorro verde puntiagudo con cascabel. Objeto de Navidad (+6 defensa)'
+    },
+    CANDY_CANE: {
+        name: 'Bastón de Caramelo', icon: '🍬', stackable: false, maxStack: 1, sprite: 'sword',
+        type: 'weapon', slot: 'weapon', damage: 18, seasonal: 'christmas',
+        description: 'Maza de caramelo de menta, dura como el hierro y pegajosa. Objeto de Navidad (+18 daño de ataque)'
+    },
+
     // ===== Civilizaciones de Calima (lore compartido con el otro juego de Calima) =====
     // Cada civilización tiene arma, armadura y una pieza propia. `civilization` agrupa el set.
     // Estadísticas a la altura de los objetos de nivel parecido (ver tests/civilizationItems.test.mjs).

@@ -43,7 +43,7 @@ import { localPlayerAnim, isEntityMoving } from './RoundAnim.js';
 import { ROUND_NPCS } from '../sprites/RoundSprites.js';
 /** Poses fijas de algunos PNJ (como en la escena de la propuesta 5) */
 const NPC_POSE = { npc_bard: 'play', npc_trainer: 'ride' };
-import { getCanopyRevealTiles, isTileUnderCanopy } from './LayerRenderers.js';
+import { getCanopyRevealTiles, isTileUnderCanopy, inTownMap } from './LayerRenderers.js';
 import { canopyHidesEntity, CANOPY_REVEAL_ALPHA } from './CanopyReveal.js';
 import { getLocalWork } from '../../systems/WorkState.js';
 import { isPlayerHidden } from '../../systems/Hiding.js';
@@ -498,6 +498,7 @@ export function renderResourceCanopies(camera, ctx) {
 
     const occupied = getCanopyRevealTiles();
     const season = currentSeason();
+    const town = season ? inTownMap() : false;
     for (const obj of gameState.objects) {
         if (obj.type !== 'resource') continue;
         if (gameState.playerInBuilding && !isInsideCurrentBuilding(obj.x, obj.y)) continue;
@@ -514,7 +515,7 @@ export function renderResourceCanopies(camera, ctx) {
         ctx.globalAlpha = 1.0;
         // Luces de temporada en los árboles talables
         if (season && (obj.resourceType === 'TREE' || obj.sprite === 'tree')) {
-            decorateTree(ctx, season, screenPos.x + dx, screenPos.y + dy, sprite.width, sprite.height, obj.x, obj.y);
+            decorateTree(ctx, season, screenPos.x + dx, screenPos.y + dy, sprite.width, sprite.height, obj.x, obj.y, { town });
         }
     }
 }

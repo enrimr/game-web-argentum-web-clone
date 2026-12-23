@@ -18,8 +18,28 @@ import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { addWindowLight } from './WorldLightRenderer.js';
-import { decorateTree } from './SeasonalFx.js';
+import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, drawWreath, drawEaveLights } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
+import { getStaticMap } from '../../world/StaticWorldMaps.js';
+
+/** ¿Estamos en una ciudad? (para repartir adornos de temporada) */
+export function inTownMap() {
+    const id = gameState.currentMap;
+    let info = null;
+    try { info = getStaticMap(id); } catch { /* mapa solo del servidor */ }
+    return isTownMap(id, info);
+}
+
+// Adornos de plaza del mapa actual (se recalculan al cambiar de mapa)
+let plazaCache = { map: null, id: null, items: [] };
+function currentPlazaDecor() {
+    const map = gameState.map;
+    if (plazaCache.map !== map || plazaCache.id !== gameState.currentMap) {
+        const items = inTownMap() ? findPlazaCenters(map).flatMap(c => plazaDecor(map, c)) : [];
+        plazaCache = { map, id: gameState.currentMap, items };
+    }
+    return plazaCache.items;
+}
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -180,6 +200,7 @@ function drawTrees(camera, ctx, canopyOnly) {
     // semitransparente. Los demás jugadores quedan tapados (pueden esconderse).
     const occupied = canopyOnly ? getCanopyRevealTiles() : null;
     const season = currentSeason();
+    const town = season ? inTownMap() : false;
     for (let vy = 0; vy <= CONFIG.VIEWPORT_HEIGHT + 1; vy++) {
         for (let vx = -1; vx <= CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
@@ -225,7 +246,7 @@ function drawTrees(camera, ctx, canopyOnly) {
             }
             // Luces de temporada: sobre la copa (los grandes en la pasada de copas, para quedar encima)
             if (season && treeTile !== TILES.DEAD_TREE && (canopyOnly || !big)) {
-                decorateTree(ctx, season, x, y, treeSprite.width, treeSprite.height, worldX, worldY);
+                decorateTree(ctx, season, x, y, treeSprite.width, treeSprite.height, worldX, worldY, { town });
             }
             if (dim) ctx.globalAlpha = 1.0;
         }
@@ -276,6 +297,54 @@ export function isTileUnderCanopy(tx, ty) {
  * @param {Object} camera - Camera position {x, y}
  * @param {CanvasRenderingContext2D} ctx - Canvas context
  */
+/**
+ * Adornos de plaza de temporada (abetos, regalos, muñeco de nieve), en el orden
+ * de la capa de árboles. Solo en ciudades.
+ */
+export function renderSeasonPlazaLayer(camera, ctx) {
+    const season = currentSeason();
+    if (!hasTreeLights(season) || !layerVisibility.treeLayer) return;
+    const items = currentPlazaDecor();
+    if (!items.length) return;
+    const dim = !!gameState.playerInBuilding;
+    if (dim) ctx.globalAlpha = 0.7;
+    for (const it of items) {
+        if (it.x < camera.x - 2 || it.x > camera.x + CONFIG.VIEWPORT_WIDTH + 1 ||
+            it.y < camera.y - 1 || it.y > camera.y + CONFIG.VIEWPORT_HEIGHT + 3) continue;
+        const p = worldToScreen(it.x, it.y);
+        drawPlazaItem(ctx, it, p.x, p.y, TILE_SIZE);
+    }
+    if (dim) ctx.globalAlpha = 1.0;
+}
+
+/**
+ * Adornos de temporada en las casas: corona en las puertas y guirnalda de luces
+ * en el alero del tejado. Va después de los tejados (desaparece con ellos al entrar).
+ */
+export function renderSeasonHouseLayer(camera, ctx) {
+    const season = currentSeason();
+    if (!hasTreeLights(season)) return;
+    const roofs = Array.isArray(gameState.roofLayer) ? gameState.roofLayer : null;
+    const doors = Array.isArray(gameState.doorLayer) ? gameState.doorLayer : null;
+    if (!roofs && !doors) return;
+    for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
+        for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
+            const wx = camera.x + vx, wy = camera.y + vy;
+            if (wx < 0 || wx >= MAP_WIDTH || wy < 0 || wy >= MAP_HEIGHT) continue;
+            if (roofs && roofs[wy]?.[wx] && !roofs[wy + 1]?.[wx] && shouldRenderRoof(wx, wy)) {
+                const p = worldToScreen(wx, wy);
+                drawEaveLights(ctx, p.x, p.y + TILE_SIZE - 2, TILE_SIZE, wx, wy);
+            }
+            // Corona solo en la casilla izquierda de cada puerta (las dobles llevan una)
+            if (doors && doors[wy]?.[wx] && !doors[wy]?.[wx - 1] && !gameState.playerInBuilding) {
+                const double = !!doors[wy]?.[wx + 1];
+                const p = worldToScreen(wx, wy);
+                drawWreath(ctx, p.x + (double ? TILE_SIZE : TILE_SIZE / 2), p.y + TILE_SIZE * 0.3, TILE_SIZE * 0.17);
+            }
+        }
+    }
+}
+
 export function renderDoorLayer(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.doorLayer) return;
