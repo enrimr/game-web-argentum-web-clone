@@ -3032,3 +3032,23 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 /* Configurable logo (js/core/Branding.js) */
 .brand-logo-img { height: 1em; width: auto; vertical-align: middle; }
 .preloader-logo .brand-logo-img { height: 96px; }
+
+/* Aviso antes de pegar a un animal dentro de una ciudad (CityAnimalGuard.js) */
+.city-animal-backdrop { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.55); }
+.city-animal-modal {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2001;
+    width: min(92vw, 420px); max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+    overflow-y: auto; box-sizing: border-box; padding: 16px 18px;
+    background: #2a2016; color: #f3e6cf; border: 2px solid #e0a030; border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.6); font: 14px/1.4 system-ui, sans-serif;
+}
+.city-animal-modal h3 { margin: 0 0 8px; font-size: 18px; color: #ffc95a; }
+.city-animal-modal p { margin: 6px 0; }
+.city-animal-modal .city-animal-training { color: #9fe08a; font-weight: 600; }
+.city-animal-buttons { display: flex; gap: 10px; margin-top: 14px; }
+.city-animal-buttons button {
+    flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid #000; cursor: pointer;
+    font: 600 15px system-ui, sans-serif;
+}
+.city-animal-cancel { background: #4a7a3a; color: #fff; }
+.city-animal-accept { background: #7a2a20; color: #fff; }

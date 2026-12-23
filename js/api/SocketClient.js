@@ -3,6 +3,8 @@
  * Requiere Socket.io client library
  */
 import { SERVER_CONFIG } from '../config.js';
+import { gameState } from '../state.js';
+import { guardCityAnimalAttack } from '../systems/CityAnimalGuard.js';
 
 class SocketClient {
     constructor() {
@@ -399,6 +401,12 @@ class SocketClient {
     attackNPC(instanceId, weaponType = 'melee', position, spellId = null) {
         if (!this.socket || !this.socket.connected) {
             console.error('Socket no conectado, no se puede atacar NPC');
+            return;
+        }
+        // Pegar a un animal en la ciudad suma criminalidad: confirmar la primera vez en cada ciudad
+        const npc = gameState.syncedNPCs?.get?.(instanceId);
+        if (npc && !guardCityAnimalAttack(npc, gameState.currentMap, gameState.player?.criminalStatus,
+            () => this.attackNPC(instanceId, weaponType, position, spellId))) {
             return;
         }
 
