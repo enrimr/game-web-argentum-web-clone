@@ -60,6 +60,7 @@
         '¡Tu habilidad ha subido a nivel {0}!': 'Your skill rose to level {0}!',
         '¡Tu {0} ha subido a nivel {1}!': 'Your {0} rose to level {1}!',
         'No te quedan puntos de habilidad.': 'You have no skill points left.',
+        'En el modo online las habilidades las sube el servidor.': 'In online mode skills are raised by the server.',
         'Comercio': 'Trading', 'Domar': 'Taming', 'Navegación': 'Navigation', 'Carpintería': 'Carpentry',
         'Herrería': 'Blacksmithing', 'Magia': 'Magic', 'Pesca': 'Fishing', 'Minería': 'Mining', 'Tala': 'Woodcutting',
 
