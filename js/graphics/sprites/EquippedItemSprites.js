@@ -28,7 +28,7 @@ const WORN_SHAPES = {
     weapon: ['sword', 'bow', 'axe', 'pickaxe', 'fishingRod', 'club', 'spear', 'trident'],
     shield: ['shield', 'torch'],
     body: ['armor', 'robe'],
-    head: ['helmet', 'cap', 'hood', 'featherCap'],
+    head: ['helmet', 'cap', 'hood', 'featherCap', 'santaHat', 'elfHat'],
 };
 
 /**
@@ -145,6 +145,21 @@ function paintPlumes(g, geo) {
     }
 }
 
+/**
+ * Punta de gorro navideño sobre el gorro: la de Papá Noel cae hacia un lado con
+ * la borla blanca ('w'); la de elfo es alta y acaba en un cascabel ('e').
+ */
+function paintStockingTip(g, geo, elf) {
+    const { cx, cy, r } = geo.head;
+    const top = Math.floor(cy - r - 1), c = Math.round(cx);
+    const rows = elf
+        ? [[-3, 2], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2]]
+        : [[-3, 3], [-1, 3], [1, 4], [3, 5]];
+    rows.forEach(([a, b], i) => { for (let x = c + a; x <= c + b; x++) put(g, x, top - 1 - i, x === c + b ? 'd' : 'm'); });
+    if (elf) { put(g, c + 3, top - 7, 'e'); put(g, c + 3, top - 6, 'e'); }
+    else for (const [dx, dy] of [[5, -3], [6, -3], [5, -2], [6, -2], [6, -1]]) put(g, c + dx, top + dy, 'w');
+}
+
 /** Capucha/turbante: rodea la cabeza dejando la cara al aire, con sombra interior ('s') */
 function paintHood(g, geo, back) {
     const { cx, cy, r } = geo.head;
@@ -196,10 +211,12 @@ export function buildWornShape(shapeName, race = 'human', facing = 'down') {
         case 'cap': paintCap(g, geo); break;
         case 'featherCap': paintCap(g, geo); paintPlumes(g, geo); break;
         case 'hood': paintHood(g, geo, back); break;
+        case 'santaHat': paintCap(g, geo); paintStockingTip(g, geo, false); break;
+        case 'elfHat': paintCap(g, geo); paintStockingTip(g, geo, true); break;
         default: return null;
     }
     // De espaldas o mirando a la derecha, mano del arma y del escudo cambian de lado
-    const handheld = !['armor', 'robe', 'helmet', 'cap', 'hood', 'featherCap'].includes(shapeName);
+    const handheld = !['armor', 'robe', 'helmet', 'cap', 'hood', 'featherCap', 'santaHat', 'elfHat'].includes(shapeName);
     if (handheld && (facing === 'up' || facing === 'right')) g = mirrorGrid(g);
     return g;
 }

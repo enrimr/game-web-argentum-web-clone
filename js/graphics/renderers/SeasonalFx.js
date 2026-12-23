@@ -48,9 +48,23 @@ export function treeBulbs(x, y, w, h, wx, wy, now = Date.now()) {
     return out;
 }
 
-/** Dibuja las luces de un árbol (llamado desde la capa de árboles) */
-export function decorateTree(ctx, season, x, y, w, h, wx, wy, now = Date.now()) {
-    if (!hasTreeLights(season)) return;
+/** Proporción de árboles con luces: unos cuantos en las ciudades, muy pocos en el campo */
+export const TREE_DECOR_CHANCE = { town: 0.3, wild: 0.03 };
+
+/** ¿Lleva luces este árbol? Fijo por casilla (no parpadea al moverse la cámara) */
+export function isTreeDecorated(wx, wy, town = false) {
+    return rand(seedOf(wx, wy) + 11) < (town ? TREE_DECOR_CHANCE.town : TREE_DECOR_CHANCE.wild);
+}
+
+/** ¿Es el mapa una ciudad (zona segura)? mapInfo: definición del mapa, si se conoce */
+export function isTownMap(mapId, mapInfo) {
+    if (mapInfo && typeof mapInfo.safeZone === 'boolean') return mapInfo.safeZone;
+    return /city|village|town|newbie/.test(String(mapId || ''));
+}
+
+/** Dibuja las luces de un árbol (llamado desde la capa de árboles) si le tocan */
+export function decorateTree(ctx, season, x, y, w, h, wx, wy, { town = false, now = Date.now() } = {}) {
+    if (!hasTreeLights(season) || !isTreeDecorated(wx, wy, town)) return;
     const bulbs = treeBulbs(x, y, w, h, wx, wy, now);
     ctx.save();
     // Cable de la guirnalda
@@ -91,6 +105,192 @@ function drawStar(ctx, x, y, R, r, points, fill) {
     }
     ctx.closePath();
     ctx.fill();
+}
+
+// ───────────── Adornos de casas y plazas ─────────────
+
+/** Corona de acebo en la puerta (centrada en cx, cy) */
+export function drawWreath(ctx, cx, cy, r = 6) {
+    ctx.save();
+    for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        ctx.fillStyle = i % 2 ? '#1f6b34' : '#2f8a45';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#d8262c';
+    for (const a of [0.6, 2.2, 3.9, 5.2]) { ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.2, 0, Math.PI * 2); ctx.fill(); }
+    // Lazo rojo abajo
+    ctx.beginPath(); ctx.moveTo(cx, cy + r); ctx.lineTo(cx - 4, cy + r - 2.5); ctx.lineTo(cx - 4, cy + r + 2.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy + r); ctx.lineTo(cx + 4, cy + r - 2.5); ctx.lineTo(cx + 4, cy + r + 2.5); ctx.closePath(); ctx.fill();
+    ctx.fillRect(cx - 1, cy + r - 1, 2, 5);
+    ctx.restore();
+}
+
+/** Bombillas de la guirnalda de un tramo de alero (una casilla de ancho): [{x, y, c, on}] */
+export function eaveBulbs(x, y, w, wx, wy, now = Date.now()) {
+    const out = [];
+    for (let i = 0; i < 3; i++) {
+        const f = (i + 0.5) / 3;
+        const c = BULB_COLORS[mod(wx * 3 + i + wy, BULB_COLORS.length)];
+        const on = 0.55 + 0.45 * Math.sin(now / 420 + (wx * 3 + i) * 1.3);
+        out.push({ x: x + f * w, y: y + Math.sin(f * Math.PI) * 4, c, on });
+    }
+    return out;
+}
+
+/** Guirnalda de luces colgando del borde inferior del tejado */
+export function drawEaveLights(ctx, x, y, w, wx, wy, now = Date.now()) {
+    const bulbs = eaveBulbs(x, y, w, wx, wy, now);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(30, 50, 25, 0.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + w / 2, y + 8, x + w, y);
+    ctx.stroke();
+    for (const b of bulbs) {
+        const [r, g, bl] = b.c;
+        ctx.globalAlpha = 0.35 * b.on;
+        ctx.fillStyle = `rgb(${r},${g},${bl})`;
+        ctx.beginPath(); ctx.arc(b.x, b.y + 1.5, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.65 + 0.35 * b.on;
+        ctx.beginPath(); ctx.arc(b.x, b.y + 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
+        addLight(b.x, b.y + 1.5, 8, 0.3 * b.on, b.c);
+    }
+    ctx.restore();
+}
+
+/** Abeto de Navidad de plaza: base del tronco en (cx, baseY), alto h */
+export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now()) {
+    ctx.save();
+    ctx.fillStyle = '#5a3a1e';
+    ctx.fillRect(cx - 3, baseY - h * 0.12, 6, h * 0.12);
+    const tiers = 4, top = baseY - h;
+    for (let t = 0; t < tiers; t++) {
+        const y0 = top + (t / tiers) * h * 0.7, y1 = y0 + h * 0.32;
+        const half = h * (0.14 + t * 0.075);
+        ctx.fillStyle = '#173f24';
+        ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx - half - 1, y1 + 1); ctx.lineTo(cx + half + 1, y1 + 1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = t % 2 ? '#2a7040' : '#24633a';
+        ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx - half, y1); ctx.lineTo(cx + half, y1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'; // nieve en las puntas
+        ctx.fillRect(cx - half, y1 - 1, 3, 1.5); ctx.fillRect(cx + half - 3, y1 - 1, 3, 1.5);
+    }
+    // Bolas y luces
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+        const f = (i + 0.5) / n;
+        const yy = top + h * (0.12 + f * 0.72);
+        const span = h * (0.1 + f * 0.3);
+        const xx = cx + (rand(seed + i * 5) - 0.5) * span * 1.6;
+        const c = BULB_COLORS[(i + seed) % BULB_COLORS.length];
+        const on = 0.55 + 0.45 * Math.sin(now / 360 + i * 1.9 + seed);
+        ctx.globalAlpha = 0.35 * on;
+        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+        ctx.beginPath(); ctx.arc(xx, yy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(xx, yy, 2.2, 0, Math.PI * 2); ctx.fill();
+        addLight(xx, yy, 10, 0.35 * on, c);
+    }
+    ctx.globalAlpha = 1;
+    drawStar(ctx, cx, top, 7, 3, 5, '#ffd84a');
+    addLight(cx, top, 26, 0.75, [255, 220, 120]);
+    ctx.restore();
+}
+
+/** Regalo envuelto: esquina inferior izquierda en (x, baseY), lado s */
+export function drawGift(ctx, x, baseY, s, color = '#c8262c', ribbon = '#ffd84a') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(x + 1, baseY - 1, s, 2);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, baseY - s, s, s);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(x, baseY - s, s, 2);
+    ctx.fillStyle = ribbon;
+    ctx.fillRect(x + s / 2 - 1, baseY - s, 2, s);
+    ctx.fillRect(x, baseY - s / 2 - 1, s, 2);
+    ctx.beginPath(); ctx.arc(x + s / 2 - 2, baseY - s - 1.5, 2, 0, Math.PI * 2); ctx.arc(x + s / 2 + 2, baseY - s - 1.5, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+}
+
+/** Muñeco de nieve: base en (cx, baseY) */
+export function drawSnowman(ctx, cx, baseY) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath(); ctx.ellipse(cx, baseY, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c8d4e0';
+    ctx.beginPath(); ctx.arc(cx, baseY - 8, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, baseY - 21, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f6f9fc';
+    ctx.beginPath(); ctx.arc(cx - 1, baseY - 9, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - 0.5, baseY - 22, 5.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#c8262c'; // bufanda
+    ctx.fillRect(cx - 6, baseY - 17, 12, 2.5); ctx.fillRect(cx + 2, baseY - 16, 2.5, 6);
+    ctx.fillStyle = '#222';
+    ctx.fillRect(cx - 3, baseY - 24, 1.5, 1.5); ctx.fillRect(cx + 1.5, baseY - 24, 1.5, 1.5);
+    ctx.fillRect(cx - 0.7, baseY - 12, 1.5, 1.5); ctx.fillRect(cx - 0.7, baseY - 8, 1.5, 1.5);
+    ctx.fillStyle = '#ff8a1f'; // nariz de zanahoria
+    ctx.beginPath(); ctx.moveTo(cx, baseY - 22); ctx.lineTo(cx + 5, baseY - 21); ctx.lineTo(cx, baseY - 20.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2a2a33'; // sombrero
+    ctx.fillRect(cx - 5.5, baseY - 28, 11, 1.8); ctx.fillRect(cx - 3.5, baseY - 33, 7, 5);
+    ctx.restore();
+}
+
+const PAVED = new Set([2, 6, 8]); // STONE, FLOOR, PATH (TileTypes.js)
+
+/**
+ * Centros de plaza de un mapa: piedra/monumento rodeado de suelo empedrado
+ * (la plaza de Ullathorpe y las de los pueblos). Como mucho `max`, separados.
+ */
+export function findPlazaCenters(map, max = 2) {
+    const out = [];
+    if (!Array.isArray(map)) return out;
+    for (let y = 2; y < map.length - 2; y++) {
+        const row = map[y];
+        if (!row) continue;
+        for (let x = 2; x < row.length - 2; x++) {
+            if (row[x] !== 2) continue;
+            let paved = 0, total = 0;
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+                if (!dx && !dy) continue;
+                total++;
+                if (PAVED.has(map[y + dy]?.[x + dx])) paved++;
+            }
+            if (paved / total < 0.85) continue;
+            if (out.some(p => Math.abs(p.x - x) + Math.abs(p.y - y) < 12)) continue;
+            out.push({ x, y });
+            if (out.length >= max) return out;
+        }
+    }
+    return out;
+}
+
+/**
+ * Adornos de una plaza alrededor de su centro: dos abetos, regalos y un muñeco
+ * de nieve. Solo en casillas empedradas. [{kind, x, y, seed}]
+ */
+export function plazaDecor(map, center) {
+    const spots = [
+        { kind: 'tree', dx: -3, dy: -2 }, { kind: 'tree', dx: 3, dy: -2 },
+        { kind: 'gifts', dx: -2, dy: -2 }, { kind: 'gifts', dx: 4, dy: -1 },
+        { kind: 'snowman', dx: -3, dy: 2 }
+    ];
+    const out = [];
+    for (const s of spots) {
+        const x = center.x + s.dx, y = center.y + s.dy;
+        if (PAVED.has(map[y]?.[x])) out.push({ kind: s.kind, x, y, seed: x * 7 + y * 13 });
+    }
+    return out;
+}
+
+/** Dibuja un adorno de plaza (x, y: esquina de su casilla en pantalla) */
+export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now()) {
+    if (item.kind === 'tree') drawXmasTree(ctx, x + tile / 2, y + tile, tile * 2.6, item.seed, now);
+    else if (item.kind === 'gifts') {
+        drawGift(ctx, x + 2, y + tile - 2, 11, '#c8262c', '#ffd84a');
+        drawGift(ctx, x + 14, y + tile - 1, 9, '#2f6fb8', '#f4f1de');
+        drawGift(ctx, x + 9, y + tile - 11, 7, '#2f8a45', '#d8262c');
+    } else if (item.kind === 'snowman') drawSnowman(ctx, x + tile / 2, y + tile - 2);
 }
 
 const mod = (a, b) => ((a % b) + b) % b;

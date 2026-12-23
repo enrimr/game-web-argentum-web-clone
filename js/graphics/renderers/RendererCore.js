@@ -12,7 +12,7 @@ import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { generateVersionedCharacterSprites, resolveSpriteVersion, CURRENT_SPRITE_VERSION } from '../sprites/versions/index.js';
 import { roundPlayerAnimSprite } from '../sprites/RoundSprites.js';
 import { onlinePlayerAnim } from './RoundAnim.js';
-import { renderMap, renderTreeLayer, renderTreeCanopyLayer, isTileUnderCanopy, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer } from './LayerRenderers.js';
+import { renderMap, renderTreeLayer, renderTreeCanopyLayer, isTileUnderCanopy, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer, renderSeasonPlazaLayer, renderSeasonHouseLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects } from './EffectRenderers.js';
@@ -112,6 +112,8 @@ export function render() {
 
     // Draw tree layer over the map but under other entities
     layer('renderTreeLayer', () => renderTreeLayer(camera, ctx));
+    // Temporada: abetos, regalos y muñeco de nieve en las plazas de las ciudades
+    layer('renderSeasonPlazaLayer', () => renderSeasonPlazaLayer(camera, ctx));
     
     // Draw prop layer (decorative objects)
     layer('renderPropLayer', () => renderPropLayer(camera, ctx));
@@ -146,6 +148,8 @@ export function render() {
 
     // Draw roof layer last, so it appears on top of everything
     layer('renderRoofLayer', () => renderRoofLayer(camera, ctx));
+    // Temporada: luces en los aleros y coronas en las puertas
+    layer('renderSeasonHouseLayer', () => renderSeasonHouseLayer(camera, ctx));
 
     // Mar de nubes en los mapas altos
     layer('renderCloudSea', () => renderCloudSea(ctx, gameState.currentMap, camera, TILE_SIZE));
