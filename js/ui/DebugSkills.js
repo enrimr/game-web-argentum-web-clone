@@ -12,6 +12,9 @@ export function initPlayerSkills() {
     if (!gameState.player.skills) {
         gameState.player.skills = {};
     }
+    // Online las skills las decide el servidor (skills_sync): subirlas aquí solo en local hacía que el
+    // panel mostrara un nivel falso y, al gastar un punto, «volviera a empezar» desde el del servidor
+    if (gameState.isOnline) return;
 
     // Asegurarse de que exista la habilidad de magia con un mínimo de 10
     // para permitir lanzar el hechizo de curación
@@ -151,6 +154,10 @@ function addSkillControls(panel, skillKey, skillLabel) {
 function increaseSkill(skillKey, amount) {
     // Asegurarse de que existan las habilidades
     initPlayerSkills();
+    if (gameState.isOnline) {
+        addChatMessage('system', '⚠️ En el modo online las habilidades las sube el servidor.');
+        return;
+    }
 
     // Obtener nivel máximo de la habilidad
     const maxLevel = SKILLS[skillKey]?.maxLevel || 100;

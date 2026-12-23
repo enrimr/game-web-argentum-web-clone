@@ -348,6 +348,8 @@ function spendSkillPoint(skillKey) {
                 p.skills[skillKey] = Number(data.level);
                 if (SERVER_SKILL_KEYS[skillKey]) p.skills[SERVER_SKILL_KEYS[skillKey]] = Number(data.level);
             }
+            const pointsDisplay = document.getElementById('skillPointsDisplay');
+            if (pointsDisplay) pointsDisplay.textContent = p.skillPoints || 0;
             updateSkillsPanel();
             import('../ui/UI.js').then(({ addChatMessage }) => {
                 if (data.success) addChatMessage('system', `✨ ¡${skill.name} subió a nivel ${data.level}!`);
