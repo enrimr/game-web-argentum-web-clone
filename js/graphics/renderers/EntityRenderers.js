@@ -49,6 +49,8 @@ import { getLocalWork } from '../../systems/WorkState.js';
 import { isPlayerHidden } from '../../systems/Hiding.js';
 import { getShapeshiftSprite } from '../../systems/Shapeshift.js';
 import { shapeshiftAnimalSprite, animateShapeshiftPose } from './ShapeshiftAnim.js';
+import { decorateTree } from './SeasonalFx.js';
+import { currentSeason } from '../../systems/Seasons.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -495,6 +497,7 @@ export function renderResourceCanopies(camera, ctx) {
     if (!layerVisibility.objects) return;
 
     const occupied = getCanopyRevealTiles();
+    const season = currentSeason();
     for (const obj of gameState.objects) {
         if (obj.type !== 'resource') continue;
         if (gameState.playerInBuilding && !isInsideCurrentBuilding(obj.x, obj.y)) continue;
@@ -509,6 +512,10 @@ export function renderResourceCanopies(camera, ctx) {
         ctx.globalAlpha = canopyHidesEntity(occupied, obj.x, obj.y, dx, sprite.width, h) ? Math.min(alpha, CANOPY_REVEAL_ALPHA) : alpha;
         ctx.drawImage(sprite, 0, 0, sprite.width, h, screenPos.x + dx, screenPos.y + dy, sprite.width, h);
         ctx.globalAlpha = 1.0;
+        // Luces de temporada en los árboles talables
+        if (season && (obj.resourceType === 'TREE' || obj.sprite === 'tree')) {
+            decorateTree(ctx, season, screenPos.x + dx, screenPos.y + dy, sprite.width, sprite.height, obj.x, obj.y);
+        }
     }
 }
 

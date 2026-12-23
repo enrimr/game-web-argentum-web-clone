@@ -3052,3 +3052,19 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 }
 .city-animal-cancel { background: #4a7a3a; color: #fff; }
 .city-animal-accept { background: #7a2a20; color: #fff; }
+
+/* Felicitación de temporada (Navidad, Fin de Año, Reyes) */
+.season-banner {
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14%);
+    transform: translate(-50%, -12px); z-index: 901; pointer-events: none;
+    min-width: min(80vw, 260px); max-width: 92vw; padding: 10px 22px;
+    text-align: center; color: #fff; border-radius: 12px;
+    background: rgba(18, 22, 40, 0.86); border: 2px solid #ffd84a;
+    box-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 18px rgba(255, 216, 74, .35); text-shadow: 0 2px 3px #000;
+    opacity: 0; transition: opacity .4s ease, transform .4s ease;
+}
+.season-banner.visible { opacity: 1; transform: translate(-50%, 0); }
+.season-banner.season-christmas { border-color: #e84848; background: rgba(20, 50, 30, 0.88); box-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 18px rgba(232, 72, 72, .4); }
+.season-banner-icon { font-size: 28px; line-height: 1.1; }
+.season-banner-title { font-size: clamp(18px, 6vw, 26px); font-weight: bold; letter-spacing: .5px; color: #ffe27a; }
+.season-banner-sub { font-size: 13px; opacity: .9; margin-top: 2px; }

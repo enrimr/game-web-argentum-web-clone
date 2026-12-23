@@ -18,6 +18,8 @@ import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { addWindowLight } from './WorldLightRenderer.js';
+import { decorateTree } from './SeasonalFx.js';
+import { currentSeason } from '../../systems/Seasons.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -177,6 +179,7 @@ function drawTrees(camera, ctx, canopyOnly) {
     // Casillas con monstruos o el propio jugador: la copa que las tape se dibuja
     // semitransparente. Los demás jugadores quedan tapados (pueden esconderse).
     const occupied = canopyOnly ? getCanopyRevealTiles() : null;
+    const season = currentSeason();
     for (let vy = 0; vy <= CONFIG.VIEWPORT_HEIGHT + 1; vy++) {
         for (let vx = -1; vx <= CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
@@ -219,6 +222,10 @@ function drawTrees(camera, ctx, canopyOnly) {
                 }
             } else {
                 ctx.drawImage(treeSprite, x, y);
+            }
+            // Luces de temporada: sobre la copa (los grandes en la pasada de copas, para quedar encima)
+            if (season && treeTile !== TILES.DEAD_TREE && (canopyOnly || !big)) {
+                decorateTree(ctx, season, x, y, treeSprite.width, treeSprite.height, worldX, worldY);
             }
             if (dim) ctx.globalAlpha = 1.0;
         }

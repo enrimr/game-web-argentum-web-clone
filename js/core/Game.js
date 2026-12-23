@@ -39,6 +39,7 @@ import { inventoryFromServer } from '../systems/CharacterFormat.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { showZoneBanner } from '../ui/ZoneBanner.js';
+import { showSeasonGreeting } from '../systems/Seasons.js';
 import { initMouseControls } from './MouseControls.js';
 import { notifyEnemyAttack } from '../graphics/renderers/EnemyAnimator.js';
 import { initDebugPanel } from '../ui/DebugPanel.js';
@@ -1520,6 +1521,9 @@ async function initGame() {
     } catch (error) {
         reportError('initGame.setupInitialWorld', error);
     }
+
+    // Felicitación de temporada (una vez por temporada), cuando ya ha pasado el cartel de zona
+    safeCall('seasonGreeting', () => showSeasonGreeting({ delay: 6000 }));
 
     // Start game loop
     requestAnimationFrame(gameLoopWrapper);

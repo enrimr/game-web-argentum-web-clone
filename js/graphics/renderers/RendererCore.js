@@ -29,6 +29,8 @@ import { beginLights, renderNightLight, getDaylight } from './NightLight.js';
 import { drawLightGear, addPlayerHalo } from './FairyRenderer.js';
 import { renderWorldLights } from './WorldLightRenderer.js';
 import { renderFairyVillageGround, renderFairyVillageFairies } from './FairyVillageRenderer.js';
+import { renderSeasonSky } from './SeasonalFx.js';
+import { currentSeason } from '../../systems/Seasons.js';
 import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
@@ -150,6 +152,12 @@ export function render() {
 
     // Noche: oscurece el mundo y lo que brilla ilumina su entorno (dentro de los edificios no)
     layer('renderNightLight', () => renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding }));
+
+    // Temporada (Navidad, Fin de Año, Reyes): nieve, fuegos, estrella... por encima de la noche
+    layer('renderSeasonSky', () => renderSeasonSky(ctx, canvas.width, canvas.height, {
+        season: currentSeason(), indoors: !!gameState.playerInBuilding,
+        camPx: { x: camera.x * TILE_SIZE, y: camera.y * TILE_SIZE }
+    }));
 
     // Draw meditation effects on top of everything else (highest layer)
     // Verificamos tanto el estado de animación como la propiedad meditating
