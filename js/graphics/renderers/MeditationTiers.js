@@ -43,5 +43,8 @@ export function getMeditationTier(level) {
         halo: lv >= MED_STEPS.halo,
         bolts: lv >= MED_STEPS.bolts,
         shock: lv >= MED_STEPS.shock,
+        // Luz que da de noche (setMedLv de la propuesta 5): más grande, intensa y del color del nivel.
+        // y: altura del centro respecto a los pies
+        light: { y: -12, r: Math.round(28 + t * 40), i: +(0.6 + t * 0.3).toFixed(2), c: pal[2] },
     };
 }

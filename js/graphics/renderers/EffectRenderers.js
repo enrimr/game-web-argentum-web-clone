@@ -5,6 +5,7 @@
 
 import { TILE_SIZE } from './RendererCore.js';
 import { getMeditationTier } from './MeditationTiers.js';
+import { addLight } from './NightLight.js';
 
 /**
  * Draw simple meditation ring around player
@@ -55,6 +56,16 @@ export function drawMeditationEffects(playerScreenPos, ctx) {
  * @param {number} [level=0] - Nivel de la skill MEDITATE (0-100)
  * @param {number} [now=Date.now()] - reloj en ms
  */
+/**
+ * De noche, quien medita ilumina su entorno según su nivel de Meditar (propuesta 5):
+ * radio 28 → 68, intensidad 0,6 → 0,9 y color violeta → azul → dorado.
+ * Hay que llamarlo antes de renderNightLight en el mismo fotograma.
+ */
+export function addMeditationLight(playerScreenPos, level = 0) {
+    const L = getMeditationTier(level).light;
+    addLight(playerScreenPos.x + TILE_SIZE / 2, playerScreenPos.y + TILE_SIZE - 3 + L.y, L.r, L.i, L.c);
+}
+
 export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0, now = Date.now()) {
     const M = getMeditationTier(level), T = M.t, P = M.pal, col = P[2];
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;

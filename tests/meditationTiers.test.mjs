@@ -31,4 +31,19 @@ assert.deepEqual(getMeditationTier(undefined), t0);
 // El render usa el nivel de la skill MEDITATE del jugador
 const core = fs.readFileSync(new URL('../js/graphics/renderers/RendererCore.js', import.meta.url), 'utf8');
 assert.match(core, /drawDBZMeditationEffects\(playerScreenPos, ctx, gameState\.player\.skills\?\.MEDITATE/);
+// Luz nocturna: igual que setMedLv() de la propuesta 5
+const lsrc = html.slice(html.indexOf('function setMedLv'), html.indexOf('function vid('));
+for (const lv of [0, 30, 50, 75, 100]) {
+    const STS = { med: { li: {} } }, ST = {};
+    new Function('medTier', 'STS', 'ST', lsrc + '; setMedLv(' + lv + ');')(medTier, STS, ST);
+    const L = getMeditationTier(lv).light;
+    for (const k of ['r', 'i', 'c']) assert.deepEqual(L[k], STS.med.li[k], `luz ${k} a nivel ${lv}`);
+}
+assert.ok(t100.light.r > t0.light.r && t100.light.i > t0.light.i, 'la luz crece con el nivel');
+assert.equal(t100.light.r, 68); assert.equal(t0.light.r, 28); assert.deepEqual(t100.light.c, t100.pal[2]);
+const fx = fs.readFileSync(new URL('../js/graphics/renderers/EffectRenderers.js', import.meta.url), 'utf8');
+assert.match(fx, /export function addMeditationLight[\s\S]*?addLight\(/);
+// La luz del jugador se registra antes de la capa de noche; la de los demás también
+assert.ok(core.indexOf("layer('meditationLight'") < core.indexOf("layer('renderNightLight'"));
+assert.match(core, /addMeditationLight\(screenPos, player\.meditation\.level\)/);
 console.log('meditationTiers OK');
