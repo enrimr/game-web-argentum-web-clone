@@ -55,7 +55,7 @@ console.log('✅ fairyVillage tests passed');
 {
     const { fairyHouseDoor, fairyHouseDoorAt } = await import('../js/world/FairyVillage.js');
     const map = JSON.parse(fs.readFileSync(new URL('../js/world/maps/fairy_glade.json', import.meta.url)));
-    const base = map.layers.base, walk = v => v === 0 || v === 8;
+    const base = map.layers.base, walk = v => [0, 8, 11, 14].includes(v);
     const seen = new Set(), st = [[map.playerSpawn.x, map.playerSpawn.y]];
     while (st.length) {
         const [x, y] = st.pop(), k = `${x},${y}`;
@@ -64,10 +64,25 @@ console.log('✅ fairyVillage tests passed');
     }
     for (const h of FAIRY_HOUSES) {
         const d = fairyHouseDoor(h);
-        assert.strictEqual(base[d.y][d.x], 8, `puerta de ${h.kind} (${h.x},${h.y}) sin camino`);
+        // Estructura de Ullathorpe: puerta (capa doors) sobre suelo interior, escalón delante,
+        // fachada a los lados, ventanas encima, tejado sobre el interior y muros alrededor
+        assert.strictEqual(d.y, h.y + h.h - 1);
+        assert.strictEqual(base[d.y][d.x], 11, `puerta de ${h.kind} (${h.x},${h.y}) sin suelo`);
+        assert.strictEqual(map.layers.doors[d.y][d.x], 9, `puerta de ${h.kind} (${h.x},${h.y}) abierta`);
+        assert.ok(!map.layers.doors[d.y][d.x - 1] && !map.layers.doors[d.y][d.x + 1], 'una sola celda de puerta');
+        assert.strictEqual(base[d.y + 1][d.x], 14, 'escalón delante de la puerta');
+        assert.strictEqual(base[d.y][d.x - 1], 15, 'fachada');
+        assert.strictEqual(map.layers.windows[d.y - 1][d.x], 19, 'dintel sobre la puerta');
+        assert.strictEqual(map.layers.windows[d.y - 1][d.x - 1], 13, 'ventanas');
+        assert.strictEqual(map.layers.roofs[h.y][h.x], 12, 'tejado');
+        assert.strictEqual(base[h.y + 1][h.x], 5, 'muro');
         assert(seen.has(`${d.x},${d.y}`), `puerta de ${h.kind} (${h.x},${h.y}) inalcanzable`);
+        assert(seen.has(`${d.x},${h.y + 1}`), `interior de ${h.kind} (${h.x},${h.y}) inalcanzable`);
         assert.deepStrictEqual(fairyHouseDoorAt(h.x, h.y), d);
     }
     assert.strictEqual(fairyHouseDoorAt(30, 30), null);
-    console.log('✅ todas las puertas de las casas de hadas son alcanzables');
+        // No se solapan casas
+    for (const a of FAIRY_HOUSES) for (const b of FAIRY_HOUSES) if (a !== b)
+        assert(a.x + a.w + 1 <= b.x || b.x + b.w + 1 <= a.x || a.y + a.h + 1 <= b.y || b.y + b.h + 1 <= a.y, 'casas separadas');
+    console.log('✅ casas de hadas navegables (puerta de una celda) y alcanzables');
 }

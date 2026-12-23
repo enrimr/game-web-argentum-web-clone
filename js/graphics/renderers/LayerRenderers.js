@@ -109,7 +109,7 @@ export function renderMap(camera, ctx) {
 
                 const sprite = getCozyNatureSprite(sprites, gameState.map, tile, worldX, worldY, TILE_SIZE) ||
                     getCozyBaseSprite(sprites, tile, worldX, worldY) ||
-                    (tile === TILES.FACADE && getCozyHouseSprite(gameState, tile, worldX, worldY, TILE_SIZE)) ||
+                    ((tile === TILES.FACADE || tile === TILES.FLOOR_INTERIOR) && getCozyHouseSprite(gameState, tile, worldX, worldY, TILE_SIZE)) ||
                     getTileSprite(tile);
 
                 if (sprite) {
