@@ -86,4 +86,15 @@ await test('si el servidor falla usa la caché', async () => {
     assert.equal(target.a.name, 'A');
 });
 
+await test('si el servidor no responde, vence el tiempo límite y usa la caché (no bloquea el arranque)', async () => {
+    const storage = memStorage({ [MAP_CACHE_KEY]: JSON.stringify({ version: 'v1', maps: { a: { hash: 'h1', data: { name: 'A' } } } }) });
+    const target = {};
+    const t0 = Date.now();
+    const r = await syncMapsFromServer({ fetchFn: () => new Promise(() => {}), storage, target, timeoutMs: 50 });
+    assert.ok(Date.now() - t0 < 1000);
+    assert.match(r.error, /tiempo de espera/);
+    assert.equal(r.fromCache, true);
+    assert.equal(target.a.name, 'A');
+});
+
 console.log(`\n${passed} tests OK`);
