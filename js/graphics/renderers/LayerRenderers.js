@@ -18,7 +18,7 @@ import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { addWindowLight } from './WorldLightRenderer.js';
-import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, drawWreath, drawEaveLights, wreathDoorAt } from './SeasonalFx.js';
+import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, plazaTreeCanopy, drawWreath, drawEaveLights, wreathDoorAt } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
 import { currentPlazaDecor } from '../../world/SeasonalObstacles.js'; // comparte la caché con las colisiones
@@ -279,6 +279,13 @@ export function isTileUnderCanopy(tx, ty) {
         const c = resolveResourceCanopy(sprites, obj, TILE_SIZE);
         if (c) canopies.push({ worldX: obj.x, worldY: obj.y, offX: c.dx, width: c.sprite.width, h: c.h });
     }
+    // Copas de los abetos de plaza (Navidad)
+    if (hasTreeLights(currentSeason())) {
+        for (const it of currentPlazaDecor()) {
+            const c = plazaTreeCanopy(it, TILE_SIZE);
+            if (c) canopies.push({ worldX: it.x, worldY: it.y, ...c });
+        }
+    }
     return tileUnderCanopy(tx, ty, canopies);
 }
 
@@ -300,11 +307,35 @@ export function renderSeasonPlazaLayer(camera, ctx) {
     if (dim) ctx.globalAlpha = 0.7;
     for (const it of items) {
         if (it.x < camera.x - 2 || it.x > camera.x + CONFIG.VIEWPORT_WIDTH + 1 ||
-            it.y < camera.y - 1 || it.y > camera.y + CONFIG.VIEWPORT_HEIGHT + 3) continue;
+            it.y < camera.y - 1 || it.y > camera.y + CONFIG.VIEWPORT_HEIGHT + 5) continue;
         const p = worldToScreen(it.x, it.y);
-        drawPlazaItem(ctx, it, p.x, p.y, TILE_SIZE);
+        drawPlazaItem(ctx, it, p.x, p.y, TILE_SIZE, Date.now(), 'base');
     }
     if (dim) ctx.globalAlpha = 1.0;
+}
+
+/**
+ * Copas de los abetos de plaza, después de las entidades: tapan a quien pasa por
+ * detrás y, como las copas de los árboles, se aclaran sobre el jugador y los monstruos.
+ */
+export function renderSeasonPlazaCanopyLayer(camera, ctx) {
+    const season = currentSeason();
+    if (!hasTreeLights(season) || !layerVisibility.treeLayer) return;
+    const items = currentPlazaDecor();
+    if (!items.length) return;
+    const base = gameState.playerInBuilding ? 0.7 : 1.0;
+    const occupied = getCanopyRevealTiles();
+    for (const it of items) {
+        const c = plazaTreeCanopy(it, TILE_SIZE);
+        if (!c) continue;
+        if (it.x < camera.x - 3 || it.x > camera.x + CONFIG.VIEWPORT_WIDTH + 2 ||
+            it.y < camera.y - 1 || it.y > camera.y + CONFIG.VIEWPORT_HEIGHT + 5) continue;
+        const see = canopyHidesEntity(occupied, it.x, it.y, c.offX, c.width, c.h);
+        ctx.globalAlpha = see ? CANOPY_REVEAL_ALPHA : base;
+        const p = worldToScreen(it.x, it.y);
+        drawPlazaItem(ctx, it, p.x, p.y, TILE_SIZE, Date.now(), 'canopy');
+    }
+    ctx.globalAlpha = 1.0;
 }
 
 /**

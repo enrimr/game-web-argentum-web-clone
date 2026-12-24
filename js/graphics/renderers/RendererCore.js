@@ -12,7 +12,7 @@ import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { generateVersionedCharacterSprites, resolveSpriteVersion, CURRENT_SPRITE_VERSION } from '../sprites/versions/index.js';
 import { roundPlayerAnimSprite } from '../sprites/RoundSprites.js';
 import { onlinePlayerAnim } from './RoundAnim.js';
-import { renderMap, renderTreeLayer, renderTreeCanopyLayer, isTileUnderCanopy, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer, renderSeasonPlazaLayer, renderSeasonHouseLayer } from './LayerRenderers.js';
+import { renderMap, renderTreeLayer, renderTreeCanopyLayer, isTileUnderCanopy, renderPropLayer, renderDoorLayer, renderWindowLayer, renderRoofLayer, renderSeasonPlazaLayer, renderSeasonPlazaCanopyLayer, renderSeasonHouseLayer } from './LayerRenderers.js';
 import { drawBoat, isSailingAt, drawShapeshiftedPlayer } from './EntityRenderers.js';
 import { renderPlayer, renderBots, renderNPCs, renderEnemies, renderObjects, renderProjectiles, renderSyncedNPCs, renderResourceCanopies } from './EntityRenderers.js';
 import { drawMeditationEffects, drawDBZMeditationEffects, addMeditationLight } from './EffectRenderers.js';
@@ -144,6 +144,7 @@ export function render() {
 
     // Copas de los árboles por encima de quien camina por detrás de ellos
     layer('renderTreeCanopyLayer', () => renderTreeCanopyLayer(camera, ctx));
+    layer('renderSeasonPlazaCanopyLayer', () => renderSeasonPlazaCanopyLayer(camera, ctx));
     layer('renderResourceCanopies', () => renderResourceCanopies(camera, ctx));
 
     // Draw window layer, so it appears on top of player but below roofs
