@@ -47,7 +47,7 @@ export function isWalkable(map, x, y) {
         return false;
     }
 
-    // Abetos de Navidad de las plazas (adorno de temporada): su casilla no se pisa
+    // Adornos de Navidad de las plazas (abetos, regalos, muñeco): su casilla no se pisa
     if (isSeasonalObstacle(x, y)) return false;
 
     // Verificar recursos recolectables (árboles, minerales, etc.)
