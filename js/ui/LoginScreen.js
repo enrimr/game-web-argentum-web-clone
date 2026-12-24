@@ -977,24 +977,11 @@ export class LoginScreen {
             const canvasId = `charCanvas${index}`;
             const canvas = document.getElementById(canvasId);
             if (canvas && char.appearance) {
-                const ctx = canvas.getContext('2d');
-                // Muñeco redondo (propuesta 5) recortado y ampliado para que se vea en el hueco
+                // Muñeco redondo a escala fija del juego, sobre césped
                 const appearance = { ...char.appearance, race: char.race, class: char.class };
-                
-                // Si el personaje está muerto, aplicar efecto fantasma
+                // Si el personaje está muerto, efecto fantasma (solo al muñeco, no al césped)
                 const isDead = char.state?.isAlive === false;
-                if (isDead) {
-                    ctx.globalAlpha = 0.5; // Semi-transparente
-                    ctx.filter = 'grayscale(100%) brightness(1.5)'; // Gris y brillante
-                }
-                
-                drawRoundPreview(canvas, appearance);
-                
-                // Restaurar estilos
-                if (isDead) {
-                    ctx.globalAlpha = 1.0;
-                    ctx.filter = 'none';
-                }
+                drawRoundPreview(canvas, appearance, {}, isDead ? { alpha: 0.5, filter: 'grayscale(100%) brightness(1.5)' } : {});
             }
         });
     }

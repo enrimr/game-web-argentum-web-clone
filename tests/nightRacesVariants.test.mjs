@@ -62,10 +62,19 @@ assert.strictEqual(R.roundVariantId('goblin', 2), 'goblin');
 const hv = R.roundVariantSprite('horse', 3, 32);
 assert.ok(hv && hv.round && hv !== R.roundVariantSprite('horse', 0, 32));
 
-// Vista previa: dibuja el muñeco ampliado
-const draws = [];
-const pc = { width: 96, height: 96, getContext: () => ({ clearRect() {}, drawImage: (...a) => draws.push(a), set imageSmoothingEnabled(v) {}, set globalAlpha(v) {} }) };
-assert.ok(R.drawRoundPreview(pc, { race: 'triton', class: 'mage' }));
-assert.ok(draws[0][7] > 1, 'ampliado');
+// Vista previa: césped del juego de fondo y muñeco a escala fija (no ajustada a su tamaño)
+const previewDraws = (race, cls, size = 96) => {
+    const draws = [];
+    const pc = { width: size, height: size, getContext: () => ({ clearRect() {}, drawImage: (...a) => draws.push(a), set imageSmoothingEnabled(v) {}, set globalAlpha(v) {}, set filter(v) {} }) };
+    assert.ok(R.drawRoundPreview(pc, { race, class: cls }));
+    return draws;
+};
+const draws = previewDraws('triton', 'mage');
+assert.ok(draws.length > 1, 'césped + muñeco');
+assert.strictEqual(draws[0][3], 64, 'casilla de césped a escala 2');
+const scaleOf = d => { const [sp, , , w] = d[d.length - 1]; return w / sp.width; };
+assert.strictEqual(scaleOf(draws), 2, 'escala fija ×2 en 96px');
+for (const [race, cls] of [['human', 'warrior'], ['dwarf', 'cleric'], ['creature', 'archer']]) assert.strictEqual(scaleOf(previewDraws(race, cls)), 2);
+assert.strictEqual(scaleOf(previewDraws('human', 'mage', 48)), 1, 'escala ×1 en 48px');
 
 console.log('✅ nightRacesVariants OK');

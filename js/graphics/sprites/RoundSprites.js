@@ -10,6 +10,7 @@
  * Los canvas tienen `round = true` y `ax`/`ay`: se dibujan en (x - ax, y - ay) para que
  * los pies queden en la casilla aunque el dibujo la desborde (armas, sombreros, colas).
  */
+import { generateCozyTerrainSprites } from './CozyTerrain.js';
 /* eslint-disable */
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const px = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -1203,16 +1204,39 @@ export function generateRoundWorldSprites(TILE = 32) {
  * ampliado a píxeles enteros para que llene el canvas: vista previa de crear y elegir personaje.
  * @returns {boolean} si se ha dibujado
  */
-export function drawRoundPreview(canvas, appearance = {}, equipment = {}, { alpha = 1, now = 0 } = {}) {
+// Vista previa a escala fija del juego: marco de 48×48 px lógicos (1,5 casillas) con la casilla del
+// personaje centrada; cabe el muñeco más alto de cualquier raza/clase (de -5 a +29 px sobre la casilla).
+const PREVIEW_VIEW = 48, PREVIEW_TILE_X = 8, PREVIEW_TILE_Y = 12;
+let previewGrass = null;
+function previewGrassTiles() {
+  if (!previewGrass) { try { previewGrass = generateCozyTerrainSprites(32).grassVariants; } catch { previewGrass = []; } }
+  return previewGrass;
+}
+
+/**
+ * Dibuja el personaje en `canvas` sobre césped del juego, a escala entera fija
+ * (floor(lado / 48)), sin ajustarlo a su tamaño: las diferencias entre razas son las reales.
+ */
+export function drawRoundPreview(canvas, appearance = {}, equipment = {}, { alpha = 1, now = 0, filter = null } = {}) {
   if (!canvas || typeof document === 'undefined') return false;
   const sp = roundSprite(roundPlayerDef(appearance, equipment), 'down', 32, 'idle', Math.floor(now / ROUND_ANIMS.idle[1]) % ROUND_ANIMS.idle[0]);
   if (!sp) return false;
-  const bb = bbox(sp), bw = bb.x1 - bb.x0 + 1, bh = bb.y1 - bb.y0 + 1, W = canvas.width, H = canvas.height;
-  const s = Math.max(1, Math.floor(Math.min(W / bw, H / bh)));
+  const W = canvas.width, H = canvas.height;
+  const s = Math.max(1, Math.floor(Math.min(W, H) / PREVIEW_VIEW));
+  const ox = Math.round((W - PREVIEW_VIEW * s) / 2), oy = Math.round((H - PREVIEW_VIEW * s) / 2);
   const c = canvas.getContext('2d');
-  c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.globalAlpha = alpha;
-  c.drawImage(sp, bb.x0, bb.y0, bw, bh, Math.round((W - bw * s) / 2), Math.round((H - bh * s) / 2), bw * s, bh * s);
-  c.globalAlpha = 1;
+  c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+  // Césped: casillas del juego alineadas con la del personaje, cubriendo todo el lienzo
+  const grass = previewGrassTiles(), T = 32 * s, tx = ox + PREVIEW_TILE_X * s, ty = oy + PREVIEW_TILE_Y * s;
+  if (grass.length) {
+    for (let gy = -Math.ceil(ty / T); ty + gy * T < H; gy++) for (let gx = -Math.ceil(tx / T); tx + gx * T < W; gx++) {
+      const v = grass[(((gx * 7 + gy * 13) % grass.length) + grass.length) % grass.length];
+      c.drawImage(v, tx + gx * T, ty + gy * T, T, T);
+    }
+  }
+  c.globalAlpha = alpha; if (filter) c.filter = filter;
+  c.drawImage(sp, tx - sp.ax * s, ty - sp.ay * s, sp.width * s, sp.height * s);
+  c.globalAlpha = 1; if (filter) c.filter = 'none';
   return true;
 }
 
