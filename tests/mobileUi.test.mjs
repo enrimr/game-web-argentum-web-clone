@@ -6,7 +6,7 @@ import { canvasPointFromClient } from '../js/core/CanvasPoint.js';
 import {
     isMobileViewport, setVirtualKey, releaseAllDirections, DPAD_KEYS, ACTION_KEYS,
     toggleTouchControls, loadTouchControlsHidden, TOUCH_HIDDEN_KEY,
-    directionFromVector, clampKnob
+    directionFromVector, clampKnob, JOY_DIR_KEYS
 } from '../js/ui/MobileControls.js';
 
 // --- Toque sobre canvas con object-fit: contain (franjas negras arriba/abajo) ---
@@ -38,10 +38,26 @@ assert.ok(/isKeyPressed\('Action'\)[\s\S]{0,200}getDoorInFrontOfPlayer[\s\S]{0,2
 assert.strictEqual(directionFromVector(0, 0, 60), null);
 assert.strictEqual(directionFromVector(10, 5, 60), null, 'dentro de la zona muerta');
 assert.strictEqual(directionFromVector(40, 10, 60), 'right');
-assert.strictEqual(directionFromVector(-40, 30, 60), 'left');
+assert.strictEqual(directionFromVector(-40, 10, 60), 'left');
+assert.strictEqual(directionFromVector(-40, 30, 60), 'down-left', 'inclinado ~37° → diagonal');
 assert.strictEqual(directionFromVector(10, -50, 60), 'up');
 assert.strictEqual(directionFromVector(-20, 45, 60), 'down');
 assert.strictEqual(directionFromVector(500, 0, 60), 'right', 'fuera de la base sigue andando');
+// Diagonales: 8 sectores y teclas dobles
+assert.strictEqual(directionFromVector(40, -40, 60), 'up-right');
+assert.strictEqual(directionFromVector(-40, -40, 60), 'up-left');
+assert.strictEqual(directionFromVector(40, 40, 60), 'down-right');
+assert.deepStrictEqual(JOY_DIR_KEYS['up-right'], ['ArrowUp', 'ArrowRight']);
+// Histéresis: en la frontera recta/diagonal (~27,5°) no salta con un temblor
+const at = deg => [50 * Math.cos(deg * Math.PI / 180), 50 * Math.sin(deg * Math.PI / 180)];
+assert.strictEqual(directionFromVector(...at(25), 60), 'right');
+assert.strictEqual(directionFromVector(...at(30), 60), 'down-right');
+assert.strictEqual(directionFromVector(...at(31), 60, 'right'), 'right', 'mantiene la dirección activa cerca del borde');
+assert.strictEqual(directionFromVector(...at(24), 60, 'down-right'), 'down-right');
+assert.strictEqual(directionFromVector(...at(45), 60, 'right'), 'down-right', 'un cambio claro sí cambia');
+assert.strictEqual(directionFromVector(...at(-90), 60, 'down'), 'up', 'cambio de sentido sin levantar el dedo');
+assert.strictEqual(directionFromVector(12, 0, 60, 'right'), 'right', 'zona muerta menor al estar andando');
+assert.strictEqual(directionFromVector(8, 0, 60, 'right'), null);
 assert.deepStrictEqual(clampKnob(10, 0, 60), { x: 10, y: 0 });
 const ck = clampKnob(300, 400, 50);
 assert.ok(Math.abs(ck.x - 30) < 1e-9 && Math.abs(ck.y - 40) < 1e-9, 'el pomo no sale de la base');

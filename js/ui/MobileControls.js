@@ -20,15 +20,43 @@ export const JOY_DEAD_ZONE = 0.25;
 export const MIN_DIR_HOLD_MS = 120;
 
 /**
- * Dirección de la rejilla según el desplazamiento del dedo respecto al centro
- * del joystick: gana el eje dominante; dentro de la zona muerta → null.
+ * 8 sectores: los cardinales ocupan ±27,5° y las diagonales ±17,5° (se apunta
+ * recto más a menudo). La histéresis evita que un temblor del dedo en la frontera
+ * entre dos sectores haga saltar la dirección en cada pointermove.
  */
-export function directionFromVector(dx, dy, radius) {
+export const DIAG_HALF_ANGLE = 17.5;
+export const DIR_HYSTERESIS_DEG = 8;
+/** Al soltar hacia el centro, la zona muerta es algo menor (histéresis) */
+export const JOY_RELEASE_ZONE = 0.18;
+const DIR_ANGLES = {
+    right: 0, 'down-right': 45, down: 90, 'down-left': 135,
+    left: 180, 'up-left': -135, up: -90, 'up-right': -45,
+};
+/** Dirección del joystick → teclas simuladas (las diagonales pulsan dos) */
+export const JOY_DIR_KEYS = {
+    up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
+    'up-left': ['ArrowUp', 'ArrowLeft'], 'up-right': ['ArrowUp', 'ArrowRight'],
+    'down-left': ['ArrowDown', 'ArrowLeft'], 'down-right': ['ArrowDown', 'ArrowRight'],
+};
+const halfAngle = dir => dir.includes('-') ? DIAG_HALF_ANGLE : 45 - DIAG_HALF_ANGLE;
+const angleDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+/**
+ * Dirección según el desplazamiento del dedo respecto al centro del joystick
+ * (8 direcciones; dentro de la zona muerta → null). `current` es la dirección
+ * activa: se mantiene mientras el dedo no salga claramente de su sector.
+ */
+export function directionFromVector(dx, dy, radius, current = null) {
     if (!radius) return null;
     const nx = dx / radius, ny = dy / radius;
-    if (Math.hypot(nx, ny) < JOY_DEAD_ZONE) return null;
-    if (Math.abs(nx) > Math.abs(ny)) return nx > 0 ? 'right' : 'left';
-    return ny > 0 ? 'down' : 'up';
+    const active = current && DIR_ANGLES[current] !== undefined;
+    if (Math.hypot(nx, ny) < (active ? JOY_RELEASE_ZONE : JOY_DEAD_ZONE)) return null;
+    const ang = Math.atan2(ny, nx) * 180 / Math.PI;
+    if (active && angleDiff(ang, DIR_ANGLES[current]) <= halfAngle(current) + DIR_HYSTERESIS_DEG) return current;
+    for (const [dir, a] of Object.entries(DIR_ANGLES)) {
+        if (angleDiff(ang, a) <= halfAngle(dir)) return dir;
+    }
+    return null;
 }
 
 /** Posición del pomo limitada al radio de la base */
@@ -100,7 +128,8 @@ const DPAD_HTML = `
 
 /**
  * Joystick virtual: el dedo se apoya en cualquier punto de la base y, al
- * deslizarlo, el personaje anda hacia el eje dominante (4 direcciones).
+ * deslizarlo, el personaje anda en 8 direcciones (las diagonales en escalera,
+ * ver core/StepDirection.js).
  * Un toque corto se mantiene MIN_DIR_HOLD_MS para que el paso se dé.
  */
 function setupJoystick(root, keyMap = keys) {
@@ -124,13 +153,13 @@ function setupJoystick(root, keyMap = keys) {
         releaseAllDirections(keyMap);
         current = dir;
         base.dataset.dir = dir || '';
-        if (dir) { setVirtualKey(DPAD_KEYS[dir], true, keyMap); pressedAt = Date.now(); }
+        if (dir) { JOY_DIR_KEYS[dir].forEach(k => setVirtualKey(k, true, keyMap)); pressedAt = Date.now(); }
     };
     const moveKnob = (x, y) => { knob.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`; };
     const update = (e) => {
         const k = clampKnob(e.clientX - center.x, e.clientY - center.y, radius);
         moveKnob(k.x, k.y);
-        setDir(directionFromVector(e.clientX - center.x, e.clientY - center.y, radius));
+        setDir(directionFromVector(e.clientX - center.x, e.clientY - center.y, radius, current));
     };
     const end = (e) => {
         if (pointerId === null || (e && e.pointerId !== undefined && e.pointerId !== pointerId)) return;
