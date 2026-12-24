@@ -1024,6 +1024,22 @@ const BARE = { head: { hat: null, hoodCol: null, helmCol: null, crest: null, ope
 /** Id base de un objeto ('SWORD_IRON~R~str4' → 'SWORD_IRON') */
 const baseItem = id => (typeof id === 'string' ? id : id && (id.id || id.type) || '').split('~')[0].toUpperCase();
 
+/** Entrada de la tabla SKIN (color o [piel, secundario]) para una raza de la propuesta y un tono del juego */
+function skinEntry(race, skinColor) {
+  const skins = SKIN[race], si = SKIN_INDEX[String(skinColor || '').toLowerCase()];
+  return skins[Math.min(skins.length - 1, si ?? (race === 'human' ? 1 : 0))];
+}
+
+/**
+ * Color de piel real con el que se pinta el muñeco (raza del juego + tono elegido).
+ * Sirve para que las muestras del creador coincidan con el personaje final.
+ * @returns {string} hex
+ */
+export function roundSkinHex(race, skinColor) {
+  const r = RACE_OF[String(race || '').toLowerCase()] || 'human', s = skinEntry(r, skinColor);
+  return Array.isArray(s) ? s[0] : s;
+}
+
 /** Clase del juego → muñeco base de la propuesta */
 function baseClass(cls) {
   const c = String(cls || '').toLowerCase();
@@ -1054,8 +1070,7 @@ export function roundPlayerDef(a = {}, eq = {}) {
   if (!D.light && RACE_LIGHT[race]) D.light = RACE_LIGHT[race]; // brillo propio de la raza (criatura, tritón)
   D.act = act || (base.act === 'shoot' ? 'wave' : base.act);
   if (D.item !== 'staff') D.fx = base.fx;
-  const skins = SKIN[race], si = SKIN_INDEX[String(a.skinColor || '').toLowerCase()];
-  let skin = skins[Math.min(skins.length - 1, si ?? (race === 'human' ? 1 : 0))], sec = null;
+  let skin = skinEntry(race, a.skinColor), sec = null;
   if (Array.isArray(skin)) [skin, sec] = skin; // tritón: piel y aletas; gallotia: piel y escamas
   const style = STYLE[a.hairStyle] || (fem ? (race === 'dwarf' ? 'braids' : 'long') : 'short');
   Object.assign(D, { g: 'none', fem: fem ? 1 : null, skin, hair: HAIR[String(a.hairColor || '').toLowerCase()] || D.hair,
