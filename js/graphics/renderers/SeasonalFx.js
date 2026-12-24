@@ -182,6 +182,10 @@ export function drawEaveLights(ctx, x, y, w, wx, wy, now = Date.now()) {
     ctx.restore();
 }
 
+// Los abetos de plaza se dibujan en dos pasadas (pie y copa): sus luces se emiten solo en una
+let treeLightsMuted = false;
+const treeLight = (...a) => { if (!treeLightsMuted) addLight(...a); };
+
 /** Abeto de Navidad de plaza: base del tronco en (cx, baseY), alto h */
 export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow = treeGlow(now)) {
     ctx.save();
@@ -212,11 +216,11 @@ export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow
         ctx.beginPath(); ctx.arc(xx, yy, 4, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 1;
         ctx.beginPath(); ctx.arc(xx, yy, 2.2, 0, Math.PI * 2); ctx.fill();
-        addLight(xx, yy, 10, 0.35 * on * glow, c);
+        treeLight(xx, yy, 10, 0.35 * on * glow, c);
     }
     ctx.globalAlpha = 1;
     drawStar(ctx, cx, top, 7, 3, 5, '#ffd84a');
-    addLight(cx, top, 26, 0.75 * glow, [255, 220, 120]);
+    treeLight(cx, top, 26, 0.75 * glow, [255, 220, 120]);
     ctx.restore();
 }
 
@@ -285,16 +289,16 @@ export function drawLightConeTree(ctx, cx, baseY, h, seed = 0, now = Date.now(),
         ctx.globalCompositeOperation = 'source-over';
         for (let k = 0; k < 4; k++) {
             const f = (k + 0.5) / 4, c = k % 2 ? gold : red;
-            addLight(cx, top + f * (baseY - top), 14 + f * 18, 0.45 * glow, c);
+            treeLight(cx, top + f * (baseY - top), 14 + f * 18, 0.45 * glow, c);
         }
-        addLight(cx, baseY - 2, h * 0.45, 0.35 * glow, [255, 160, 90]);
+        treeLight(cx, baseY - 2, h * 0.45, 0.35 * glow, [255, 160, 90]);
     }
     // Estrella azul hielo de ocho puntas
     const ice = mixRgb([150, 175, 180], [140, 240, 255], glow);
     drawStar(ctx, cx, top - 3, 6.5, 2, 8, `rgb(${ice[0]},${ice[1]},${ice[2]})`);
     if (glow > 0) {
         drawStar(ctx, cx, top - 3, 3, 1.2, 8, `rgba(240,255,255,${glow})`);
-        addLight(cx, top - 3, 22, 0.7 * glow, [140, 240, 255]);
+        treeLight(cx, top - 3, 22, 0.7 * glow, [140, 240, 255]);
     }
     ctx.restore();
 }
@@ -375,7 +379,7 @@ export function drawPineTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow
             ctx.globalAlpha = 0.45 * glow * tw;
             ctx.fillStyle = 'rgb(255,214,140)';
             ctx.beginPath(); ctx.arc(xx, yy, 3, 0, Math.PI * 2); ctx.fill();
-            addLight(xx, yy, 9, 0.3 * glow * tw, [255, 210, 140]);
+            treeLight(xx, yy, 9, 0.3 * glow * tw, [255, 210, 140]);
         }
         ctx.globalAlpha = 1;
         ctx.fillStyle = glow > 0.3 ? '#fff4d6' : '#b9b39a';
@@ -385,7 +389,7 @@ export function drawPineTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow
     drawStar(ctx, cx, top + 1, 7, 3, 5, '#e4d3a8');
     ctx.strokeStyle = '#a88c58'; ctx.lineWidth = 0.7;
     ctx.beginPath(); ctx.moveTo(cx - 4, top - 2); ctx.lineTo(cx + 3, top + 4); ctx.moveTo(cx + 4, top - 2); ctx.lineTo(cx - 3, top + 4); ctx.stroke();
-    if (glow > 0) addLight(cx, baseY - h * 0.45, h * 0.5, 0.3 * glow, [255, 200, 130]);
+    if (glow > 0) treeLight(cx, baseY - h * 0.45, h * 0.5, 0.3 * glow, [255, 200, 130]);
     ctx.restore();
 }
 
@@ -466,17 +470,19 @@ export function findPlazaCenters(map, max = 2) {
  * regalos y un muñeco de nieve. Solo en casillas empedradas. [{kind, x, y, seed, model?}]
  */
 export function plazaDecor(map, center) {
+    // El cono de luces (rojo), grande, en el centro de la plaza (sobre el monumento);
+    // el clásico y el abeto decorado a los lados, alternando su lado según la plaza
+    const side = mod(center.x + center.y, 2) ? ['pine', 'classic'] : ['classic', 'pine'];
     const spots = [
-        { kind: 'tree', dx: -3, dy: -2 }, { kind: 'tree', dx: 3, dy: -2 }, { kind: 'tree', dx: 3, dy: 2 },
+        { kind: 'tree', dx: 0, dy: 0, model: 'lightcone' },
+        { kind: 'tree', dx: -3, dy: -2, model: side[0] }, { kind: 'tree', dx: 3, dy: -2, model: side[1] },
         { kind: 'gifts', dx: -2, dy: -2 }, { kind: 'gifts', dx: 4, dy: -1 },
         { kind: 'snowman', dx: -3, dy: 2 }
     ];
     const out = [];
-    // Cada plaza reparte los tres modelos de abeto, empezando por uno distinto
-    let t = mod(center.x + center.y, XMAS_TREE_MODELS.length);
     for (const s of spots) {
         const x = center.x + s.dx, y = center.y + s.dy;
-        const model = s.kind === 'tree' ? XMAS_TREE_MODELS[t++ % XMAS_TREE_MODELS.length] : undefined;
+        const model = s.model;
         if (!PAVED.has(map[y]?.[x])) continue;
         const item = { kind: s.kind, x, y, seed: x * 7 + y * 13 };
         if (model) item.model = model;
@@ -485,12 +491,45 @@ export function plazaDecor(map, center) {
     return out;
 }
 
-/** Dibuja un adorno de plaza (x, y: esquina de su casilla en pantalla) */
-export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now()) {
+/** Alto en px de un abeto de plaza: el cono de luces es el grande del centro */
+export function plazaTreeHeight(item, tile) {
+    return tile * (item.model === 'lightcone' ? 4.4 : 2.6);
+}
+
+/**
+ * Copa de un abeto de plaza: lo que sobresale por encima de su casilla, en el formato
+ * de CanopyReveal ({ offX, width, h }: px relativos a la esquina de la casilla). null si no es abeto.
+ */
+export function plazaTreeCanopy(item, tile) {
+    if (item?.kind !== 'tree') return null;
+    const h = plazaTreeHeight(item, tile);
+    const width = Math.ceil(h * 0.8);
+    return { offX: Math.round(tile / 2 - width / 2), width, h: Math.ceil(h - tile + 12) };
+}
+
+/**
+ * Dibuja un adorno de plaza (x, y: esquina de su casilla en pantalla).
+ * part: 'all'; 'base' (solo lo que cae en su casilla o por debajo, antes de las
+ * entidades) o 'canopy' (solo la copa por encima de su casilla, después de ellas,
+ * para tapar a quien pasa por detrás).
+ */
+export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now(), part = 'all') {
     if (item.kind === 'tree') {
         const draw = item.model === 'lightcone' ? drawLightConeTree : item.model === 'pine' ? drawPineTree : drawXmasTree;
-        draw(ctx, x + tile / 2, y + tile, tile * 2.6, item.seed, now);
+        const h = plazaTreeHeight(item, tile);
+        if (part !== 'all') {
+            const pad = h; // de sobra para la copa, el halo y la estrella
+            ctx.save();
+            ctx.beginPath();
+            if (part === 'base') ctx.rect(x - pad, y, tile + pad * 2, tile + pad);
+            else ctx.rect(x - pad, y - pad * 2, tile + pad * 2, pad * 2);
+            ctx.clip();
+        }
+        treeLightsMuted = part === 'canopy';
+        try { draw(ctx, x + tile / 2, y + tile, h, item.seed, now); }
+        finally { treeLightsMuted = false; if (part !== 'all') ctx.restore(); }
     }
+    else if (part === 'canopy') return;
     else if (item.kind === 'gifts') {
         drawGift(ctx, x + 2, y + tile - 2, 11, '#c8262c', '#ffd84a');
         drawGift(ctx, x + 14, y + tile - 1, 9, '#2f6fb8', '#f4f1de');
