@@ -936,11 +936,12 @@ export { SP, RACE, frame as roundFrame };
 // Colores de la creación de personaje (mismas tablas que el simulador de la propuesta)
 const SKIN = {
   human: ['#f6d3b3', '#f0bf96', '#d9a07a', '#b97a52', '#8a5a3a', '#5e3c28'],
-  dwarf: ['#f2c09a', '#e8ad86', '#c98a62', '#9a6040'],
   creature: ['#9eaaf0', '#b9a0f0', '#8ac0f0', '#c8b4e8'],
   triton: [['#76c7b4', '#2f8f9a'], ['#5fb0c8', '#2f6f9a'], ['#8ad0a0', '#3a8a5a'], ['#4f9a9a', '#2a6a7a']],
   lizard: [['#8a7a52', '#5f5236'], ['#6f7a4a', '#4a5530'], ['#9a6a42', '#6a4428'], ['#5a5a4a', '#3a3a30']],
 };
+// Enanos y humanos comparten los mismos tonos de piel (incluido el oscuro)
+SKIN.dwarf = SKIN.human;
 /** Raza del juego → raza de la propuesta (el gallotia es el lagarto) */
 const RACE_OF = { dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard', lizard: 'lizard' };
 // Tono de piel del juego (SKIN_COLORS) → índice de la tabla de cada raza
@@ -1027,7 +1028,7 @@ const baseItem = id => (typeof id === 'string' ? id : id && (id.id || id.type) |
 /** Entrada de la tabla SKIN (color o [piel, secundario]) para una raza de la propuesta y un tono del juego */
 function skinEntry(race, skinColor) {
   const skins = SKIN[race], si = SKIN_INDEX[String(skinColor || '').toLowerCase()];
-  return skins[Math.min(skins.length - 1, si ?? (race === 'human' ? 1 : 0))];
+  return skins[Math.min(skins.length - 1, si ?? (race === 'human' || race === 'dwarf' ? 1 : 0))];
 }
 
 /**

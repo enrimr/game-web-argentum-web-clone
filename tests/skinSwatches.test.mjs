@@ -10,3 +10,7 @@ for (const race of Object.values(RACES).map(r => r.id)) {
 }
 assert.notStrictEqual(roundSkinHex('human', 'light'), roundSkinHex('triton', 'light'), 'cada raza tiene sus tonos');
 console.log('skinSwatches OK');
+for (const { id } of Object.values(SKIN_COLORS)) {
+    assert.strictEqual(roundSkinHex('dwarf', id), roundSkinHex('human', id), `enano = humano (${id})`);
+}
+assert.notStrictEqual(roundSkinHex('dwarf', 'dark'), roundSkinHex('dwarf', 'tan'), 'el enano tiene tono oscuro');
