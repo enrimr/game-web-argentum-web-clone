@@ -14,3 +14,8 @@ for (const { id } of Object.values(SKIN_COLORS)) {
     assert.strictEqual(roundSkinHex('dwarf', id), roundSkinHex('human', id), `enano = humano (${id})`);
 }
 assert.notStrictEqual(roundSkinHex('dwarf', 'dark'), roundSkinHex('dwarf', 'tan'), 'el enano tiene tono oscuro');
+// Todas las razas tienen como mínimo 4 tonos distintos en el creador
+for (const race of Object.values(RACES).map(r => r.id)) {
+    const tones = new Set(Object.values(SKIN_COLORS).map(({ id }) => roundSkinHex(race, id)));
+    assert.ok(tones.size >= 4, `${race}: ${tones.size} tonos`);
+}
