@@ -1595,3 +1595,260 @@
     font-size: 12px;
     min-height: 0;
 }
+
+/* ================================================================
+   Selección de personaje compacta (sin emojis, iconos SVG propios)
+   ================================================================ */
+.ui-icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+}
+
+.input-group .icon .ui-icon { display: block; }
+.option-icon { color: #fcd34d; line-height: 1; display: flex; justify-content: center; }
+.back-button { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Cabecera fija: siempre visible al hacer scroll dentro del contenedor */
+#charactersPanel .characters-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 0 0 12px;
+    background: rgb(30, 41, 59);
+    box-shadow: 0 -40px 0 rgb(30, 41, 59); /* tapa el padding superior del contenedor */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#charactersPanel .characters-topbar,
+#charactersPanel .characters-titlebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+#charactersPanel .characters-header h2 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.15;
+    min-width: 0;
+}
+
+#charactersPanel .manual-link,
+#charactersPanel .logout-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    line-height: 1;
+    min-height: 34px;
+}
+
+#charactersPanel .manual-link .ui-icon,
+#charactersPanel .logout-button .ui-icon { font-size: 16px; }
+
+.create-character-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    min-height: 38px;
+    background: rgba(252, 211, 77, 0.12);
+    color: #fcd34d;
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.create-character-button .ui-icon { font-size: 18px; }
+.create-character-button:hover:not(:disabled) { background: rgba(252, 211, 77, 0.22); }
+.create-character-button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Lista: sin scroll propio, el que se desplaza es el contenedor */
+#charactersPanel .characters-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: none;
+    overflow: visible;
+}
+
+/* Card compacta: avatar en la esquina, datos al lado */
+#charactersPanel .character-slot {
+    padding: 10px;
+    gap: 10px;
+    cursor: default;
+}
+
+#charactersPanel .character-slot:hover { transform: none; }
+
+#charactersPanel .character-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+}
+
+#charactersPanel .character-avatar {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+#charactersPanel .character-sprite-preview {
+    display: block;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border-radius: 8px;
+}
+
+#charactersPanel .character-details {
+    flex: 1;
+    min-width: 0;
+    padding-right: 36px; /* hueco para el botón de eliminar */
+}
+
+#charactersPanel .character-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+#charactersPanel .character-details h3 {
+    margin: 0;
+    font-size: 17px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#charactersPanel .character-level {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+#charactersPanel .character-details p {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: flex-start;
+    margin: 2px 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 12.5px;
+    line-height: 1.3;
+    min-width: 0;
+}
+
+#charactersPanel .character-details p > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#charactersPanel .character-details p .ui-icon { font-size: 14px; color: #64748b; }
+#charactersPanel .character-details p.character-class .ui-icon { color: #fcd34d; }
+#charactersPanel .character-class .sep { color: #475569; }
+#charactersPanel .status-online { color: #10b981 !important; font-weight: bold; }
+#charactersPanel .character-details p.status-online .ui-icon { color: #10b981; font-size: 10px; }
+#charactersPanel .status-dead { color: #ef4444 !important; font-weight: bold; }
+#charactersPanel .character-details p.status-dead .ui-icon { color: #ef4444; }
+
+#charactersPanel .online-badge,
+#charactersPanel .ghost-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 10px;
+}
+
+#charactersPanel .online-badge { color: #10b981; background: #0f172a; }
+#charactersPanel .ghost-badge { color: #fecaca; }
+
+/* Eliminar: pequeño, discreto y lejos de "Jugar" (esquina superior derecha) */
+#charactersPanel .delete-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #64748b;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+#charactersPanel .delete-button:hover,
+#charactersPanel .delete-button:focus-visible {
+    color: #ef4444;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    transform: none;
+}
+
+/* Jugar: acción principal, ancho completo y bien visible */
+#charactersPanel .character-actions {
+    display: flex;
+    margin: 0;
+    gap: 0;
+}
+
+#charactersPanel .play-button,
+#charactersPanel .disconnect-button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+#charactersPanel .play-button {
+    background: linear-gradient(180deg, #10b981, #059669);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+}
+
+#charactersPanel .play-button .ui-icon { font-size: 15px; }
+#charactersPanel .play-button:hover { background: linear-gradient(180deg, #059669, #047857); }
+#charactersPanel .character-slot.online .play-button { background: #6366f1; }
+
+@media (max-width: 420px) {
+    #charactersPanel .manual-link span,
+    #charactersPanel .logout-button span { font-size: 12px; }
+    #charactersPanel .characters-header h2 { font-size: 18px; }
+}

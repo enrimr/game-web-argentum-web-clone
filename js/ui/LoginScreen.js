@@ -5,6 +5,8 @@
 
 import { characterManager, RACES, TUNIC_COLORS, SKIN_COLORS, HAIR_COLORS, HAIR_STYLES, GENDERS } from '../systems/CharacterManager.js';
 import { CHARACTER_CLASSES } from '../systems/Classes.js';
+import { icon, classIcon, raceIcon, genderIcon, hairStyleIcon } from './CharacterIcons.js';
+import { getMapDisplayName } from '../world/MapDisplayName.js';
 import { drawRoundPreview } from '../graphics/sprites/RoundSprites.js';
 import apiClient from '../api/ApiClient.js';
 import socketClient from '../api/SocketClient.js';
@@ -318,12 +320,15 @@ export class LoginScreen {
                 <!-- Panel de Selección de Personajes -->
                 <div id="charactersPanel" class="login-panel">
                     <div class="characters-header">
-                        <h2>Selecciona tu Personaje</h2>
-                        <div class="characters-header-buttons">
+                        <div class="characters-topbar">
                             <a href="/manual" target="_blank" class="manual-link" title="Ver Manual del Juego">
-                                📖 Manual
+                                ${icon('book')}<span>Manual</span>
                             </a>
-                            <button id="logoutButton" class="logout-button">Cerrar Sesión</button>
+                            <button id="logoutButton" class="logout-button" title="Cerrar Sesión">${icon('logout')}<span>Cerrar Sesión</span></button>
+                        </div>
+                        <div class="characters-titlebar">
+                            <h2>Selecciona tu Personaje</h2>
+                            <button type="button" id="createNewCharacter" class="create-character-button">${icon('plus')}<span>Crear Personaje</span></button>
                         </div>
                     </div>
                     <div id="charactersList" class="characters-list">
@@ -334,7 +339,7 @@ export class LoginScreen {
                 <!-- Panel de Creación de Personaje -->
                 <div id="createCharacterPanel" class="login-panel">
                     <div class="create-character-header">
-                        <button id="backToCharacters" class="back-button">← Volver</button>
+                        <button id="backToCharacters" class="back-button">${icon('back')}<span>Volver</span></button>
                         <h2>Crear Personaje</h2>
                     </div>
                     
@@ -346,7 +351,7 @@ export class LoginScreen {
                         <div class="form-section">
                             <label>Nombre del Personaje</label>
                             <div class="input-group">
-                                <span class="icon">🏷️</span>
+                                <span class="icon">${icon('tag')}</span>
                                 <input type="text" id="characterName" class="auth-input" placeholder="Nombre (3-20 caracteres)" required>
                             </div>
                             <small>Solo letras, números, guiones y guiones bajos</small>
@@ -881,14 +886,12 @@ export class LoginScreen {
 
         let html = '';
 
-        // Botón para crear nuevo personaje
-        if (characters.length < characterManager.maxCharacters) {
-            html += `
-                <div class="character-slot create-new" id="createNewCharacter">
-                    <div class="create-icon">+</div>
-                    <div class="create-text">Crear Nuevo Personaje</div>
-                </div>
-            `;
+        // Botón "Crear Personaje" (fijo en la cabecera): deshabilitado al llegar al máximo
+        const createButton = document.getElementById('createNewCharacter');
+        if (createButton) {
+            const full = characters.length >= characterManager.maxCharacters;
+            createButton.disabled = full;
+            createButton.title = full ? 'Has alcanzado el máximo de personajes' : 'Crear Personaje';
         }
 
         // Personajes existentes
@@ -907,86 +910,66 @@ export class LoginScreen {
             const isOnline = char.stats?.isOnline || char.state?.isOnline || false;
             const isDead = char.state?.isAlive === false;
             
-            // Obtener nombre del mapa para mostrar
-            const mapPosition = char.position || { map: 'newbie_city' };
-            const mapNames = {
-                'newbie_city': '🏘️ Ciudad de Ullathorpe',
-                'newbie_field': '🏞️ Campos de Ullathorpe',
-                'dark_forest': '🌲 Bosque Oscuro',
-                'field': '🏞️ Campo Principal',
-                'city': '🏘️ Ciudad Imperial',
-                'dungeon': '🏰 Mazmorra Antigua',
-                'forest': '🌲 Bosque Encantado',
-                'canarias_capital': '🏙️ Las Palmas de GC',
-                'canarias_playa_canteras': '🏖️ Playa de Las Canteras'
-            };
-            const mapDisplayName = mapNames[mapPosition.map] || mapPosition.map;
+            // Nombre legible del mapa (nunca el id técnico); i18n lo traduce si el idioma es inglés
+            const mapDisplayName = getMapDisplayName((char.position || {}).map || 'newbie_city');
             
+            const mainAction = isOnline
+                ? `<button class="disconnect-button" data-character-id="${char.id}">${icon('unplug')}<span>Desconectar</span></button>`
+                : `<button class="play-button" data-character-id="${char.id}">${icon('play')}<span>${isDead ? 'Jugar como Fantasma' : 'Jugar'}</span></button>`;
+
             html += `
                 <div class="character-slot ${isOnline ? 'online' : ''} ${isDead ? 'dead' : ''}" data-character-id="${char.id}">
                     <div class="character-info">
                         <div class="character-avatar ${isDead ? 'ghost' : ''}">
                             <canvas id="${canvasId}" width="48" height="48" class="character-sprite-preview"></canvas>
-                            ${isOnline ? '<div class="online-badge" title="Conectado">🟢</div>' : ''}
-                            ${isDead ? '<div class="ghost-badge" title="Muerto">👻</div>' : ''}
+                            ${isOnline ? '<div class="online-badge" title="Conectado">' + icon('dot') + '</div>' : ''}
+                            ${isDead ? '<div class="ghost-badge" title="Muerto">' + icon('ghost') + '</div>' : ''}
                         </div>
                         <div class="character-details">
-                            <h3>${char.name} ${isDead ? '👻' : ''}</h3>
-                            <p class="character-class"><span><span>${classData.name}</span> ${classData.icon} - <span>${raceData.name}</span> ${raceData.icon}</span></p>
-                            <p class="character-level">Nivel ${char.level}</p>
-                            <p class="character-location">📍 ${mapDisplayName}</p>
-                            <p class="character-date"><span>Última vez:</span> <span>${this.formatDate(char.lastPlayed)}</span></p>
-                            ${isOnline ? '<p class="character-status" style="color: #10b981; font-weight: bold;">🟢 Conectado</p>' : ''}
-                            ${isDead ? '<p class="character-status" style="color: #ef4444; font-weight: bold;">💀 Muerto - Modo Fantasma</p>' : ''}
+                            <div class="character-title-row">
+                                <h3>${char.name}</h3>
+                                <span class="character-level"><span>Nivel</span> ${char.level}</span>
+                            </div>
+                            <p class="character-class">${classIcon(classData.id)}<span>${classData.name}</span><span class="sep">·</span>${raceIcon(raceData.id)}<span>${raceData.name}</span></p>
+                            <p class="character-location">${icon('pin')}<span>${mapDisplayName}</span></p>
+                            <p class="character-date">${icon('clock')}<span>${this.formatDate(char.lastPlayed)}</span></p>
+                            ${isOnline ? '<p class="character-status status-online">' + icon('dot') + '<span>Conectado</span></p>' : ''}
+                            ${isDead ? '<p class="character-status status-dead">' + icon('ghost') + '<span>Muerto - Modo Fantasma</span></p>' : ''}
                         </div>
+                        <button class="delete-button" data-character-id="${char.id}" title="Eliminar personaje" aria-label="Eliminar personaje">${icon('trash')}</button>
                     </div>
                     <div class="character-actions">
-                        ${isOnline ? 
-                            '<button class="disconnect-button" data-character-id="' + char.id + '">Desconectar</button>' : 
-                            '<button class="play-button" data-character-id="' + char.id + '">' + (isDead ? 'Jugar como Fantasma' : 'Jugar') + '</button>'
-                        }
-                        <button class="delete-button" data-character-id="${char.id}">Eliminar</button>
+                        ${mainAction}
                     </div>
                 </div>
             `;
         });
 
-        // Slots vacíos
-        for (let i = characters.length; i < characterManager.maxCharacters; i++) {
-            if (i > 0 || characters.length > 0) { // No mostrar slots vacíos si ya hay el botón de crear
-                html += `
-                    <div class="character-slot empty">
-                        <div class="empty-text">Slot vacío</div>
-                    </div>
-                `;
-            }
-        }
-
         charactersList.innerHTML = html;
 
         // Eventos
-        const createButton = document.getElementById('createNewCharacter');
-        if (createButton) {
-            createButton.addEventListener('click', () => this.showCreateCharacter());
+        if (createButton && !createButton.dataset.bound) {
+            createButton.dataset.bound = '1';
+            createButton.addEventListener('click', () => { if (!createButton.disabled) this.showCreateCharacter(); });
         }
 
         document.querySelectorAll('.play-button').forEach(button => {
             button.addEventListener('click', (e) => {
-                const characterId = e.target.dataset.characterId;
+                const characterId = e.currentTarget.dataset.characterId;
                 this.playWithCharacter(characterId);
             });
         });
 
         document.querySelectorAll('.disconnect-button').forEach(button => {
             button.addEventListener('click', (e) => {
-                const characterId = e.target.dataset.characterId;
+                const characterId = e.currentTarget.dataset.characterId;
                 this.forceDisconnectCharacter(characterId);
             });
         });
 
         document.querySelectorAll('.delete-button').forEach(button => {
             button.addEventListener('click', (e) => {
-                const characterId = e.target.dataset.characterId;
+                const characterId = e.currentTarget.dataset.characterId;
                 this.deleteCharacter(characterId);
             });
         });
@@ -1060,7 +1043,7 @@ export class LoginScreen {
         Object.values(CHARACTER_CLASSES).forEach(classData => {
             classesHTML += `
                 <div class="option-card" data-type="class" data-value="${classData.id}">
-                    <div class="option-icon">${classData.icon}</div>
+                    <div class="option-icon">${classIcon(classData.id)}</div>
                     <div class="option-name">${classData.name}</div>
                     <div class="option-description">${classData.description}</div>
                 </div>
@@ -1074,7 +1057,7 @@ export class LoginScreen {
         Object.values(RACES).forEach(race => {
             racesHTML += `
                 <div class="option-card" data-type="race" data-value="${race.id}">
-                    <div class="option-icon">${race.icon}</div>
+                    <div class="option-icon">${raceIcon(race.id)}</div>
                     <div class="option-name">${race.name}</div>
                     <div class="option-description">${race.description}</div>
                 </div>
@@ -1124,7 +1107,7 @@ export class LoginScreen {
         Object.values(HAIR_STYLES).forEach(style => {
             hairStylesHTML += `
                 <div class="option-card small" data-type="hairStyle" data-value="${style.id}">
-                    <div class="option-icon">${style.icon}</div>
+                    <div class="option-icon">${hairStyleIcon(style.id)}</div>
                     <div class="option-name">${style.name}</div>
                 </div>
             `;
@@ -1135,7 +1118,7 @@ export class LoginScreen {
         const gendersList = document.getElementById('gendersList');
         gendersList.innerHTML = Object.values(GENDERS).map(g => `
                 <div class="option-card small" data-type="gender" data-value="${g.id}">
-                    <div class="option-icon">${g.icon}</div>
+                    <div class="option-icon">${genderIcon(g.id)}</div>
                     <div class="option-name">${g.name}</div>
                 </div>
             `).join('');
@@ -1263,8 +1246,8 @@ export class LoginScreen {
                 </div>
                 <div class="preview-info">
                     <h3>${data.name || 'Tu Personaje'}</h3>
-                    <p><strong>Clase:</strong> <span>${classData.name}</span> ${classData.icon}</p>
-                    <p><strong>Raza:</strong> <span>${raceData.name}</span> ${raceData.icon}</p>
+                    <p><strong>Clase:</strong> <span>${classData.name}</span></p>
+                    <p><strong>Raza:</strong> <span>${raceData.name}</span></p>
                     ${data.gender ? `<p><strong>Género:</strong> ${GENDERS[data.gender.toUpperCase()].name}</p>` : ''}
                 </div>
                 <div class="preview-appearance">
