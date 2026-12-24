@@ -7,7 +7,7 @@ import { characterManager, RACES, TUNIC_COLORS, SKIN_COLORS, HAIR_COLORS, HAIR_S
 import { CHARACTER_CLASSES } from '../systems/Classes.js';
 import { icon, classIcon, raceIcon, genderIcon, hairStyleIcon } from './CharacterIcons.js';
 import { getMapDisplayName } from '../world/MapDisplayName.js';
-import { drawRoundPreview } from '../graphics/sprites/RoundSprites.js';
+import { drawRoundPreview, roundSkinHex } from '../graphics/sprites/RoundSprites.js';
 import apiClient from '../api/ApiClient.js';
 import socketClient from '../api/SocketClient.js';
 import { SERVER_CONFIG } from '../config.js';
@@ -1164,6 +1164,9 @@ export class LoginScreen {
                 // Guardar selección
                 this.characterCreationData[type] = value;
 
+                // Los tonos de piel dependen de la raza
+                if (type === 'race') this.refreshSkinSwatches();
+
                 // Actualizar preview
                 this.updateCharacterPreview();
             });
@@ -1204,6 +1207,31 @@ export class LoginScreen {
             createButton.addEventListener('click', () => {
                 this.handleCreateCharacter();
             });
+        }
+    }
+
+    /**
+     * Pinta las muestras de piel con el color real de la raza elegida y oculta
+     * las que darían el mismo tono, para que cada muestra coincida con el muñeco.
+     */
+    refreshSkinSwatches() {
+        const race = this.characterCreationData.race;
+        const seen = new Map(); // hex → id visible
+        document.querySelectorAll('#skinColorsList .color-option').forEach(opt => {
+            const hex = roundSkinHex(race, opt.dataset.value);
+            opt.style.backgroundColor = hex;
+            const dup = seen.has(hex);
+            if (!dup) seen.set(hex, opt.dataset.value);
+            opt.hidden = dup;
+            opt.style.display = dup ? 'none' : '';
+        });
+        // Si el tono elegido queda oculto, pasar al visible con el mismo color
+        const cur = this.characterCreationData.skinColor;
+        if (cur) {
+            const id = seen.get(roundSkinHex(race, cur));
+            if (id && id !== cur) {
+                document.querySelector(`#skinColorsList .color-option[data-value="${id}"]`)?.click();
+            }
         }
     }
 
@@ -1256,7 +1284,7 @@ export class LoginScreen {
                     </div>
                     <div class="appearance-item">
                         <span>Piel:</span>
-                        <div class="color-square" style="background-color: ${skinColor.hex}"></div>
+                        <div class="color-square" style="background-color: ${roundSkinHex(data.race, data.skinColor)}"></div>
                         <span>${skinColor.name}</span>
                     </div>
                 </div>
