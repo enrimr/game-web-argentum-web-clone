@@ -50,4 +50,11 @@ assert.ok(!/\.icon\}/.test(render), 'no pinta iconos emoji de clase/raza');
 assert.ok(render.includes('this.deleteCharacter('), 'eliminar sigue pasando por la confirmación');
 assert.ok(src.includes("showConfirm(`¿Estás seguro de que quieres eliminar"), 'confirmación de borrado intacta');
 
+// "Jugar" con el mismo estilo que Manual / Cerrar sesión / Crear Personaje (borde + fondo translúcido)
+const css = readFileSync(new URL('../styles/login-screen.css', import.meta.url), 'utf8');
+const playRule = css.match(/#charactersPanel \.play-button \{([^}]*)\}/)[1];
+assert.ok(/border:\s*1px solid/.test(playRule), 'Jugar con borde de 1px');
+assert.ok(/rgba\(/.test(playRule) && !/gradient/.test(playRule), 'Jugar con fondo translúcido, sin degradado');
+assert.ok(render.includes('class="play-button" data-character-id="${char.id}">${icon(\'play\')}'), 'Jugar con icono SVG');
+
 console.log('characterSelectScreen OK');

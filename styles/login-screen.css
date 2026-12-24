@@ -1830,22 +1830,32 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 10px 14px;
-    font-size: 16px;
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 15px;
     font-weight: bold;
+    line-height: 1;
+    white-space: nowrap;
     border-radius: 8px;
+    box-shadow: none;
+    transition: background 0.2s;
 }
 
+/* Mismo estilo que Manual / Cerrar sesión / Crear Personaje:
+   fondo translúcido, borde de 1px y texto del color de acento */
 #charactersPanel .play-button {
-    background: linear-gradient(180deg, #10b981, #059669);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid #34d399;
 }
 
-#charactersPanel .play-button .ui-icon { font-size: 15px; }
-#charactersPanel .play-button:hover { background: linear-gradient(180deg, #059669, #047857); }
-#charactersPanel .character-slot.online .play-button { background: #6366f1; }
+#charactersPanel .play-button .ui-icon,
+#charactersPanel .disconnect-button .ui-icon { font-size: 18px; }
+#charactersPanel .play-button:hover,
+#charactersPanel .play-button:focus-visible { background: rgba(16, 185, 129, 0.22); transform: none; }
+
+#charactersPanel .disconnect-button:hover,
+#charactersPanel .disconnect-button:focus-visible { transform: none; }
 
 @media (max-width: 420px) {
     #charactersPanel .manual-link span,
