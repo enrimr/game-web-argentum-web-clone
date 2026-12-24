@@ -12,6 +12,7 @@ import { setPlayerAnimationState } from '../core/Renderer.js';
 import { getSkillSuccessRate } from './Skills.js';
 import socketClient from '../api/SocketClient.js';
 import { spellKeysFromServer } from './CharacterFormat.js';
+import { showSpellWords } from './SpellWords.js';
 
 // Tiempo mínimo entre lanzamiento de hechizos (ms)
 const MIN_CAST_INTERVAL = 1500;
@@ -152,9 +153,11 @@ export function castSpell(spellKey, target = null) {
     // Animar al jugador
     setPlayerAnimationState('casting');
     
-    // Decir las palabras mágicas
+    // Decir las palabras mágicas: sobre la cabeza, como un mensaje dicho (color según el tipo)
+    // y en partida online el servidor las reenvía a los jugadores del mapa
     if (spell.words) {
-        addChatMessage('player', `"${spell.words}"`, true); // El true indica que son palabras mágicas
+        showSpellWords(gameState.player, spell);
+        if (gameState.isOnline) socketClient.sendSpellWords(spellKey);
     }
     
     // Aplicar efectos según el tipo de hechizo

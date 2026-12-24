@@ -234,7 +234,7 @@ class SocketClient {
 
         // Grupos, comercio entre jugadores y banco (ui/Social.js)
         ['party_invite', 'party_update', 'party_message', 'trade_request', 'trade_pending', 'trade_error',
-            'trade_state', 'trade_closed', 'bank_state', 'bank_error', 'inventory_sync', 'spells_sync'
+            'trade_state', 'trade_closed', 'bank_state', 'bank_error', 'inventory_sync', 'spells_sync', 'spell_words'
         ].forEach(ev => this.socket.on(ev, (data) => this.emit(ev, data)));
 
         // Evento: Recompensa de NPC recibida
@@ -427,6 +427,12 @@ class SocketClient {
      * @param {string} instanceId - ID de instancia del NPC
      * @param {string} spellId - Clave del hechizo
      */
+    /** Palabras mágicas del hechizo lanzado: el servidor las reenvía a los jugadores del mapa */
+    sendSpellWords(spellId) {
+        if (!this.socket || !this.socket.connected) return;
+        this.socket.emit('spell_words', { spellId });
+    }
+
     castStatusSpell(instanceId, spellId) {
         if (!this.socket || !this.socket.connected) {
             console.error('Socket no conectado, no se puede lanzar el hechizo');
