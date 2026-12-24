@@ -6,6 +6,7 @@
 import { CONFIG } from '../../config.js';
 import { TILES, isTileWalkable, isClosedDoor, isOpenDoor } from '../TileTypes.js';
 import { gameState } from '../../state.js';
+import { isSeasonalObstacle } from '../SeasonalObstacles.js';
 
 const { MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -45,6 +46,9 @@ export function isWalkable(map, x, y) {
         gameState.treeLayer[y][x] === TILES.TREE) {
         return false;
     }
+
+    // Abetos de Navidad de las plazas (adorno de temporada): su casilla no se pisa
+    if (isSeasonalObstacle(x, y)) return false;
 
     // Verificar recursos recolectables (árboles, minerales, etc.)
     // Si hay un recurso no agotado, no es caminable

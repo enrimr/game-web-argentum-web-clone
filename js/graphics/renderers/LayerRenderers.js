@@ -21,6 +21,7 @@ import { addWindowLight } from './WorldLightRenderer.js';
 import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, drawWreath, drawEaveLights } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
+import { currentPlazaDecor } from '../../world/SeasonalObstacles.js'; // comparte la caché con las colisiones
 
 /** ¿Estamos en una ciudad? (para repartir adornos de temporada) */
 export function inTownMap() {
@@ -28,17 +29,6 @@ export function inTownMap() {
     let info = null;
     try { info = getStaticMap(id); } catch { /* mapa solo del servidor */ }
     return isTownMap(id, info);
-}
-
-// Adornos de plaza del mapa actual (se recalculan al cambiar de mapa)
-let plazaCache = { map: null, id: null, items: [] };
-function currentPlazaDecor() {
-    const map = gameState.map;
-    if (plazaCache.map !== map || plazaCache.id !== gameState.currentMap) {
-        const items = inTownMap() ? findPlazaCenters(map).flatMap(c => plazaDecor(map, c)) : [];
-        plazaCache = { map, id: gameState.currentMap, items };
-    }
-    return plazaCache.items;
 }
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;

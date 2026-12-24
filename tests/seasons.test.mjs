@@ -125,6 +125,63 @@ await test('capa del cielo: nada sin temporada o dentro de edificios', () => {
         assert(decor.some(d => d.kind === 'gifts') && decor.some(d => d.kind === 'snowman'));
         assert(decor.every(d => map[d.y][d.x] === 8));
     });
+
+    // Colisiones de los abetos de plaza: bloquean su casilla (la del tronco) y nada más
+    const store = { calima_season: 'christmas' };
+    globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
+    const { gameState } = await import('../js/state.js');
+    const { CONFIG } = await import('../js/config.js');
+    const { isWalkable } = await import('../js/world/generators/BaseGenerator.js');
+    const { isSeasonalObstacle, currentPlazaDecor } = await import('../js/world/SeasonalObstacles.js');
+    const { chooseStep } = await import('../js/core/StepDirection.js');
+    const plazaMap = () => {
+        const m = Array.from({ length: CONFIG.MAP_HEIGHT }, () => Array(CONFIG.MAP_WIDTH).fill(0));
+        for (let y = 10; y <= 20; y++) for (let x = 15; x <= 25; x++) m[y][x] = 8;
+        m[15][20] = 2;
+        return m;
+    };
+    const saved = { map: gameState.map, id: gameState.currentMap, tl: gameState.treeLayer, ob: gameState.objects, dl: gameState.doorLayer };
+    gameState.map = plazaMap(); gameState.currentMap = 'newbie_city';
+    gameState.treeLayer = null; gameState.objects = []; gameState.doorLayer = null;
+    const trees = currentPlazaDecor().filter(d => d.kind === 'tree');
+    await test('abeto de plaza: no se atraviesa su casilla', () => {
+        assert.deepEqual(trees.map(t => [t.x, t.y]), [[17, 13], [23, 13]]);
+        for (const t of trees) {
+            assert.equal(isSeasonalObstacle(t.x, t.y), true);
+            assert.equal(isWalkable(gameState.map, t.x, t.y), false);
+        }
+    });
+    await test('abeto de plaza: las casillas de alrededor (y regalos/muñeco) siguen libres', () => {
+        for (const t of trees) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            assert.equal(isWalkable(gameState.map, t.x + dx, t.y + dy), true, `${t.x + dx},${t.y + dy}`);
+        }
+        for (const d of currentPlazaDecor().filter(d => d.kind !== 'tree')) assert.equal(isWalkable(gameState.map, d.x, d.y), true);
+    });
+    await test('abeto de plaza: en diagonal se rodea sin atravesarlo', () => {
+        // Desde la esquina superior izquierda del abeto hacia abajo-derecha: el paso
+        // que entraría en el abeto se descarta y se toma el otro eje
+        const t = trees[0];
+        const canStep = (from) => s => isWalkable(gameState.map, from.x + s.dx, from.y + s.dy);
+        for (const lastAxis of ['x', 'y', null]) {
+            const from = { x: t.x - 1, y: t.y - 1 };
+            const step = chooseStep({ down: true, right: true }, lastAxis, canStep(from));
+            assert(step, 'hay paso');
+            assert.notDeepEqual([from.x + step.dx, from.y + step.dy], [t.x, t.y]);
+        }
+        // Junto al abeto, empujando contra él en diagonal, se sigue andando por el eje libre
+        const step = chooseStep({ down: true, right: true }, 'y', canStep({ x: t.x - 1, y: t.y }));
+        assert.deepEqual([step.dx, step.dy], [0, 1]);
+    });
+    await test('abeto de plaza: fuera de ciudad no hay abeto ni bloqueo; al volver se recalcula', () => {
+        gameState.currentMap = 'forest_outskirts_1';
+        assert.equal(currentPlazaDecor().length, 0);
+        assert.equal(isWalkable(gameState.map, trees[0].x, trees[0].y), true);
+        gameState.currentMap = 'newbie_city';
+        gameState.map = plazaMap(); // otro mapa: se recalcula
+        assert.equal(isWalkable(gameState.map, trees[0].x, trees[0].y), false);
+    });
+    Object.assign(gameState, { map: saved.map, currentMap: saved.id, treeLayer: saved.tl, objects: saved.ob, doorLayer: saved.dl });
 }
 
 console.log(`\n${passed} tests OK`);
