@@ -170,7 +170,7 @@ function handleMovement(timestamp) {
     if (step) {
         newX += step.dx;
         newY += step.dy;
-        newDirection = step.dir;
+        newDirection = step.facing; // en diagonal no se gira en cada paso
         moved = true;
     }
 

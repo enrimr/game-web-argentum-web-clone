@@ -1,7 +1,7 @@
 // Cámara en el móvil vertical: el jugador se centra en la zona que no tapan el HUD
 // ni el joystick/botones. Ejecutar: node tests/cameraOffset.test.mjs
 import assert from 'assert';
-import { computeCameraOffsetRows, cameraTopY } from '../js/graphics/CameraOffset.js';
+import { computeCameraOffsetRows, cameraTopY, cameraLeftX } from '../js/graphics/CameraOffset.js';
 
 // iPhone 390x844, 11x24 casillas (canvas 352x768) a pantalla completa
 const base = {
@@ -20,14 +20,15 @@ assert.strictEqual(computeCameraOffsetRows({ ...base, freeTop: 500, freeBottom: 
 // Nunca más de media vista
 assert.ok(computeCameraOffsetRows({ ...base, freeTop: 0, freeBottom: 30 }) <= 11);
 
-// cameraTopY: sin desplazamiento, igual que antes (centrado y limitado al mapa)
+// cameraTopY/cameraLeftX: la cámara sigue al jugador también en los bordes del mapa
+// (fuera del mapa se pinta negro), sin quedarse fija
 assert.strictEqual(cameraTopY(20, 24, 40, 0), 8);
-assert.strictEqual(cameraTopY(2, 24, 40, 0), 0);
-assert.strictEqual(cameraTopY(39, 24, 40, 0), 16);
-// Con desplazamiento la cámara baja y en el borde inferior del mapa puede pasarse
-// para que las últimas filas no queden bajo los controles
+assert.strictEqual(cameraTopY(2, 24, 40, 0), -10);
+assert.strictEqual(cameraTopY(39, 24, 40, 0), 27);
 assert.strictEqual(cameraTopY(20, 24, 40, 4), 12);
-assert.strictEqual(cameraTopY(39, 24, 40, 4), 20);
-assert.strictEqual(cameraTopY(2, 24, 40, 4), 0);
+assert.strictEqual(cameraTopY(39, 24, 40, 4), 31);
+assert.strictEqual(cameraTopY(2, 24, 40, 4), -6);
+assert.strictEqual(cameraLeftX(0, 11), -5);
+assert.strictEqual(cameraLeftX(20, 11), 15);
 
 console.log('✅ cameraOffset: OK');

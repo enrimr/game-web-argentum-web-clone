@@ -18,7 +18,7 @@ import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { addWindowLight } from './WorldLightRenderer.js';
-import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, drawWreath, drawEaveLights } from './SeasonalFx.js';
+import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, drawWreath, drawEaveLights, wreathDoorAt } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
 import { currentPlazaDecor } from '../../world/SeasonalObstacles.js'; // comparte la caché con las colisiones
@@ -325,11 +325,12 @@ export function renderSeasonHouseLayer(camera, ctx) {
                 const p = worldToScreen(wx, wy);
                 drawEaveLights(ctx, p.x, p.y + TILE_SIZE - 2, TILE_SIZE, wx, wy);
             }
-            // Corona solo en la casilla izquierda de cada puerta (las dobles llevan una)
-            if (doors && doors[wy]?.[wx] && !doors[wy]?.[wx - 1] && !gameState.playerInBuilding) {
-                const double = !!doors[wy]?.[wx + 1];
+            // Corona solo en la casilla izquierda de cada puerta cerrada (las dobles llevan
+            // una); al abrirla desaparece y al cerrarla vuelve
+            const wreath = doors && !gameState.playerInBuilding ? wreathDoorAt(doors, wx, wy) : null;
+            if (wreath) {
                 const p = worldToScreen(wx, wy);
-                drawWreath(ctx, p.x + (double ? TILE_SIZE : TILE_SIZE / 2), p.y + TILE_SIZE * 0.3, TILE_SIZE * 0.17);
+                drawWreath(ctx, p.x + (wreath.double ? TILE_SIZE : TILE_SIZE / 2), p.y + TILE_SIZE * 0.3, TILE_SIZE * 0.17);
             }
         }
     }

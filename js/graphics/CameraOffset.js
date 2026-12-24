@@ -33,12 +33,15 @@ export function computeCameraOffsetRows({ canvasRect, canvasWidth, canvasHeight,
 }
 
 /**
- * Y de la cámara con desplazamiento. Al borde del mapa deja pasar la cámara tantas filas
- * como el desplazamiento para que las últimas filas no queden bajo los controles.
+ * Y de la cámara con desplazamiento. La cámara sigue siempre al jugador, también junto
+ * a los bordes del mapa: lo que queda fuera del mapa se pinta en negro, así el jugador
+ * nunca se queda pegado al borde de la pantalla ni bajo el HUD o los controles.
  */
 export function cameraTopY(playerY, viewportRows, mapHeight, offsetRows = 0) {
-    const y = playerY - Math.floor(viewportRows / 2) + offsetRows;
-    const min = Math.min(0, offsetRows);
-    const max = mapHeight - viewportRows + Math.max(0, offsetRows);
-    return Math.max(min, Math.min(y, max));
+    return playerY - Math.floor(viewportRows / 2) + offsetRows;
+}
+
+/** X de la cámara: centrada en el jugador, sin limitarla a los bordes del mapa. */
+export function cameraLeftX(playerX, viewportCols) {
+    return playerX - Math.floor(viewportCols / 2);
 }
