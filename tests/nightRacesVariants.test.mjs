@@ -66,6 +66,17 @@ assert.ok(hv && hv.round && hv !== R.roundVariantSprite('horse', 0, 32));
 const draws = [];
 const pc = { width: 96, height: 96, getContext: () => ({ clearRect() {}, drawImage: (...a) => draws.push(a), set imageSmoothingEnabled(v) {}, set globalAlpha(v) {} }) };
 assert.ok(R.drawRoundPreview(pc, { race: 'triton', class: 'mage' }));
-assert.ok(draws[0][7] > 1, 'ampliado');
+const scaleOf = d => d[7] / d[3];
+assert.ok(draws.length > 1, 'hierba de fondo + muñeco');
+assert.strictEqual(scaleOf(draws.at(-1)), 2, 'escala fija x2 en 96 px');
+// Misma escala para todas las razas/clases (no se ajusta al recuadro)
+for (const race of Object.keys(RACES).map(r => r.toLowerCase())) {
+    draws.length = 0;
+    R.drawRoundPreview(pc, { race, class: 'warrior' });
+    assert.strictEqual(scaleOf(draws.at(-1)), 2, race);
+}
+draws.length = 0;
+R.drawRoundPreview(pc, { race: 'human' }, {}, { ground: false });
+assert.strictEqual(draws.length, 1, 'sin hierba si ground=false');
 
 console.log('✅ nightRacesVariants OK');

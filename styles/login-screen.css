@@ -898,13 +898,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 10px;
-    background: rgba(0, 0, 0, 0.3);
+    padding: 0;
+    overflow: hidden;
+    background: #6aa84f; /* hierba del juego (se pinta en el canvas) */
     border-radius: 8px;
     border: 2px solid rgba(252, 211, 77, 0.3);
 }
 
 .preview-sprite-container canvas {
+    display: block;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
@@ -1711,8 +1713,9 @@
 
 #charactersPanel .character-sprite-preview {
     display: block;
-    width: 64px;
-    height: 64px;
+    /* 40 px de canvas a x2 exacto: personaje a escala fija sobre la hierba */
+    width: 80px;
+    height: 80px;
     padding: 0;
     border-radius: 8px;
 }
@@ -1922,7 +1925,7 @@
     row-gap: 4px;
 }
 
-#createCharacterPanel .preview-sprite-container { grid-area: sprite; padding: 4px; }
+#createCharacterPanel .preview-sprite-container { grid-area: sprite; padding: 0; }
 #createCharacterPanel .preview-sprite-container canvas { display: block; width: 72px; height: 72px; }
 
 #createCharacterPanel .preview-info { grid-area: info; text-align: left; min-width: 0; }

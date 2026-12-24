@@ -919,7 +919,7 @@ export class LoginScreen {
                 <div class="character-slot ${isOnline ? 'online' : ''} ${isDead ? 'dead' : ''}" data-character-id="${char.id}">
                     <div class="character-info">
                         <div class="character-avatar ${isDead ? 'ghost' : ''}">
-                            <canvas id="${canvasId}" width="48" height="48" class="character-sprite-preview"></canvas>
+                            <canvas id="${canvasId}" width="40" height="40" class="character-sprite-preview"></canvas>
                             ${isOnline ? '<div class="online-badge" title="Conectado">' + icon('dot') + '</div>' : ''}
                             ${isDead ? '<div class="ghost-badge" title="Muerto">' + icon('ghost') + '</div>' : ''}
                         </div>
@@ -978,7 +978,7 @@ export class LoginScreen {
             const canvas = document.getElementById(canvasId);
             if (canvas && char.appearance) {
                 const ctx = canvas.getContext('2d');
-                // Muñeco redondo (propuesta 5) recortado y ampliado para que se vea en el hueco
+                // Muñeco redondo (propuesta 5) sobre hierba, a la escala fija del juego
                 const appearance = { ...char.appearance, race: char.race, class: char.class };
                 
                 // Si el personaje está muerto, aplicar efecto fantasma

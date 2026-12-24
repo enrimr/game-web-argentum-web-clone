@@ -10,6 +10,7 @@
  * Los canvas tienen `round = true` y `ax`/`ay`: se dibujan en (x - ax, y - ay) para que
  * los pies queden en la casilla aunque el dibujo la desborde (armas, sombreros, colas).
  */
+import { generateCozyTerrainSprites, pickVariant } from './CozyTerrain.js';
 /* eslint-disable */
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const px = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -1198,20 +1199,37 @@ export function generateRoundWorldSprites(TILE = 32) {
   return out;
 }
 
+let previewGrass = null;
 /**
- * Dibuja el muñeco redondo del personaje (de frente, sin equipo salvo el que se pase) recortado y
- * ampliado a píxeles enteros para que llene el canvas: vista previa de crear y elegir personaje.
+ * Dibuja el muñeco redondo del personaje (de frente, sin equipo salvo el que se pase) sobre la
+ * hierba del juego, a escala fija y entera (la misma para todas las razas y clases, como en el
+ * mapa): así se ven las diferencias reales de altura. Los pies se apoyan en una casilla centrada
+ * abajo, igual que en el juego. Vista previa de crear y elegir personaje.
+ * @param {number} [opts.scale] píxeles de pantalla por píxel del juego (por defecto según el alto)
+ * @param {boolean} [opts.ground] pinta la hierba del juego de fondo (por defecto sí)
  * @returns {boolean} si se ha dibujado
  */
-export function drawRoundPreview(canvas, appearance = {}, equipment = {}, { alpha = 1, now = 0 } = {}) {
+export function drawRoundPreview(canvas, appearance = {}, equipment = {}, { alpha = 1, now = 0, scale, ground = true } = {}) {
   if (!canvas || typeof document === 'undefined') return false;
-  const sp = roundSprite(roundPlayerDef(appearance, equipment), 'down', 32, 'idle', Math.floor(now / ROUND_ANIMS.idle[1]) % ROUND_ANIMS.idle[0]);
+  const TILE = 32;
+  const sp = roundSprite(roundPlayerDef(appearance, equipment), 'down', TILE, 'idle', Math.floor(now / ROUND_ANIMS.idle[1]) % ROUND_ANIMS.idle[0]);
   if (!sp) return false;
-  const bb = bbox(sp), bw = bb.x1 - bb.x0 + 1, bh = bb.y1 - bb.y0 + 1, W = canvas.width, H = canvas.height;
-  const s = Math.max(1, Math.floor(Math.min(W / bw, H / bh)));
+  const W = canvas.width, H = canvas.height;
+  const s = scale || Math.max(1, Math.floor(H / (TILE * 1.5)));
+  const T = TILE * s;
+  const tx = Math.round((W - T) / 2), ty = H - T; // casilla del personaje: centrada y abajo
   const c = canvas.getContext('2d');
-  c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.globalAlpha = alpha;
-  c.drawImage(sp, bb.x0, bb.y0, bw, bh, Math.round((W - bw * s) / 2), Math.round((H - bh * s) / 2), bw * s, bh * s);
+  c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+  if (ground) {
+    if (!previewGrass) previewGrass = generateCozyTerrainSprites(TILE).grassVariants;
+    const gx = ((tx % T) + T) % T - T, gy = ((ty % T) + T) % T - T;
+    for (let y = gy, j = 0; y < H; y += T, j++) for (let x = gx, i = 0; x < W; x += T, i++) {
+      const g = pickVariant(previewGrass, i, j);
+      if (g) c.drawImage(g, 0, 0, TILE, TILE, x, y, T, T);
+    }
+  }
+  c.globalAlpha = alpha;
+  c.drawImage(sp, 0, 0, sp.width, sp.height, tx - (sp.ax || 0) * s, ty - (sp.ay || 0) * s, sp.width * s, sp.height * s);
   c.globalAlpha = 1;
   return true;
 }
