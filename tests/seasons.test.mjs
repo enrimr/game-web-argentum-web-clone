@@ -151,12 +151,22 @@ await test('capa del cielo: nada sin temporada o dentro de edificios', () => {
             assert.equal(isWalkable(gameState.map, t.x, t.y), false);
         }
     });
-    await test('abeto de plaza: las casillas de alrededor (y regalos/muñeco) siguen libres', () => {
-        for (const t of trees) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-            if (!dx && !dy) continue;
-            assert.equal(isWalkable(gameState.map, t.x + dx, t.y + dy), true, `${t.x + dx},${t.y + dy}`);
+    const decor = currentPlazaDecor();
+    const occupied = new Set(decor.map(d => `${d.x},${d.y}`));
+    await test('regalos y muñeco de nieve de plaza: no se atraviesa su casilla', () => {
+        const others = decor.filter(d => d.kind !== 'tree');
+        assert(others.some(d => d.kind === 'gifts') && others.some(d => d.kind === 'snowman'));
+        for (const d of others) {
+            assert.equal(isSeasonalObstacle(d.x, d.y), true, `${d.kind} ${d.x},${d.y}`);
+            assert.equal(isWalkable(gameState.map, d.x, d.y), false, `${d.kind} ${d.x},${d.y}`);
         }
-        for (const d of currentPlazaDecor().filter(d => d.kind !== 'tree')) assert.equal(isWalkable(gameState.map, d.x, d.y), true);
+    });
+    await test('adornos de plaza: las casillas de alrededor siguen libres (también en diagonal)', () => {
+        for (const d of decor) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const x = d.x + dx, y = d.y + dy;
+            if (occupied.has(`${x},${y}`)) continue;
+            assert.equal(isWalkable(gameState.map, x, y), true, `${d.kind} ${x},${y}`);
+        }
     });
     await test('abeto de plaza: en diagonal se rodea sin atravesarlo', () => {
         // Desde la esquina superior izquierda del abeto hacia abajo-derecha: el paso

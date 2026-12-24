@@ -4,9 +4,9 @@
  * comprobación de casilla caminable (BaseGenerator.isWalkable), para que la
  * zona bloqueada coincida siempre con lo que se dibuja.
  *
- * Solo el abeto bloquea, y solo su casilla (la del tronco): la copa sobresale
- * hacia arriba y a los lados, pero esas casillas siguen libres y se pasa por
- * detrás, como con los árboles normales. Regalos y muñeco de nieve no bloquean.
+ * Abetos, regalos y muñeco de nieve bloquean solo su propia casilla. La copa
+ * del abeto sobresale hacia arriba y a los lados, pero esas casillas siguen
+ * libres y se pasa por detrás, como con los árboles normales.
  */
 import { gameState } from '../state.js';
 import { hasTreeLights, isTownMap, findPlazaCenters, plazaDecor } from '../graphics/renderers/SeasonalFx.js';
@@ -14,7 +14,7 @@ import { currentSeason } from '../systems/Seasons.js';
 import { getStaticMap } from './StaticWorldMaps.js';
 
 /** Tipos de adorno de plaza que no se pueden atravesar */
-export const SOLID_PLAZA_KINDS = new Set(['tree']);
+export const SOLID_PLAZA_KINDS = new Set(['tree', 'gifts', 'snowman']);
 
 /** Casillas bloqueadas ("x,y") por los adornos dados */
 export function plazaBlockedTiles(items) {
