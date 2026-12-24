@@ -15,6 +15,7 @@ import { addSpellToPlayer, castSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
 import { requestGroundDrop } from './GroundSmelted.js';
 import { inventoryToServer, equipmentToServer } from './CharacterFormat.js';
+import { useTransformItem } from './Shapeshift.js';
 
 const { MAX_INVENTORY_SLOTS } = CONFIG;
 
@@ -181,9 +182,18 @@ export function useConsumable(slotIndex) {
             break;
         }
 
+        case 'transform': {
+            // 🪶 Alas → pardela (cualquier clase); no se gastan: usarlas otra vez devuelve la forma normal
+            const msg = useTransformItem(gameState.player, String(item.type).split('~')[0]);
+            if (msg) addChatMessage('system', msg);
+            break;
+        }
+
         default:
             addChatMessage('system', `✨ Has usado ${itemDef.name}!`);
     }
+
+    if (itemDef.reusable) { updateUI(); return; }
 
     // Consume one item
     item.quantity--;

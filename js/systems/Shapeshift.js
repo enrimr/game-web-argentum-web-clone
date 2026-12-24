@@ -43,6 +43,16 @@ export const ANIMAL_INFO = {
 };
 export const SHAPESHIFT_ANIMALS = Object.keys(ANIMAL_INFO);
 
+/**
+ * 🪶 Objetos que transforman a cualquiera (no solo a los Trampantojos) en un animal fijo:
+ * las Alas (ALAS) en pardela, el ave marina canaria. No sale al azar en el ciclo del Trampantojo.
+ */
+export const ITEM_FORMS = { ALAS: 'pardela' };
+export const ITEM_ANIMAL_INFO = {
+    pardela: { name: 'pardela', article: 'una', emoji: '🪶' }
+};
+const animalInfo = (a) => ANIMAL_INFO[a] || ITEM_ANIMAL_INFO[a] || null;
+
 /** ¿Es Trampantojo? (local 'shapeshifter', servidor 'trampantojo') */
 export function isShapeshifterClass(player) {
     return [player?.class, player?.characterClass].some(c => /^(shapeshifter|trampantojo)$/i.test(String(c || '')));
@@ -56,7 +66,7 @@ export function normalizeForm(form) {
 
 /** Animal válido o null */
 export function normalizeAnimal(animal) {
-    return SHAPESHIFT_ANIMALS.includes(animal) ? animal : null;
+    return SHAPESHIFT_ANIMALS.includes(animal) || ITEM_ANIMAL_INFO[animal] ? animal : null;
 }
 
 /**
@@ -131,7 +141,7 @@ export function nextForm(current) {
 }
 
 function animalMessage(animal) {
-    const a = ANIMAL_INFO[animal];
+    const a = animalInfo(animal);
     return `${a.emoji} Te transformas en ${a.article} ${a.name}.`;
 }
 
@@ -144,8 +154,9 @@ export function toggleShapeshift(player, { online = false, rng = Math.random, ma
     if (!player) return '';
     if (!isShapeshifterClass(player)) return '🎭 Solo los Trampantojos pueden transformarse.';
     if (player.isGhost) return '👻 Como fantasma no puedes transformarte.';
-    const form = nextForm(player.shapeshift);
+    const form = nextForm(player.shapeshiftItem ? null : player.shapeshift);
     player.shapeshift = form;
+    player.shapeshiftItem = null;
     if (form !== 'animal') player.shapeshiftAnimal = null;
     if (!form) return '🎭 Vuelves a tu forma normal.';
     if (form === 'animal') {
@@ -160,11 +171,36 @@ export function toggleShapeshift(player, { online = false, rng = Math.random, ma
 }
 
 /**
+ * 🪶 Usar las Alas (objeto ALAS): te conviertes en pardela; usarlas otra vez te devuelve tu forma.
+ * Cualquier clase puede. Online lo valida el servidor (que lleve las alas) y lo ve todo el mapa.
+ * @returns {string} mensaje para el chat
+ */
+export function useTransformItem(player, itemId = 'ALAS') {
+    if (!player) return '';
+    const item = String(itemId || '').toUpperCase(), animal = ITEM_FORMS[item];
+    if (!animal) return '';
+    if (player.isGhost) return '👻 Como fantasma no puedes transformarte.';
+    if (player.shapeshiftItem === item && normalizeForm(player.shapeshift) === 'animal') {
+        player.shapeshift = null; player.shapeshiftAnimal = null; player.shapeshiftItem = null;
+        return '🪶 Te quitas las alas y vuelves a tu forma normal.';
+    }
+    player.shapeshift = 'animal';
+    player.shapeshiftAnimal = animal;
+    player.shapeshiftItem = item;
+    return `🪶 Te pones las alas y te transformas en ${animalInfo(animal).article} ${animalInfo(animal).name}.`;
+}
+
+/**
  * Respuesta del servidor a 'shapeshift_state' (el animal que ha elegido al azar).
  * @returns {string|null} mensaje para el chat si ahora es un animal nuevo
  */
 export function applyShapeshiftResult(player, data) {
     if (!player || !data) return null;
+    // El servidor no ve las alas en el inventario: vuelve a su forma
+    if (data.active === false && data.item && player.shapeshiftItem) {
+        player.shapeshift = null; player.shapeshiftAnimal = null; player.shapeshiftItem = null;
+        return '🪶 No llevas las alas: vuelves a tu forma normal.';
+    }
     const form = data.active === false ? null : normalizeForm(data.form);
     if (form !== 'animal' || normalizeForm(player.shapeshift) !== 'animal') return null;
     const animal = normalizeAnimal(data.animal) || (data.form === 'wolf' ? 'wolf' : null);
@@ -210,7 +246,9 @@ let lastSocketId = null;
 /** Lo que hay que mandar: { form } si está transformado, null si no */
 export function shapeshiftPayload(player, alive = true) {
     const form = normalizeForm(player?.shapeshift);
-    if (!form || !alive || player.isGhost || !isShapeshifterClass(player)) return null;
+    if (!form || !alive || player.isGhost) return null;
+    if (player.shapeshiftItem && ITEM_FORMS[player.shapeshiftItem] && form === 'animal') return { form, item: player.shapeshiftItem };
+    if (!isShapeshifterClass(player)) return null;
     return { form };
 }
 
@@ -220,10 +258,10 @@ export function shapeshiftPayload(player, alive = true) {
  * @returns {boolean} true si ha enviado algo
  */
 export function syncShapeshiftState(client, player, alive = true) {
-    if (player && (!alive || player.isGhost)) { player.shapeshift = null; player.shapeshiftAnimal = null; }
+    if (player && (!alive || player.isGhost)) { player.shapeshift = null; player.shapeshiftAnimal = null; player.shapeshiftItem = null; }
     if (!client?.socket?.connected || !client.sendShapeshiftState) return false;
     const payload = shapeshiftPayload(player, alive);
-    const key = payload ? `on:${payload.form}` : 'off';
+    const key = payload ? `on:${payload.form}:${payload.item || ''}` : 'off';
     const socketId = client.mySocketId || client.socket.id || null;
     if (socketId !== lastSocketId) {
         lastSocketId = socketId;
@@ -252,7 +290,7 @@ export function updateShapeshiftButton(doc, player) {
     btn.classList.toggle('active', !!form);
     btn.setAttribute('aria-pressed', form ? 'true' : 'false');
     const label = btn.querySelector('.action-label');
-    const name = animal ? ANIMAL_INFO[animal].name : form ? FORM_INFO[form].name : null;
+    const name = animal ? animalInfo(animal).name : form ? FORM_INFO[form].name : null;
     const text = name ? name[0].toUpperCase() + name.slice(1) : 'Forma';
     if (label && label.textContent !== text) label.textContent = text;
 }

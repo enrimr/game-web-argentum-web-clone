@@ -723,7 +723,10 @@ export class LoginScreen {
             2: 'dwarf',
             3: 'creature',
             4: 'triton',
-            5: 'gallotia'
+            5: 'gallotia',
+            6: 'elf',
+            7: 'orc',
+            8: 'drago'
         };
 
         return {
@@ -1354,7 +1357,10 @@ export class LoginScreen {
             'dwarf': 2,
             'creature': 3,
             'triton': 4,
-            'gallotia': 5
+            'gallotia': 5,
+            'elf': 6,
+            'orc': 7,
+            'drago': 8
         };
 
         return {

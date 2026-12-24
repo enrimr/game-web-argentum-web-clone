@@ -41,6 +41,9 @@ const PATHS = {
     dwarf: '<circle cx="12" cy="7" r="3.5"/><path d="M8 10c0 6 2 9 4 9s4-3 4-9"/><path d="M4 21a8 8 0 0 1 4-6M20 21a8 8 0 0 0-4-6"/>',
     creature: '<circle cx="12" cy="10" r="4"/><path d="M8 9L4 5M16 9l4-4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
     triton: '<path d="M12 3c3 4 3 8 0 12-3-4-3-8 0-12z"/><path d="M5 21c2-2 5-3 7-3s5 1 7 3"/>',
+    elf: '<circle cx="12" cy="9" r="4"/><path d="M8 9L3 5l5 2M16 9l5-4-5 2"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    orc: '<circle cx="12" cy="9" r="5"/><path d="M10 13v-2M14 13v-2"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    drago: '<path d="M12 21V11"/><path d="M12 12c-4 0-7-3-7-6 3 0 5 1 7 4 2-3 4-4 7-4 0 3-3 6-7 6z"/><path d="M8 21h8"/>',
     lizard: '<path d="M4 14c2-6 8-9 16-8-1 6-6 10-12 10"/><circle cx="15" cy="9" r="1" fill="currentColor"/><path d="M8 16l-4 5"/>',
 
     // Géneros
@@ -62,7 +65,7 @@ const CLASS_ICON = {
     thief: 'thief', bandit: 'bandit', hunter: 'bow', archer: 'bow', druid: 'druid', bard: 'bard',
     worker: 'worker', pirate: 'pirate', shapeshifter: 'mask'
 };
-const RACE_ICON = { human: 'human', dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard' };
+const RACE_ICON = { human: 'human', dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard', elf: 'elf', orc: 'orc', drago: 'drago' };
 
 /** Icono de interfaz por nombre ('book', 'logout', 'plus', 'trash', ...). */
 export function icon(name, cls = '') {

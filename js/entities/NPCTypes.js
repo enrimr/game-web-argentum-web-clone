@@ -56,6 +56,8 @@ export const NPC_DEFINITIONS = {
             { itemType: 'POTION_BLUE', quantity: 50, price: 20 },
             { itemType: 'POTION_GREEN', quantity: 30, price: 15 },
             { itemType: 'ARROW', quantity: 500, price: 2 },
+            // 🪶 Alas: transforman en pardela (js/systems/Shapeshift.js)
+            { itemType: 'ALAS', quantity: 3, price: 600 },
             // Herramienta para construir la barca (js/systems/Boat.js)
             { itemType: 'CARPENTER_SAW', quantity: 10, price: 150 },
             // Caballo de monta: /cabalgar para ir más rápido (js/systems/PoseSync.js)
