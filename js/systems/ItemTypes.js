@@ -404,6 +404,8 @@ export const BASE_ITEM_TYPES = {
         description: 'Pez raro que restaura 50 HP (vende: 50 oro)'
     },
     // Cocinero: el pescado cocinado cura más que el crudo
+    // 🪶 Alas: al usarlas te conviertes en pardela (ave marina canaria); se usan otra vez para volver (js/systems/Shapeshift.js)
+    ALAS: { name: 'Alas', icon: '🪶', stackable: false, maxStack: 1, sprite: 'wool', type: 'consumable', effect: 'transform', reusable: true, sellPrice: 150, description: 'Alas de pardela: úsalas para transformarte en pardela, el ave marina de Canarias; úsalas otra vez para volver a tu forma (vende: 150 oro)' },
     // Comida canaria
     GOFIO: { name: 'Gofio', icon: '🌾', stackable: true, maxStack: 100, sprite: 'wool', type: 'consumable', effect: 'heal_hp', value: 35, sellPrice: 6, description: 'Harina de millo tostado de Canarias; restaura 35 HP (vende: 6 oro)' },
     PAPAS_MOJO: { name: 'Papas con Mojo', icon: '🥔', stackable: true, maxStack: 100, sprite: 'coal', type: 'consumable', effect: 'heal_hp', value: 70, sellPrice: 14, description: 'Papas arrugadas con mojo picón; restaura 70 HP (vende: 14 oro)' },

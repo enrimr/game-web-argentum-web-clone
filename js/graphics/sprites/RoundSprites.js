@@ -118,6 +118,8 @@ const SP = {
   sheep: Q4({ name: 'Oveja', fur: '#f4f0e6', snout: '#3a3236', head: '#3a3236', wool: 1, L: 4, ear: 'floppy', tail: 'none', hoof: '#2a2226' }),
   chicken: { kind: 'chicken', g: 'ani', name: 'Gallina', k: 1 },
   bird: { kind: 'bird', g: 'ani', name: 'Pájaro', k: 1, col: '#5a8ad8' },
+  // 🪶 Pardela (ave marina canaria): forma que dan las Alas (objeto ALAS); lomo pardo, vientre blanco y pico amarillo
+  pardela: { kind: 'bird', g: 'tram', name: 'Pardela', k: 1.45, col: '#7a7266', breast: '#f6f3ea', beak: '#e6c040' },
   worm: { kind: 'worm', g: 'ani', name: 'Gusano', k: 1, col: '#e89aa0' },
   // 🌊 Criaturas marinas (solo van por el agua): flotan con el agua dibujada hasta media altura
   seahorse: { kind: 'seahorse', g: 'ani', name: 'Caballito de mar', k: 1.2, col: '#f0a040', fin: '#f6d27a' },
@@ -139,6 +141,12 @@ const RACE = {
   creature: { n: 'Criatura', ov: (c, D) => ({ race: 'creature', k: .92, skin: '#9eaaf0', hair: c === 'mage' ? '#eef0ff' : '#c9c0ff', beard: null, light: D.light || { x: 0, y: -22, r: 20, i: .45, c: [159, 243, 255] } }) },
   triton: { n: 'Tritón', ov: (c, D) => ({ race: 'triton', k: 1.02, skin: '#76c7b4', fin: '#2f8f9a', hair: c === 'mage' ? '#bfe8e0' : c === 'cleric' ? '#3aa7a0' : '#1f6f7a', beard: null, stache: null, light: D.light || { x: 0, y: -20, r: 16, i: .35, c: [120, 255, 220] } }) },
   lizard: { n: 'Gallotia', ov: (c, D) => ({ race: 'lizard', k: 1, skin: '#8a7a52', scale: '#5f5236', bald: 1, beard: null, stache: null, braids: null, long: null, ears: null }) },
+  // Elfo: esbelto, orejas largas en punta y pelo claro, sin barba
+  elf: { n: 'Elfo', ov: (c, D) => ({ race: 'elf', k: .98, skin: '#f3dcc0', hair: c === 'mage' ? '#eef0ff' : c === 'cleric' ? '#e8d08a' : '#d9c27a', beard: null, stache: null, ears: null }) },
+  // Orco: piel verde, colmillos y cejas marcadas; algo más grande
+  orc: { n: 'Orco', ov: (c, D) => ({ race: 'orc', k: 1.06, skin: '#7a9a4a', hair: '#1e1a16', tusks: 1, brow: 1, beard: null, stache: null, ears: 1 }) },
+  // Drago: gente-árbol del drago canario; corteza por piel, copa de hojas en lugar de pelo y savia roja
+  drago: { n: 'Drago', ov: (c, D) => ({ race: 'drago', k: 1.04, skin: '#9a7a56', leaf: '#4f8a3a', sap: '#b02a2a', bald: 1, long: null, braids: null, beard: null, stache: null, ears: null }) },
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
@@ -196,6 +204,9 @@ function headH(P, Q, D, dir, hy) {
   if (D.hat === 'hood') P.b(side ? -.6 : 0, hy - .6, 8.6, 8.1, hd);
   if (D.race === 'creature') { const ec = D.skin; if (side) for (let i = 0; i < 5; i++) P.b(-3 - i * 1.1, hy - 2 - i * 1.5, 1.9 - i * .28, 1.5, ec);
     else for (const m of [-1, 1]) for (let i = 0; i < 5; i++) P.b(m * (7.2 + i * .9), hy - 1.5 - i * 1.5, 1.9 - i * .28, 1.5, ec); }
+  if (D.race === 'elf') { const ec = sk, ed = dk(sk); // orejas largas en punta, hacia atrás y arriba
+    if (side) for (let i = 0; i < 5; i++) P.b(-2.4 - i * 1.2, hy - .2 - i * 1.1, 1.7 - i * .3, 1.3 - i * .15, i ? ec : ed);
+    else for (const m of [-1, 1]) for (let i = 0; i < 5; i++) P.b(m * (7.6 + i * 1.1), hy - .2 - i * 1.2, 1.7 - i * .3, 1.3 - i * .15, i ? ec : ed); }
   if (D.ears) { if (side) P.b(-2.6, hy - .5, 3.4, 1.5, sk); else { P.b(-8.4, hy - .5, 3, 1.5, sk); P.b(8.4, hy - .5, 3, 1.5, sk); } }
   if (D.hat === 'hood') { if (!up) { const fx = side ? 2.4 : 0, fc = D.glow ? '#1a1424' : sk; P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, fc); P.e(fx, hy + 1, side ? 4.6 : 6, 5.4, dk(fc), hy - 5, hy - 3); } }
   else P.b(0, hy, 7.6, 7, up && !D.bald && !D.mohawk ? hr : sk);
@@ -253,6 +264,11 @@ function headH(P, Q, D, dir, hy) {
     if (!D.hat || D.hat === 'halo') { // cresta dorsal de la frente a la nuca
       if (side) for (let i = 0; i < 4; i++) P.b(1 - i * 2.4, hy - 7.6 + i * .9, 1.3, 1.6 - i * .15, i % 2 ? dk(fn) : fn);
       else { P.e(0, hy - 8.4, 1.4, 2.6, dk(fn)); P.e(-.3, hy - 8.6, .9, 2.1, fn); } } }
+  if (D.race === 'drago') { const lf = D.leaf || '#4f8a3a', ld = dk(lf), sp = D.sap || '#b02a2a'; // copa de hojas en espada del drago y vetas de corteza
+    if (!D.hat || D.hat === 'halo') for (let i = -3; i <= 3; i++) { const a = -Math.PI / 2 + i * .32 + (side ? -.25 : 0), L = 6.5 - Math.abs(i) * .5, x0 = i * 1.3 + (side ? -1 : 0), y0 = hy - 6.2 + Math.abs(i) * .6;
+      P.l(x0, y0, x0 + Math.cos(a) * L, y0 + Math.sin(a) * L, i % 2 ? ld : lf, 1); }
+    for (const [x, y] of side ? [[-2, hy - 1], [1, hy + 2.5]] : up ? [[-3, hy - 1], [2, hy + 1.5], [-1, hy + 4]] : [[-5.4, hy - 3.6], [4.6, hy - 3.2]]) P.p(x, y, 1, 2, dk(sk));
+    if (!up) for (const x of side ? [5.6] : [-6.2, 5.2]) P.p(x, hy + 4.2, 1, 1, sp); }
   if (D.race === 'lizard') { const sc = D.scale; // escamas y cresta de púas, como los lagartos gigantes de las islas
     if (!D.hat || D.hat === 'halo') { if (side) for (let i = 0; i < 4; i++) P.p(1 - i * 2.4, hy - 8.4 + i * .9, 1, 1.8, sc);
       else if (up) for (let i = 0; i < 4; i++) P.p(-.5, hy - 7 + i * 2.6, 1, 1.6, sc);
@@ -940,11 +956,15 @@ const SKIN = {
   creature: ['#9eaaf0', '#b9a0f0', '#8ac0f0', '#c8b4e8', '#6a6ac0'],
   triton: [['#76c7b4', '#2f8f9a'], ['#5fb0c8', '#2f6f9a'], ['#8ad0a0', '#3a8a5a'], ['#4f9a9a', '#2a6a7a'], ['#2f7a7a', '#1f4f5a']],
   lizard: [['#8a7a52', '#5f5236'], ['#6f7a4a', '#4a5530'], ['#9a6a42', '#6a4428'], ['#5a5a4a', '#3a3a30'], ['#4a4030', '#2e281e']],
+  orc: ['#7a9a4a', '#8aaa5a', '#7a9a4a', '#5f8040', '#6a7a4a', '#3f5a30'],
+  // Drago: corteza (piel) y color de la copa de hojas
+  drago: [['#9a7a56', '#4f8a3a'], ['#b08a62', '#5f9a3a'], ['#9a7a56', '#4f8a3a'], ['#7a5a3e', '#3f7a32'], ['#8a7a66', '#5a7a4a'], ['#5a3e2a', '#2f5a2a']],
 };
 // Enanos y humanos comparten los mismos tonos de piel (incluido el oscuro)
 SKIN.dwarf = SKIN.human;
+SKIN.elf = SKIN.human; // los elfos, de cualquier tono humano
 /** Raza del juego → raza de la propuesta (el gallotia es el lagarto) */
-const RACE_OF = { dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard', lizard: 'lizard' };
+const RACE_OF = { dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard', lizard: 'lizard', elf: 'elf', orc: 'orc', drago: 'drago' };
 // Tono de piel del juego (SKIN_COLORS) → índice de la tabla de cada raza
 const SKIN_INDEX = { light: 1, medium: 2, tan: 3, dark: 5, gray: 3, green: 2 };
 // Color de pelo del juego (HAIR_COLORS) → color de la propuesta
@@ -1029,7 +1049,7 @@ const baseItem = id => (typeof id === 'string' ? id : id && (id.id || id.type) |
 /** Entrada de la tabla SKIN (color o [piel, secundario]) para una raza de la propuesta y un tono del juego */
 function skinEntry(race, skinColor) {
   const skins = SKIN[race], si = SKIN_INDEX[String(skinColor || '').toLowerCase()];
-  return skins[Math.min(skins.length - 1, si ?? (race === 'human' || race === 'dwarf' ? 1 : 0))];
+  return skins[Math.min(skins.length - 1, si ?? (race === 'human' || race === 'dwarf' || race === 'elf' ? 1 : 0))];
 }
 
 /**
@@ -1081,6 +1101,7 @@ export function roundPlayerDef(a = {}, eq = {}) {
     beard: fem ? null : race === 'dwarf' ? 'big' : null, stache: null });
   if (race === 'triton') D.fin = sec;
   if (race === 'lizard') Object.assign(D, { scale: sec, bald: 1, long: null, braids: null, buzz: null, mohawk: null, ears: null });
+  if (race === 'drago') Object.assign(D, { leaf: sec, bald: 1, long: null, ponytail: null, braids: null, buzz: null, mohawk: null, ears: null });
   if (String(a.outfit || '').toLowerCase() === 'nude' && !(eq && GEAR[baseItem(eq.body)]))
     Object.assign(D, { body: skin, boot: dk(skin), belt: null, bare: 1, ribs: null, cross: null });
   return D;
@@ -1198,7 +1219,7 @@ export const ROUND_NPCS = {
 // Enemigos y animales del juego → misma clave en la propuesta
 export const ROUND_MOBS = ['goblin', 'bandit', 'orc', 'skeleton', 'troll', 'cave_troll', 'mountain_troll', 'mountain_giant', 'demon',
   'cave_golem', 'ancient_guardian', 'wolf', 'lion', 'bear', 'mountain_goat', 'monoloco', 'spider', 'scorpion', 'crab', 'slime', 'bat',
-  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'majorera_goat', 'camel', 'giant_lizard', 'chicken', 'bird', 'worm', 'seahorse', 'jellyfish', 'sea_turtle'];
+  'elemental', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon', 'horse', 'cow', 'sheep', 'majorera_goat', 'camel', 'giant_lizard', 'chicken', 'bird', 'pardela', 'worm', 'seahorse', 'jellyfish', 'sea_turtle'];
 
 /**
  * Sprites de PNJ y enemigos en el estilo de la propuesta 5 (sustituyen a los de las

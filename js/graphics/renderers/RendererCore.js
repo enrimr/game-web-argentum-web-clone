@@ -406,7 +406,7 @@ function renderOnlinePlayers(camera, ctx) {
                 let raceForSprite = player.race;
                 if (player.appearance.race) {
                     // Si viene como número, convertir: 1=human, 2=dwarf, 3=creature
-                    const raceMap = { 1: 'human', 2: 'dwarf', 3: 'creature', 4: 'triton', 5: 'gallotia' };
+                    const raceMap = { 1: 'human', 2: 'dwarf', 3: 'creature', 4: 'triton', 5: 'gallotia', 6: 'elf', 7: 'orc', 8: 'drago' };
                     raceForSprite = raceMap[player.appearance.race] || player.race;
                 }
                 

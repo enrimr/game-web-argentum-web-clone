@@ -89,6 +89,57 @@ export const RACES = {
             STEALTH: 0.8,
             TAMING: 0.8
         }
+    },
+    ELF: {
+        id: 'elf',
+        name: 'Elfo',
+        description: 'Esbelto y de orejas largas, ágil, carismático y diestro con el arco',
+        icon: '🧝',
+        stats: {
+            strengthBonus: -1,
+            dexterityBonus: 2,
+            constitutionBonus: -1,
+            intelligenceBonus: 1,
+            charismaBonus: 1
+        },
+        skillBonus: {
+            RANGED: 0.8,
+            MAGIC: 0.9
+        }
+    },
+    ORC: {
+        id: 'orc',
+        name: 'Orco',
+        description: 'Fuerte y bruto, de piel verde y colmillos; nadie pega más fuerte',
+        icon: '👹',
+        stats: {
+            strengthBonus: 3,
+            dexterityBonus: 0,
+            constitutionBonus: 1,
+            intelligenceBonus: -2,
+            charismaBonus: -1
+        },
+        skillBonus: {
+            COMBAT: 0.8,
+            MINING: 0.9
+        }
+    },
+    DRAGO: {
+        id: 'drago',
+        name: 'Drago',
+        description: 'Gente-árbol nacida del drago canario, de savia roja como la sangre de dragón',
+        icon: '🌳',
+        stats: {
+            strengthBonus: 1,
+            dexterityBonus: -2,
+            constitutionBonus: 3,
+            intelligenceBonus: 1,
+            charismaBonus: -1
+        },
+        skillBonus: {
+            WOODCUTTING: 0.8,
+            ALCHEMY: 0.8
+        }
     }
 };
 
