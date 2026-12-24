@@ -7,7 +7,12 @@
  * Todo se calcula a partir del tiempo y de semillas fijas (sin estado), así que
  * las posiciones son puras y se pueden testear.
  */
-import { addLight } from './NightLight.js';
+import { addLight, getDaylight } from './NightLight.js';
+
+/** Encendido de las luces de los árboles: 0 de día (apagadas), 1 de noche cerrada */
+export function treeGlow(now = Date.now(), daylight = getDaylight(now)) {
+    return Math.max(0, Math.min(1, 1 - daylight));
+}
 
 const BULB_COLORS = [[255, 60, 60], [255, 210, 70], [80, 220, 110], [90, 160, 255], [255, 120, 220]];
 
@@ -63,8 +68,9 @@ export function isTownMap(mapId, mapInfo) {
 }
 
 /** Dibuja las luces de un árbol (llamado desde la capa de árboles) si le tocan */
-export function decorateTree(ctx, season, x, y, w, h, wx, wy, { town = false, now = Date.now() } = {}) {
+export function decorateTree(ctx, season, x, y, w, h, wx, wy, { town = false, now = Date.now(), glow = treeGlow(now) } = {}) {
     if (!hasTreeLights(season) || !isTreeDecorated(wx, wy, town)) return;
+    const lit = 0.25 + 0.75 * glow; // de día las bombillas se ven, pero apagadas
     const bulbs = treeBulbs(x, y, w, h, wx, wy, now);
     ctx.save();
     // Cable de la guirnalda
@@ -75,22 +81,22 @@ export function decorateTree(ctx, season, x, y, w, h, wx, wy, { town = false, no
     ctx.stroke();
     for (const b of bulbs) {
         const [r, g, bl] = b.c;
-        ctx.globalAlpha = 0.35 * b.on;
+        ctx.globalAlpha = 0.35 * b.on * glow;
         ctx.fillStyle = `rgb(${r},${g},${bl})`;
         ctx.beginPath(); ctx.arc(b.x, b.y, 3.8, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 0.6 + 0.4 * b.on;
+        ctx.globalAlpha = (0.6 + 0.4 * b.on) * lit;
         ctx.beginPath(); ctx.arc(b.x, b.y, 2.1, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = b.on;
+        ctx.globalAlpha = b.on * glow;
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.fillRect(b.x - 0.5, b.y - 1, 1, 1);
-        addLight(b.x, b.y, 9, 0.35 * b.on, b.c);
+        addLight(b.x, b.y, 9, 0.35 * b.on * glow, b.c);
     }
     // Estrella en lo alto de uno de cada cuatro árboles grandes
     if (w > 40 && rand(seedOf(wx, wy) + 3) < 0.25) {
         const sx = x + w / 2, sy = y + h * 0.13;
         ctx.globalAlpha = 1;
         drawStar(ctx, sx, sy, 5, 2.2, 5, '#ffd84a');
-        addLight(sx, sy, 16, 0.6, [255, 220, 120]);
+        addLight(sx, sy, 16, 0.6 * glow, [255, 220, 120]);
     }
     ctx.restore();
 }
@@ -160,7 +166,7 @@ export function drawEaveLights(ctx, x, y, w, wx, wy, now = Date.now()) {
 }
 
 /** Abeto de Navidad de plaza: base del tronco en (cx, baseY), alto h */
-export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now()) {
+export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow = treeGlow(now)) {
     ctx.save();
     ctx.fillStyle = '#5a3a1e';
     ctx.fillRect(cx - 3, baseY - h * 0.12, 6, h * 0.12);
@@ -184,17 +190,190 @@ export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now()) {
         const xx = cx + (rand(seed + i * 5) - 0.5) * span * 1.6;
         const c = BULB_COLORS[(i + seed) % BULB_COLORS.length];
         const on = 0.55 + 0.45 * Math.sin(now / 360 + i * 1.9 + seed);
-        ctx.globalAlpha = 0.35 * on;
+        ctx.globalAlpha = 0.35 * on * glow;
         ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
         ctx.beginPath(); ctx.arc(xx, yy, 4, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 1;
         ctx.beginPath(); ctx.arc(xx, yy, 2.2, 0, Math.PI * 2); ctx.fill();
-        addLight(xx, yy, 10, 0.35 * on, c);
+        addLight(xx, yy, 10, 0.35 * on * glow, c);
     }
     ctx.globalAlpha = 1;
     drawStar(ctx, cx, top, 7, 3, 5, '#ffd84a');
-    addLight(cx, top, 26, 0.75, [255, 220, 120]);
+    addLight(cx, top, 26, 0.75 * glow, [255, 220, 120]);
     ctx.restore();
+}
+
+/** Modelos de abeto de plaza: el clásico y los dos de las fotos (cono de luces y abeto decorado) */
+export const XMAS_TREE_MODELS = ['classic', 'lightcone', 'pine'];
+
+/**
+ * Árbol cono de luces (como los de las plazas de las ciudades): estructura cónica de
+ * bombillas en espiral roja y dorada, trazos blancos y estrella azul hielo.
+ * De día se ve la estructura con las bombillas apagadas; de noche brilla entero.
+ */
+export function drawLightConeTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow = treeGlow(now)) {
+    ctx.save();
+    const top = baseY - h * 0.9, half = h * 0.25;
+    const rows = Math.max(10, Math.round(h / 3.2));
+    // Base y sombra
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(cx, baseY - 1, half * 1.05, 3, 0, 0, Math.PI * 2); ctx.fill();
+    // Silueta (tela de bombillas)
+    ctx.fillStyle = mixRgb([92, 70, 48], [70, 22, 18], glow);
+    ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx - half, baseY - 2); ctx.lineTo(cx + half, baseY - 2); ctx.closePath(); ctx.fill();
+    const red = [235, 40, 45], gold = [255, 200, 70];
+    const dayRed = [128, 44, 44], dayGold = [170, 140, 80];
+    for (let r = 0; r < rows; r++) {
+        const f = (r + 0.5) / rows;
+        const y = top + f * (baseY - 2 - top);
+        const w = half * f;
+        const n = Math.max(2, Math.round(w / 1.9));
+        for (let i = 0; i < n; i++) {
+            const u = (i + 0.5) / n;           // 0..1 de izquierda a derecha
+            const xx = cx - w + u * w * 2;
+            // Espiral: bandas inclinadas que suben girando; abajo predomina el rojo
+            const band = ((f * 2.6 - u * 0.9 + rand(seed) * 0.5) % 1 + 1) % 1;
+            const isRed = f > 0.8 ? band < 0.8 : band < 0.5;
+            const tw = 0.75 + 0.25 * Math.sin(now / 300 + r * 2.1 + i * 1.3 + seed);
+            const on = isRed ? red : gold, off = isRed ? dayRed : dayGold;
+            const c = mixRgb(off, on, glow);
+            ctx.globalAlpha = 0.65 + 0.35 * (glow * tw + (1 - glow));
+            ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+            ctx.fillRect(xx - 1, y - 1, 2, 2);
+        }
+    }
+    ctx.globalAlpha = 1;
+    // Trazos blancos curvos (como las ramas de luz de la foto) y bordes de las bandas
+    ctx.strokeStyle = glow > 0.05 ? `rgba(255,250,235,${0.35 + 0.65 * glow})` : 'rgba(225,225,215,0.55)';
+    ctx.lineWidth = 1.2;
+    for (let k = 0; k < 3; k++) {
+        const fy = 0.3 + k * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(cx - half * fy * 0.9, top + fy * (baseY - top) + 3);
+        ctx.quadraticCurveTo(cx, top + (fy - 0.05) * (baseY - top), cx + half * (fy + 0.12) * 0.9, top + (fy + 0.1) * (baseY - top));
+        ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - 2, baseY - 3); ctx.quadraticCurveTo(cx - half * 0.15, baseY - h * 0.25, cx + half * 0.3, baseY - h * 0.33);
+    ctx.moveTo(cx + 3, baseY - 3); ctx.quadraticCurveTo(cx + half * 0.25, baseY - h * 0.18, cx + half * 0.55, baseY - h * 0.2);
+    ctx.stroke();
+    // Brillo de noche: halo sobre el cono y luz en el suelo
+    if (glow > 0) {
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(cx, baseY - h * 0.35, 0, cx, baseY - h * 0.35, h * 0.55);
+        g.addColorStop(0, `rgba(255,170,80,${0.28 * glow})`);
+        g.addColorStop(1, 'rgba(255,120,60,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, baseY - h * 0.35, h * 0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        for (let k = 0; k < 4; k++) {
+            const f = (k + 0.5) / 4, c = k % 2 ? gold : red;
+            addLight(cx, top + f * (baseY - top), 14 + f * 18, 0.45 * glow, c);
+        }
+        addLight(cx, baseY - 2, h * 0.45, 0.35 * glow, [255, 160, 90]);
+    }
+    // Estrella azul hielo de ocho puntas
+    const ice = mixRgb([150, 175, 180], [140, 240, 255], glow);
+    drawStar(ctx, cx, top - 3, 6.5, 2, 8, `rgb(${ice[0]},${ice[1]},${ice[2]})`);
+    if (glow > 0) {
+        drawStar(ctx, cx, top - 3, 3, 1.2, 8, `rgba(240,255,255,${glow})`);
+        addLight(cx, top - 3, 22, 0.7 * glow, [140, 240, 255]);
+    }
+    ctx.restore();
+}
+
+/**
+ * Abeto natural decorado (como el de casa): ramas de pino espesas, cinta dorada en
+ * espiral, bolas rojas y verde azulado, placas blancas, lucecitas cálidas y estrella
+ * de cuerda. Las lucecitas solo brillan de noche.
+ */
+export function drawPineTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow = treeGlow(now)) {
+    ctx.save();
+    const top = baseY - h * 0.92, trunkH = h * 0.1, crownB = baseY - trunkH * 0.6;
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(cx, baseY - 1, h * 0.2, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2b2f2a'; // pie metálico
+    ctx.fillRect(cx - 2, baseY - trunkH, 4, trunkH);
+    ctx.fillRect(cx - 6, baseY - 2, 12, 1.5);
+    // Copa de pino: mechones de agujas, más ancha abajo, borde irregular
+    const halfAt = f => h * 0.3 * (0.08 + 0.92 * f);
+    // Masa de la copa en tres pisos, para que no se vea hueca
+    for (let t = 0; t < 3; t++) {
+        const f0 = t * 0.28, f1 = Math.min(1, f0 + 0.48);
+        const y0 = top + 2 + f0 * (crownB - top), y1 = top + f1 * (crownB - top);
+        ctx.fillStyle = t % 2 ? '#1e4a2c' : '#204f2f';
+        ctx.beginPath(); ctx.moveTo(cx, y0);
+        ctx.lineTo(cx - halfAt(f1), y1); ctx.lineTo(cx + halfAt(f1), y1); ctx.closePath(); ctx.fill();
+    }
+    const tufts = Math.round(h * 1.6);
+    for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < tufts; i++) {
+            const f = rand(seed * 31 + i * 3 + 1) ** 0.8;
+            const y = top + 4 + f * (crownB - top - 4);
+            const w = halfAt(f);
+            const xx = cx + (rand(seed * 31 + i * 3 + 2) * 2 - 1) * w;
+            const len = 3 + rand(seed + i) * 4;
+            const dir = xx < cx ? -1 : 1;
+            ctx.strokeStyle = pass ? (i % 3 ? '#2f6a3c' : '#3f8150') : '#173a22';
+            ctx.lineWidth = pass ? 1 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(xx, y);
+            ctx.lineTo(xx + dir * len * 0.8, y + len * 0.5);
+            ctx.moveTo(xx, y);
+            ctx.lineTo(xx + dir * len * 0.2, y + len * 0.8);
+            ctx.stroke();
+        }
+    }
+    // Cinta dorada en espiral (tres vueltas)
+    ctx.strokeStyle = '#c9a54a'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let k = 0; k <= 40; k++) {
+        const f = 0.18 + (k / 40) * 0.78;
+        const a = f * Math.PI * 6 + rand(seed + 7) * 6.28;
+        const xx = cx + Math.sin(a) * halfAt(f) * 0.95;
+        const yy = top + f * (crownB - top) + Math.cos(a) * 2;
+        if (Math.cos(a) < -0.2) { ctx.stroke(); ctx.beginPath(); ctx.moveTo(xx, yy); continue; } // por detrás
+        ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    // Bolas y placas blancas
+    const ORN = ['#c8262c', '#1f8a80', '#c8262c', '#f4f1e8', '#2d6a8a', '#d9c39a'];
+    for (let i = 0; i < 12; i++) {
+        const f = 0.2 + rand(seed * 17 + i) * 0.75;
+        const xx = cx + (rand(seed * 17 + i + 50) * 2 - 1) * halfAt(f) * 0.8;
+        const yy = top + f * (crownB - top);
+        const col = ORN[i % ORN.length];
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(xx, yy, col === '#f4f1e8' ? 2.6 : 1.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillRect(xx - 1, yy - 1, 1, 1);
+    }
+    // Lucecitas cálidas: apagadas de día, encendidas de noche
+    for (let i = 0; i < 16; i++) {
+        const f = 0.12 + ((i + 0.5) / 16) * 0.84;
+        const xx = cx + (rand(seed * 23 + i) * 2 - 1) * halfAt(f) * 0.85;
+        const yy = top + f * (crownB - top);
+        const tw = 0.6 + 0.4 * Math.sin(now / 420 + i * 2.3 + seed);
+        if (glow > 0) {
+            ctx.globalAlpha = 0.45 * glow * tw;
+            ctx.fillStyle = 'rgb(255,214,140)';
+            ctx.beginPath(); ctx.arc(xx, yy, 3, 0, Math.PI * 2); ctx.fill();
+            addLight(xx, yy, 9, 0.3 * glow * tw, [255, 210, 140]);
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = glow > 0.3 ? '#fff4d6' : '#b9b39a';
+        ctx.fillRect(xx - 0.6, yy - 0.6, 1.3, 1.3);
+    }
+    // Estrella de cuerda (no luce; de noche la iluminan las lucecitas)
+    drawStar(ctx, cx, top + 1, 7, 3, 5, '#e4d3a8');
+    ctx.strokeStyle = '#a88c58'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(cx - 4, top - 2); ctx.lineTo(cx + 3, top + 4); ctx.moveTo(cx + 4, top - 2); ctx.lineTo(cx - 3, top + 4); ctx.stroke();
+    if (glow > 0) addLight(cx, baseY - h * 0.45, h * 0.5, 0.3 * glow, [255, 200, 130]);
+    ctx.restore();
+}
+
+function mixRgb(a, b, t) {
+    return a.map((v, i) => Math.round(v + (b[i] - v) * t));
 }
 
 /** Regalo envuelto: esquina inferior izquierda en (x, baseY), lado s */
@@ -266,26 +445,35 @@ export function findPlazaCenters(map, max = 2) {
 }
 
 /**
- * Adornos de una plaza alrededor de su centro: dos abetos, regalos y un muñeco
- * de nieve. Solo en casillas empedradas. [{kind, x, y, seed}]
+ * Adornos de una plaza alrededor de su centro: tres abetos (uno de cada modelo),
+ * regalos y un muñeco de nieve. Solo en casillas empedradas. [{kind, x, y, seed, model?}]
  */
 export function plazaDecor(map, center) {
     const spots = [
-        { kind: 'tree', dx: -3, dy: -2 }, { kind: 'tree', dx: 3, dy: -2 },
+        { kind: 'tree', dx: -3, dy: -2 }, { kind: 'tree', dx: 3, dy: -2 }, { kind: 'tree', dx: 3, dy: 2 },
         { kind: 'gifts', dx: -2, dy: -2 }, { kind: 'gifts', dx: 4, dy: -1 },
         { kind: 'snowman', dx: -3, dy: 2 }
     ];
     const out = [];
+    // Cada plaza reparte los tres modelos de abeto, empezando por uno distinto
+    let t = mod(center.x + center.y, XMAS_TREE_MODELS.length);
     for (const s of spots) {
         const x = center.x + s.dx, y = center.y + s.dy;
-        if (PAVED.has(map[y]?.[x])) out.push({ kind: s.kind, x, y, seed: x * 7 + y * 13 });
+        const model = s.kind === 'tree' ? XMAS_TREE_MODELS[t++ % XMAS_TREE_MODELS.length] : undefined;
+        if (!PAVED.has(map[y]?.[x])) continue;
+        const item = { kind: s.kind, x, y, seed: x * 7 + y * 13 };
+        if (model) item.model = model;
+        out.push(item);
     }
     return out;
 }
 
 /** Dibuja un adorno de plaza (x, y: esquina de su casilla en pantalla) */
 export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now()) {
-    if (item.kind === 'tree') drawXmasTree(ctx, x + tile / 2, y + tile, tile * 2.6, item.seed, now);
+    if (item.kind === 'tree') {
+        const draw = item.model === 'lightcone' ? drawLightConeTree : item.model === 'pine' ? drawPineTree : drawXmasTree;
+        draw(ctx, x + tile / 2, y + tile, tile * 2.6, item.seed, now);
+    }
     else if (item.kind === 'gifts') {
         drawGift(ctx, x + 2, y + tile - 2, 11, '#c8262c', '#ffd84a');
         drawGift(ctx, x + 14, y + tile - 1, 9, '#2f6fb8', '#f4f1de');

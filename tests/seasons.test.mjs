@@ -96,6 +96,21 @@ await test('capa del cielo: nada sin temporada o dentro de edificios', () => {
 });
 
 
+await test('abetos de plaza: de noche se iluminan, de día no', async () => {
+    const { drawXmasTree, drawLightConeTree, drawPineTree, treeGlow } = await import('../js/graphics/renderers/SeasonalFx.js');
+    const { beginLights, getLights } = await import('../js/graphics/renderers/NightLight.js');
+    assert.equal(treeGlow(0, 1), 0);
+    assert.equal(treeGlow(0, 0), 1);
+    const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => (o[k] = v, true) });
+    for (const draw of [drawXmasTree, drawLightConeTree, drawPineTree]) {
+        beginLights(); draw(ctx, 100, 200, 83, 5, 1000, 0);
+        assert.equal(getLights().length, 0, `${draw.name} de día no da luz`);
+        beginLights(); draw(ctx, 100, 200, 83, 5, 1000, 1);
+        assert.ok(getLights().length >= 3, `${draw.name} de noche ilumina`);
+        for (const l of getLights()) assert.ok(l.x > 40 && l.x < 160 && l.y > 100 && l.y <= 200);
+    }
+});
+
 // ── Reparto de adornos (no todos los árboles) y plazas ──
 {
     const { isTreeDecorated, isTownMap, findPlazaCenters, plazaDecor, TREE_DECOR_CHANCE } = await import('../js/graphics/renderers/SeasonalFx.js');
@@ -121,7 +136,9 @@ await test('capa del cielo: nada sin temporada o dentro de edificios', () => {
         const centers = findPlazaCenters(map);
         assert.deepEqual(centers, [{ x: 20, y: 15 }]);
         const decor = plazaDecor(map, centers[0]);
-        assert.equal(decor.filter(d => d.kind === 'tree').length, 2);
+        const trees = decor.filter(d => d.kind === 'tree');
+        assert.equal(trees.length, 3);
+        assert.deepEqual(trees.map(t => t.model).sort(), ['classic', 'lightcone', 'pine']);
         assert(decor.some(d => d.kind === 'gifts') && decor.some(d => d.kind === 'snowman'));
         assert(decor.every(d => map[d.y][d.x] === 8));
     });
@@ -145,7 +162,8 @@ await test('capa del cielo: nada sin temporada o dentro de edificios', () => {
     gameState.treeLayer = null; gameState.objects = []; gameState.doorLayer = null;
     const trees = currentPlazaDecor().filter(d => d.kind === 'tree');
     await test('abeto de plaza: no se atraviesa su casilla', () => {
-        assert.deepEqual(trees.map(t => [t.x, t.y]), [[17, 13], [23, 13]]);
+        assert.deepEqual(trees.map(t => [t.x, t.y]), [[17, 13], [23, 13], [23, 17]]);
+        assert.deepEqual(trees.map(t => t.model).sort(), ['classic', 'lightcone', 'pine']);
         for (const t of trees) {
             assert.equal(isSeasonalObstacle(t.x, t.y), true);
             assert.equal(isWalkable(gameState.map, t.x, t.y), false);
