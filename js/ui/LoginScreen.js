@@ -338,18 +338,35 @@ export class LoginScreen {
 
                 <!-- Panel de Creación de Personaje -->
                 <div id="createCharacterPanel" class="login-panel">
-                    <div class="create-character-header">
-                        <button id="backToCharacters" class="back-button">${icon('back')}<span>Volver</span></button>
-                        <h2>Crear Personaje</h2>
+                    <!-- Bloque fijo (sticky): cabecera, vista previa y botón. El único scroll es el del contenedor -->
+                    <div class="create-character-sticky">
+                        <div class="create-character-header">
+                            <button id="backToCharacters" class="back-button">${icon('back')}<span>Volver</span></button>
+                            <h2>Crear Personaje</h2>
+                        </div>
+
+                        <div class="fixed-creation-section">
+                            <!-- Preview del personaje - SIEMPRE VISIBLE -->
+                            <div id="characterPreview" class="character-preview" aria-label="Vista previa">
+                                <div class="preview-placeholder">
+                                    Configura tu personaje para ver una vista previa
+                                </div>
+                            </div>
+
+                            <!-- Botón Crear Personaje -->
+                            <button type="button" id="createCharacterSubmit" class="submit-button">
+                                Crear Personaje
+                                <span id="createCharacterSpinner" class="spinner" style="display: none;"></span>
+                            </button>
+                        </div>
+                        <div id="createCharacterError" class="error-message"></div>
                     </div>
-                    
-                    <div id="createCharacterError" class="error-message"></div>
-                    
-                    <!-- Sección fija: Nombre, Preview y Botón -->
-                    <div class="fixed-creation-section">
+
+                    <!-- Sección con scroll: Opciones de personalización -->
+                    <form id="createCharacterForm" class="create-character-form-scrollable">
                         <!-- Nombre -->
                         <div class="form-section">
-                            <label>Nombre del Personaje</label>
+                            <label for="characterName">Nombre del Personaje</label>
                             <div class="input-group">
                                 <span class="icon">${icon('tag')}</span>
                                 <input type="text" id="characterName" class="auth-input" placeholder="Nombre (3-20 caracteres)" required>
@@ -357,25 +374,6 @@ export class LoginScreen {
                             <small>Solo letras, números, guiones y guiones bajos</small>
                         </div>
 
-                        <!-- Preview del personaje - SIEMPRE VISIBLE -->
-                        <div class="form-section">
-                            <label>Vista Previa</label>
-                            <div id="characterPreview" class="character-preview">
-                                <div class="preview-placeholder">
-                                    Configura tu personaje para ver una vista previa
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Botón Crear Personaje -->
-                        <button type="button" id="createCharacterSubmit" class="submit-button">
-                            Crear Personaje
-                            <span id="createCharacterSpinner" class="spinner" style="display: none;"></span>
-                        </button>
-                    </div>
-
-                    <!-- Sección con scroll: Opciones de personalización -->
-                    <form id="createCharacterForm" class="create-character-form-scrollable">
                         <!-- Profesión/Clase -->
                         <div class="form-section">
                             <label>Profesión</label>

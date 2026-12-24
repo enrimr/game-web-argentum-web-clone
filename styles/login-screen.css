@@ -1862,3 +1862,93 @@
     #charactersPanel .logout-button span { font-size: 12px; }
     #charactersPanel .characters-header h2 { font-size: 18px; }
 }
+
+/* ===== Creación de personaje: un único scroll (el del contenedor) =====
+   Cabecera, vista previa y botón van en un bloque sticky; el formulario fluye
+   debajo sin scroll propio, así la vista previa se ve siempre. */
+#createCharacterPanel .create-character-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    margin: 0 0 12px;
+    padding: 0 0 10px;
+    background: rgb(30, 41, 59);
+    box-shadow: 0 -40px 0 30px rgb(30, 41, 59); /* tapa el padding superior y laterales del contenedor */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#createCharacterPanel .create-character-header {
+    margin: 0 0 10px;
+    padding: 0;
+    border-bottom: none;
+    gap: 10px;
+}
+
+#createCharacterPanel .create-character-header h2 { font-size: 20px; line-height: 1.15; }
+
+#createCharacterPanel .fixed-creation-section {
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+}
+
+#createCharacterPanel .create-character-form-scrollable,
+#createCharacterPanel .create-character-form {
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+}
+
+/* Vista previa compacta y horizontal: sprite a la izquierda, datos a la derecha */
+#createCharacterPanel .character-preview {
+    position: static;
+    min-height: 0;
+    padding: 8px 10px;
+    justify-content: flex-start;
+}
+
+#createCharacterPanel .preview-placeholder {
+    width: 100%;
+    padding: 18px 0;
+}
+
+#createCharacterPanel .character-preview-display {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "sprite info" "sprite look";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 4px;
+}
+
+#createCharacterPanel .preview-sprite-container { grid-area: sprite; padding: 4px; }
+#createCharacterPanel .preview-sprite-container canvas { display: block; width: 72px; height: 72px; }
+
+#createCharacterPanel .preview-info { grid-area: info; text-align: left; min-width: 0; }
+#createCharacterPanel .preview-info h3 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#createCharacterPanel .preview-info p { margin: 1px 0; font-size: 12px; }
+
+#createCharacterPanel .preview-appearance { grid-area: look; justify-content: flex-start; gap: 10px; }
+#createCharacterPanel .appearance-item { gap: 4px; font-size: 12px; }
+#createCharacterPanel .color-square { width: 14px; height: 14px; }
+
+#createCharacterPanel .submit-button { margin-top: 0; }
+
+@media (min-width: 769px) {
+    #createCharacterPanel .preview-sprite-container canvas { width: 96px; height: 96px; }
+    #createCharacterPanel .preview-info h3 { font-size: 18px; }
+    #createCharacterPanel .preview-info p { font-size: 13px; }
+}
+
+@media (max-height: 600px) {
+    #createCharacterPanel .preview-sprite-container canvas { width: 56px; height: 56px; }
+    #createCharacterPanel .preview-appearance { display: none; }
+}
+#createCharacterPanel .create-character-sticky .error-message { margin: 8px 0 0; padding: 8px 12px; }
