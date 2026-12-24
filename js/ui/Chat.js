@@ -444,13 +444,15 @@ export function addMessageToChat(type, prefix, message, target) {
  * @param {Object} entity - Jugador o entidad
  * @param {string} message - Mensaje a mostrar
  * @param {string} target - Tipo de destinatario (MESSAGE_TARGETS)
+ * @param {{fill: string, stroke: string}|null} color - Color propio (opcional)
  */
-export function addOverheadMessage(entity, message, target = MESSAGE_TARGETS.ALL) {
+export function addOverheadMessage(entity, message, target = MESSAGE_TARGETS.ALL, color = null) {
     const messageObj = {
         text: message,
         timestamp: Date.now(),
         expiresAt: Date.now() + MESSAGE_DISPLAY_TIME,
-        target: target
+        target: target,
+        color // {fill, stroke} opcional (p. ej. palabras mágicas según el tipo de hechizo)
     };
     
     // Si es el jugador principal
@@ -609,6 +611,11 @@ function renderEntityMessages(ctx, screenPos, messages, currentTime) {
                     ctx.fillStyle = '#ffffff'; // Blanco por defecto
                     ctx.strokeStyle = '#000000';
                     break;
+            }
+
+            if (msg.color) {
+                ctx.fillStyle = msg.color.fill;
+                ctx.strokeStyle = msg.color.stroke;
             }
 
             ctx.globalAlpha = opacity;

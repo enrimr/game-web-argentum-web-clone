@@ -709,6 +709,14 @@ function setupMultiplayerListeners() {
     });
 
     // Mensajes de chat del servidor
+    // Palabras mágicas de otro jugador del mapa: sobre su cabeza, con el color del tipo de hechizo
+    socketClient.on('spell_words', (data) => {
+        const caster = data?.socketId && gameState.onlinePlayers?.get(data.socketId);
+        if (caster && !socketClient.isMySocketId(data.socketId)) {
+            import('../systems/SpellWords.js').then(({ showSpellWords }) => showSpellWords(caster, data.spellId));
+        }
+    });
+
     socketClient.on('chat_message', (data) => {
         console.log('💬 Mensaje de chat recibido del servidor:', data);
         
