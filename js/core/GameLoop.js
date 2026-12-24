@@ -16,6 +16,7 @@ import { syncPoseState, poseAfterMove, moveDelayFor, dismountIfNoHorse } from '.
 import { toggleShapeshift, mapShapeshiftAnimals, breakStillForm, syncShapeshiftState, updateShapeshiftButton } from '../systems/Shapeshift.js';
 import { CONFIG } from '../config.js';
 import { isKeyPressed, clearKey } from './Input.js';
+import { chooseStep } from './StepDirection.js';
 import { isWalkable } from '../world/MapGenerator.js';
 import { updateFairyAssist, createFairyState } from '../systems/FairyHelper.js';
 import { playerAttack, handleEnemyDeath, enemyAttack, shootArrow, updateProjectiles, isPlayerAlive, checkEnemyRespawns } from '../systems/Combat.js';
@@ -47,6 +48,7 @@ const allowPortal = createPortalDangerGate(
 );
 
 let lastMoveTime = 0;
+let lastStepAxis = null; // eje del último paso: las diagonales alternan x/y
 const MOVE_DELAY = CONFIG.PLAYER.MOVE_DELAY; // milliseconds
 
 // Estado de la super velocidad para debugging
@@ -154,22 +156,21 @@ function handleMovement(timestamp) {
     let newDirection = gameState.player.facing;
     let isShiftPressed = isKeyPressed('Shift');
 
-    // Update player facing direction and movement
-    if (isKeyPressed('ArrowUp') || isKeyPressed('w') || isKeyPressed('W')) {
-        newY--;
-        newDirection = 'up';
-        moved = true;
-    } else if (isKeyPressed('ArrowDown') || isKeyPressed('s') || isKeyPressed('S')) {
-        newY++;
-        newDirection = 'down';
-        moved = true;
-    } else if (isKeyPressed('ArrowLeft') || isKeyPressed('a') || isKeyPressed('A')) {
-        newX--;
-        newDirection = 'left';
-        moved = true;
-    } else if (isKeyPressed('ArrowRight') || isKeyPressed('d') || isKeyPressed('D')) {
-        newX++;
-        newDirection = 'right';
+    // Dirección: con dos flechas a la vez (o el joystick en diagonal) se alternan
+    // pasos vertical/horizontal, como una diagonal en la rejilla
+    const step = chooseStep({
+        up: isKeyPressed('ArrowUp') || isKeyPressed('w') || isKeyPressed('W'),
+        down: isKeyPressed('ArrowDown') || isKeyPressed('s') || isKeyPressed('S'),
+        left: isKeyPressed('ArrowLeft') || isKeyPressed('a') || isKeyPressed('A'),
+        right: isKeyPressed('ArrowRight') || isKeyPressed('d') || isKeyPressed('D'),
+    }, lastStepAxis, s => {
+        const x = gameState.player.x + s.dx, y = gameState.player.y + s.dy;
+        return canPlayerEnter(isWalkable(gameState.map, x, y), x, y);
+    });
+    if (step) {
+        newX += step.dx;
+        newY += step.dy;
+        newDirection = step.dir;
         moved = true;
     }
 
@@ -272,6 +273,7 @@ function handleMovement(timestamp) {
             gameState.player.x = newX;
             gameState.player.y = newY;
             lastMoveTime = timestamp;
+            lastStepAxis = step.axis;
             // ⛵ Navegar entrena la skill de Navegación
             trainNavigation({ gainSkill: gainSkillExperience, predictSkill: predictSkillExp, notify: msg => addChatMessage('system', msg) });
 

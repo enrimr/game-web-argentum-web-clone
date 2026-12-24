@@ -2350,7 +2350,11 @@ body.hp-dead #gameCanvas { filter: grayscale(0.85) brightness(0.85); transition:
     .joy-base[data-dir="up"] .joy-up,
     .joy-base[data-dir="down"] .joy-down,
     .joy-base[data-dir="left"] .joy-left,
-    .joy-base[data-dir="right"] .joy-right { border-bottom-color: #ffd700; }
+    .joy-base[data-dir="right"] .joy-right,
+    .joy-base[data-dir^="up-"] .joy-up,
+    .joy-base[data-dir^="down-"] .joy-down,
+    .joy-base[data-dir$="-left"] .joy-left,
+    .joy-base[data-dir$="-right"] .joy-right { border-bottom-color: #ffd700; }
 
     /* Cuatro botones redondos en abanico (Atacar grande, Acción, Disparar y Ocultarse) */
     .touch-actions {
