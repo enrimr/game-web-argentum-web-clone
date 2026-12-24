@@ -31,7 +31,7 @@ import { renderWorldLights } from './WorldLightRenderer.js';
 import { renderFairyVillageGround, renderFairyVillageFairies } from './FairyVillageRenderer.js';
 import { renderSeasonSky } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
-import { computeCameraOffsetRows, cameraTopY } from '../CameraOffset.js';
+import { computeCameraOffsetRows, cameraTopY, cameraLeftX } from '../CameraOffset.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -103,6 +103,9 @@ export const layerVisibility = {
  */
 export function render() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Fuera del mapa (la cámara sigue al jugador junto a los bordes) se ve negro
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     beginLights();
 
     const camera = getCameraPosition();
@@ -216,11 +219,8 @@ export function getCameraPosition() {
     const playerX = gameState.player.x;
     const playerY = gameState.player.y;
 
-    // Calculate camera top-left corner (centered on player)
-    let cameraX = playerX - Math.floor(CONFIG.VIEWPORT_WIDTH / 2);
-
-    // Clamp camera to map boundaries, but allow player to reach viewport edges
-    cameraX = Math.max(0, Math.min(cameraX, MAP_WIDTH - CONFIG.VIEWPORT_WIDTH));
+    // Centrada en el jugador también junto a los bordes: fuera del mapa se ve negro
+    const cameraX = cameraLeftX(playerX, CONFIG.VIEWPORT_WIDTH);
     // En vertical se centra en la zona libre entre el HUD y los controles táctiles
     const cameraY = cameraTopY(playerY, CONFIG.VIEWPORT_HEIGHT, MAP_HEIGHT, getCameraOffsetRows());
 

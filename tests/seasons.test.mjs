@@ -5,7 +5,8 @@
 import assert from 'assert';
 
 const { seasonForDate, getActiveSeason, greetingKey, showSeasonGreeting, SEASONS } = await import('../js/systems/Seasons.js');
-const { treeBulbs, snowLayout, fireworksAt, starPosition, renderSeasonSky, hasTreeLights } = await import('../js/graphics/renderers/SeasonalFx.js');
+const { treeBulbs, snowLayout, fireworksAt, starPosition, renderSeasonSky, hasTreeLights, wreathDoorAt } = await import('../js/graphics/renderers/SeasonalFx.js');
+const { TILES } = await import('../js/world/TileTypes.js');
 
 let passed = 0;
 async function test(name, fn) { await fn(); passed++; console.log('✓', name); }
@@ -211,6 +212,22 @@ await test('abetos de plaza: de noche se iluminan, de día no', async () => {
     });
     Object.assign(gameState, { map: saved.map, currentMap: saved.id, treeLayer: saved.tl, objects: saved.ob, doorLayer: saved.dl });
 }
+
+await test('corona de la puerta: se oculta al abrirla y vuelve al cerrarla', () => {
+    const C = TILES.DOOR_CLOSED_LEFT, O = TILES.DOOR_OPEN_LEFT;
+    const doors = [[0, C, 0, C, TILES.DOOR_CLOSED_RIGHT, 0]];
+    assert.deepEqual(wreathDoorAt(doors, 1, 0), { double: false });
+    assert.deepEqual(wreathDoorAt(doors, 3, 0), { double: true });
+    assert.equal(wreathDoorAt(doors, 4, 0), null); // la doble solo lleva una
+    assert.equal(wreathDoorAt(doors, 0, 0), null);
+    doors[0][1] = O;
+    assert.equal(wreathDoorAt(doors, 1, 0), null);
+    doors[0][4] = TILES.DOOR_OPEN_RIGHT; // una hoja de la doble abierta
+    assert.equal(wreathDoorAt(doors, 3, 0), null);
+    doors[0][1] = C; doors[0][4] = TILES.DOOR_CLOSED_RIGHT;
+    assert.deepEqual(wreathDoorAt(doors, 1, 0), { double: false });
+    assert.deepEqual(wreathDoorAt(doors, 3, 0), { double: true });
+});
 
 console.log(`\n${passed} tests OK`);
 process.exit(0);

@@ -8,6 +8,7 @@
  * las posiciones son puras y se pueden testear.
  */
 import { addLight, getDaylight } from './NightLight.js';
+import { isOpenDoor } from '../../world/TileTypes.js';
 
 /** Encendido de las luces de los árboles: 0 de día (apagadas), 1 de noche cerrada */
 export function treeGlow(now = Date.now(), daylight = getDaylight(now)) {
@@ -114,6 +115,22 @@ function drawStar(ctx, x, y, R, r, points, fill) {
 }
 
 // ───────────── Adornos de casas y plazas ─────────────
+
+/**
+ * Corona de la puerta que empieza en (wx, wy) de la capa de puertas: solo en la casilla
+ * izquierda de cada puerta (las dobles llevan una, centrada) y solo con la puerta cerrada;
+ * si alguna hoja está abierta, la corona no se ve. Devuelve null o { double }.
+ */
+export function wreathDoorAt(doors, wx, wy) {
+    const row = doors?.[wy];
+    if (!row?.[wx] || row[wx - 1]) return null;
+    let w = 0;
+    while (row[wx + w]) {
+        if (isOpenDoor(row[wx + w])) return null;
+        w++;
+    }
+    return { double: w > 1 };
+}
 
 /** Corona de acebo en la puerta (centrada en cx, cy) */
 export function drawWreath(ctx, cx, cy, r = 6) {
