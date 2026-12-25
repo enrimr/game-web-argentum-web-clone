@@ -81,8 +81,9 @@ export function getPreloadedMapJson(id) {
 
 // ==================== Contenido de los mapas contiguos ====================
 // El servidor manda 'neighbor_view' con los jugadores, NPCs/monstruos y objetos del suelo que hay
-// junto al borde en los mapas contiguos, ya en coordenadas del mapa actual. Solo se pintan:
-// no se puede hablar, atacar ni recoger nada al otro lado del borde.
+// junto al borde en los mapas contiguos, ya en coordenadas del mapa actual. Se pintan y también se
+// puede interactuar con ellos (atacar, hablar, recoger): se manda el id real y el servidor mide la
+// distancia pasando su posición al mapa del jugador (mismas reglas que dentro de un mapa).
 
 let neighborView = null;
 const ghostPlayers = new Map(); // socketId -> objeto reutilizado (cachés de sprites/animación)
@@ -131,13 +132,40 @@ export function neighborNPCEntries(currentMap) {
     }]);
 }
 
+/** Jugadores del otro lado como [socketId real, jugador] (para atacarlos: player_attack) */
+export function neighborPlayerTargets(currentMap) {
+    return neighborPlayerEntries(currentMap).map(([id, p]) => [id.slice(3), p]);
+}
+
+/** NPCs/monstruos del otro lado como [instanceId real, npc] (attack_npc / diálogo) */
+export function neighborNPCTargets(currentMap) {
+    return neighborNPCEntries(currentMap).map(([id, n]) => [id.slice(3), n]);
+}
+
+/** Entidad del otro lado del borde en la casilla (x, y) del mapa actual, con la forma de getEntityAtPosition */
+export function neighborEntityAt(currentMap, x, y) {
+    for (const [socketId, p] of neighborPlayerTargets(currentMap)) {
+        if (Math.round(p.x) === x && Math.round(p.y) === y) return { type: 'onlinePlayer', entity: p, socketId };
+    }
+    for (const [instanceId, n] of neighborNPCTargets(currentMap)) {
+        if (n.x === x && n.y === y) return { type: 'syncedNPC', entity: n, instanceId };
+    }
+    const obj = neighborObjects(currentMap).find(o => o.x === x && o.y === y);
+    return obj ? { type: 'object', entity: obj } : null;
+}
+
+/** Un objeto recogido (por mí o por otro) deja de verse al otro lado sin esperar a la siguiente vista */
+export function removeNeighborDrop(dropId) {
+    if (neighborView && dropId) neighborView.items = neighborView.items.filter(d => d.dropId !== dropId);
+}
+
 /** Objetos del suelo del otro lado con la forma de gameState.objects */
 export function neighborObjects(currentMap) {
     const v = currentNeighborView(currentMap);
     if (!v) return [];
     return v.items.map(d => (d.itemId === 'GOLD' || d.itemId === 'gold'
-        ? { type: 'gold', x: d.x, y: d.y, amount: d.qty, neighborDropId: d.dropId }
-        : { type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, neighborDropId: d.dropId }));
+        ? { type: 'gold', x: d.x, y: d.y, amount: d.qty, neighborDropId: d.dropId, groundDropId: d.dropId, isNeighbor: true }
+        : { type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, neighborDropId: d.dropId, groundDropId: d.dropId, isNeighbor: true }));
 }
 
 /** Tejado del mapa contiguo que se ve en (worldX, worldY), fuera del mapa actual */

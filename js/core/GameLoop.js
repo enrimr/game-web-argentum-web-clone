@@ -3,6 +3,7 @@
  * Bucle principal del juego
  */
 
+import { neighborPlayerTargets, neighborNPCTargets } from '../world/NeighborMaps.js';
 import { canAttackSyncedNPC, getMonsterLook } from '../entities/MonsterLook.js';
 import { canPlayerEnter, trainNavigation, isWaterAt, isSwimming } from '../systems/Boat.js';
 import { gainSkillExperience } from '../systems/Skills.js';
@@ -516,8 +517,9 @@ function handleInteractions() {
     }
     
     // Check for online players - PvP attack if facing the player
-    if (gameState.isOnline && gameState.onlinePlayers && gameState.onlinePlayers.size > 0) {
-        for (const [socketId, onlinePlayer] of gameState.onlinePlayers) {
+    if (gameState.isOnline && gameState.onlinePlayers) {
+        // (también los del mapa vecino que se ven junto al borde: mundo continuo)
+        for (const [socketId, onlinePlayer] of [...gameState.onlinePlayers, ...neighborPlayerTargets(gameState.currentMap)]) {
             // Skip if player is not in current map
             if (onlinePlayer.map !== gameState.currentMap) continue;
             if (onlinePlayer.isHidden) continue; // 🥷 no se ve
@@ -546,8 +548,8 @@ function handleInteractions() {
     }
     
     // Check for synced NPCs - attack if hostile, interact if not
-    if (gameState.isOnline && gameState.syncedNPCs && gameState.syncedNPCs.size > 0) {
-        for (const [instanceId, npc] of gameState.syncedNPCs) {
+    if (gameState.isOnline && gameState.syncedNPCs) {
+        for (const [instanceId, npc] of [...gameState.syncedNPCs, ...neighborNPCTargets(gameState.currentMap)]) {
             // Skip if NPC is not in current map or dead
             if (npc.map !== gameState.currentMap || !npc.isAlive) continue;
             
