@@ -81,5 +81,27 @@ gameState.objects = [];
 gs.syncGroundObjects();
 assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId), ['x1']);
 
+// Botín de monstruos: cae al suelo (ground_item_added), no al inventario; se recoge y cuenta para las misiones
+{
+    const { resolveQuest } = await import('../js/systems/SideQuests.js');
+    gameState.currentMap = 'bosque';
+    gameState.objects = [];
+    gameState.player.inventory = [];
+    const said = [];
+    const msg = gs.announceGroundLoot({ npcName: 'Lobo Salvaje', onGround: true, items: [{ itemId: 'PELT', amount: 2 }] }, (t, m) => said.push(m));
+    assert.ok(msg.includes('suelo') && msg.includes('Lobo Salvaje'));
+    assert.strictEqual(gameState.player.inventory.length, 0, 'el botín no va al inventario');
+    assert.strictEqual(gs.announceGroundLoot({ items: [] }, () => {}), null);
+    gs.applyGroundItemAdded({ dropId: 'loot1', itemId: 'PELT', qty: 2, map: 'bosque', x: 4, y: 4 });
+    assert.deepStrictEqual(gameState.objects[0], { type: 'item', x: 4, y: 4, itemType: 'PELT', quantity: 2, groundDropId: 'loot1' });
+    const quest = { id: 'q', objective: 'collect', itemId: 'PELT', count: 5, status: 'active', progress: 0 };
+    assert.strictEqual(resolveQuest(quest).progress, 0);
+    assert.ok(gs.requestGroundPickup(gameState.objects[0]));
+    assert.deepStrictEqual([sent.at(-1)[0], sent.at(-1)[1].dropId], ['ground_pickup', 'loot1']);
+    gs.applyGroundPicked({ dropId: 'loot1', itemId: 'PELT', qty: 2, inventory: [{ slot: 0, itemId: 'PELT', quantity: 2 }] });
+    assert.strictEqual(gameState.objects.length, 0);
+    assert.strictEqual(resolveQuest(quest).progress, 2, 'las pieles recogidas cuentan para la misión');
+}
+
 socketClient.socket = prevSocket;
 console.log('✅ groundSmelted OK');

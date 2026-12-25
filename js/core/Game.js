@@ -54,7 +54,7 @@ import { handleSideQuestsUpdate, handleSideQuestResult, trackedSideQuests, quest
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
 import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js';
-import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects } from '../systems/GroundSmelted.js';
+import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects, announceGroundLoot } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
 import { POSE_MISSING_MSG } from '../systems/PoseSync.js';
 import { safeCall, reportError, withTimeout } from './SafeRun.js';
@@ -1140,7 +1140,9 @@ function setupMultiplayerListeners() {
     socketClient.on('npc_loot_dropped', (data) => {
         console.log('📦 EVENTO npc_loot_dropped recibido:', data);
         
-        // El servidor manda el botín solo a quien remató al monstruo; va directo al inventario
+        // El botín cae al suelo donde murió el monstruo (llega por ground_item_added): solo avisamos
+        if (data.onGround) { announceGroundLoot(data, addChatMessage); return; }
+        // Servidor antiguo: el botín iba directo al inventario
         const got = [], lost = [];
         for (const it of data.items || []) {
             const def = ITEM_TYPES[it.itemId];
