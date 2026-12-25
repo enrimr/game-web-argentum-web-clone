@@ -21,6 +21,7 @@ import { addWindowLight } from './WorldLightRenderer.js';
 import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, plazaTreeCanopy, drawWreath, drawEaveLights, wreathDoorAt } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
+import { resolveNeighborTile, getNeighborLayers, getPreloadedMapJson } from '../../world/NeighborMaps.js';
 import { currentPlazaDecor } from '../../world/SeasonalObstacles.js'; // comparte la caché con las colisiones
 
 /** ¿Estamos en una ciudad? (para repartir adornos de temporada) */
@@ -54,6 +55,11 @@ export function renderMap(camera, ctx) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 
+            // Fuera del mapa: mundo continuo, se ve el mapa contiguo (o negro si no hay)
+            if (worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT) {
+                drawNeighborGround(ctx, worldX, worldY, now);
+                continue;
+            }
             // Check bounds and validate row exists
             if (worldX >= 0 && worldX < MAP_WIDTH && worldY >= 0 && worldY < MAP_HEIGHT) {
                 // Validate row exists
@@ -156,6 +162,31 @@ export function renderMap(camera, ctx) {
     }
 }
 
+/** Casilla del mapa vecino que se ve en (worldX, worldY), fuera del mapa actual */
+function neighborAt(worldX, worldY) {
+    const n = resolveNeighborTile(gameState.currentMap, worldX, worldY, getPreloadedMapJson);
+    if (!n) return null;
+    const layers = getNeighborLayers(n.mapId, getPreloadedMapJson);
+    return layers ? { ...n, layers } : null;
+}
+
+function drawNeighborGround(ctx, worldX, worldY, now) {
+    const n = neighborAt(worldX, worldY);
+    if (!n) return;
+    const ground = n.layers.ground;
+    const tile = ground[n.y]?.[n.x];
+    if (tile === undefined || isRoof(tile)) return;
+    const sprite = getCozyNatureSprite(sprites, ground, tile, n.x, n.y, TILE_SIZE) ||
+        getCozyBaseSprite(sprites, tile, n.x, n.y) ||
+        getTileSprite(tile);
+    if (!sprite) return;
+    const screenPos = worldToScreen(worldX, worldY);
+    ctx.drawImage(sprite, screenPos.x, screenPos.y);
+    if (tile === TILES.WATER) drawWaterAnimation(ctx, n.x, n.y, screenPos.x, screenPos.y, TILE_SIZE, now);
+    const overlay = getTransitionOverlay(ground, tile, n.x, n.y, TILE_SIZE);
+    if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
+}
+
 /**
  * Render the tree layer (between base map and entities)
  * @param {Object} camera - Camera position {x, y}
@@ -195,17 +226,26 @@ function drawTrees(camera, ctx, canopyOnly) {
         for (let vx = -1; vx <= CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
-            if (worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT) continue;
-
-            // Árbol en la capa de árboles o, si no se extrajo, en el mapa base
-            let treeTile = treeLayer && treeLayer[worldY] ? treeLayer[worldY][worldX] || 0 : 0;
-            if (!treeTile && map && map[worldY]) {
-                const t = map[worldY][worldX];
-                if (t === TILES.TREE || t === TILES.DEAD_TREE) treeTile = t;
+            const outside = worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT;
+            let treeTile = 0;
+            let tx = worldX, ty = worldY; // casilla en su propio mapa (para elegir el sprite)
+            if (outside) {
+                // Mundo continuo: árboles del mapa contiguo
+                const n = neighborAt(worldX, worldY);
+                if (!n) continue;
+                treeTile = n.layers.trees[n.y]?.[n.x] || 0;
+                tx = n.x; ty = n.y;
+            } else {
+                // Árbol en la capa de árboles o, si no se extrajo, en el mapa base
+                treeTile = treeLayer && treeLayer[worldY] ? treeLayer[worldY][worldX] || 0 : 0;
+                if (!treeTile && map && map[worldY]) {
+                    const t = map[worldY][worldX];
+                    if (t === TILES.TREE || t === TILES.DEAD_TREE) treeTile = t;
+                }
             }
             if (!treeTile) continue;
 
-            const big = pickTreeSprite(sprites, treeTile, worldX, worldY);
+            const big = pickTreeSprite(sprites, treeTile, tx, ty);
             // Los árboles de una sola casilla no tienen copa que sobresalga
             if (canopyOnly && !big) continue;
             const treeSprite = big || getTileSprite(treeTile);
@@ -214,7 +254,7 @@ function drawTrees(camera, ctx, canopyOnly) {
             const screenPos = worldToScreen(worldX, worldY);
             let x = screenPos.x, y = screenPos.y;
             if (big) {
-                const off = treeDrawOffset(worldX, worldY, TILE_SIZE);
+                const off = treeDrawOffset(tx, ty, TILE_SIZE);
                 x += off.dx; y += off.dy;
             }
 
