@@ -331,6 +331,9 @@ function headH(P, Q, D, dir, hy) {
   if (hat === 'goggles' && !up) for (const x of side ? [3.5] : [-3, 3]) { P.b(x, hy - 4.8, 2, 1.8, '#c98a3a'); Q.p(x - .5, hy - 5.2, 1, 1, 'rgba(170,255,200,.8)'); }
   if (hat === 'halo') { const t = D.race === 'triton', hc0 = hy - (t ? 12.2 : 10.5); // anillo oval; en tritón, por encima de la cresta para que no lo parta
     for (let a = 0; a < 48; a++) Q.p(Math.round(Math.cos(a / 48 * 6.283) * 5.4 - .5), Math.round(hc0 + Math.sin(a / 48 * 6.283) * 1.9), 1, 1, 'rgba(255,226,138,.95)'); }
+  if (D.race === 'drago' && hat && hat !== 'halo') { const lf = D.leaf || '#4f8a3a', ld = dk(lf); // con casco/sombrero asoman ramitas de hojas por los lados
+    for (const sx of side ? [-1] : [-1, 1]) for (let i = 0; i < 3; i++) { const a = (sx < 0 ? Math.PI : 0) + (sx < 0 ? 1 : -1) * (.35 + i * .35), x0 = sx * 7 + (side ? -1 : 0), y0 = hy - 3 - i * .8;
+      P.l(x0, y0, x0 + Math.cos(a) * (4 - i * .6), y0 + Math.sin(a) * (4 - i * .6), i % 2 ? ld : lf, 1); } }
   if (D.horns) { const hs = side ? [-.6] : [-5, 5]; for (const x of hs) { P.b(x, hy - 7, 1.6, 2.8, D.horns); P.b(x + (x < 0 ? -.9 : .9), hy - 9.8, 1, 1.6, D.horns); } }
 }
 function hum(P, Q, D, dir, anim, f, X) {

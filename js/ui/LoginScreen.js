@@ -8,6 +8,7 @@ import { CHARACTER_CLASSES } from '../systems/Classes.js';
 import { icon, classIcon, raceIcon, genderIcon, hairStyleIcon } from './CharacterIcons.js';
 import { getMapDisplayName } from '../world/MapDisplayName.js';
 import { drawRoundPreview, roundSkinHex } from '../graphics/sprites/RoundSprites.js';
+import { equipmentFromServer } from '../systems/CharacterFormat.js';
 import apiClient from '../api/ApiClient.js';
 import socketClient from '../api/SocketClient.js';
 import { SERVER_CONFIG } from '../config.js';
@@ -991,7 +992,8 @@ export class LoginScreen {
                     ctx.filter = 'grayscale(100%) brightness(1.5)'; // Gris y brillante
                 }
                 
-                drawRoundPreview(canvas, appearance);
+                // Con el equipo guardado (servidor: helmet/armor -> web: head/body), igual que en el juego
+                drawRoundPreview(canvas, appearance, equipmentFromServer(char.equipment), { alpha: isDead ? 0.5 : 1 });
                 
                 // Restaurar estilos
                 if (isDead) {
