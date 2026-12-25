@@ -12,7 +12,7 @@ import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.
 import socketClient from '../api/SocketClient.js';
 import { useBonfire, bonfireGreeting } from '../systems/Bonfire.js';
 import { getServerNPCDialogue } from './ServerNPCDialogue.js';
-import { questsForGiver, requestAcceptQuest, requestTurnInQuest, questProgressText, formatQuestReward } from '../systems/SideQuests.js';
+import { questsForGiver, requestAcceptQuest, requestTurnInQuest, questProgressText, formatQuestReward, questDeliveryText } from '../systems/SideQuests.js';
 
 /**
  * En partida online decide el servidor (comprueba nivel, oro y criminalidad y cobra el oro):
@@ -220,7 +220,9 @@ export function getQuestGiverDialogue(npc) {
     const say = (t) => `📜 ${q.name}: ${t}`;
     if (q.status === 'ready') {
         return { text: say(q.readyText), options: [
-            { text: `Cobrar recompensa (${formatQuestReward(q.reward)})`, response: q.doneText,
+            { text: q.objective === 'collect'
+                ? `Entregar ${questDeliveryText(q)} a cambio de ${formatQuestReward(q.reward)}`
+                : `Cobrar recompensa (${formatQuestReward(q.reward)})`, response: q.doneText,
               action: () => requestTurnInQuest(q.id, socketClient.socket) },
             farewell
         ] };
