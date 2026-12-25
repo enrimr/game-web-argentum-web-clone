@@ -125,8 +125,8 @@ console.log(`✅ continuousWorld: ${checked} neighbour tiles consistent across e
   const [[nid, npc]] = nb.neighborNPCEntries('training_fields');
   assert.deepStrictEqual([nid, npc.isAlive, npc.behavior.hostile, npc.hp, npc.maxHp], ['nb:w1', true, true, 10, 20]);
   assert.deepStrictEqual(nb.neighborObjects('training_fields').map(o => [o.type, o.x, o.y]), [['gold', 61, 9], ['item', 3, 41]]);
-  // Sin groundDropId: no se pueden recoger desde este lado
-  assert.ok(nb.neighborObjects('training_fields').every(o => !o.groundDropId));
+  // Se pueden recoger desde este lado (ground_pickup con el id real; el servidor mide la distancia)
+  assert.deepStrictEqual(nb.neighborObjects('training_fields').map(o => [o.groundDropId, o.isNeighbor]), [['d1', true], ['d2', true]]);
 
   // Tejados del mapa contiguo con la misma geometría que el suelo
   const fakeMaps = {

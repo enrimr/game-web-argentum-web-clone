@@ -112,6 +112,12 @@ export function handleCanvasClick(event) {
     // Verificar si las coordenadas están dentro del mapa
     if (worldCoords.x < 0 || worldCoords.x >= CONFIG.MAP_WIDTH ||
         worldCoords.y < 0 || worldCoords.y >= CONFIG.MAP_HEIGHT) {
+        // Mundo continuo: al otro lado del borde se puede atacar/hablar/recoger lo que se ve
+        const across = getEntityAtPosition(worldCoords.x, worldCoords.y);
+        if (across && across.entity?.isNeighbor) {
+            handleEntityClick(across, worldCoords);
+            return;
+        }
         console.log(`❌ Coordenadas fuera del mapa: (${worldCoords.x}, ${worldCoords.y}) - Mapa: ${CONFIG.MAP_WIDTH}x${CONFIG.MAP_HEIGHT}`);
         return; // Fuera del mapa
     }
@@ -529,6 +535,7 @@ function handleObjectClick(obj) {
 
         return; // Salir sin iniciar movimiento automático
     } else {
+        if (obj.isNeighbor) { addChatMessage('system', '📏 Ese objeto está al otro lado del borde: acércate para recogerlo.'); return; }
         // Si no está adyacente, establecer objetivo de movimiento
         console.log(`🚶 Moviéndose hacia objeto para interactuar`);
         setAutoMoveTarget(obj.x, obj.y, 'object', obj);
@@ -574,6 +581,7 @@ function handleOnlinePlayerClick(player, socketId) {
 
         return; // Salir sin iniciar movimiento automático
     } else {
+        if (player.isNeighbor) { addChatMessage('system', `📏 ${player.username} está al otro lado del borde: acércate para atacar.`); return; }
         // Si no está adyacente, moverse hacia el jugador
         console.log(`🚶 Moviéndose hacia jugador online para atacar`);
         setAutoMoveTarget(playerX, playerY, 'onlinePlayer', { player, socketId });
@@ -604,6 +612,19 @@ function handleSyncedNPCClick(npc, instanceId) {
     // Mascota de un Domador: no se ataca
     if (npc.petOf) {
         addChatMessage('system', `🐾 ${npc.name} es la mascota de ${npc.petOf.name || 'otro jugador'}.`);
+        return;
+    }
+
+    // NPC no hostil al otro lado del borde: al lado, se habla con él (como con la tecla de acción)
+    if (npc.isNeighbor && npc.behavior && !npc.behavior.attackable) {
+        if (Math.abs(npc.x - gameState.player.x) + Math.abs(npc.y - gameState.player.y) === 1) {
+            updatePlayerFacingTowardsTarget(npc.x, npc.y);
+            import('../ui/Dialogue.js').then(({ showDialogue, isDialogueOpen }) => {
+                if (!isDialogueOpen()) showDialogue({ ...npc, serverNPC: true });
+            });
+        } else {
+            addChatMessage('system', `📏 ${npc.name} está al otro lado del borde: acércate para hablar.`);
+        }
         return;
     }
 
@@ -660,6 +681,7 @@ function handleSyncedNPCClick(npc, instanceId) {
 
                 return;
             } else {
+                if (npc.isNeighbor) { addChatMessage('system', `📏 ${npc.name} está al otro lado del borde: acércate.`); return; }
                 // Si no está adyacente, moverse hacia el NPC
                 console.log(`🚶 Moviéndose hacia NPC para atacar`);
                 setAutoMoveTarget(npc.x, npc.y, 'syncedNPC', { npc, instanceId });

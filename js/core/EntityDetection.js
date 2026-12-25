@@ -6,6 +6,7 @@
 import { gameState } from '../state.js';
 import { isToggleableDoor } from '../world/TileTypes.js';
 import { CONFIG } from '../config.js';
+import { neighborEntityAt } from '../world/NeighborMaps.js';
 
 /**
  * Obtener entidad en una posición específica
@@ -91,6 +92,12 @@ export function getEntityAtPosition(x, y) {
             }
             return { type: 'object', entity: obj };
         }
+    }
+
+    // Mundo continuo: jugadores, monstruos/NPCs y objetos del mapa vecino que se ven junto al borde
+    if (gameState.isOnline) {
+        const nb = neighborEntityAt(gameState.currentMap, x, y);
+        if (nb) return nb;
     }
 
     return null; // No hay entidad

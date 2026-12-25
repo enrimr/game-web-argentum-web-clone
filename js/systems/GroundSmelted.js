@@ -5,6 +5,7 @@
  * y avisa al resto del mapa (ground_item_added). Al entrar o cambiar de mapa manda la lista (ground_items).
  * Lo recoge el primero que esté al lado (ground_pickup); los demás lo ven desaparecer (ground_item_removed).
  */
+import { removeNeighborDrop } from '../world/NeighborMaps.js';
 import { gameState } from '../state.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import socketClient from '../api/SocketClient.js';
@@ -166,6 +167,7 @@ export function applyGroundDropped(d) {
 }
 
 const removeObject = dropId => {
+    removeNeighborDrop(dropId);
     for (const drops of groundByMap.values()) drops.delete(dropId);
     const i = gameState.objects.findIndex(o => o.groundDropId === dropId);
     if (i !== -1) gameState.objects.splice(i, 1);

@@ -26,7 +26,9 @@ export function handleObjectInteraction(obj, opts = {}) {
     }
 
     // Solo procesar otros objetos si está en la posición del jugador
-    if ((obj.x === px && obj.y === py) || opts.fairy) {
+    // (los del otro lado del borde no se pueden pisar sin cambiar de mapa: basta con estar al lado;
+    // el servidor lo valida con el mismo alcance que dentro de un mapa)
+    if ((obj.x === px && obj.y === py) || opts.fairy || (obj.isNeighbor && isAdjacent)) {
         if (obj.type === 'chest' && !obj.opened) {
             // Solo jugadores vivos pueden abrir cofres
             if (gameState.player.isGhost) {
