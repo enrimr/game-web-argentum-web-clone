@@ -21,7 +21,7 @@ import { addWindowLight } from './WorldLightRenderer.js';
 import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, plazaTreeCanopy, drawWreath, drawEaveLights, wreathDoorAt } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
-import { resolveNeighborTile, getNeighborLayers, getPreloadedMapJson } from '../../world/NeighborMaps.js';
+import { resolveNeighborTile, getNeighborLayers, getPreloadedMapJson, neighborRoofAt } from '../../world/NeighborMaps.js';
 import { currentPlazaDecor } from '../../world/SeasonalObstacles.js'; // comparte la caché con las colisiones
 
 /** ¿Estamos en una ciudad? (para repartir adornos de temporada) */
@@ -185,6 +185,22 @@ function drawNeighborGround(ctx, worldX, worldY, now) {
     if (tile === TILES.WATER) drawWaterAnimation(ctx, n.x, n.y, screenPos.x, screenPos.y, TILE_SIZE, now);
     const overlay = getTransitionOverlay(ground, tile, n.x, n.y, TILE_SIZE);
     if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
+}
+
+/** Tejado del mapa vecino (siempre cerrado: no se entra en sus casas desde aquí) */
+function drawNeighborRoof(ctx, worldX, worldY) {
+    const r = neighborRoofAt(gameState.currentMap, worldX, worldY);
+    if (!r) return;
+    let sprite = null;
+    try {
+        // Mismo dibujo que en su mapa: se elige con las capas de ese mapa
+        const state = { currentMap: r.mapId, roofLayer: r.layers.roofs, doorLayer: r.layers.doors, windowLayer: r.layers.windows, map: r.layers.base };
+        sprite = getCozyHouseSprite(state, r.tile, r.x, r.y, TILE_SIZE);
+    } catch { sprite = null; }
+    sprite = sprite || getTileSprite(r.tile);
+    if (!sprite) return;
+    const screenPos = worldToScreen(worldX, worldY);
+    ctx.drawImage(sprite, screenPos.x, screenPos.y);
 }
 
 /**
@@ -571,18 +587,21 @@ export function renderRoofLayer(camera, ctx) {
         return;
     }
 
-    // Validate roof layer exists
-    if (!gameState.roofLayer || !Array.isArray(gameState.roofLayer) || gameState.roofLayer.length === 0) {
-        return;
-    }
+    // Sin tejados en este mapa solo se pintan los de los mapas contiguos
+    const ownRoofs = Array.isArray(gameState.roofLayer) && gameState.roofLayer.length > 0;
 
     for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
         for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
             const worldY = camera.y + vy;
 
+            // Mundo continuo: tejados de las casas del mapa contiguo
+            if (worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT) {
+                drawNeighborRoof(ctx, worldX, worldY);
+                continue;
+            }
             // Check bounds and validate row exists
-            if (worldX >= 0 && worldX < MAP_WIDTH && worldY >= 0 && worldY < MAP_HEIGHT &&
+            if (ownRoofs && worldX >= 0 && worldX < MAP_WIDTH && worldY >= 0 && worldY < MAP_HEIGHT &&
                 gameState.roofLayer[worldY] && gameState.roofLayer[worldY][worldX]) {
 
                 const roofTile = gameState.roofLayer[worldY][worldX];

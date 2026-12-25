@@ -84,3 +84,58 @@ assert(checked > 100, 'should check many neighbour tiles');
 }
 
 console.log(`✅ continuousWorld: ${checked} neighbour tiles consistent across edge crossings`);
+
+// ---- Bordes alineados y contenido del otro lado (tools/alignMapEdges.mjs, 'neighbor_view') ----
+{
+  const { alignMaps } = await import('../tools/alignMapEdges.mjs');
+  const nb = await import('../js/world/NeighborMaps.js');
+  // Las filas de borde compartidas son idénticas: al cruzar no cambian de aspecto
+  const copy = JSON.parse(JSON.stringify(maps));
+  const { changed, pairs } = alignMaps(copy);
+  assert.strictEqual(changed.size, 0, `bordes desalineados: ${[...changed].join(', ')} (node tools/alignMapEdges.mjs js/world/maps)`);
+  assert.ok(pairs.length > 40);
+  // Y cada casilla fuera del mapa en las 2 filas compartidas resuelve al mismo tile que la de dentro
+  for (const [id, m] of Object.entries(maps)) {
+    const { w, h } = size(m);
+    if (m.adjacentMaps?.north && get(m.adjacentMaps.north)) {
+      const n = get(m.adjacentMaps.north), nh = size(n).h;
+      for (let x = EDGE_OVERLAP; x < Math.min(w, size(n).w) - EDGE_OVERLAP; x++) for (let k = 0; k < EDGE_OVERLAP; k++)
+        assert.strictEqual(n.layers.base[nh - EDGE_OVERLAP + k][x], m.layers.base[k][x], `${id} norte ${x},${k}`);
+    }
+  }
+  // Regla «gana lo que bloquea»: una valla no se convierte en hierba ni en árboles al cruzar
+  const g = (w, h, t) => Array.from({ length: h }, () => Array(w).fill(t));
+  const W_ = TILES.WALL, T_ = TILES.TREE, P_ = TILES.PATH;
+  const toy = { a: { layers: { base: g(8, 4, 0) }, adjacentMaps: { south: 'b' } }, b: { layers: { base: g(8, 4, 0) }, adjacentMaps: { north: 'a' } } };
+  toy.a.layers.base[3] = [W_, W_, W_, W_, P_, W_, W_, W_];
+  toy.b.layers.base[1] = [T_, T_, T_, T_, P_, T_, T_, T_];
+  alignMaps(toy);
+  assert.deepStrictEqual(toy.a.layers.base.slice(2).map(r => r.slice(2, 6)), toy.b.layers.base.slice(0, 2).map(r => r.slice(2, 6)));
+  assert.deepStrictEqual(toy.b.layers.base[1].slice(2, 6), [W_, W_, P_, W_]);
+
+  // Lo que manda el servidor solo vale para el mapa al que va
+  nb.applyNeighborView({ map: 'training_fields', players: [{ socketId: 's1', username: 'Ana', x: 5, y: -3 }],
+    npcs: [{ instanceId: 'w1', look: 'wolf', type: 'hostile', x: -2, y: 4, hp: 10, maxHp: 20 }],
+    items: [{ dropId: 'd1', itemId: 'GOLD', qty: 7, x: 61, y: 9 }, { dropId: 'd2', itemId: 'HEALTH_POTION', qty: 1, x: 3, y: 41 }] });
+  assert.deepStrictEqual(nb.neighborPlayerEntries('newbie_city'), []);
+  const [[pid, ghost]] = nb.neighborPlayerEntries('training_fields');
+  assert.strictEqual(pid, 'nb:s1');
+  assert.deepStrictEqual([ghost.x, ghost.y, ghost.map, ghost.isNeighbor], [5, -3, 'training_fields', true]);
+  assert.strictEqual(nb.neighborPlayerEntries('training_fields')[0][1], ghost, 'se reutiliza (cachés de sprites)');
+  const [[nid, npc]] = nb.neighborNPCEntries('training_fields');
+  assert.deepStrictEqual([nid, npc.isAlive, npc.behavior.hostile, npc.hp, npc.maxHp], ['nb:w1', true, true, 10, 20]);
+  assert.deepStrictEqual(nb.neighborObjects('training_fields').map(o => [o.type, o.x, o.y]), [['gold', 61, 9], ['item', 3, 41]]);
+  // Sin groundDropId: no se pueden recoger desde este lado
+  assert.ok(nb.neighborObjects('training_fields').every(o => !o.groundDropId));
+
+  // Tejados del mapa contiguo con la misma geometría que el suelo
+  const fakeMaps = {
+    c: { layers: { base: g(6, 6, 0) }, adjacentMaps: { north: 'n' } },
+    n: { layers: { base: g(6, 5, 0), roofs: g(6, 5, 0) }, adjacentMaps: { south: 'c' } }
+  };
+  fakeMaps.n.layers.roofs[1][2] = TILES.ROOF;
+  const r = nb.neighborRoofAt('c', 2, 1 - (5 - EDGE_OVERLAP), id => fakeMaps[id]);
+  assert.deepStrictEqual([r.mapId, r.x, r.y, r.tile], ['n', 2, 1, TILES.ROOF]);
+  assert.strictEqual(nb.neighborRoofAt('c', 3, -2, id => fakeMaps[id]), null);
+}
+console.log('✅ continuous world: aligned edges + neighbour content');

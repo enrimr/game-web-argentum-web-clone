@@ -7,6 +7,7 @@ import { gameState } from '../../state.js';
 import { reportError } from '../../core/SafeRun.js';
 import { CONFIG, updateViewportTiles } from '../../config.js';
 import { getVisibleOnlinePlayers } from '../../core/OnlinePlayerSync.js';
+import { neighborPlayerEntries } from '../../world/NeighborMaps.js';
 import { generateAllSprites, updatePlayerSprites } from '../SpriteGenerator.js';
 import { spriteForFacing } from '../sprites/CustomCharacterSprites.js';
 import { generateVersionedCharacterSprites, resolveSpriteVersion, CURRENT_SPRITE_VERSION } from '../sprites/versions/index.js';
@@ -364,6 +365,10 @@ function renderOnlinePlayers(camera, ctx) {
         viewWidth: CONFIG.VIEWPORT_WIDTH,
         viewHeight: CONFIG.VIEWPORT_HEIGHT
     });
+    // Mundo continuo: también los que están al otro lado del borde, en los mapas contiguos
+    for (const entry of neighborPlayerEntries(gameState.currentMap)) {
+        if (isInViewport(entry[1].x, entry[1].y, camera)) visible.push(entry);
+    }
     for (const [socketId, player] of visible) {
 
         // Calcular posición en pantalla
