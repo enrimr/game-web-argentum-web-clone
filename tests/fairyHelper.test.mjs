@@ -145,6 +145,19 @@ assert.ok(!gameState.objects.includes(potion));
 assert.ok(gameState.objects.includes(far), 'lo lejano se queda en el suelo');
 assert.equal(updateFairyAssist({ player: P, objects: gameState.objects, now: t + 10 * FAIRY_PICKUP.cooldownMs, state: st, actions: { pickUp } }), null);
 
+// Lo que ha tirado el propio jugador se queda en el suelo; a mano sí lo recoge
+const myIngot = { type: 'item', x: 10, y: 10, itemType: 'IRON_INGOT', quantity: 1, thrownByMe: true };
+const otherLoot = { type: 'item', x: 11, y: 10, itemType: 'WOOD', quantity: 1 };
+assert.equal(findFairyPickup(P, [myIngot]), null, 'no trae lo que tiró su dueño');
+assert.equal(findFairyPickup(P, [myIngot, otherLoot]), otherLoot, 'sí el botín / lo de otros');
+gameState.objects.push(myIngot);
+updateFairyAssist({ player: P, objects: gameState.objects, now: t + 15 * FAIRY_PICKUP.cooldownMs, state: st, actions: { pickUp } });
+await settle();
+assert.ok(gameState.objects.includes(myIngot), 'el hada lo deja');
+handleObjectInteraction(myIngot);
+await settle();
+assert.ok(!gameState.objects.includes(myIngot), 'a mano sí');
+
 // Nivel 8: ya no recoge
 P.level = 8;
 gameState.objects.push({ type: 'gold', x: 10, y: 11, amount: 5 });

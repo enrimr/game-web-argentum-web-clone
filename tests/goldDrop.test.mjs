@@ -23,7 +23,7 @@ gameState.currentMap = 'plaza';
 gameState.isOnline = false;
 assert.ok(gs.requestGoldDrop(20).ok);
 assert.strictEqual(gameState.player.gold, 30);
-assert.deepStrictEqual(gameState.objects[0], { type: 'gold', x: 3, y: 4, amount: 20 });
+assert.deepStrictEqual(gameState.objects[0], { type: 'gold', x: 3, y: 4, amount: 20, thrownByMe: true });
 gameState.objects = [];
 
 // Cantidades inválidas: no se manda nada ni cambia el oro
@@ -46,7 +46,7 @@ assert.deepStrictEqual(sent.at(-1), ['ground_drop', { itemId: 'GOLD', qty: 10 }]
 assert.strictEqual(gameState.player.gold, 30, 'espera al servidor');
 gs.applyGroundDropped({ dropId: 'g1', itemId: 'GOLD', qty: 10, map: 'plaza', x: 3, y: 4, gold: 20, inventory: [] });
 assert.strictEqual(gameState.player.gold, 20);
-assert.deepStrictEqual(gameState.objects.find(o => o.groundDropId === 'g1'), { type: 'gold', x: 3, y: 4, amount: 10, groundDropId: 'g1' });
+assert.deepStrictEqual(gameState.objects.find(o => o.groundDropId === 'g1'), { type: 'gold', x: 3, y: 4, amount: 10, groundDropId: 'g1', thrownByMe: true });
 
 // Oro de otro jugador / de un monstruo: se ve como montón de oro y se recoge por el servidor
 gs.applyGroundItemAdded({ dropId: 'g2', itemId: 'GOLD', qty: 75, map: 'plaza', x: 5, y: 5 });

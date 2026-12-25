@@ -23,6 +23,7 @@ assert.strictEqual(gs.isServerGroundItem('IRON_INGOT'), false);
 assert.ok(dropItem(0, 1));
 assert.strictEqual(gameState.player.inventory[0].quantity, 4);
 assert.strictEqual(gameState.objects.length, 1);
+assert.strictEqual(gameState.objects[0].thrownByMe, true, 'lo tirado sin conexión queda marcado para el hada');
 gameState.objects = [];
 
 // Online: se pide al servidor y no se toca nada hasta que responde
@@ -42,9 +43,12 @@ assert.strictEqual(gs.isServerGroundItem('WOOD'), true);
 gs.applyGroundDropped({ dropId: 'g1', itemId: 'IRON_INGOT', qty: 3, x: 10, y: 10,
     inventory: [{ slot: 1, itemId: 'IRON_INGOT', quantity: 1 }, { slot: 2, itemId: 'WOOD', quantity: 2 }] });
 assert.deepStrictEqual(gameState.player.inventory.map(i => [i.type, i.quantity]), [['IRON_INGOT', 1], ['WOOD', 2]]);
-assert.deepStrictEqual(gameState.objects[0], { type: 'item', x: 10, y: 10, itemType: 'IRON_INGOT', quantity: 3, groundDropId: 'g1' });
+assert.deepStrictEqual(gameState.objects[0], { type: 'item', x: 10, y: 10, itemType: 'IRON_INGOT', quantity: 3, groundDropId: 'g1', thrownByMe: true });
 
-// Recoger lo pide al servidor
+// Su hada no lo trae: el servidor lo rechaza (own_drop) y queda en el suelo sin aviso
+gs.applyGroundPickupFailed({ dropId: 'g1', reason: 'own_drop' });
+assert.strictEqual(gameState.objects.length, 1);
+// Recoger a mano lo pide al servidor
 assert.ok(gs.requestGroundPickup(gameState.objects[0]));
 assert.deepStrictEqual([sent[1][0], sent[1][1].dropId], ['ground_pickup', 'g1']);
 // Lejos: sigue en el suelo
@@ -67,6 +71,12 @@ assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId || o.type), ['t
 gs.applyGroundItemAdded({ dropId: 'o2', itemId: 'IRON_INGOT', qty: 1, map: 'town', x: 6, y: 5 });
 gs.applyGroundItemAdded({ dropId: 'x1', itemId: 'WOOD', qty: 1, map: 'forest', x: 6, y: 5 });
 assert.deepStrictEqual(gameState.objects.map(o => o.groundDropId || o.type), ['tree', 'o1', 'o2']);
+assert.ok(!gameState.objects.some(o => o.thrownByMe), 'lo de otros jugadores sí lo trae el hada');
+// Al entrar al mapa, el servidor marca los que tiró este jugador (mine)
+gs.applyGroundItems({ map: 'cueva', items: [{ dropId: 'm1', itemId: 'WOOD', qty: 1, map: 'cueva', x: 1, y: 1, mine: true }] });
+gameState.currentMap = 'cueva'; gs.syncGroundObjects();
+assert.strictEqual(gameState.objects.find(o => o.groundDropId === 'm1').thrownByMe, true);
+gameState.currentMap = 'town'; gameState.objects = [{ type: 'tree', x: 3, y: 3 }]; gs.syncGroundObjects();
 assert.ok(gs.requestGroundPickup(gameState.objects[1]));
 assert.deepStrictEqual([sent.at(-1)[0], sent.at(-1)[1].dropId], ['ground_pickup', 'o1']);
 // Otro lo recoge antes: desaparece

@@ -318,7 +318,8 @@ export function dropItem(slotIndex, quantity = null) {
         x: gameState.player.x,
         y: gameState.player.y,
         itemType: item.type,
-        quantity: quantity
+        quantity: quantity,
+        thrownByMe: true // el hada no recoge lo que tira su dueño
     });
 
     // Reduce quantity in inventory

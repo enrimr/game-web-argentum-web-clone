@@ -61,6 +61,8 @@ export function findFairyPickup(player, objects = [], now = Date.now()) {
     let best = null, bestD = Infinity;
     for (const o of objects) {
         if (!o || !FAIRY_PICKUP_TYPES.has(o.type)) continue;
+        // Lo que ha tirado el propio jugador se queda en el suelo (puede recogerlo a mano)
+        if (o.thrownByMe) continue;
         // Ya lo intentó hace poco (esperando al servidor o inventario lleno): no insiste enseguida
         if (o.fairyTriedAt && now - o.fairyTriedAt < FAIRY_PICKUP.retryMs) continue;
         const d = cheb(o, player);
