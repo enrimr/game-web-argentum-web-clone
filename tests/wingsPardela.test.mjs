@@ -62,7 +62,7 @@ for (const id of ['elf', 'orc', 'drago']) {
     assert.ok(raceIcon(id).includes('<svg'), `icono de ${id}`);
 }
 assert.ok(roundPlayerDef({ race: 'orc' }).tusks, 'el orco tiene colmillos');
-assert.ok(roundPlayerDef({ race: 'drago' }).bald && roundPlayerDef({ race: 'drago' }).leaf, 'el drago tiene copa de hojas');
+assert.ok(roundPlayerDef({ race: 'drago' }).leaf && roundPlayerDef({ race: 'drago', hairStyle: 'long' }).long, 'el drago tiene copa de hojas y puede llevar pelo');
 assert.strictEqual(roundPlayerDef({ race: 'dwarf' }).race, 'dwarf', 'las de siempre siguen igual');
 assert.strictEqual(typeof roundSprite, 'function');
 console.log('wingsPardela OK');
