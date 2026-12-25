@@ -53,10 +53,10 @@ export function handleObjectInteraction(obj, opts = {}) {
                 addChatMessage('system', '👻 Como fantasma no puedes recoger items.');
                 return;
             }
-            // Lingotes tirados en el modo online: los devuelve el servidor (ground_pickup)
+            // Objetos del suelo en el modo online (lingotes tirados, botín de monstruos, lo que suelta un muerto): los da el servidor (ground_pickup)
             if (obj.groundDropId) {
                 import('../systems/GroundSmelted.js').then(({ requestGroundPickup }) => {
-                    if (!requestGroundPickup(obj, { fairy: !!opts.fairy })) addChatMessage('system', '📦 Sin conexión: no puedes recoger esos lingotes ahora.');
+                    if (!requestGroundPickup(obj, { fairy: !!opts.fairy })) addChatMessage('system', '📦 Sin conexión: no puedes recoger ese objeto ahora.');
                 });
                 return;
             }

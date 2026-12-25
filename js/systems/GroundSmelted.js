@@ -145,3 +145,25 @@ export function applyGroundPickupFailed(d) {
     addChatMessage('system', FAIL_MSG[d?.reason] || '📦 No se ha podido recoger.');
     updateUI();
 }
+
+/**
+ * Aviso al que remató a un monstruo: su botín ha caído al suelo (los montones llegan con ground_item_added).
+ * Devuelve el texto del aviso (o null si no soltó nada).
+ */
+export function announceGroundLoot(data, say = addChatMessage) {
+    const items = (data?.items || []).filter(it => it?.itemId);
+    if (!items.length) return null;
+    const list = items.map(it => {
+        const def = ITEM_TYPES[it.itemId];
+        return `${def?.icon || '📦'} ${it.amount}x ${def?.name || it.name || it.itemId}`;
+    }).join(', ');
+    const msg = `💀 ${data.npcName || 'El monstruo'} ha soltado en el suelo: ${list}. Acércate para recogerlo.`;
+    say('system', msg);
+    for (const it of items) {
+        const def = ITEM_TYPES[it.itemId];
+        if (def?.rarity && def.affixLines) {
+            say('system', `${def.rarity === 'legendary' ? '🌟' : '✨'} ¡${def.rarityName}! ${def.name}: ${def.affixLines.join(', ')} (en el suelo)`);
+        }
+    }
+    return msg;
+}
