@@ -294,11 +294,19 @@ async function handleChatCommand(message) {
             }
             return true;
             
+        case '/tiraroro': case '/dropgold': {
+            const { dropGoldCommand, openGoldDropDialog } = await import('./GoldDropDialog.js');
+            if (parts[1] === undefined || parts[1] === '') openGoldDropDialog();
+            else dropGoldCommand(parts[1]);
+            return true;
+        }
+
         case '/help':
             // Mostrar ayuda de comandos
             addChatMessage('system', '📋 Comandos disponibles:');
             addChatMessage('system', '/admin - Panel de administración (solo admin/moderator)');
             addChatMessage('system', '/help - Mostrar esta ayuda');
+            addChatMessage('system', '/tiraroro <cantidad> - Tirar oro al suelo para que lo recoja otro jugador (o toca el 💰)');
             addChatMessage('system', '/dormir, /tocar, /cabalgar - Dormir, tocar el laúd o ir a caballo (necesitas laúd o caballo; otra vez para dejarlo). En móvil, botones de dormir, tocar y cabalgar encima de Disparar');
             (await import('./Social.js')).socialHelpLines().forEach(l => addChatMessage('system', l));
             return true;

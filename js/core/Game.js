@@ -54,6 +54,7 @@ import { handleSideQuestsUpdate, handleSideQuestResult, trackedSideQuests, quest
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
 import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js';
+import { initGoldDrop } from '../ui/GoldDropDialog.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects, announceGroundLoot } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
 import { POSE_MISSING_MSG } from '../systems/PoseSync.js';
@@ -107,6 +108,7 @@ function findNearestWalkableTile(map, startX, startY) {
  */
 export async function init() {
     console.log('Initializing game...');
+    initGoldDrop(); // tocar el 💰 de la barra de stats abre "Tirar oro"
     
     // Configurar eventos para cuando se complete el login (primero, para evitar problemas de timing)
     setupLoginEvents();

@@ -44,6 +44,13 @@ export function handleObjectInteraction(obj, opts = {}) {
                 addChatMessage('system', '👻 Como fantasma no puedes recoger oro.');
                 return;
             }
+            // Oro del suelo en el modo online (tirado por un jugador o soltado por un monstruo): lo suma el servidor
+            if (obj.groundDropId) {
+                import('../systems/GroundSmelted.js').then(({ requestGroundPickup }) => {
+                    if (!requestGroundPickup(obj, { fairy: !!opts.fairy })) addChatMessage('system', '💰 Sin conexión: no puedes recoger ese oro ahora.');
+                });
+                return;
+            }
             gameState.player.gold += obj.amount;
             addChatMessage('system', `¡Has recogido ${obj.amount} de oro!`);
             gameState.objects.splice(gameState.objects.indexOf(obj), 1);
