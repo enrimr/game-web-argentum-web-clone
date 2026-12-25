@@ -57,9 +57,12 @@ const mapDrops = map => {
     if (!groundByMap.has(map)) groundByMap.set(map, new Map());
     return groundByMap.get(map);
 };
-const toObject = d => isGold(d)
+// Montones que ha tirado este jugador (el hada no los recoge; el servidor también lo impide: own_drop)
+const thrownByMe = new Set();
+const withMine = (o, d) => (d.mine || thrownByMe.has(d.dropId) ? { ...o, thrownByMe: true } : o);
+const toObject = d => withMine(isGold(d)
     ? { type: 'gold', x: d.x, y: d.y, amount: d.qty, groundDropId: d.dropId }
-    : { type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, groundDropId: d.dropId };
+    : { type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, groundDropId: d.dropId }, d);
 
 /** Pone en gameState.objects los montones del mapa actual (llamar tras regenerar los objetos) */
 export function syncGroundObjects() {
@@ -139,7 +142,7 @@ export function requestGoldDrop(amount) {
     }
     gameState.player.gold = have - n;
     if (!Array.isArray(gameState.objects)) gameState.objects = [];
-    gameState.objects.push({ type: 'gold', x: gameState.player.x, y: gameState.player.y, amount: n });
+    gameState.objects.push({ type: 'gold', x: gameState.player.x, y: gameState.player.y, amount: n, thrownByMe: true });
     addChatMessage('system', `💰 Has tirado ${n} de oro al suelo`);
     updateUI();
     return { ok: true };
@@ -158,6 +161,7 @@ export function requestGroundPickup(obj, { fairy = false } = {}) {
 
 export function applyGroundDropped(d) {
     if (!d?.dropId) return;
+    thrownByMe.add(d.dropId);
     setInventory(d.inventory);
     if (isGold(d)) setGold(d.gold);
     mapDrops(d.map ?? gameState.currentMap).set(d.dropId, d);
@@ -185,6 +189,12 @@ export function applyGroundPicked(d) {
 export function applyGroundPickupFailed(d) {
     setInventory(d?.inventory);
     setGold(d?.gold);
+    // El hada intentó traer algo que tiró el propio jugador (p. ej. tras reconectar): se marca y sin aviso
+    if (d?.reason === 'own_drop') {
+        thrownByMe.add(d.dropId);
+        for (const o of gameState.objects || []) if (o.groundDropId === d.dropId) o.thrownByMe = true;
+        return;
+    }
     // El servidor ya no lo tiene apuntado (p. ej. tras reconectar): se quita del suelo
     if (d?.reason === 'unknown') removeObject(d.dropId);
     addChatMessage('system', FAIL_MSG[d?.reason] || '📦 No se ha podido recoger.');
