@@ -304,6 +304,20 @@ export const NPC_DEFINITIONS = {
         ]
     },
     
+    // Dador de misiones secundarias (los mapas del servidor lo traen como NPC `quest_giver`
+    // con su id y la lista de misiones). Ver js/systems/SideQuests.js
+    quest_giver: {
+        name: 'Dador de misiones',
+        type: NPC_TYPE.QUEST_GIVER,
+        sprite: 'npc_quest_giver',
+        dialogue: {
+            greeting: 'Hola, forastero. ¿Tienes un momento?',
+            nothing: 'Por ahora no necesito nada más. ¡Gracias por tu ayuda!',
+            offline: 'Vuelve cuando estés conectado al mundo: entonces te contaré mi problema.',
+            farewell: '¡Buen viaje!'
+        }
+    },
+
     // Reclutadores de Facciones
     recruiter_kingdom: {
         name: 'Capitán Rodrigo',

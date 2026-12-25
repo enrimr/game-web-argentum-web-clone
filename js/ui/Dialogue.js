@@ -12,6 +12,7 @@ import { joinFaction, leaveFaction, toServerFaction } from '../systems/Factions.
 import socketClient from '../api/SocketClient.js';
 import { useBonfire, bonfireGreeting } from '../systems/Bonfire.js';
 import { getServerNPCDialogue } from './ServerNPCDialogue.js';
+import { questsForGiver, requestAcceptQuest, requestTurnInQuest, questProgressText, formatQuestReward } from '../systems/SideQuests.js';
 
 /**
  * En partida online decide el servidor (comprueba nivel, oro y criminalidad y cobra el oro):
@@ -205,6 +206,44 @@ function closeDialogue() {
 }
 
 /**
+ * Diálogo del dador de misiones: ofrece el encargo, recuerda el progreso, paga al volver
+ * y da las gracias cuando ya está hecho. Aceptar y cobrar los decide el servidor.
+ */
+export function getQuestGiverDialogue(npc) {
+    const d = npc.dialogue || {};
+    const farewell = { text: 'Adiós', response: d.farewell || '¡Buen viaje!' };
+    if (!gameState.isOnline) return { text: d.offline || d.greeting, options: [farewell] };
+    const quests = questsForGiver(npc.questGiverId);
+    const q = quests.find(x => x.status === 'ready') || quests.find(x => x.status === 'available')
+        || quests.find(x => x.status === 'active') || quests[0];
+    if (!q) return { text: d.greeting, options: [farewell] };
+    const say = (t) => `📜 ${q.name}: ${t}`;
+    if (q.status === 'ready') {
+        return { text: say(q.readyText), options: [
+            { text: `Cobrar recompensa (${formatQuestReward(q.reward)})`, response: q.doneText,
+              action: () => requestTurnInQuest(q.id, socketClient.socket) },
+            farewell
+        ] };
+    }
+    if (q.status === 'available') {
+        return { text: say(q.intro), options: [
+            { text: 'Aceptar el encargo', response: `${q.description} Recompensa: ${formatQuestReward(q.reward)}.`,
+              action: () => requestAcceptQuest(q.id, socketClient.socket) },
+            { text: '¿Qué gano yo?', response: `Te daré ${formatQuestReward(q.reward)}.`,
+              followUpOptions: [
+                  { text: 'Aceptar el encargo', response: q.description, action: () => requestAcceptQuest(q.id, socketClient.socket) },
+                  { text: 'Ahora no', response: 'Si cambias de idea, aquí estaré.' }
+              ] },
+            { text: 'Ahora no', response: 'Si cambias de idea, aquí estaré.' }
+        ] };
+    }
+    if (q.status === 'active') {
+        return { text: say(`${q.activeText} (${questProgressText(q)})`), options: [farewell] };
+    }
+    return { text: q.doneText || d.nothing, options: [farewell] };
+}
+
+/**
  * Obtener diálogo de NPC
  * @param {Object} npc - NPC
  * @returns {Object} Datos del diálogo
@@ -214,6 +253,9 @@ function getNPCDialogue(npc) {
     if (npc.serverNPC) {
         return getServerNPCDialogue(npc, gameState.player && (gameState.player.name || gameState.player.username));
     }
+
+    // Dador de misiones secundarias (js/systems/SideQuests.js)
+    if (npc.npcType === 'quest_giver') return getQuestGiverDialogue(npc);
 
     // Manejo especial para reclutadores de facciones
     // Verificar npcType en lugar de type

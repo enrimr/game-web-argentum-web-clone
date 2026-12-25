@@ -631,6 +631,10 @@ export function generateNPCs(mapType) {
                 npc.name = npcSpawn.name || npc.name;
                 npc.bonfireId = npcSpawn.id;
             }
+            if (npc.npcType === 'quest_giver') {
+                npc.name = npcSpawn.name || npc.name;
+                npc.questGiverId = npcSpawn.id;
+            }
             npcs.push(npc);
         }
     } else {

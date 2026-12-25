@@ -51,6 +51,7 @@ import { getShapeshiftSprite } from '../../systems/Shapeshift.js';
 import { shapeshiftAnimalSprite, animateShapeshiftPose } from './ShapeshiftAnim.js';
 import { decorateTree } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
+import { giverIndicator } from '../../systems/SideQuests.js';
 
 // Cache de sprites de bots
 const botSpritesCache = new Map();
@@ -330,7 +331,10 @@ export function renderNPCs(camera, ctx) {
             // Propuesta 5: PNJ animados (respiran, andan; el bardo toca el laúd, el entrenador va a caballo)
             if (npcSprite?.round && ROUND_NPCS[npc.sprite]) {
                 const { anim, f } = roundAnimState({ moving: isEntityMoving(npc), meditating: !!npc.meditating, pose: NPC_POSE[npc.sprite] });
-                npcSprite = roundSprite(ROUND_NPCS[npc.sprite], npc.facing || 'down', TILE_SIZE, anim, f) || npcSprite;
+                // Dador de misiones: «!» si tiene encargo para ti, «?» si vuelves a cobrar, nada si no queda pendiente
+                const ind = npc.questGiverId ? giverIndicator(npc.questGiverId) : undefined;
+                const look = ind === undefined ? ROUND_NPCS[npc.sprite] : ind === 'ready' ? 'quest_giver_ready' : ind === 'available' ? 'quest_giver' : 'quest_giver_idle';
+                npcSprite = roundSprite(look, npc.facing || 'down', TILE_SIZE, anim, f) || npcSprite;
             }
             if (npcSprite) {
                 // Guardia paralizado/envenenado (online) o golpeado: efectos encima del sprite
