@@ -1101,7 +1101,8 @@ export function roundPlayerDef(a = {}, eq = {}) {
     beard: fem ? null : race === 'dwarf' ? 'big' : null, stache: null });
   if (race === 'triton') D.fin = sec;
   if (race === 'lizard') Object.assign(D, { scale: sec, bald: 1, long: null, braids: null, buzz: null, mohawk: null, ears: null });
-  if (race === 'drago') Object.assign(D, { leaf: sec, bald: 1, long: null, ponytail: null, braids: null, buzz: null, mohawk: null, ears: null });
+  // Drago: respeta peinado y color de pelo elegidos; la copa de hojas se pinta siempre encima (también calvo)
+  if (race === 'drago') Object.assign(D, { leaf: sec, ears: null });
   if (String(a.outfit || '').toLowerCase() === 'nude' && !(eq && GEAR[baseItem(eq.body)]))
     Object.assign(D, { body: skin, boot: dk(skin), belt: null, bare: 1, ribs: null, cross: null });
   return D;

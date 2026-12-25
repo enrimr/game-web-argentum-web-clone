@@ -1142,6 +1142,7 @@ export class LoginScreen {
         // Preseleccionar la primera opción de cada grupo: la vista previa se ve
         // desde el principio y basta con poner nombre para crear el personaje.
         ['class', 'race', 'gender', 'tunicColor', 'skinColor', 'hairColor', 'hairStyle'].forEach(type => {
+            if (this.characterCreationData[type]) return; // ya fijado por otra elección (p. ej. elfo → calvo)
             document.querySelector(`#createCharacterPanel [data-type="${type}"]`)?.click();
         });
     }
@@ -1169,6 +1170,16 @@ export class LoginScreen {
 
                 // Los tonos de piel dependen de la raza
                 if (type === 'race') this.refreshSkinSwatches();
+
+                // Los elfos empiezan calvos (el jugador puede cambiar el peinado después)
+                if (type === 'race' && value === 'elf') {
+                    const bald = document.querySelector('#createCharacterPanel .option-card[data-type="hairStyle"][data-value="bald"]');
+                    if (bald) {
+                        document.querySelectorAll('.option-card[data-type="hairStyle"]').forEach(c => c.classList.remove('selected'));
+                        bald.classList.add('selected');
+                        this.characterCreationData.hairStyle = 'bald';
+                    }
+                }
 
                 // Actualizar preview
                 this.updateCharacterPreview();
