@@ -4,6 +4,7 @@
  */
 import { SERVER_CONFIG } from '../config.js';
 import { gameState } from '../state.js';
+import { applyNeighborView } from '../world/NeighborMaps.js';
 import { guardCityAnimalAttack } from '../systems/CityAnimalGuard.js';
 
 class SocketClient {
@@ -302,6 +303,8 @@ class SocketClient {
         this.socket.on('skills_sync', (data) => { this.lastSkillsSync = data; });
         // Objetos del suelo del mapa (también llegan justo tras game_joined)
         this.socket.on('ground_items', (data) => { this.lastGroundItems = data; });
+        // Mundo continuo: jugadores, NPCs y objetos junto al borde de los mapas contiguos (solo se ven)
+        this.socket.on('neighbor_view', applyNeighborView);
 
         // Evento: Resultado de ataque a NPC
         this.socket.on('attack_npc_result', (data) => {

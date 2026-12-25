@@ -78,3 +78,73 @@ export function getNeighborLayers(mapId, getMap) {
 export function getPreloadedMapJson(id) {
     return (typeof window !== 'undefined' && window.__PRELOADED_MAPS__?.[id]) || null;
 }
+
+// ==================== Contenido de los mapas contiguos ====================
+// El servidor manda 'neighbor_view' con los jugadores, NPCs/monstruos y objetos del suelo que hay
+// junto al borde en los mapas contiguos, ya en coordenadas del mapa actual. Solo se pintan:
+// no se puede hablar, atacar ni recoger nada al otro lado del borde.
+
+let neighborView = null;
+const ghostPlayers = new Map(); // socketId -> objeto reutilizado (cachés de sprites/animación)
+
+/** Guarda la última vista recibida del servidor */
+export function applyNeighborView(view) {
+    if (!view || typeof view.map !== 'string') return;
+    neighborView = {
+        map: view.map,
+        players: Array.isArray(view.players) ? view.players : [],
+        npcs: Array.isArray(view.npcs) ? view.npcs : [],
+        items: Array.isArray(view.items) ? view.items : []
+    };
+}
+
+/** Vista vigente para el mapa actual (la de otro mapa se ignora: llegó antes de cambiar) */
+export function currentNeighborView(currentMap) {
+    return neighborView && neighborView.map === currentMap ? neighborView : null;
+}
+
+/** Jugadores del otro lado como entradas [id, jugador] para el pintado de jugadores online */
+export function neighborPlayerEntries(currentMap) {
+    const v = currentNeighborView(currentMap);
+    if (!v) return [];
+    const out = [];
+    for (const p of v.players) {
+        const id = `nb:${p.socketId}`;
+        const g = ghostPlayers.get(id) || {};
+        Object.assign(g, p, { map: currentMap, targetX: p.x, targetY: p.y, isNeighbor: true });
+        if (!g.update) g.update = () => {};
+        ghostPlayers.set(id, g);
+        out.push([id, g]);
+    }
+    if (ghostPlayers.size > 200) ghostPlayers.clear();
+    return out;
+}
+
+/** NPCs y monstruos del otro lado como entradas [id, npc] con la forma de gameState.syncedNPCs */
+export function neighborNPCEntries(currentMap) {
+    const v = currentNeighborView(currentMap);
+    if (!v) return [];
+    return v.npcs.map(n => [`nb:${n.instanceId}`, {
+        ...n, map: currentMap, isAlive: true, isNeighbor: true,
+        hp: n.hp ?? 1, maxHp: n.maxHp ?? n.hp ?? 1,
+        behavior: n.behavior || { hostile: n.type !== 'friendly' && n.type !== 'merchant' && n.type !== 'priest' }
+    }]);
+}
+
+/** Objetos del suelo del otro lado con la forma de gameState.objects */
+export function neighborObjects(currentMap) {
+    const v = currentNeighborView(currentMap);
+    if (!v) return [];
+    return v.items.map(d => (d.itemId === 'GOLD' || d.itemId === 'gold'
+        ? { type: 'gold', x: d.x, y: d.y, amount: d.qty, neighborDropId: d.dropId }
+        : { type: 'item', x: d.x, y: d.y, itemType: d.itemId, quantity: d.qty, neighborDropId: d.dropId }));
+}
+
+/** Tejado del mapa contiguo que se ve en (worldX, worldY), fuera del mapa actual */
+export function neighborRoofAt(mapId, worldX, worldY, getMap = getPreloadedMapJson) {
+    const n = resolveNeighborTile(mapId, worldX, worldY, getMap);
+    if (!n) return null;
+    const layers = getMap(n.mapId)?.layers;
+    const roof = layers?.roofs?.[n.y]?.[n.x];
+    return roof ? { ...n, tile: roof, layers } : null;
+}

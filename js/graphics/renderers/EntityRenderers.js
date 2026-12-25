@@ -16,6 +16,7 @@ import { roundVariantSprite } from '../sprites/RoundSprites.js';
 import { isGuardParalyzed, isGuardPoisoned } from '../../systems/GuardStatus.js';
 import { drawWithStatusFx } from './StatusFx.js';
 import { gameState } from '../../state.js';
+import { neighborNPCEntries, neighborObjects } from '../../world/NeighborMaps.js';
 import { CONFIG } from '../../config.js';
 import { ITEM_TYPES } from '../../systems/ItemTypes.js';
 import { isInsideCurrentBuilding } from '../../systems/BuildingSystem.js';
@@ -411,7 +412,8 @@ export function renderObjects(camera, ctx) {
     if (!layerVisibility.objects) return;
     
     const now = Date.now(), night = 1 - getDaylight(now);
-    for (const obj of gameState.objects) {
+    // Mundo continuo: también los objetos del suelo al otro lado del borde (solo se ven)
+    for (const obj of [...gameState.objects, ...neighborObjects(gameState.currentMap)]) {
         // Si estamos dentro de un edificio, solo mostrar objetos dentro del mismo
         if (gameState.playerInBuilding && !isInsideCurrentBuilding(obj.x, obj.y)) {
             continue;
@@ -558,7 +560,9 @@ export function renderSyncedNPCs(camera, ctx) {
     if (!layerVisibility.enemies) return;
     const now = Date.now();
     
-    for (const [instanceId, npc] of gameState.syncedNPCs) {
+    // Mundo continuo: también los NPCs y monstruos junto al borde de los mapas contiguos
+    const entries = [...gameState.syncedNPCs, ...neighborNPCEntries(gameState.currentMap)];
+    for (const [instanceId, npc] of entries) {
         // Solo renderizar si está en el mismo mapa y vivo
         if (npc.map !== gameState.currentMap || !npc.isAlive) {
             continue;
