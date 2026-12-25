@@ -526,6 +526,26 @@ export const ITEM_SHAPES = {
         '................',
         '................',
     ],
+    // 🪶 Alas de pardela: par de alas abiertas, lomo pardo (l/m/d) y plumas
+    // remeras blancas (w/W, sombra g) unidas por una correa dorada (k/K)
+    wings: [
+        '................',
+        '.ll..........ll.',
+        '.lml........lmd.',
+        '.lmml......lmmd.',
+        '..lmml....lmmd..',
+        '..lmmmlKKlmmmd..',
+        '..wlmmmkkmmmdg..',
+        '..wwmmmkkmmmgg..',
+        '..wWwwmkkmwwwg..',
+        '...wWw.kk.wwg...',
+        '...w.w....w.g...',
+        '...w.w....w.g...',
+        '....w......g....',
+        '................',
+        '................',
+        '................',
+    ],
     club: [
         '................',
         '...........kkk..',
@@ -777,7 +797,8 @@ export const ITEM_ICONS = {
     TORCH: ['torch', { f: '#ff6a1f', F: '#ffc23e', y: '#fff3b0', w: '#8a5a33', W: '#5a3a1e', b: '#3a2a1a' }],
     SWORD_GLOW: ['sword', { s: '#b8ffe0', b: '#4ee0a0', g: '#2f8a6a', h: '#1f4a3e', p: '#7affc8' }],
     SPEAR_GLOW: ['spear', { s: '#e0b8ff', t: '#b06aff', T: '#6a2ab8', b: '#4a3a6a' }],
-    FAIRY: ['fairy', { g: '#fff6c0', G: '#ffffff', a: '#7ab8e0', A: '#d0f0ff' }],
+    ALAS: ['wings', { l: '#a88a6a', m: '#6e5440', d: '#4a3628', w: '#f4f1de', W: '#ffffff', g: '#b8b2a0', k: '#e0a526', K: '#fff6b0' }],
+    FAIRY: ['fairy',{ g: '#fff6c0', G: '#ffffff', a: '#7ab8e0', A: '#d0f0ff' }],
 };
 
 // Forma y paleta por nombre de sprite antiguo (objetos sin entrada propia)
@@ -786,7 +807,7 @@ const BY_SPRITE = {
     arrow: 'ARROW', sword: 'SWORD', shield: 'SHIELD', bow: 'BOW', spellBook: 'SPELLBOOK_MAGIC_ARROW',
     scroll: 'SCROLL_LIGHTNING', axe: 'AXE', pickaxe: 'PICKAXE', wood: 'WOOD', oakWood: 'OAK_WOOD',
     elvenWood: 'ELVEN_WOOD', ironOre: 'IRON_ORE', coal: 'COAL', silverOre: 'SILVER_ORE', goldOre: 'GOLD_ORE',
-    wool: 'WOOL', fishingRod: 'FISHING_ROD', fish: 'FISH', fishBig: 'FISH_BIG', fishRare: 'FISH_RARE',
+    wool: 'WOOL', wings: 'ALAS', fishingRod: 'FISHING_ROD', fish: 'FISH', fishBig: 'FISH_BIG', fishRare: 'FISH_RARE',
     fishGolden: 'FISH_GOLDEN', armorLeather: 'ARMOR_LEATHER', armorPlate: 'ARMOR_PLATE',
     armorPlateGold: 'ARMOR_PLATE_GOLD', armorRobeLightBlue: 'ROBE_MAGE', helmetLight: 'HELMET_LEATHER',
     helmetFull: 'HELMET_FULL', helmetFullGold: 'HELMET_GOLD', helmetHood: 'HOOD_MAGE',

@@ -66,3 +66,16 @@ assert.ok(roundPlayerDef({ race: 'drago' }).bald && roundPlayerDef({ race: 'drag
 assert.strictEqual(roundPlayerDef({ race: 'dwarf' }).race, 'dwarf', 'las de siempre siguen igual');
 assert.strictEqual(typeof roundSprite, 'function');
 console.log('wingsPardela OK');
+
+// 🪶 Gráfico propio de las Alas (no el de la lana)
+{
+    const { resolveItemIcon, ITEM_SHAPES } = await import('../js/graphics/sprites/CozyItems.js');
+    const [shape] = resolveItemIcon('ALAS');
+    assert.strictEqual(shape, 'wings', 'las Alas usan su propia forma');
+    assert.strictEqual(alas.sprite, 'wings');
+    assert.notDeepStrictEqual(resolveItemIcon('ALAS'), resolveItemIcon('WOOL'));
+    assert.strictEqual(resolveItemIcon('WOOL')[0], 'wool', 'la lana no cambia');
+    assert.strictEqual(ITEM_SHAPES.wings.length, 16);
+    assert.ok(ITEM_SHAPES.wings.every(r => r.length === 16), 'rejilla 16×16');
+}
+console.log('✅ gráfico de las Alas');

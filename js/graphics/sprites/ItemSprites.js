@@ -4,6 +4,7 @@
  */
 
 import { createSprite } from './SpriteCore.js';
+import { ITEM_ICONS, buildItemGrid, paintGrid } from './CozyItems.js';
 
 export function generateItemSprites(TILE_SIZE) {
     return {
@@ -360,6 +361,9 @@ export function generateItemSprites(TILE_SIZE) {
             ctx.fillRect(w/2+3, h/2, 1, 1);
             ctx.fillRect(w/2, h/2+1, 1, 1);
         }),
+
+        // 🪶 Alas de pardela: mismo dibujo que su icono cozy (CozyItems.js, forma 'wings')
+        wings: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w) => paintGrid(ctx, buildItemGrid(...ITEM_ICONS.ALAS), 0, 0, w)),
 
         wool: createSprite(TILE_SIZE, TILE_SIZE, (ctx, w, h) => {
             // Lana esponjosa (blanco)
