@@ -3072,3 +3072,29 @@ body.touch-controls-hidden .touch-controls { display: none !important; }
 .season-banner-icon { font-size: 28px; line-height: 1.1; }
 .season-banner-title { font-size: clamp(18px, 6vw, 26px); font-weight: bold; letter-spacing: .5px; color: #ffe27a; }
 .season-banner-sub { font-size: 13px; opacity: .9; margin-top: 2px; }
+
+/* Tirar oro al suelo (js/ui/GoldDropDialog.js) */
+.gold-drop-trigger { cursor: pointer; }
+.gold-drop-trigger:hover { text-decoration: underline; }
+.gold-drop-dialog {
+    position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.55); padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+}
+.gold-drop-box {
+    width: min(320px, 100%); box-sizing: border-box; padding: 16px; border-radius: 12px;
+    background: #1f2430; color: #f1f1f1; border: 2px solid #f59e0b; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+.gold-drop-box h3 { margin: 0 0 8px; color: #f59e0b; font-size: 18px; }
+.gold-drop-box p { margin: 0 0 10px; font-size: 14px; line-height: 1.35; }
+.gold-drop-box input {
+    width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border-radius: 8px;
+    border: 1px solid #555; background: #111; color: #fff;
+}
+.gold-drop-error { color: #f87171; min-height: 1.2em; margin-top: 6px !important; }
+.gold-drop-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.gold-drop-actions button {
+    padding: 10px 16px; font-size: 15px; border-radius: 8px; border: none; cursor: pointer;
+    background: #3a4152; color: #fff;
+}
+.gold-drop-actions #goldDropOk { background: #f59e0b; color: #1f1f1f; font-weight: bold; }
+.gold-drop-actions #goldDropOk:disabled { opacity: 0.5; cursor: not-allowed; }
