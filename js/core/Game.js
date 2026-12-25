@@ -50,6 +50,7 @@ import { updatePlayerAppearance, getCameraPosition } from '../graphics/renderers
 import { queuePlayerMove, clearPendingMoves } from './OnlinePlayerSync.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { handleQuestUpdate, questStepHtml } from '../ui/QuestTracker.js';
+import { handleSideQuestsUpdate, handleSideQuestResult, trackedSideQuests, questProgressText, formatQuestReward } from '../systems/SideQuests.js';
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
 import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js';
@@ -1391,6 +1392,10 @@ function setupMultiplayerListeners() {
     // Cambio de facción confirmado (o rechazado) por el servidor
     // Misión de bienvenida «Primeros pasos» (progreso y recompensas en el servidor)
     socketClient.on('quest_update', (data) => handleQuestUpdate(data, addChatMessage));
+    // Misiones secundarias de los NPC dadores (js/systems/SideQuests.js)
+    socketClient.on('side_quests_update', (data) => handleSideQuestsUpdate(data, addChatMessage));
+    socketClient.on('side_quest_result', (data) => { handleSideQuestResult(data, addChatMessage); updateUI(); });
+    if (socketClient.lastSideQuests) handleSideQuestsUpdate({ quests: socketClient.lastSideQuests.quests });
     // Skills: en el modo online las sube el servidor (puntos, Navegación, Domar…); la web copia lo que manda
     import('../systems/ServerEconomy.js').then(({ applySkillsSync, applySkillTrainings }) => {
         socketClient.on('skills_sync', (data) => { applySkillsSync(data); updateUI(); });
@@ -1925,6 +1930,7 @@ export function toggleQuests() {
     const body = document.createElement('div');
     body.className = 'quest-popout';
     const quests = Array.isArray(gameState.quests) ? gameState.quests : [];
+    const side = trackedSideQuests();
     const tutorial = gameState.tutorialQuest;
     if (tutorial) {
         const section = document.createElement('div');
@@ -1933,7 +1939,19 @@ export function toggleQuests() {
             + questStepHtml(tutorial);
         body.appendChild(section);
     }
-    if (!quests.length && tutorial) {
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    for (const q of side) {
+        const section = document.createElement('div');
+        section.className = 'quest-entry side-quest-entry' + (q.status === 'ready' ? ' ready' : '');
+        section.innerHTML = `<h4>${q.status === 'ready' ? '❓' : '❗'} ${esc(q.name)} <small>(${esc(q.giverName)})</small></h4>
+            <div class="quest-step-desc">${esc(q.description)}</div>
+            <div class="quest-step-title">${esc(questProgressText(q))}</div>
+            <div class="quest-step-reward">Recompensa: ${esc(formatQuestReward(q.reward))}</div>`;
+        body.appendChild(section);
+    }
+    if (side.length && !quests.length) {
+        // Las misiones secundarias ya se muestran arriba
+    } else if (!quests.length && tutorial) {
         // La misión de bienvenida ya se muestra arriba
     } else if (!quests.length) {
         body.innerHTML = '<p>No tienes misiones activas.</p><p style="opacity:.7;font-size:12px">Habla con los NPC de las ciudades para conseguir encargos.</p>';

@@ -287,7 +287,7 @@ class SocketClient {
 
         // Guardias gestionados por el servidor
         for (const ev of ['guards_state', 'guard_moved', 'guard_justice', 'guard_died', 'guard_respawned', 'hp_corrected', 'npc_status_changed',
-                           'player_status_changed', 'player_status_broadcast', 'player_poison_tick', 'faction_changed', 'player_faction_changed', 'quest_update',
+                           'player_status_changed', 'player_status_broadcast', 'player_poison_tick', 'faction_changed', 'player_faction_changed', 'quest_update', 'side_quests_update', 'side_quest_result',
                            'doors_state', 'door_state', 'door_rejected', 'skills_sync', 'skill_training',
                            'ground_items', 'ground_item_added', 'ground_item_removed', 'player_died']) {
             this.socket.on(ev, (data) => this.emit(ev, data));
@@ -296,6 +296,8 @@ class SocketClient {
         // Misión de bienvenida: se guarda la última porque llega justo tras game_joined,
         // antes de que Game.js registre sus listeners (ver setupMultiplayerListeners)
         this.socket.on('quest_update', (data) => { this.lastQuestUpdate = data; });
+        // Misiones secundarias de los NPC dadores (también llegan justo tras game_joined)
+        this.socket.on('side_quests_update', (data) => { this.lastSideQuests = data; });
         // Skills guardadas (también llegan justo tras game_joined)
         this.socket.on('skills_sync', (data) => { this.lastSkillsSync = data; });
         // Objetos del suelo del mapa (también llegan justo tras game_joined)

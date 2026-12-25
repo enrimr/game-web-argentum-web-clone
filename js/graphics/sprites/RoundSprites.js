@@ -149,6 +149,9 @@ const RACE = {
   drago: { n: 'Drago', ov: (c, D) => ({ race: 'drago', k: 1.04, skin: '#9a7a56', leaf: '#4f8a3a', sap: '#b02a2a', bald: 1, long: null, braids: null, beard: null, stache: null, ears: null }) },
 };
 for (const r in RACE) for (const c of ['warrior', 'mage', 'archer', 'cleric']) SP[c + '_' + r] = Object.assign({}, SP[c], RACE[r].ov(c, SP[c]), { g: 'r-' + r });
+// Dador de misiones según su estado: «!» tiene encargo, «?» vuelve a cobrar, sin nada si no hay pendiente
+SP.quest_giver_ready = Object.assign({}, SP.quest_giver, { quest: '?' });
+SP.quest_giver_idle = Object.assign({}, SP.quest_giver, { quest: 0 });
 const POSES = ['med', 'rest', 'play', 'ride', 'boat'];
 const SIZE = { tree: [36, 48], rock: [30, 20], hum: [42, 46], mono: [40, 44], quad: [48, 38], golem: [48, 46], dragon: [70, 56], spider: [36, 26], scorpion: [42, 30], crab: [40, 28], slime: [30, 24], elemental: [34, 40], bat: [36, 36], bird: [24, 24], chicken: [26, 26], worm: [30, 18], fire: [34, 40], seahorse: [28, 34], jelly: [28, 30], turtle: [36, 22], lizard: [46, 22] };
 const SHR = { tree: 8, rock: 10, hum: 7, mono: 6.5, quad: 8, golem: 10, dragon: 12, spider: 9, scorpion: 7, crab: 8, slime: 7, elemental: 5, bat: 4, bird: 3.5, chicken: 4.5, worm: 6, fire: 0, seahorse: 0, jelly: 0, turtle: 0, lizard: 8 };
@@ -390,7 +393,9 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (act === 'cast') for (const [g, part] of up ? [[X.g, 'ring'], [QB.c, 'glow']] : [[X.g]]) { g.save(); g.translate(X.ox - 16, X.oy - 37); castFx(g, D, dir, af, part); g.restore(); }
   if (BK) { const bc = BK[1].getContext('2d'); bc.globalCompositeOperation = 'destination-out'; bc.drawImage(P.c.canvas, 0, 0);
     P.c.globalCompositeOperation = 'destination-over'; P.c.drawImage(BK[0], 0, 0); P.c.globalCompositeOperation = 'source-over'; X.g.drawImage(BK[1], 0, 0); }
-  if (D.quest) { const qy = -38 + (f % 2); Q.p(-.5, qy, 1.4, 3.6, '#ffd23f'); Q.p(-.5, qy + 4.6, 1.4, 1.4, '#ffd23f'); }
+  if (D.quest === '?') { const qy = -38 + (f % 2), c = '#ffb02e'; // interrogación dorada: encargo cumplido
+    Q.p(-1.6, qy, 3.2, 1.2, c); Q.p(1, qy + .6, 1.2, 1.8, c); Q.p(-.5, qy + 2.2, 1.6, 1.2, c); Q.p(-.5, qy + 3.2, 1.4, .8, c); Q.p(-.5, qy + 4.6, 1.4, 1.4, c);
+  } else if (D.quest) { const qy = -38 + (f % 2); Q.p(-.5, qy, 1.4, 3.6, '#ffd23f'); Q.p(-.5, qy + 4.6, 1.4, 1.4, '#ffd23f'); }
 }
 function castFx(g, C, dir, f, part) {
   const col = C.fx, t = f / 5, R = 4 + t * 9;
