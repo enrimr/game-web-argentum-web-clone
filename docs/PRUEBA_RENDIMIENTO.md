@@ -149,3 +149,18 @@ poca gente.
 | Varias instancias con Redis | No hecho. Los jugadores, los NPC y las partidas viven en la memoria de un solo proceso, así que habría que rehacerlo bastante. Solo merece la pena si un solo proceso no basta tras los cambios anteriores |
 | Cliente: no pintar lo que está fuera de la vista | Ya estaba hecho (`isInViewport`) |
 | Cliente: actualizar las posiciones una vez por fotograma | Ya estaba hecho: `player_moved` solo cambia el destino, y el bucle de pintado mueve al jugador. Se ha quitado un `console.log` que se ejecutaba con cada movimiento recibido |
+
+## Perfil del cliente jugando en producción (`tools/prodPerf.mjs`)
+
+Crea cuentas de prueba (`pf…`), entra con un jugador que mide y dos acompañantes y recorre estos escenarios:
+ciudad parado, ciudad caminando, junto a un borde (con los acompañantes al otro lado), cruzando el borde y en combate.
+En cada uno mide los FPS (media y mínimo por segundo), el tiempo entre fotogramas (p50/p95/p99/máx), los fotogramas
+largos, el JS por fotograma, las draw calls por fotograma (canvas del juego y auxiliares), la CPU, el heap JS,
+los mensajes del socket y el RTT de `/health`.
+
+```bash
+node tools/prodPerf.mjs                       # cliente publicado
+node tools/prodPerf.mjs --local-js            # mismo servidor, /js/** de este repo (antes/después)
+node tools/prodPerf.mjs --profile             # + funciones con más tiempo propio por escenario
+node tools/prodPerf.mjs --cpu-throttle 4      # aproxima un móvil
+```
