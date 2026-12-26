@@ -22,6 +22,7 @@ import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, d
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
 import { resolveNeighborTile, getNeighborLayers, getPreloadedMapJson, neighborRoofAt } from '../../world/NeighborMaps.js';
+import { createGroundCache } from './GroundCache.js';
 import { currentPlazaDecor } from '../../world/SeasonalObstacles.js'; // comparte la caché con las colisiones
 
 /** ¿Estamos en una ciudad? (para repartir adornos de temporada) */
@@ -50,6 +51,17 @@ export function renderMap(camera, ctx) {
     }
 
     const now = performance.now(); // agua animada: mismo instante para toda la pantalla
+    // Fuera de los edificios el suelo sale de la caché (una copia por fotograma); dentro, el exterior
+    // se atenúa según la casilla, así que se pinta casilla a casilla como siempre.
+    const x0 = Math.max(0, camera.x), y0 = Math.max(0, camera.y);
+    const x1 = Math.min(MAP_WIDTH, camera.x + CONFIG.VIEWPORT_WIDTH), y1 = Math.min(MAP_HEIGHT, camera.y + CONFIG.VIEWPORT_HEIGHT);
+    const noCache = typeof window !== 'undefined' && window.__noGroundCache; // comparar con el pintado casilla a casilla
+    const cached = noCache || gameState.playerInBuilding || x1 <= x0 || y1 <= y0 ? null : getGroundCache(x0, y0, x1, y1);
+    if (cached) {
+        ctx.drawImage(cached.canvas, x0 * TILE_SIZE, y0 * TILE_SIZE, (x1 - x0) * TILE_SIZE, (y1 - y0) * TILE_SIZE,
+            (x0 - camera.x) * TILE_SIZE, (y0 - camera.y) * TILE_SIZE, (x1 - x0) * TILE_SIZE, (y1 - y0) * TILE_SIZE);
+    }
+    const outside = [];
     for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
         for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
@@ -57,109 +69,89 @@ export function renderMap(camera, ctx) {
 
             // Fuera del mapa: mundo continuo, se ve el mapa contiguo (o negro si no hay)
             if (worldX < 0 || worldX >= MAP_WIDTH || worldY < 0 || worldY >= MAP_HEIGHT) {
-                drawNeighborGround(ctx, worldX, worldY, now);
+                outside.push(worldX, worldY);
                 continue;
             }
-            // Check bounds and validate row exists
-            if (worldX >= 0 && worldX < MAP_WIDTH && worldY >= 0 && worldY < MAP_HEIGHT) {
-                // Validate row exists
-                if (!gameState.map[worldY] || !Array.isArray(gameState.map[worldY])) {
-                    console.warn(`Renderer: fila ${worldY} del mapa es inválida`);
-                    continue;
-                }
+            // Con caché solo queda el agua (animada), con su sprite y transición ya resueltos
+            const g = cached ? cached.water[worldY * MAP_WIDTH + worldX] : groundTile(worldX, worldY);
+            if (!g) continue;
+            const screenPos = worldToScreen(worldX, worldY);
+            // Si el jugador está dentro de un edificio, el exterior se ve ligeramente oscurecido
+            const dim = gameState.playerInBuilding && !isInsideCurrentBuilding(worldX, worldY);
+            if (dim) ctx.globalAlpha = 0.7;
+            ctx.drawImage(g.sprite, screenPos.x, screenPos.y);
+            if (g.tile === TILES.WATER) drawWaterAnimation(ctx, worldX, worldY, screenPos.x, screenPos.y, TILE_SIZE, now);
+            if (g.overlay) ctx.drawImage(g.overlay, screenPos.x, screenPos.y);
+            if (dim) ctx.globalAlpha = 1.0;
+        }
+    }
+    if (outside.length) drawNeighborGrounds(ctx, outside, now);
+}
 
-                // Validate column exists
-                if (worldX >= gameState.map[worldY].length) {
-                    console.warn(`Renderer: columna ${worldX} en fila ${worldY} no existe`);
-                    continue;
-                }
+/**
+ * Sprite de suelo de una casilla del mapa actual (y su transición), o null si no se pinta en la
+ * capa base (tejados y puertas van en sus capas; paredes de edificios ocultos no se pintan).
+ */
+function groundTile(worldX, worldY) {
+    const row = gameState.map[worldY];
+    if (!row || !Array.isArray(row)) {
+        console.warn(`Renderer: fila ${worldY} del mapa es inválida`);
+        return null;
+    }
+    if (worldX >= row.length) {
+        console.warn(`Renderer: columna ${worldX} en fila ${worldY} no existe`);
+        return null;
+    }
+    // Si hay una puerta en la capa de puertas, no dibujamos el tile del mapa en esta posición
+    const door = gameState.doorLayer?.[worldY]?.[worldX];
+    const tile = row[worldX];
+    if (isRoof(tile) || (door !== undefined && door !== 0)) return null;
 
-                // Comprobar si hay una puerta en la capa de puertas
-                // Si la hay, no dibujamos el tile del mapa en esta posición
-                let hasDoor = false;
-                if (gameState.doorLayer && 
-                    gameState.doorLayer[worldY] && 
-                    gameState.doorLayer[worldY][worldX] !== undefined && 
-                    gameState.doorLayer[worldY][worldX] !== 0) {
-                    hasDoor = true;
-                }
-
-                const tile = gameState.map[worldY][worldX];
-                
-                // Skip roof tiles, door tiles, and window tiles above doors if player is inside
-                // - Roof tiles are rendered in the roof layer
-                // - Door tiles are rendered in the door layer
-                // - Window tiles above doors should disappear when inside like roofs
-                if (isRoof(tile) || hasDoor) {
-                    continue;
-                }
-
-                // Ya no necesitamos comprobar las ventanas aquí, porque ahora están en su propia capa
-                
-                // Verificar si es una parte de un edificio (pared)
-                const isBuildingWall = tile === TILES.BUILDING || tile === TILES.WALL_INTERIOR;
-                if (isBuildingWall) {
-                    // Verificar si la opción global de mostrar edificios está desactivada
-                    if (!layerVisibility.buildings) {
-                        continue; // No renderizar paredes de edificios si están desactivados globalmente
-                    }
-                    
-                    // Verificar si este edificio en particular está oculto
-                    // Primero encontrar a qué edificio pertenece esta pared
-                    let buildingFound = false;
-                    for (const building of gameState.buildings) {
-                        // Comprobar si esta posición está en el perímetro del edificio
-                        if (worldX >= building.x - 1 && worldX <= building.x + building.width + 1 &&
-                            worldY >= building.y - 1 && worldY <= building.y + building.height + 1) {
-                            
-                            // Verificar visibilidad específica del edificio
-                            const buildingId = getBuildingId(gameState.currentMap, building.x, building.y, building.width, building.height);
-                            if (!isBuildingVisible(buildingId)) {
-                                buildingFound = true;
-                                continue; // No renderizar este edificio en particular si está oculto
-                            }
-                            break;
-                        }
-                    }
-                    
-                    if (buildingFound) continue;
-                }
-
-                const sprite = getCozyNatureSprite(sprites, gameState.map, tile, worldX, worldY, TILE_SIZE) ||
-                    getCozyBaseSprite(sprites, tile, worldX, worldY) ||
-                    ((tile === TILES.FACADE || tile === TILES.FLOOR_INTERIOR) && getCozyHouseSprite(gameState, tile, worldX, worldY, TILE_SIZE)) ||
-                    getTileSprite(tile);
-
-                if (sprite) {
-                    const screenPos = worldToScreen(worldX, worldY);
-                    // Transición suave con las casillas vecinas (orillas, bordes de caminos)
-                    const overlay = getTransitionOverlay(gameState.map, tile, worldX, worldY, TILE_SIZE);
-                    
-                    // Si el jugador está dentro de un edificio, mostrar el interior con claridad
-                    // y el exterior ligeramente oscurecido para dar sensación de profundidad
-                    if (gameState.playerInBuilding) {
-                        const isInsideBuilding = isInsideCurrentBuilding(worldX, worldY);
-                        
-                        // Si es el exterior (no estamos dentro de este edificio), aplicar un filtro
-                        if (!isInsideBuilding) {
-                            // Mostrar el exterior con menor opacidad
-                            ctx.globalAlpha = 0.7; // Valor entre 0 y 1 (0 = invisible, 1 = totalmente visible)
-                            ctx.drawImage(sprite, screenPos.x, screenPos.y);
-                            if (tile === TILES.WATER) drawWaterAnimation(ctx, worldX, worldY, screenPos.x, screenPos.y, TILE_SIZE, now);
-                            if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
-                            ctx.globalAlpha = 1.0; // Restaurar transparencia para el resto de elementos
-                            continue;
-                        }
-                    }
-
-                    // Dibujar normalmente si no hay restricciones
-                    ctx.drawImage(sprite, screenPos.x, screenPos.y);
-                    if (tile === TILES.WATER) drawWaterAnimation(ctx, worldX, worldY, screenPos.x, screenPos.y, TILE_SIZE, now);
-                    if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
-                }
+    // Paredes de edificios: no se pintan si los edificios (o ese edificio) están ocultos
+    if (tile === TILES.BUILDING || tile === TILES.WALL_INTERIOR) {
+        if (!layerVisibility.buildings) return null;
+        for (const building of gameState.buildings) {
+            if (worldX >= building.x - 1 && worldX <= building.x + building.width + 1 &&
+                worldY >= building.y - 1 && worldY <= building.y + building.height + 1) {
+                const buildingId = getBuildingId(gameState.currentMap, building.x, building.y, building.width, building.height);
+                if (!isBuildingVisible(buildingId)) return null;
+                break;
             }
         }
     }
+
+    const sprite = getCozyNatureSprite(sprites, gameState.map, tile, worldX, worldY, TILE_SIZE) ||
+        getCozyBaseSprite(sprites, tile, worldX, worldY) ||
+        ((tile === TILES.FACADE || tile === TILES.FLOOR_INTERIOR) && getCozyHouseSprite(gameState, tile, worldX, worldY, TILE_SIZE)) ||
+        getTileSprite(tile);
+    if (!sprite) return null;
+    // Transición suave con las casillas vecinas (orillas, bordes de caminos)
+    return { tile, sprite, overlay: getTransitionOverlay(gameState.map, tile, worldX, worldY, TILE_SIZE) };
+}
+
+const groundCache = typeof document !== 'undefined'
+    ? createGroundCache((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }))
+    : null;
+
+/** Suelo del mapa actual pintado en un lienzo (se repinta solo si cambia algo de lo que depende) */
+function getGroundCache(x0, y0, x1, y1) {
+    if (!groundCache) return null;
+    const res = groundCache.get(gameState, MAP_WIDTH, MAP_HEIGHT, TILE_SIZE,
+        { sprites, buildings: layerVisibility.buildings, buildingList: gameState.buildings }, x0, y0, x1, y1,
+        (c, x, y) => {
+            const g = groundTile(x, y);
+            if (!g) return false;
+            if (g.tile === TILES.WATER) return g; // animada: se pinta cada fotograma
+            c.drawImage(g.sprite, x * TILE_SIZE, y * TILE_SIZE);
+            if (g.overlay) c.drawImage(g.overlay, x * TILE_SIZE, y * TILE_SIZE);
+            return false;
+        });
+    // Medida (tools/prodPerf.mjs): trozos de suelo repintados
+    if ((res.painted || res.change) && typeof window !== 'undefined' && window.__perf?.on) {
+        const l = (window.__perf.layers ||= {}); l.groundChunksPainted = (l.groundChunksPainted || 0) + res.painted;
+        if (res.change) l[`groundReset:${res.change}`] = (l[`groundReset:${res.change}`] || 0) + 1;
+    }
+    return res;
 }
 
 /** Casilla del mapa vecino que se ve en (worldX, worldY), fuera del mapa actual */
@@ -170,21 +162,77 @@ function neighborAt(worldX, worldY) {
     return layers ? { ...n, layers } : null;
 }
 
-function drawNeighborGround(ctx, worldX, worldY, now) {
-    const n = neighborAt(worldX, worldY);
-    if (!n) return;
-    const ground = n.layers.ground;
-    const tile = ground[n.y]?.[n.x];
-    if (tile === undefined || isRoof(tile)) return;
-    const sprite = getCozyNatureSprite(sprites, ground, tile, n.x, n.y, TILE_SIZE) ||
-        getCozyBaseSprite(sprites, tile, n.x, n.y) ||
+/**
+ * Suelo de los mapas contiguos que se ve fuera del mapa actual. Primero se pintan en la caché de
+ * cada mapa las casillas que faltan y luego se copian: alternar pintar en un lienzo y copiar de él
+ * obliga al navegador a sacar una instantánea del lienzo entero en cada copia.
+ */
+function drawNeighborGrounds(ctx, cells, now) {
+    const todo = [];
+    for (let k = 0; k < cells.length; k += 2) {
+        const worldX = cells[k], worldY = cells[k + 1];
+        const n = neighborAt(worldX, worldY);
+        if (!n) continue;
+        const ground = n.layers.ground;
+        const tile = ground[n.y]?.[n.x];
+        if (tile === undefined || isRoof(tile)) continue;
+        const e = typeof window !== 'undefined' && window.__noGroundCache ? null : neighborGroundCache(n.mapId, ground);
+        const i = e && n.x >= 0 && n.x < e.w && n.y >= 0 && n.y < e.h ? n.y * e.w + n.x : -1;
+        if (i >= 0 && e.state[i] === 0) e.state[i] = paintNeighborTile(e, ground, tile, n.x, n.y);
+        todo.push({ worldX, worldY, n, ground, tile, e, i });
+    }
+    for (const { worldX, worldY, n, ground, tile, e, i } of todo) {
+        const screenPos = worldToScreen(worldX, worldY);
+        // Casilla ya pintada en la caché de ese mapa: una sola copia
+        if (i >= 0 && e.state[i] === 1) {
+            ctx.drawImage(e.canvas, n.x * TILE_SIZE, n.y * TILE_SIZE, TILE_SIZE, TILE_SIZE, screenPos.x, screenPos.y, TILE_SIZE, TILE_SIZE);
+            continue;
+        }
+        if (i >= 0 && e.state[i] === 3) continue;
+        const sprite = neighborGroundSprite(ground, tile, n.x, n.y);
+        if (!sprite) continue;
+        ctx.drawImage(sprite, screenPos.x, screenPos.y);
+        if (tile === TILES.WATER) drawWaterAnimation(ctx, n.x, n.y, screenPos.x, screenPos.y, TILE_SIZE, now);
+        const overlay = getTransitionOverlay(ground, tile, n.x, n.y, TILE_SIZE);
+        if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
+    }
+}
+
+function neighborGroundSprite(ground, tile, x, y) {
+    return getCozyNatureSprite(sprites, ground, tile, x, y, TILE_SIZE) ||
+        getCozyBaseSprite(sprites, tile, x, y) ||
         getTileSprite(tile);
-    if (!sprite) return;
-    const screenPos = worldToScreen(worldX, worldY);
-    ctx.drawImage(sprite, screenPos.x, screenPos.y);
-    if (tile === TILES.WATER) drawWaterAnimation(ctx, n.x, n.y, screenPos.x, screenPos.y, TILE_SIZE, now);
-    const overlay = getTransitionOverlay(ground, tile, n.x, n.y, TILE_SIZE);
-    if (overlay) ctx.drawImage(overlay, screenPos.x, screenPos.y);
+}
+
+// Suelo de los mapas contiguos: cada casilla se pinta una vez en un lienzo por mapa (state: 0 sin
+// pintar, 1 pintada, 2 agua —animada, se pinta cada fotograma—, 3 vacía)
+const neighborGroundCaches = new Map();
+function neighborGroundCache(mapId, ground) {
+    if (typeof document === 'undefined') return null;
+    let e = neighborGroundCaches.get(mapId);
+    if (e && e.ground === ground && e.sprites === sprites) return e;
+    const h = ground.length, w = ground[0]?.length || 0;
+    if (!w || !h) return null;
+    const canvas = e && e.canvas.width === w * TILE_SIZE && e.canvas.height === h * TILE_SIZE
+        ? e.canvas : Object.assign(document.createElement('canvas'), { width: w * TILE_SIZE, height: h * TILE_SIZE });
+    const c = canvas.getContext('2d');
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.imageSmoothingEnabled = false;
+    e = { ground, sprites, canvas, ctx: c, w, h, state: new Uint8Array(w * h) };
+    neighborGroundCaches.delete(mapId);
+    neighborGroundCaches.set(mapId, e);
+    if (neighborGroundCaches.size > 6) neighborGroundCaches.delete(neighborGroundCaches.keys().next().value);
+    return e;
+}
+
+function paintNeighborTile(e, ground, tile, x, y) {
+    if (tile === TILES.WATER) return 2;
+    const sprite = neighborGroundSprite(ground, tile, x, y);
+    if (!sprite) return 3;
+    e.ctx.drawImage(sprite, x * TILE_SIZE, y * TILE_SIZE);
+    const overlay = getTransitionOverlay(ground, tile, x, y, TILE_SIZE);
+    if (overlay) e.ctx.drawImage(overlay, x * TILE_SIZE, y * TILE_SIZE);
+    return 1;
 }
 
 /** Tejado del mapa vecino (siempre cerrado: no se entra en sus casas desde aquí) */
