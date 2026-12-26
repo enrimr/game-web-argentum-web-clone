@@ -21,6 +21,7 @@
  *     Fuerza el rasterizado tras cada capa (ms reales de pintar, no solo de encolar) y compara la luz de noche
  *     con la forma anterior (window.__nlLegacy) en el mismo fotograma: píxeles distintos y capturas night-*.png.
  *     BENCH_AB='[["night","off","legacy"],["night","off"]]' elige los casos (legacy: luces fijas una a una).
+ *   --smooth-check: camina unos segundos y mide cuánto se mueve la cámara entre fotogramas (px) con capturas a mitad de paso.
  *   --season: fuerza la temporada (?season=); --walk-only: solo los escenarios de ciudad (parado y caminando).
  *   --cpu-throttle N: ralentiza la CPU N veces (aproxima un móvil; el tope de 60 Hz oculta mejoras si no).
  */
@@ -37,7 +38,7 @@ for (let i = 2; i < process.argv.length; i++) {
     else if (k === '--secs') { args.secs = Math.max(2, +v); i++; } else if (k === '--out') { args.out = path.resolve(v); i++; }
     else if (k === '--local-js') args.localJs = true; else if (k === '--profile') args.profile = true;
     else if (k === '--cpu-throttle') { args.throttle = Math.max(1, +v); i++; }
-    else if (k === '--season') { args.season = v; i++; } else if (k === '--walk-only') args.walkOnly = true; else if (k === '--time') { args.time = v; i++; }
+    else if (k === '--season') { args.season = v; i++; } else if (k === '--walk-only') args.walkOnly = true; else if (k === '--smooth-check') args.smoothCheck = true; else if (k === '--time') { args.time = v; i++; }
     else if (k === '--bench') { args.bench = +v; i++; }
 }
 function load(name) {
@@ -270,6 +271,20 @@ async function main() {
             report.bench.push({ season, time, ...rest });
             log(`bench ${season}/${time}${ab ? '/' + ab : ''}: suelo con/sin caché ${JSON.stringify(r.mapDiff)}, luz noche antes/después ${JSON.stringify(r.nightDiff)}, render ${r.avg} ms (p95 ${r.p95}), draw calls ${r.draws}, luces ${r.lights}, capas ${JSON.stringify(r.layers)}`);
         }
+        return finish();
+    }
+    if (args.smoothCheck) {
+        await sleep(5000); // que cargue el mapa
+        // SMOOTH_OFF=1: cámara por casillas como antes (para comparar)
+        await me.page.evaluate(off => { window.__camTrace = []; window.__noSmoothCamera = off; }, !!process.env.SMOOTH_OFF);
+        for (let i = 0; i < 6; i++) { await me.page.evaluate(`(${WANDER})()`); await sleep(700); await me.page.screenshot({ path: path.join(args.out, `smooth-${i}.png`) }).catch(() => {}); }
+        const tr = await me.page.evaluate(() => { const t = window.__camTrace; window.__camTrace = null; return t; });
+        const d = [];
+        for (let i = 1; i < tr.length; i++) if (tr[i].map === tr[i - 1].map) d.push(Math.max(Math.abs(tr[i].x - tr[i - 1].x), Math.abs(tr[i].y - tr[i - 1].y)));
+        const moving = d.filter(v => v > 0);
+        const hist = {}; for (const v of moving) hist[v] = (hist[v] || 0) + 1;
+        report.smooth = { frames: d.length, movingFrames: moving.length, maxPx: Math.max(0, ...d), p95Px: pct(moving, 95), jumpsOverHalfTile: d.filter(v => v >= 16).length, hist };
+        log(`smooth-check: ${JSON.stringify(report.smooth)}`);
         return finish();
     }
     report.scenarios.push(await measure('ciudad-parado'));

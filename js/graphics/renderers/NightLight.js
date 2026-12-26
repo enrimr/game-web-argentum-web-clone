@@ -244,7 +244,7 @@ function lightSprite(c, px) {
  * Oscurece la escena según la hora y suma las luces. No hace nada de día.
  * @returns {boolean} si se ha aplicado
  */
-export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false } = {}) {
+export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false, shiftX = 0, shiftY = 0 } = {}) {
     const day = getDaylight(now);
     if (day >= 1 || indoors || typeof document === 'undefined') return false;
     if (!layer) layer = document.createElement('canvas');
@@ -254,11 +254,14 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
     if (layer.width !== lw || layer.height !== lh) { layer.width = lw; layer.height = lh; }
     const L = layer.getContext('2d');
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
-    L.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, 0, 0);
+    // Cámara suave: las luces llegan en coordenadas del mundo dibujado, que va corrido
+    // (shiftX, shiftY) píxeles; la capa se corre igual y sigue cubriendo justo la pantalla
+    const sx = shiftX, sy = shiftY;
+    L.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, -sx * LIGHT_SCALE, -sy * LIGHT_SCALE);
     L.globalCompositeOperation = 'source-over';
     const amb = ambientFor(day);
     L.fillStyle = `rgb(${amb[0]},${amb[1]},${amb[2]})`;
-    L.fillRect(0, 0, w, h);
+    L.fillRect(sx, sy, w, h);
     L.globalCompositeOperation = 'lighter';
     const k = 1 - day * 0.85, flick = 0.94 + 0.06 * Math.sin(now / 130);
     // Cada luz es la misma mancha radial (alfa 1 → 0,45 → 0) de su color, escalada a su radio y con
@@ -272,7 +275,7 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
         : lights;
     for (const li of list) {
         if (!(li.r > 0) || !(li.i > 0)) continue;
-        if (li.x + li.r < 0 || li.y + li.r < 0 || li.x - li.r > w || li.y - li.r > h) continue;
+        if (li.x + li.r < sx || li.y + li.r < sy || li.x - li.r > w + sx || li.y - li.r > h + sy) continue;
         L.globalAlpha = Math.min(1, li.i * k * flick);
         L.drawImage(lightSprite(li.c, li.r * LIGHT_SCALE), li.x - li.r, li.y - li.r, li.r * 2, li.r * 2);
     }
@@ -281,7 +284,7 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
         const e = groupLayer(g);
         if (!e.canvas) continue;
         const gx = g.ox + e.x, gy = g.oy + e.y, gw = e.canvas.width / LIGHT_SCALE, gh = e.canvas.height / LIGHT_SCALE;
-        if (gx + gw < 0 || gy + gh < 0 || gx > w || gy > h) continue;
+        if (gx + gw < sx || gy + gh < sy || gx > w + sx || gy > h + sy) continue;
         L.globalAlpha = Math.min(1, k * flick);
         L.drawImage(e.canvas, gx, gy, gw, gh);
     }
@@ -290,7 +293,7 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
         const e = clusterEntry(cl);
         if (!e.atlas) continue;
         const gx = cl.x + e.x0, gy = cl.y + e.y0, gw = e.fw / LIGHT_SCALE, gh = e.fh / LIGHT_SCALE;
-        if (gx + gw < 0 || gy + gh < 0 || gx > w || gy > h) continue;
+        if (gx + gw < sx || gy + gh < sy || gx > w + sx || gy > h + sy) continue;
         let q0 = 0, f = 0;
         if (cl.period) { const u = (((now % cl.period) + cl.period) % cl.period) / cl.period * e.q; q0 = Math.floor(u) % e.q; f = u - Math.floor(u); }
         const a = cl.m * k * flick;

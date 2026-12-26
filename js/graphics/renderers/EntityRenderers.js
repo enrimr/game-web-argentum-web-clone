@@ -20,7 +20,7 @@ import { neighborNPCEntries, neighborObjects } from '../../world/NeighborMaps.js
 import { CONFIG } from '../../config.js';
 import { ITEM_TYPES } from '../../systems/ItemTypes.js';
 import { isInsideCurrentBuilding } from '../../systems/BuildingSystem.js';
-import { isInViewport, worldToScreen, renderHealthBar } from './RendererCore.js';
+import { isInViewport, worldToScreen, renderHealthBar, playerScreenPosition, playerRenderTile } from './RendererCore.js';
 import { getEnemySprite } from './SpriteHelpers.js';
 import { resolveResourceSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { getItemGroundSprite } from '../sprites/CozyItems.js';
@@ -136,7 +136,8 @@ export function renderPlayer(camera, ctx) {
     // Skip rendering if layer is disabled in debug mode
     if (!layerVisibility.player) return;
 
-    const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
+    const playerScreenPos = playerScreenPosition(); // deslizándose entre casillas (cámara suave)
+    const pt = playerRenderTile();
 
     // Get animated player sprite based on direction and animation state
     let playerSprite = getAnimatedPlayerSprite();
@@ -155,7 +156,7 @@ export function renderPlayer(camera, ctx) {
     // 🧚 Hada acompañante: por detrás del jugador en la mitad de su vuelta
     const now = Date.now(), daylight = getDaylight(now);
     const fairy = hasFairy(gameState.player);
-    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'back', now, 1 - daylight, gameState.player.fairyRole);
+    if (fairy) drawFairy(ctx, 'local', pt.x, pt.y, worldToScreen, TILE_SIZE, 'back', now, 1 - daylight, gameState.player.fairyRole);
 
     // ⛵ Navegando (sprites antiguos): el jugador va dentro de una barca (casco delante de las piernas)
     if (sailing && !round) drawBoat(ctx, playerScreenPos.x, playerScreenPos.y, TILE_SIZE, false);
@@ -187,7 +188,7 @@ export function renderPlayer(camera, ctx) {
     }
     
     // 🧚 Hada por delante y halo de luz de noche (más grande con hada, arma fluorescente o antorcha)
-    if (fairy) drawFairy(ctx, 'local', gameState.player.x, gameState.player.y, worldToScreen, TILE_SIZE, 'front', now, 1 - daylight, gameState.player.fairyRole);
+    if (fairy) drawFairy(ctx, 'local', pt.x, pt.y, worldToScreen, TILE_SIZE, 'front', now, 1 - daylight, gameState.player.fairyRole);
     addPlayerHalo(gameState.player, playerScreenPos, TILE_SIZE, daylight);
 
     // El efecto de meditación del jugador se pinta en RendererCore (capa superior)
