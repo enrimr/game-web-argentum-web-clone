@@ -232,6 +232,18 @@ export const XMAS_TREE_MODELS = ['classic', 'lightcone', 'pine'];
  * bombillas en espiral roja y dorada, trazos blancos y estrella azul hielo.
  * De día se ve la estructura con las bombillas apagadas; de noche brilla entero.
  */
+/** Halo aditivo del árbol de luces (va directo al canvas del juego: suma sobre el suelo) */
+function drawLightConeHalo(ctx, cx, baseY, h, glow) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(cx, baseY - h * 0.35, 0, cx, baseY - h * 0.35, h * 0.55);
+    g.addColorStop(0, `rgba(255,170,80,${0.28 * glow})`);
+    g.addColorStop(1, 'rgba(255,120,60,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, baseY - h * 0.35, h * 0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+}
+
 export function drawLightConeTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow = treeGlow(now)) {
     ctx.save();
     const top = baseY - h * 0.9, half = h * 0.25;
@@ -244,7 +256,7 @@ export function drawLightConeTree(ctx, cx, baseY, h, seed = 0, now = Date.now(),
     ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx - half, baseY - 2); ctx.lineTo(cx + half, baseY - 2); ctx.closePath(); ctx.fill();
     const red = [235, 40, 45], gold = [255, 200, 70];
     const dayRed = [128, 44, 44], dayGold = [170, 140, 80];
-    for (let r = 0; r < rows; r++) {
+    for (let r = 0; r < (lightsPass ? 0 : rows); r++) {
         const f = (r + 0.5) / rows;
         const y = top + f * (baseY - 2 - top);
         const w = half * f;
@@ -280,13 +292,7 @@ export function drawLightConeTree(ctx, cx, baseY, h, seed = 0, now = Date.now(),
     ctx.stroke();
     // Brillo de noche: halo sobre el cono y luz en el suelo
     if (glow > 0) {
-        ctx.globalCompositeOperation = 'lighter';
-        const g = ctx.createRadialGradient(cx, baseY - h * 0.35, 0, cx, baseY - h * 0.35, h * 0.55);
-        g.addColorStop(0, `rgba(255,170,80,${0.28 * glow})`);
-        g.addColorStop(1, 'rgba(255,120,60,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(cx, baseY - h * 0.35, h * 0.55, 0, Math.PI * 2); ctx.fill();
-        ctx.globalCompositeOperation = 'source-over';
+        if (!skipConeHalo) drawLightConeHalo(ctx, cx, baseY, h, glow);
         for (let k = 0; k < 4; k++) {
             const f = (k + 0.5) / 4, c = k % 2 ? gold : red;
             treeLight(cx, top + f * (baseY - top), 14 + f * 18, 0.45 * glow, c);
@@ -327,7 +333,7 @@ export function drawPineTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow
         ctx.lineTo(cx - halfAt(f1), y1); ctx.lineTo(cx + halfAt(f1), y1); ctx.closePath(); ctx.fill();
     }
     const tufts = Math.round(h * 1.6);
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < (lightsPass ? 0 : 2); pass++) {
         for (let i = 0; i < tufts; i++) {
             const f = rand(seed * 31 + i * 3 + 1) ** 0.8;
             const y = top + 4 + f * (crownB - top - 4);
@@ -513,6 +519,56 @@ export function plazaTreeCanopy(item, tile) {
  * entidades) o 'canopy' (solo la copa por encima de su casilla, después de ellas,
  * para tapar a quien pasa por detrás).
  */
+// ---- Caché de los árboles de plaza ----
+// Cada árbol son cientos de primitivas (rellenos, trazos, arcos) y el abeto se pinta dos veces por
+// fotograma (base y copa). Se pinta en un canvas aparte y se reutiliza: de día es estático y de noche el
+// parpadeo es periódico (todas sus luces usan la misma onda), así que se guardan PLAZA_PHASES fotogramas
+// de un ciclo y se van alternando. Las luces del sistema de iluminación se siguen calculando cada fotograma.
+export const PLAZA_PHASES = 24;
+export const PLAZA_PERIOD_MS = { lightcone: 600 * Math.PI, pine: 840 * Math.PI, xmas: 720 * Math.PI };
+let skipConeHalo = false;
+let lightsPass = false;
+const plazaCache = new Map();
+const NOOP_GRADIENT = { addColorStop() {} };
+const NOOP_CTX = new Proxy({}, {
+    get: (_, k) => (k === 'createRadialGradient' || k === 'createLinearGradient') ? () => NOOP_GRADIENT : () => {},
+    set: () => true
+});
+
+/** Instante equivalente (mismo parpadeo) cuantizado a una de las PLAZA_PHASES fases del ciclo */
+export function plazaPhase(model, now) {
+    const period = PLAZA_PERIOD_MS[model] || PLAZA_PERIOD_MS.xmas;
+    const step = period / PLAZA_PHASES;
+    const idx = Math.floor((((now % period) + period) % period) / step) % PLAZA_PHASES;
+    return { idx, t: idx * step };
+}
+
+function plazaTreeBitmap(item, draw, h, now, glow) {
+    if (typeof document === 'undefined') return null;
+    const glowQ = Math.round(glow * 100) / 100;
+    const ph = glowQ > 0 ? plazaPhase(item.model, now) : { idx: 0, t: 0 };
+    const id = `${item.model}|${item.seed}|${h}`;
+    let tree = plazaCache.get(id);
+    if (!tree || tree.glowQ !== glowQ) {
+        if (!tree && plazaCache.size > 16) plazaCache.clear();
+        tree = { glowQ, frames: new Map() };
+        plazaCache.set(id, tree);
+    }
+    let e = tree.frames.get(ph.idx);
+    if (e) return e;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(h * 0.9 + 40);
+    canvas.height = Math.ceil(h * 1.1 + 40);
+    const c2 = canvas.getContext('2d');
+    if (!c2) return null;
+    e = { canvas, ox: Math.floor(canvas.width / 2), oy: Math.ceil(h * 1.1 + 28) };
+    treeLightsMuted = true; skipConeHalo = true;
+    try { draw(c2, e.ox, e.oy, h, item.seed, glowQ > 0 ? ph.t : now, glowQ); }
+    finally { treeLightsMuted = false; skipConeHalo = false; }
+    tree.frames.set(ph.idx, e);
+    return e;
+}
+
 export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now(), part = 'all') {
     if (item.kind === 'tree') {
         const draw = item.model === 'lightcone' ? drawLightConeTree : item.model === 'pine' ? drawPineTree : drawXmasTree;
@@ -525,8 +581,23 @@ export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now(), part = 'a
             else ctx.rect(x - pad, y - pad * 2, tile + pad * 2, pad * 2);
             ctx.clip();
         }
-        treeLightsMuted = part === 'canopy';
-        try { draw(ctx, x + tile / 2, y + tile, h, item.seed, now); }
+        const cx = x + tile / 2, baseY = y + tile;
+        const glow = treeGlow(now);
+        try {
+            const img = plazaTreeBitmap(item, draw, h, now, glow);
+            if (img) {
+                ctx.drawImage(img.canvas, cx - img.ox, baseY - img.oy);
+                if (item.model === 'lightcone' && glow > 0) drawLightConeHalo(ctx, cx, baseY, h, glow);
+                // Las luces del sistema de iluminación se siguen calculando cada fotograma (posición y parpadeo reales)
+                if (part !== 'canopy' && glow > 0) {
+                    lightsPass = true;
+                    try { draw(NOOP_CTX, cx, baseY, h, item.seed, now, glow); } finally { lightsPass = false; }
+                }
+            } else {
+                treeLightsMuted = part === 'canopy';
+                draw(ctx, cx, baseY, h, item.seed, now, glow);
+            }
+        }
         finally { treeLightsMuted = false; if (part !== 'all') ctx.restore(); }
     }
     else if (part === 'canopy') return;

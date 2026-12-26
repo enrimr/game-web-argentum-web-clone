@@ -15,7 +15,17 @@ const DUSK_START = 0.55, NIGHT_START = 0.65, NIGHT_END = 0.9;
 export const NIGHT_AMBIENT = [82, 92, 150];
 const FORCED = { night: 0, dusk: 0.5, day: 1 };
 
+// getDaylight() se llama muchas veces por fotograma (cada árbol con luces, cada capa): leer la URL y
+// localStorage cada vez se notaba en el perfil. Se relee como mucho cada FORCED_TTL_MS.
+const FORCED_TTL_MS = 500;
+let forcedCache = { at: -Infinity, v: null };
 function forcedTime() {
+    const t = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (t - forcedCache.at < FORCED_TTL_MS && t >= forcedCache.at) return forcedCache.v;
+    forcedCache = { at: t, v: readForcedTime() };
+    return forcedCache.v;
+}
+function readForcedTime() {
     try {
         const q = typeof location !== 'undefined' && new URLSearchParams(location.search).get('time');
         if (q && q in FORCED) return FORCED[q];

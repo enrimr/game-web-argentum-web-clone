@@ -3,6 +3,7 @@
  * Bucle principal del juego
  */
 
+import { refreshUIIfChanged } from './UIRefresh.js';
 import { neighborPlayerTargets, neighborNPCTargets } from '../world/NeighborMaps.js';
 import { canAttackSyncedNPC, getMonsterLook } from '../entities/MonsterLook.js';
 import { canPlayerEnter, trainNavigation, isWaterAt, isSwimming } from '../systems/Boat.js';
@@ -84,8 +85,10 @@ export function gameLoop(timestamp) {
             handleMovement(timestamp);
         }
 
-        // Update UI after movement (both manual and automatic)
-        updateUI();
+        // Update UI after movement (both manual and automatic). Reconstruir el HUD y el inventario
+        // en cada fotograma costaba más que pintar el mapa: se hace al cambiar algo visible y, como red de
+        // seguridad para cambios que no pasan por aquí, al menos cada UI_REFRESH_MS.
+        refreshUIIfChanged(timestamp, gameState, updateUI);
 
         // Pisar un portal teletransporta directamente (como en Godot), sin pulsar ESPACIO
         const portal = detectPortalStep(gameState);
