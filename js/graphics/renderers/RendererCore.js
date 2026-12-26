@@ -195,6 +195,10 @@ export function render() {
 function layer(name, fn) {
     // Perfil por capa (solo si una herramienta de medida lo activa: tools/prodPerf.mjs)
     const lt = typeof window !== 'undefined' && window.__perf?.on ? (window.__perf.layers ||= {}) : null;
+    // Con __perf.flush se fuerza el rasterizado (Chrome difiere el dibujo del canvas) para que cada capa
+    // cuente lo que cuesta pintar sus píxeles y no solo encolarlos
+    const fl = lt && window.__perf.flush;
+    if (fl) ctx.getImageData(0, 0, 1, 1);
     const t0 = lt ? performance.now() : 0;
     try {
         fn();
@@ -202,6 +206,7 @@ function layer(name, fn) {
         reportError(`render:${name}`, error);
         resetContextState(ctx);
     }
+    if (fl) ctx.getImageData(0, 0, 1, 1);
     if (lt) lt[name] = (lt[name] || 0) + performance.now() - t0;
 }
 

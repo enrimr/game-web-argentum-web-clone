@@ -5,7 +5,7 @@
  * fotograma solo se dibujan las que están en pantalla.
  */
 import { computeWorldLights, LIGHT_KINDS } from '../../world/WorldLights.js';
-import { addLight, getDaylight } from './NightLight.js';
+import { addLight, addStaticLights, getDaylight } from './NightLight.js';
 
 let cacheKey = null, cacheMap = null, cached = [];
 
@@ -139,13 +139,19 @@ export function drawLightFixture(ctx, l, x, y, s, t, night) {
     }
 }
 
-/** Registra la luz de una fuente (centro de la llama) y, en los faros, el haz que gira */
+/** Luz de una fuente (centro de la llama) con su casilla en (x, y) de tamaño s */
+function fixtureLight(l, x, y, s) {
+    const k = LIGHT_KINDS[l.kind];
+    if (!k) return null;
+    const cx = x + s / 2 + (l.kind === 'wall_torch' ? (l.side || 0) * s * 0.18 : l.kind === 'lantern' ? s * 0.17 : 0);
+    return { x: cx, y: y + s * k.fy, r: k.r * s, i: k.i, c: k.c };
+}
+
+/** Registra el haz que gira de los faros (la luz de la fuente va en el grupo fijo del mapa) */
 function lightOf(l, x, y, s, t) {
     const k = LIGHT_KINDS[l.kind];
     if (!k) return;
-    const cx = x + s / 2 + (l.kind === 'wall_torch' ? (l.side || 0) * s * 0.18 : l.kind === 'lantern' ? s * 0.17 : 0);
-    const ly = y + s * k.fy;
-    addLight(cx, ly, k.r * s, k.i, k.c);
+    const { x: cx, y: ly } = fixtureLight(l, x, y, s);
     if (l.kind === 'lighthouse') {
         const a = t / 1400 + l.x;
         for (let j = 1; j <= 3; j++) {
@@ -165,6 +171,11 @@ export function renderWorldLights(state, camera, ctx, s, viewW, viewH, toScreen,
     const day = getDaylight(t), night = 1 - day;
     let n = 0;
     const dim = !!state.playerInBuilding;
+    // De noche la luz de todas las fuentes del mapa va en un grupo fijo, sumado una vez (NightLight)
+    if (night > 0) {
+        const o = toScreen(0, 0);
+        addStaticLights(groupKey(list, s), () => list.map(l => fixtureLight(l, l.x * s, l.y * s, s)), o.x, o.y);
+    }
     if (dim) ctx.globalAlpha = 0.7;
     for (const l of list) {
         // Margen: el faro y las luces se ven aunque la casilla quede justo fuera
@@ -176,6 +187,15 @@ export function renderWorldLights(state, camera, ctx, s, viewW, viewH, toScreen,
     }
     if (dim) ctx.globalAlpha = 1;
     return n;
+}
+
+const groupKeys = new WeakMap();
+/** Clave del grupo fijo: la lista de luces del mapa (se recalcula al cambiar de mapa) y el tamaño de casilla */
+function groupKey(list, s) {
+    let m = groupKeys.get(list);
+    if (!m) { m = new Map(); groupKeys.set(list, m); }
+    if (!m.has(s)) m.set(s, {});
+    return m.get(s);
 }
 
 /** Luz cálida que sale de las ventanas de noche (la llama renderWindowLayer) */
