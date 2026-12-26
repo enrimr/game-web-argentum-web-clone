@@ -267,5 +267,47 @@ await test('la nieve se pinta en pocas pasadas (agrupada por opacidad) con todos
     for (const a of alphas) assert.ok(a >= 0.5 && a <= 1, `alpha ${a}`);
 });
 
+await test('luz de noche de las bombillas: un grupo por árbol, tramo de alero y abeto, con las mismas luces que una a una', async () => {
+    const N = await import('../js/graphics/renderers/NightLight.js');
+    const F = await import('../js/graphics/renderers/SeasonalFx.js');
+    const ctx = new Proxy({}, { get: (_, k) => (k === 'createRadialGradient' || k === 'createLinearGradient') ? () => ({ addColorStop() {} }) : () => {}, set: () => true });
+    // Un árbol grande con luces y estrella en una ciudad
+    let wx = 0; while (!(F.isTreeDecorated(wx, 7, true) && F.rand((wx * 73856093 ^ 7 * 19349663) + 3) < 0.25)) wx++;
+    const now = 123456.7, glow = 0.8;
+    N.beginLights();
+    F.decorateTree(ctx, 'christmas', 50.5, 20, 64, 80, wx, 7, { town: true, now, glow });
+    assert.strictEqual(N.getLights().length, 0, 'ninguna luz suelta');
+    const [cl] = N.getLightClusters();
+    assert.strictEqual(N.getLightClusters().length, 1);
+    assert.ok(Math.abs(cl.period - 2 * Math.PI * 380) < 1e-9);
+    // Como antes: cada bombilla en su sitio con 0.35·on·glow y la estrella con 0.6·glow
+    const old = F.treeBulbs(50.5, 20, 64, 80, wx, 7, now).map(b => ({ x: b.x, y: b.y, r: 9, i: 0.35 * b.on * glow }));
+    old.push({ x: 50.5 + 32, y: 20 + 80 * 0.13, r: 16, i: 0.6 * glow });
+    const got = N.expandCluster(cl, now);
+    assert.strictEqual(got.length, old.length);
+    got.forEach((l, i) => { for (const k of ['x', 'y', 'r', 'i']) assert.ok(Math.abs(l[k] - old[i][k]) < 1e-9, `${k} ${l[k]} ${old[i][k]}`); });
+    // El parpadeo se repite cada periodo
+    N.expandCluster(cl, now + cl.period).forEach((l, i) => assert.ok(Math.abs(l.i - got[i].i) < 1e-9));
+    // De día no se registra
+    N.beginLights(); F.decorateTree(ctx, 'christmas', 0, 0, 64, 80, wx, 7, { town: true, now, glow: 0 });
+    assert.strictEqual(N.getLightClusters().length, 0);
+    // Tramo de alero: las luces de cada casilla, desplazadas una casilla cada una
+    const run = F.eaveLights(3, 32, 10, 4, now), one = (j) => F.eaveBulbs(j * 32, 0, 32, 10 + j, 4, now);
+    assert.strictEqual(run.length, 9);
+    run.forEach((l, i) => { const b = one(Math.floor(i / 3))[i % 3]; assert.ok(l.x === b.x && l.y === b.y + 1.5 && l.r === 8 && Math.abs(l.i - 0.3 * b.on) < 1e-12); });
+    const runLater = F.eaveLights(3, 32, 10, 4, now + F.EAVE_BULB_PERIOD_MS);
+    runLater.forEach((l, i) => assert.ok(Math.abs(l.i - run[i].i) < 1e-9));
+    // Abetos de plaza: mismas luces que su dibujo, relativas a la base
+    for (const model of ['xmas', 'pine', 'lightcone']) {
+        const a = F.plazaTreeLights(model, 120, 3, now);
+        assert.ok(a.length > 0, model);
+        if (model !== 'lightcone') {
+            const b = F.plazaTreeLights(model, 120, 3, now + F.PLAZA_PERIOD_MS[model]);
+            a.forEach((l, i) => assert.ok(Math.abs(l.i - b[i].i) < 1e-9, model));
+        }
+    }
+    assert.strictEqual(N.getLights().length, 0, 'recoger las luces del abeto no registra luces sueltas');
+});
+
 console.log(`\n${passed} tests OK`);
 process.exit(0);
