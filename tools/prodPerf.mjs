@@ -15,8 +15,10 @@
  * - Con --profile guarda las funciones con más tiempo propio (perfil de CPU de DevTools) por escenario.
  *
  * Uso: node tools/prodPerf.mjs [--front https://calimaonline.enri.me] [--companions 2] [--secs 8]
- *        [--out /tmp/prod-perf] [--local-js] [--profile] [--cpu-throttle 4]
+ *        [--out /tmp/prod-perf] [--local-js] [--profile] [--cpu-throttle 4] [--season christmas|off] [--time day|night] [--walk-only] [--bench 200]
  *   --local-js: sirve /js/** desde este repo (mide los cambios del cliente contra el servidor real).
+ *   --bench N: solo banco de render: N fotogramas render() seguidos con temporada christmas/off y de día/noche.
+ *   --season: fuerza la temporada (?season=); --walk-only: solo los escenarios de ciudad (parado y caminando).
  *   --cpu-throttle N: ralentiza la CPU N veces (aproxima un móvil; el tope de 60 Hz oculta mejoras si no).
  */
 import fs from 'fs';
@@ -32,6 +34,8 @@ for (let i = 2; i < process.argv.length; i++) {
     else if (k === '--secs') { args.secs = Math.max(2, +v); i++; } else if (k === '--out') { args.out = path.resolve(v); i++; }
     else if (k === '--local-js') args.localJs = true; else if (k === '--profile') args.profile = true;
     else if (k === '--cpu-throttle') { args.throttle = Math.max(1, +v); i++; }
+    else if (k === '--season') { args.season = v; i++; } else if (k === '--walk-only') args.walkOnly = true; else if (k === '--time') { args.time = v; i++; }
+    else if (k === '--bench') { args.bench = +v; i++; }
 }
 function load(name) {
     for (const b of [process.env.SIM_DEPS, ROOT, '/opt/runner'].filter(Boolean)) {
@@ -81,6 +85,24 @@ const STATE = `async () => { const { gameState: s } = await import('/js/state.js
       .map(n => ({ id: n.instanceId, x: n.x, y: n.y })) }; }`;
 const TAP_NPC = `async (id) => { const { gameState: s } = await import('/js/state.js'); const { setAutoMoveTarget, isPlayerAutoMoving } = await import('/js/core/AutoMovement.js');
   const npc = s.syncedNPCs?.get(id); if (!npc || !npc.isAlive) return false; if (!isPlayerAutoMoving()) setAutoMoveTarget(npc.x, npc.y, 'syncedNPC', { npc, instanceId: id }); return true; }`;
+// Banco de render: mismo sitio y misma sesión, solo cambia la temporada y la hora (sin ruido del juego en red)
+const BENCH = async ({ season, time, n }) => {
+    localStorage.setItem('calima_season', season); localStorage.setItem('calima_time', time);
+    (await import('/js/systems/Seasons.js')).resetSeasonCache();
+    await new Promise(r => setTimeout(r, 700)); // caché de ?time (500 ms)
+    const { render } = await import('/js/graphics/renderers/RendererCore.js');
+    const P = window.__perf; const ts = []; let draws = 0;
+    for (let i = 0; i < 20; i++) render();
+    P.layers = {}; P.on = true; P.cur = { t: -1, js: 0, main: 0, aux: 0 };
+    for (let i = 0; i < n; i++) { const a = performance.now(); render(); ts.push(performance.now() - a); }
+    draws = P.cur.main; P.on = false; P.cur = null;
+    render(); const shot = document.getElementById('gameCanvas')?.toDataURL('image/png');
+    const lights = (await import('/js/graphics/renderers/NightLight.js')).getLights().length;
+    ts.sort((a, b) => a - b); const r1 = (x) => Math.round(x * 100) / 100;
+    localStorage.removeItem('calima_season'); localStorage.removeItem('calima_time');
+    return { shot, lights, avg: r1(ts.reduce((a, b) => a + b, 0) / n), p95: r1(ts[Math.floor(n * 0.95)]), draws: Math.round(draws / n),
+        layers: Object.fromEntries(Object.entries(P.layers).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => [k.replace(/^render/, ''), r1(v / n)])) };
+};
 const WANDER = `async () => { const { gameState: s } = await import('/js/state.js'); const { setAutoMoveTarget, isPlayerAutoMoving } = await import('/js/core/AutoMovement.js');
   const { isWalkable } = await import('/js/world/generators/BaseGenerator.js'); if (isPlayerAutoMoving()) return;
   for (let i = 0; i < 40; i++) { const x = s.player.x + Math.round(Math.random() * 12 - 6), y = s.player.y + Math.round(Math.random() * 10 - 5);
@@ -120,7 +142,8 @@ async function main() {
         p.page = await p.ctx.newPage();
         p.errors = [];
         p.page.on('pageerror', e => p.errors.push(e.message));
-        await p.page.goto(`${args.front}/`, { waitUntil: 'load' });
+        const q = new URLSearchParams(Object.entries({ season: args.season, time: args.time }).filter(([, v]) => v)).toString();
+        await p.page.goto(`${args.front}/${q ? `?${q}` : ''}`, { waitUntil: 'load' });
         await p.page.waitForTimeout(1200);
         await p.page.locator('#playOnlineButton').click({ timeout: 20000 });
         await p.page.locator('#loginUsername').fill(p.username);
@@ -154,7 +177,7 @@ async function main() {
     async function measure(name, driver) {
         const st0 = await me.state();
         const m0 = await metrics();
-        await me.page.evaluate(() => { const P = window.__perf; P.frames = []; P.cur = null; P.lt = 0; P.on = true; Object.assign(window.__net, { msgs: 0, bytes: 0, byEv: {} }); });
+        await me.page.evaluate(() => { const P = window.__perf; P.frames = []; P.cur = null; P.lt = 0; P.layers = {}; P.on = true; Object.assign(window.__net, { msgs: 0, bytes: 0, byEv: {} }); });
         if (args.profile) await cdp.send('Profiler.start');
         const w0 = Date.now(); const pings = [];
         while (Date.now() - w0 < args.secs * 1000) {
@@ -163,7 +186,7 @@ async function main() {
             await sleep(700);
         }
         const wall = (Date.now() - w0) / 1000;
-        const data = await me.page.evaluate(() => { const P = window.__perf; P.on = false; return { frames: P.frames, lt: P.lt, net: window.__net, heap: performance.memory?.usedJSHeapSize || 0 }; });
+        const data = await me.page.evaluate(() => { const P = window.__perf; P.on = false; return { frames: P.frames, lt: P.lt, layers: P.layers || {}, net: window.__net, heap: performance.memory?.usedJSHeapSize || 0 }; });
         const m1 = await metrics();
         let hot = null;
         if (args.profile) {
@@ -191,17 +214,31 @@ async function main() {
             heapMB: r1(data.heap / 1048576), nodes: m1.Nodes,
             net: { msgsPerSec: r1(data.net.msgs / wall), kbPerSec: r1(data.net.bytes / 1024 / wall), top: Object.entries(data.net.byEv).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([e, n]) => `${e}:${n}`) },
             healthRttMs: { p50: pct(pings, 50), p95: pct(pings, 95) },
+            // ms por fotograma de cada capa de render (las 8 más caras)
+            layersMsPerFrame: Object.fromEntries(Object.entries(data.layers).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, r1(v / (fr.length || 1))])),
             hot
         };
-        log(`${name}: ${res.fpsAvg} FPS (mín ${res.fpsMin}), frame p95 ${res.frameMs.p95} ms máx ${res.frameMs.max}, JS/frame ${res.jsMsPerFrame.avg} ms (p95 ${res.jsMsPerFrame.p95}), draw calls ${res.drawCalls.mainAvg} (+${res.drawCalls.auxAvg} aux), CPU ${res.cpuPct}%, heap ${res.heapMB} MB, red ${res.net.msgsPerSec} msg/s, RTT ${res.healthRttMs.p50} ms, vecino ${JSON.stringify(res.neighborView)}`);
+        log(`${name}: ${res.fpsAvg} FPS (mín ${res.fpsMin}), frame p95 ${res.frameMs.p95} ms máx ${res.frameMs.max}, JS/frame ${res.jsMsPerFrame.avg} ms (p95 ${res.jsMsPerFrame.p95}), draw calls ${res.drawCalls.mainAvg} (+${res.drawCalls.auxAvg} aux), CPU ${res.cpuPct}%, heap ${res.heapMB} MB, red ${res.net.msgsPerSec} msg/s, RTT ${res.healthRttMs.p50} ms, vecino ${JSON.stringify(res.neighborView)}, capas ${JSON.stringify(res.layersMsPerFrame)}`);
         await me.page.screenshot({ path: path.join(args.out, `${name}.png`) }).catch(() => {});
         return res;
     }
     const waitStop = async (p, ms = 60000) => { const a = Date.now(); while (Date.now() - a < ms) { const s = await p.state(); if (!s.moving) return s; await sleep(400); } return p.state(); };
     const report = { front: args.front, localJs: !!args.localJs, throttle: args.throttle, secs: args.secs, at: new Date().toISOString(), scenarios: [] };
 
+    if (args.bench) {
+        report.bench = [];
+        for (const time of ['day', 'night']) for (const season of ['christmas', 'off']) {
+            const r = await me.page.evaluate(BENCH, { season, time, n: args.bench });
+            const { shot, ...rest } = r;
+            if (shot) fs.writeFileSync(path.join(args.out, `bench-${season}-${time}.png`), Buffer.from(shot.split(',')[1], 'base64'));
+            report.bench.push({ season, time, ...rest });
+            log(`bench ${season}/${time}: render ${r.avg} ms (p95 ${r.p95}), draw calls ${r.draws}, luces ${r.lights}, capas ${JSON.stringify(r.layers)}`);
+        }
+        return finish();
+    }
     report.scenarios.push(await measure('ciudad-parado'));
     report.scenarios.push(await measure('ciudad-caminando', () => me.page.evaluate(`(${WANDER})()`)));
+    if (args.walkOnly) return finish();
     // Borde: el que mide se para a 2 casillas del borde; los acompañantes cruzan y esperan al otro lado
     const s0 = await me.state();
     const dir = ['north', 'east', 'south', 'west'].find(d => s0.adj[d]) || 'north';
@@ -220,10 +257,13 @@ async function main() {
         const t = s.monsters.sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
         await me.page.evaluate(`(${TAP_NPC})(${JSON.stringify(t.id)})`);
     }));
-    report.errors = me.errors.slice(0, 20);
-    const file = path.join(args.out, `report${args.localJs ? '-local' : ''}.json`);
-    fs.writeFileSync(file, JSON.stringify(report, null, 2));
-    log(`Informe: ${file}`);
-    await browser.close();
+    return finish();
+    async function finish() {
+        report.errors = me.errors.slice(0, 20);
+        const file = path.join(args.out, `report${args.localJs ? '-local' : ''}${args.season ? `-${args.season}` : ''}${args.time ? `-${args.time}` : ''}.json`);
+        fs.writeFileSync(file, JSON.stringify(report, null, 2));
+        log(`Informe: ${file}`);
+        await browser.close();
+    }
 }
 main().catch(e => { console.error(e); process.exit(1); });

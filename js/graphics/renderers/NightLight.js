@@ -79,6 +79,32 @@ export function addSpriteLight(sprite, left, top, mirror = false, s = 1) {
 }
 
 let layer = null;
+
+const LIGHT_SCALE = 0.5; // resolución de la capa de luz respecto al canvas
+// Radios de los sprites de luz: se usa el menor que cubre la luz en la capa (reducir un sprite
+// enorme a una bombilla de pocos píxeles es caro); el degradado es suave y se escala sin notarse
+const SPRITE_RS = [8, 16, 32, 64];
+const spriteCache = new Map();
+/** Mancha de luz de color c a intensidad 1 para un radio en píxeles de la capa, cacheada por color y tamaño */
+function lightSprite(c, px) {
+    const R = SPRITE_RS.find(v => v >= px) || SPRITE_RS[SPRITE_RS.length - 1];
+    const key = `${c[0]},${c[1]},${c[2]}`;
+    const id = `${key}|${R}`;
+    let s = spriteCache.get(id);
+    if (s) return s;
+    if (spriteCache.size > 128) spriteCache.clear();
+    s = document.createElement('canvas');
+    s.width = s.height = R * 2;
+    const g = s.getContext('2d');
+    const gr = g.createRadialGradient(R, R, 0, R, R, R);
+    gr.addColorStop(0, `rgba(${key},1)`);
+    gr.addColorStop(0.45, `rgba(${key},0.45)`);
+    gr.addColorStop(1, `rgba(${key},0)`);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, R * 2, R * 2);
+    spriteCache.set(id, s);
+    return s;
+}
 /**
  * Oscurece la escena según la hora y suma las luces. No hace nada de día.
  * @returns {boolean} si se ha aplicado
@@ -87,27 +113,31 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
     const day = getDaylight(now);
     if (day >= 1 || indoors || typeof document === 'undefined') return false;
     if (!layer) layer = document.createElement('canvas');
-    if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h; }
+    // La capa de luz (ambiente plano + manchas difuminadas) se calcula a media resolución y se
+    // estira al multiplicarla: no tiene bordes nítidos que perder y rellena 4 veces menos píxeles
+    const lw = Math.ceil(w * LIGHT_SCALE), lh = Math.ceil(h * LIGHT_SCALE);
+    if (layer.width !== lw || layer.height !== lh) { layer.width = lw; layer.height = lh; }
     const L = layer.getContext('2d');
+    L.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, 0, 0);
     L.globalCompositeOperation = 'source-over';
     const amb = ambientFor(day);
     L.fillStyle = `rgb(${amb[0]},${amb[1]},${amb[2]})`;
     L.fillRect(0, 0, w, h);
     L.globalCompositeOperation = 'lighter';
     const k = 1 - day * 0.85, flick = 0.94 + 0.06 * Math.sin(now / 130);
+    // Cada luz es la misma mancha radial (alfa 1 → 0,45 → 0) de su color, escalada a su radio y con
+    // su intensidad como globalAlpha: se reutiliza un sprite por color en vez de crear un degradado por
+    // luz y fotograma (en Navidad cada bombilla es una luz y eran cientos de degradados por fotograma).
     for (const li of lights) {
         if (li.x + li.r < 0 || li.y + li.r < 0 || li.x - li.r > w || li.y - li.r > h) continue;
-        const a = Math.min(1, li.i * k * flick), [r, g, b] = li.c;
-        const gr = L.createRadialGradient(li.x, li.y, 0, li.x, li.y, li.r);
-        gr.addColorStop(0, `rgba(${r},${g},${b},${a})`);
-        gr.addColorStop(0.45, `rgba(${r},${g},${b},${a * 0.45})`);
-        gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
-        L.fillStyle = gr;
-        L.fillRect(li.x - li.r, li.y - li.r, li.r * 2, li.r * 2);
+        L.globalAlpha = Math.min(1, li.i * k * flick);
+        L.drawImage(lightSprite(li.c, li.r * LIGHT_SCALE), li.x - li.r, li.y - li.r, li.r * 2, li.r * 2);
     }
+    L.globalAlpha = 1;
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.drawImage(layer, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(layer, 0, 0, w, h);
     ctx.restore();
     return true;
 }
