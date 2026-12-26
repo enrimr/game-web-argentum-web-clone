@@ -57,6 +57,8 @@ export function currentSeason(now = Date.now()) {
     if (now - cachedAt > 60000) { cached = getActiveSeason(new Date(now)); cachedAt = now; }
     return cached;
 }
+/** Olvida la temporada cacheada (herramientas de medida y tests que cambian ?season / localStorage) */
+export function resetSeasonCache() { cached = null; cachedAt = -Infinity; }
 
 let bannerTimer = null;
 

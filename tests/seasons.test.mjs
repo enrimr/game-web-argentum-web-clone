@@ -257,5 +257,15 @@ await test('corona de la puerta: se oculta al abrirla y vuelve al cerrarla', () 
     assert.deepEqual(wreathDoorAt(doors, 3, 0), { double: true });
 });
 
+await test('la nieve se pinta en pocas pasadas (agrupada por opacidad) con todos los copos', () => {
+    const calls = { fill: 0, arc: 0 }, alphas = new Set();
+    const ctx = new Proxy({}, { get: (t, k) => k in calls ? () => { calls[k]++; } : (k in t ? t[k] : () => {}),
+        set: (t, k, v) => { if (k === 'globalAlpha') alphas.add(v); t[k] = v; return true; } });
+    assert.equal(renderSeasonSky(ctx, 640, 480, { season: 'christmas', now: 12345 }), true);
+    assert.equal(calls.arc, snowLayout(640, 480, 12345).length);
+    assert.ok(calls.fill <= 8, `fills: ${calls.fill}`);
+    for (const a of alphas) assert.ok(a >= 0.5 && a <= 1, `alpha ${a}`);
+});
+
 console.log(`\n${passed} tests OK`);
 process.exit(0);

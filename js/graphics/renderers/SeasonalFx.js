@@ -17,6 +17,10 @@ export function treeGlow(now = Date.now(), daylight = getDaylight(now)) {
 
 const BULB_COLORS = [[255, 60, 60], [255, 210, 70], [80, 220, 110], [90, 160, 255], [255, 120, 220]];
 
+const BULB_CSS = new Map();
+/** Color CSS de una bombilla (cacheado: se pide para cada bombilla de cada fotograma) */
+const bulbCss = (c) => { let v = BULB_CSS.get(c); if (!v) { v = `rgb(${c[0]},${c[1]},${c[2]})`; BULB_CSS.set(c, v); } return v; };
+
 /** Hash entero → [0, 1) estable */
 export function rand(n) {
     let x = (n | 0) ^ 0x9e3779b9;
@@ -69,8 +73,10 @@ export function isTownMap(mapId, mapInfo) {
 }
 
 /** Dibuja las luces de un árbol (llamado desde la capa de árboles) si le tocan */
-export function decorateTree(ctx, season, x, y, w, h, wx, wy, { town = false, now = Date.now(), glow = treeGlow(now) } = {}) {
-    if (!hasTreeLights(season) || !isTreeDecorated(wx, wy, town)) return;
+export function decorateTree(ctx, season, x, y, w, h, wx, wy, opts = {}) {
+    // Se llama para cada árbol de la vista: la hora y la luz solo se calculan si el árbol lleva luces
+    if (!hasTreeLights(season) || !isTreeDecorated(wx, wy, !!opts.town)) return;
+    const now = opts.now ?? Date.now(), glow = opts.glow ?? treeGlow(now);
     const lit = 0.25 + 0.75 * glow; // de día las bombillas se ven, pero apagadas
     const bulbs = treeBulbs(x, y, w, h, wx, wy, now);
     ctx.save();
@@ -81,16 +87,17 @@ export function decorateTree(ctx, season, x, y, w, h, wx, wy, { town = false, no
     bulbs.forEach((b, i) => (i ? ctx.lineTo(b.x, b.y) : ctx.moveTo(b.x, b.y)));
     ctx.stroke();
     for (const b of bulbs) {
-        const [r, g, bl] = b.c;
-        ctx.globalAlpha = 0.35 * b.on * glow;
-        ctx.fillStyle = `rgb(${r},${g},${bl})`;
-        ctx.beginPath(); ctx.arc(b.x, b.y, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = bulbCss(b.c);
+        // De día (glow 0) el halo y el brillo serían transparentes: no se dibujan
+        if (glow > 0) { ctx.globalAlpha = 0.35 * b.on * glow; ctx.beginPath(); ctx.arc(b.x, b.y, 3.8, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalAlpha = (0.6 + 0.4 * b.on) * lit;
         ctx.beginPath(); ctx.arc(b.x, b.y, 2.1, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = b.on * glow;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.fillRect(b.x - 0.5, b.y - 1, 1, 1);
-        addLight(b.x, b.y, 9, 0.35 * b.on * glow, b.c);
+        if (glow > 0) {
+            ctx.globalAlpha = b.on * glow;
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillRect(b.x - 0.5, b.y - 1, 1, 1);
+            addLight(b.x, b.y, 9, 0.35 * b.on * glow, b.c);
+        }
     }
     // Estrella en lo alto de uno de cada cuatro árboles grandes
     if (w > 40 && rand(seedOf(wx, wy) + 3) < 0.25) {
@@ -530,8 +537,9 @@ let skipConeHalo = false;
 let lightsPass = false;
 const plazaCache = new Map();
 const NOOP_GRADIENT = { addColorStop() {} };
+const NOOP = () => {}, NOOP_GRAD_FN = () => NOOP_GRADIENT; // compartidas: sin crear funciones por llamada
 const NOOP_CTX = new Proxy({}, {
-    get: (_, k) => (k === 'createRadialGradient' || k === 'createLinearGradient') ? () => NOOP_GRADIENT : () => {},
+    get: (_, k) => (k === 'createRadialGradient' || k === 'createLinearGradient') ? NOOP_GRAD_FN : NOOP,
     set: () => true
 });
 
@@ -687,12 +695,22 @@ function drawFireworks(ctx, w, h, now) {
     ctx.globalCompositeOperation = 'source-over';
 }
 
+// Los copos se agrupan por opacidad (cuantizada) y cada grupo se rellena de una vez:
+// unas pocas llamadas fill() por fotograma en vez de una por copo
+const SNOW_ALPHA_STEPS = 8;
 function drawSnow(ctx, w, h, now, camPx) {
     ctx.fillStyle = '#ffffff';
+    const groups = Array.from({ length: SNOW_ALPHA_STEPS }, () => []);
     for (const f of snowLayout(w, h, now, camPx)) {
-        ctx.globalAlpha = f.a;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        groups[Math.min(SNOW_ALPHA_STEPS - 1, Math.floor((f.a - 0.5) / 0.45 * SNOW_ALPHA_STEPS))].push(f);
     }
+    groups.forEach((g, i) => {
+        if (!g.length) return;
+        ctx.globalAlpha = 0.5 + (i + 0.5) / SNOW_ALPHA_STEPS * 0.45;
+        ctx.beginPath();
+        for (const f of g) { ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); }
+        ctx.fill();
+    });
     ctx.globalAlpha = 1;
 }
 

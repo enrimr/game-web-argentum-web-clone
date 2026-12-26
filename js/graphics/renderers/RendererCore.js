@@ -193,12 +193,16 @@ export function render() {
  * capa pudo dejar a medias (transparencia, transformación, modo de mezcla...).
  */
 function layer(name, fn) {
+    // Perfil por capa (solo si una herramienta de medida lo activa: tools/prodPerf.mjs)
+    const lt = typeof window !== 'undefined' && window.__perf?.on ? (window.__perf.layers ||= {}) : null;
+    const t0 = lt ? performance.now() : 0;
     try {
         fn();
     } catch (error) {
         reportError(`render:${name}`, error);
         resetContextState(ctx);
     }
+    if (lt) lt[name] = (lt[name] || 0) + performance.now() - t0;
 }
 
 export function resetContextState(c) {
