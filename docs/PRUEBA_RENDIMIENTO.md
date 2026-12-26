@@ -195,3 +195,33 @@ Medido con `node tools/prodPerf.mjs --local-js --cpu-throttle 4` contra producci
 Jugando, la media de `renderMap` por fotograma pasa de 5–14 ms a 0,7–5,7 ms. Ahora el coste solo aparece
 al pintar trozos nuevos. Los FPS jugando varían mucho entre pasadas, sobre todo por el día y la noche del
 juego, que siguen el reloj real.
+
+### Luz de noche (`NightLight.js`)
+
+De noche la escena se multiplica por una capa de luz (ambiente azul más una mancha por cada luz) calculada a
+media resolución. Con `--bench`, `prodPerf` fuerza el rasterizado tras cada capa, porque Chromium difiere el
+pintado y el tiempo de JS no lo refleja. Así se ve que la luz de noche se reparte en dos partes parecidas:
+
+- `night:capa`: pintar las manchas. Las farolas y antorchas del mapa son las caras: tienen radios de unas
+  3,5 casillas y cubren la capa unas 4 veces.
+- `night:mul`: estirar la capa a pantalla completa con suavizado y multiplicarla (unos 5 ms). No hay forma
+  más barata que dé los mismos píxeles. Estirar solo donde hay luz no sirve, porque las luces cubren ~90 %
+  de la pantalla.
+
+Cambio: las fuentes fijas del mapa (`WorldLightRenderer`) se registran como un grupo (`addStaticLights`).
+Se suman una vez por mapa en un lienzo y cada fotograma se pinta ese lienzo con el parpadeo como
+`globalAlpha`. Una sola llamada sustituye a una por farola. Es equivalente porque `lighter` es una suma que
+satura y sus intensidades son menores que 1. La diferencia con la forma anterior es de 1 nivel como máximo
+en ~9 % de los píxeles (redondeo). El haz de los faros, las bombillas que parpadean, las ventanas y las
+luces que se mueven siguen yendo una a una.
+
+Descartado tras medirlo: hornear la intensidad en el sprite, sprites como `ImageBitmap` y estirar por
+zonas. No mejoraban o cambiaban píxeles.
+
+Banco (`--bench 150 --cpu-throttle 4`, mismo sitio, con rasterizado forzado), en ms por fotograma:
+
+| | Luz de noche antes (capa) | Después (capa) | Render total antes / después |
+|---|---|---|---|
+| Sin temporada, noche | 12,3 (5,9) | 6,4 (1,9) | 28,7 / 17,8 |
+| Navidad, noche | 13,2 (7,7) | 9,7 (4,5) | 39,0 / 33,1 |
+

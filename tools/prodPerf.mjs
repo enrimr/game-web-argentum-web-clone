@@ -18,6 +18,9 @@
  *        [--out /tmp/prod-perf] [--local-js] [--profile] [--cpu-throttle 4] [--season christmas|off] [--time day|night] [--walk-only] [--bench 200]
  *   --local-js: sirve /js/** desde este repo (mide los cambios del cliente contra el servidor real).
  *   --bench N: solo banco de render: N fotogramas render() seguidos con temporada christmas/off y de día/noche.
+ *     Fuerza el rasterizado tras cada capa (ms reales de pintar, no solo de encolar) y compara la luz de noche
+ *     con la forma anterior (window.__nlLegacy) en el mismo fotograma: píxeles distintos y capturas night-*.png.
+ *     BENCH_AB='[["night","off","legacy"],["night","off"]]' elige los casos (legacy: luces fijas una a una).
  *   --season: fuerza la temporada (?season=); --walk-only: solo los escenarios de ciudad (parado y caminando).
  *   --cpu-throttle N: ralentiza la CPU N veces (aproxima un móvil; el tope de 60 Hz oculta mejoras si no).
  */
@@ -86,16 +89,30 @@ const STATE = `async () => { const { gameState: s } = await import('/js/state.js
 const TAP_NPC = `async (id) => { const { gameState: s } = await import('/js/state.js'); const { setAutoMoveTarget, isPlayerAutoMoving } = await import('/js/core/AutoMovement.js');
   const npc = s.syncedNPCs?.get(id); if (!npc || !npc.isAlive) return false; if (!isPlayerAutoMoving()) setAutoMoveTarget(npc.x, npc.y, 'syncedNPC', { npc, instanceId: id }); return true; }`;
 // Banco de render: mismo sitio y misma sesión, solo cambia la temporada y la hora (sin ruido del juego en red)
-const BENCH = async ({ season, time, n }) => {
+const BENCH = async ({ season, time, n, ab }) => {
+    window.__nlLegacy = ab === 'legacy'; // legacy: capa de luz estirada entera (como antes)
     localStorage.setItem('calima_season', season); localStorage.setItem('calima_time', time);
     (await import('/js/systems/Seasons.js')).resetSeasonCache();
     await new Promise(r => setTimeout(r, 700)); // caché de ?time (500 ms)
     const { render } = await import('/js/graphics/renderers/RendererCore.js');
     const P = window.__perf; const ts = []; let draws = 0;
     for (let i = 0; i < 20; i++) render();
-    P.layers = {}; P.on = true; P.cur = { t: -1, js: 0, main: 0, aux: 0 };
+    P.layers = {}; P.on = true; P.flush = true; P.cur = { t: -1, js: 0, main: 0, aux: 0 };
     for (let i = 0; i < n; i++) { const a = performance.now(); render(); ts.push(performance.now() - a); }
-    draws = P.cur.main; P.on = false; P.cur = null;
+    draws = P.cur.main; P.on = false; P.flush = false; P.cur = null;
+    // Luz de noche: mismo fotograma y mismas luces, como antes (__nlLegacy) y ahora; píxeles distintos y capturas
+    const night = await (async () => {
+        window.__nlLegacy = false; render();
+        const NL = await import('/js/graphics/renderers/NightLight.js');
+        const cv = document.getElementById('gameCanvas'); const w = cv.width, h = cv.height; const now = 1e6;
+        const scene = document.createElement('canvas'); scene.width = w; scene.height = h; scene.getContext('2d').drawImage(cv, 0, 0);
+        const run = (legacy) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(scene, 0, 0);
+            window.__nlLegacy = legacy; const on = NL.renderNightLight(x, w, h, { now }); window.__nlLegacy = false; return { c, on, d: x.getImageData(0, 0, w, h).data }; };
+        const A = run(true), B = run(false); if (!A.on) return null;
+        let px = 0, max = 0, sum = 0; for (let i = 0; i < A.d.length; i += 4) { const d = Math.max(Math.abs(A.d[i] - B.d[i]), Math.abs(A.d[i + 1] - B.d[i + 1]), Math.abs(A.d[i + 2] - B.d[i + 2])); if (d) { px++; sum += d; if (d > max) max = d; } }
+        return { diff: { pixels: px, pct: Math.round(px / (w * h) * 1000) / 10, maxDelta: max, avgDelta: px ? Math.round(sum / px * 100) / 100 : 0 }, before: A.c.toDataURL('image/png'), after: B.c.toDataURL('image/png') };
+    })().catch(e => ({ diff: { error: String(e) } }));
+    const nightDiff = night?.diff || null;
     render(); const shot = document.getElementById('gameCanvas')?.toDataURL('image/png');
     const lights = (await import('/js/graphics/renderers/NightLight.js')).getLights().length;
     // Mismo suelo con y sin caché (window.__noGroundCache): píxeles distintos de renderMap
@@ -117,7 +134,7 @@ const BENCH = async ({ season, time, n }) => {
     })().catch(e => ({ error: String(e) }));
     ts.sort((a, b) => a - b); const r1 = (x) => Math.round(x * 100) / 100;
     localStorage.removeItem('calima_season'); localStorage.removeItem('calima_time');
-    return { shot, lights, mapDiff, avg: r1(ts.reduce((a, b) => a + b, 0) / n), p95: r1(ts[Math.floor(n * 0.95)]), draws: Math.round(draws / n),
+    return { shot, nightShots: night && night.before ? [night.before, night.after] : null, lights, mapDiff, nightDiff, avg: r1(ts.reduce((a, b) => a + b, 0) / n), p95: r1(ts[Math.floor(n * 0.95)]), draws: Math.round(draws / n),
         layers: Object.fromEntries(Object.entries(P.layers).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => [k.replace(/^render/, ''), r1(v / n)])) };
 };
 const WANDER = `async () => { const { gameState: s } = await import('/js/state.js'); const { setAutoMoveTarget, isPlayerAutoMoving } = await import('/js/core/AutoMovement.js');
@@ -245,12 +262,13 @@ async function main() {
 
     if (args.bench) {
         report.bench = [];
-        for (const time of ['day', 'night']) for (const season of ['christmas', 'off']) {
-            const r = await me.page.evaluate(BENCH, { season, time, n: args.bench });
-            const { shot, ...rest } = r;
-            if (shot) fs.writeFileSync(path.join(args.out, `bench-${season}-${time}.png`), Buffer.from(shot.split(',')[1], 'base64'));
+        for (const [time, season, ab] of (process.env.BENCH_AB ? JSON.parse(process.env.BENCH_AB) : [['day','christmas'],['day','off'],['night','christmas'],['night','off']])) {
+            const r = await me.page.evaluate(BENCH, { season, time, n: args.bench, ab });
+            const { shot, nightShots, ...rest } = r;
+            if (nightShots) nightShots.forEach((d, j) => fs.writeFileSync(path.join(args.out, `night-${season}-${['antes', 'despues'][j]}.png`), Buffer.from(d.split(',')[1], 'base64')));
+            if (shot) fs.writeFileSync(path.join(args.out, `bench-${season}-${time}${ab ? '-' + ab : ''}.png`), Buffer.from(shot.split(',')[1], 'base64'));
             report.bench.push({ season, time, ...rest });
-            log(`bench ${season}/${time}: suelo con/sin caché ${JSON.stringify(r.mapDiff)}, render ${r.avg} ms (p95 ${r.p95}), draw calls ${r.draws}, luces ${r.lights}, capas ${JSON.stringify(r.layers)}`);
+            log(`bench ${season}/${time}${ab ? '/' + ab : ''}: suelo con/sin caché ${JSON.stringify(r.mapDiff)}, luz noche antes/después ${JSON.stringify(r.nightDiff)}, render ${r.avg} ms (p95 ${r.p95}), draw calls ${r.draws}, luces ${r.lights}, capas ${JSON.stringify(r.layers)}`);
         }
         return finish();
     }

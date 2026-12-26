@@ -59,10 +59,24 @@ const night = N.DAY_MS * 0.75, day = 0;
 N.beginLights();
 const drawn = R.renderWorldLights(state, { x: 0, y: 0 }, ctx, 32, 60, 40, toScreen, night);
 assert.strictEqual(drawn, city.length);
-assert.strictEqual(N.getLights().length, city.length, 'cada fuente ilumina de noche');
+// Las fuentes van en un grupo fijo (se suman una vez por mapa), en píxeles del mundo
+const groups = N.getStaticLightGroups();
+assert.strictEqual(groups.length, 1, 'un grupo de luces fijas');
+const fixed = groups[0].build();
+assert.strictEqual(fixed.length, city.length, 'cada fuente ilumina de noche');
+assert.deepStrictEqual([groups[0].ox, groups[0].oy], [0, 0]);
+for (const [j, l] of city.entries()) {
+    const k = W.LIGHT_KINDS[l.kind];
+    assert.ok(Math.abs(fixed[j].y - (l.y + k.fy) * 32) < 1e-9 && fixed[j].r === k.r * 32 && fixed[j].i === k.i, `${l.kind} en su sitio`);
+}
+assert.strictEqual(N.getLights().length, 0, 'sin luces sueltas (sin faro en la ciudad)');
+// El mismo mapa usa la misma clave de grupo (no se vuelve a sumar cada fotograma)
+N.beginLights();
+R.renderWorldLights(state, { x: 3, y: 2 }, ctx, 32, 60, 40, toScreen, night);
+assert.strictEqual(N.getStaticLightGroups()[0].key, groups[0].key);
 N.beginLights();
 R.renderWorldLights(state, { x: 0, y: 0 }, ctx, 32, 60, 40, toScreen, day);
-assert.strictEqual(N.getLights().length, 0, 'de día no hay luces');
+assert.strictEqual(N.getLights().length + N.getStaticLightGroups().length, 0, 'de día no hay luces');
 // Fuera de pantalla no se dibuja
 assert.strictEqual(R.renderWorldLights(state, { x: 500, y: 500 }, ctx, 32, 20, 15, toScreen, night), 0);
 

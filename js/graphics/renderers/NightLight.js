@@ -53,8 +53,11 @@ export function ambientFor(day) {
 // Luces del fotograma actual en coordenadas de pantalla
 let lights = [];
 
+// Grupos de luces fijas del fotograma (las del mapa): { key, build, ox, oy }
+let groups = [];
+
 /** Vacía las luces (al empezar cada fotograma) */
-export function beginLights() { lights = []; }
+export function beginLights() { lights = []; groups = []; }
 
 /** Luces registradas en este fotograma (para tests) */
 export function getLights() { return lights; }
@@ -76,6 +79,53 @@ export function addSpriteLight(sprite, left, top, mirror = false, s = 1) {
     if (!L) return;
     const lx = mirror ? sprite.width - L.x : L.x;
     addLight(left + lx * s, top + L.y * s, L.r * s, L.i, L.c);
+}
+
+/**
+ * Añade un grupo de luces fijas en el mundo (farolas, antorchas... de un mapa). build() devuelve sus
+ * luces { x, y, r, i, c } en píxeles del mundo y solo se llama cuando cambia key; (ox, oy) es dónde
+ * cae en pantalla el origen del mundo en este fotograma.
+ *
+ * Las luces de un grupo se suman una vez en un canvas (a la resolución de la capa de luz) y cada
+ * fotograma se pinta ese canvas con el parpadeo como globalAlpha. Da la misma luz que pintarlas una a
+ * una: 'lighter' es una suma que satura (da igual el orden y dónde se sature, porque el ambiente ya
+ * pasa del 6 % del parpadeo) y su intensidad no llega a 1, así que el parpadeo multiplica la suma.
+ */
+export function addStaticLights(key, build, ox, oy) {
+    if (key == null || typeof build !== 'function') return;
+    groups.push({ key, build, ox, oy });
+}
+
+/** Grupos de luces fijas de este fotograma (para tests) */
+export function getStaticLightGroups() { return groups; }
+
+const groupCache = new Map(); // key → { canvas, x, y, n } (x, y: esquina en px del mundo)
+const GROUP_CACHE_MAX = 4;
+function groupLayer(g) {
+    let e = groupCache.get(g.key);
+    if (e) return e;
+    if (groupCache.size >= GROUP_CACHE_MAX) groupCache.clear();
+    const list = (g.build() || []).filter(l => l && l.r > 0 && l.i > 0 && l.c);
+    e = { canvas: null, x: 0, y: 0, n: list.length };
+    if (list.length) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const l of list) { x0 = Math.min(x0, l.x - l.r); y0 = Math.min(y0, l.y - l.r); x1 = Math.max(x1, l.x + l.r); y1 = Math.max(y1, l.y + l.r); }
+        // Esquina en px pares del mundo: un px de la capa = 2 del mundo
+        x0 = Math.floor(x0 / 2) * 2 - 2; y0 = Math.floor(y0 / 2) * 2 - 2;
+        const cw = Math.ceil((x1 - x0) * LIGHT_SCALE) + 2, ch = Math.ceil((y1 - y0) * LIGHT_SCALE) + 2;
+        const cv = document.createElement('canvas');
+        cv.width = cw; cv.height = ch;
+        const G = cv.getContext('2d');
+        G.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, -x0 * LIGHT_SCALE, -y0 * LIGHT_SCALE);
+        G.globalCompositeOperation = 'lighter';
+        for (const l of list) {
+            G.globalAlpha = Math.min(1, l.i);
+            G.drawImage(lightSprite(l.c, l.r * LIGHT_SCALE), l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+        }
+        Object.assign(e, { canvas: cv, x: x0, y: y0 });
+    }
+    groupCache.set(g.key, e);
+    return e;
 }
 
 let layer = null;
@@ -118,6 +168,7 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
     const lw = Math.ceil(w * LIGHT_SCALE), lh = Math.ceil(h * LIGHT_SCALE);
     if (layer.width !== lw || layer.height !== lh) { layer.width = lw; layer.height = lh; }
     const L = layer.getContext('2d');
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     L.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, 0, 0);
     L.globalCompositeOperation = 'source-over';
     const amb = ambientFor(day);
@@ -128,16 +179,36 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
     // Cada luz es la misma mancha radial (alfa 1 → 0,45 → 0) de su color, escalada a su radio y con
     // su intensidad como globalAlpha: se reutiliza un sprite por color en vez de crear un degradado por
     // luz y fotograma (en Navidad cada bombilla es una luz y eran cientos de degradados por fotograma).
-    for (const li of lights) {
+    // Medida (__nlLegacy): como antes, las luces fijas una a una
+    const legacy = typeof window !== 'undefined' && !!window.__nlLegacy;
+    const list = legacy && groups.length
+        ? lights.concat(...groups.map(g => (g.build() || []).filter(Boolean).map(l => ({ ...l, x: l.x + g.ox, y: l.y + g.oy }))))
+        : lights;
+    for (const li of list) {
+        if (!(li.r > 0) || !(li.i > 0)) continue;
         if (li.x + li.r < 0 || li.y + li.r < 0 || li.x - li.r > w || li.y - li.r > h) continue;
         L.globalAlpha = Math.min(1, li.i * k * flick);
         L.drawImage(lightSprite(li.c, li.r * LIGHT_SCALE), li.x - li.r, li.y - li.r, li.r * 2, li.r * 2);
     }
+    // Luces fijas: un dibujo por grupo (cada uno con su intensidad ya sumada)
+    for (const g of legacy ? [] : groups) {
+        const e = groupLayer(g);
+        if (!e.canvas) continue;
+        const gx = g.ox + e.x, gy = g.oy + e.y, gw = e.canvas.width / LIGHT_SCALE, gh = e.canvas.height / LIGHT_SCALE;
+        if (gx + gw < 0 || gy + gh < 0 || gx > w || gy > h) continue;
+        L.globalAlpha = Math.min(1, k * flick);
+        L.drawImage(e.canvas, gx, gy, gw, gh);
+    }
     L.globalAlpha = 1;
+    // Medida (tools/prodPerf.mjs --bench): capa de luz y multiplicado por separado, forzando el rasterizado
+    const pf = typeof window !== 'undefined' && window.__perf?.flush ? window.__perf.layers : null;
+    let t1 = 0;
+    if (pf) { L.getImageData(0, 0, 1, 1); t1 = performance.now(); pf['night:capa'] = (pf['night:capa'] || 0) + t1 - t0; }
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(layer, 0, 0, w, h);
     ctx.restore();
+    if (pf) { ctx.getImageData(0, 0, 1, 1); pf['night:mul'] = (pf['night:mul'] || 0) + performance.now() - t1; }
     return true;
 }
