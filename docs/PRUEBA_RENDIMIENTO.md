@@ -225,3 +225,38 @@ Banco (`--bench 150 --cpu-throttle 4`, mismo sitio, con rasterizado forzado), en
 | Sin temporada, noche | 12,3 (5,9) | 6,4 (1,9) | 28,7 / 17,8 |
 | Navidad, noche | 13,2 (7,7) | 9,7 (4,5) | 39,0 / 33,1 |
 
+
+#### Ventanas y bombillas de Navidad
+
+Antes, cada ventana y cada bombilla era una luz suelta y se pintaba con un `drawImage` propio en cada
+fotograma. Un micro-banco en Chromium headless con la CPU 4 veces más lenta daba unos 0,04 ms por bombilla
+y 0,1 ms por ventana. Pintar un lienzo a pantalla completa cuesta unos 2 ms, así que un lienzo grande
+aparte no sirve.
+
+- **Ventanas**: son fijas por mapa. Van en un grupo fijo (`addStaticLights`) y `NightLight` junta los grupos
+  que tienen el mismo origen en un solo lienzo con las farolas. Así no añaden ningún dibujo por fotograma.
+  Si hay alguna ventana oculta (el jugador está dentro de un edificio), se pintan una a una como antes.
+- **Bombillas** (árboles con luces, tramos seguidos de alero y abetos de plaza): cada grupo se registra
+  con `addLightCluster(key, x, y, periodo, build, m)`. Sus posiciones no cambian y el parpadeo se repite cada
+  periodo. Cada grupo se pinta una vez por fase, con 24 fases por periodo, en un atlas cacheado que se
+  rellena la primera vez que se necesita cada fase. Cada fotograma se mezclan las dos fases más cercanas:
+  2 dibujos por grupo en vez de uno por luz (unas 10 por árbol). El error de interpolar un seno con 24
+  fases es menor de 1 nivel de color. Las luces del cono de plaza no parpadean y usan una sola fase.
+
+Banco (`--bench 150 --cpu-throttle 4`, mismo sitio, rasterizado forzado, misma máquina y sesión), en ms
+por fotograma. Esta máquina iba más cargada que en la medida anterior: compara cada fila consigo misma.
+
+| | Luces sueltas antes → después | `night:capa` antes → después | Luz de noche total antes → después |
+|---|---|---|---|
+| Navidad, noche | 92 → 5 | 9,67 → 5,76 | 18,3 → 15,0 |
+| Sin temporada, noche | 15 → 5 | 6,46 → 2,34 | 16,3 → 9,8 |
+
+`night:mul` (estirar y multiplicar) no cambia; su valor varía entre 7 y 10 ms por el ruido de la máquina.
+Comparado con pintar las mismas luces una a una en el mismo fotograma (`__nlLegacy`), con Navidad hay 36.012
+píxeles que difieren en 1 nivel, 260 en 2 y 1 en 3, sobre 266.240. Sin temporada difieren 27.471 píxeles,
+en 1 nivel como máximo.
+
+Jugando (`--season christmas --time night --walk-only --cpu-throttle 4`, dos pasadas alternas antes y
+después), parado da 5,4 y 10,9 FPS antes y 3,2 y 14,9 después; caminando, 5,2 y 7,8 antes y 4,5 y 8,0
+después. El mismo código da resultados entre 3 y 15 FPS, así que el ruido no deja sacar conclusiones. Lo
+que sí baja de forma estable son los dibujos auxiliares por fotograma con el jugador parado: de 86–94 a 17–18.

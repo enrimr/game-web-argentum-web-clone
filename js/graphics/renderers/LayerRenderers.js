@@ -18,7 +18,8 @@ import { drawWaterAnimation } from '../sprites/WaterAnimation.js';
 import { layerVisibility } from './RendererCore.js';
 import { resolvePropSprite, resolveResourceCanopy } from './ObjectSpriteResolver.js';
 import { addWindowLight } from './WorldLightRenderer.js';
-import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, plazaTreeCanopy, drawWreath, drawEaveLights, wreathDoorAt } from './SeasonalFx.js';
+import { decorateTree, hasTreeLights, isTownMap, findPlazaCenters, plazaDecor, drawPlazaItem, plazaTreeCanopy, drawWreath, drawEaveLights, wreathDoorAt, eaveLights, EAVE_BULB_PERIOD_MS } from './SeasonalFx.js';
+import { addLightCluster, addStaticLights } from './NightLight.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { getStaticMap } from '../../world/StaticWorldMaps.js';
 import { resolveNeighborTile, getNeighborLayers, getPreloadedMapJson, neighborRoofAt } from '../../world/NeighborMaps.js';
@@ -452,13 +453,24 @@ export function renderSeasonHouseLayer(camera, ctx) {
     const roofs = Array.isArray(gameState.roofLayer) ? gameState.roofLayer : null;
     const doors = Array.isArray(gameState.doorLayer) ? gameState.doorLayer : null;
     if (!roofs && !doors) return;
+    const now = Date.now();
+    const isEave = (x, y) => x >= 0 && x < MAP_WIDTH && !!roofs[y]?.[x] && !roofs[y + 1]?.[x] && shouldRenderRoof(x, y);
     for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
         for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const wx = camera.x + vx, wy = camera.y + vy;
             if (wx < 0 || wx >= MAP_WIDTH || wy < 0 || wy >= MAP_HEIGHT) continue;
-            if (roofs && roofs[wy]?.[wx] && !roofs[wy + 1]?.[wx] && shouldRenderRoof(wx, wy)) {
+            if (roofs && isEave(wx, wy)) {
                 const p = worldToScreen(wx, wy);
-                drawEaveLights(ctx, p.x, p.y + TILE_SIZE - 2, TILE_SIZE, wx, wy);
+                drawEaveLights(ctx, p.x, p.y + TILE_SIZE - 2, TILE_SIZE, wx, wy, now);
+                // Luz de noche: un grupo por tramo seguido de alero (se registra en su primera casilla visible)
+                if (vx === 0 || !isEave(wx - 1, wy)) {
+                    let x0 = wx, x1 = wx;
+                    while (isEave(x0 - 1, wy)) x0--;
+                    while (isEave(x1 + 1, wy)) x1++;
+                    const n = x1 - x0 + 1, o = worldToScreen(x0, wy);
+                    addLightCluster(`e|${gameState.currentMap}|${x0},${wy},${n}|${TILE_SIZE}`, o.x, o.y + TILE_SIZE - 2, EAVE_BULB_PERIOD_MS,
+                        (t) => eaveLights(n, TILE_SIZE, x0, wy, t));
+                }
             }
             // Corona solo en la casilla izquierda de cada puerta cerrada (las dobles llevan
             // una); al abrirla desaparece y al cerrarla vuelve
@@ -547,6 +559,11 @@ export function renderWindowLayer(camera, ctx) {
     }
 
 
+    // Luz de noche de las ventanas: si se ven todas (el jugador no está en ningún edificio), van en un
+    // grupo fijo del mapa (NightLight lo suma con las farolas: ningún dibujo más por fotograma); si
+    // alguna está oculta, una a una como antes
+    const shown = [];
+    let hidden = !!gameState.playerInBuilding;
     for (let vy = 0; vy < CONFIG.VIEWPORT_HEIGHT; vy++) {
         for (let vx = 0; vx < CONFIG.VIEWPORT_WIDTH; vx++) {
             const worldX = camera.x + vx;
@@ -571,12 +588,38 @@ export function renderWindowLayer(camera, ctx) {
                     if (sprite) {
                         const screenPos = worldToScreen(worldX, worldY);
                         ctx.drawImage(sprite, screenPos.x, screenPos.y);
-                        addWindowLight(screenPos.x, screenPos.y, TILE_SIZE); // de noche brillan
+                        shown.push(screenPos);
                     }
-                }
+                } else hidden = true;
             }
         }
     }
+    if (hidden) {
+        for (const p of shown) addWindowLight(p.x, p.y, TILE_SIZE); // de noche brillan
+    } else {
+        const o = worldToScreen(0, 0);
+        addStaticLights(windowGroupKey(gameState.windowLayer, TILE_SIZE), () => windowLights(gameState.windowLayer, TILE_SIZE), o.x, o.y);
+    }
+}
+
+const windowGroupKeys = new WeakMap();
+/** Clave del grupo de ventanas: la capa de ventanas del mapa y el tamaño de casilla */
+function windowGroupKey(layer, s) {
+    let m = windowGroupKeys.get(layer);
+    if (!m) { m = new Map(); windowGroupKeys.set(layer, m); }
+    if (!m.has(s)) m.set(s, {});
+    return m.get(s);
+}
+
+/** Luces de todas las ventanas del mapa en píxeles del mundo (las mismas que addWindowLight) */
+export function windowLights(layer, s) {
+    const out = [];
+    for (let y = 0; y < layer.length; y++) {
+        const row = layer[y];
+        if (!row) continue;
+        for (let x = 0; x < row.length; x++) if (row[x]) out.push({ x: x * s + s / 2, y: y * s + s / 2, r: s * 1.4, i: 0.4, c: [255, 200, 120] });
+    }
+    return out;
 }
 
 /**

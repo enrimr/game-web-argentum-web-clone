@@ -7,7 +7,7 @@
  * Todo se calcula a partir del tiempo y de semillas fijas (sin estado), así que
  * las posiciones son puras y se pueden testear.
  */
-import { addLight, getDaylight } from './NightLight.js';
+import { addLight, addLightCluster, getDaylight } from './NightLight.js';
 import { isOpenDoor } from '../../world/TileTypes.js';
 
 /** Encendido de las luces de los árboles: 0 de día (apagadas), 1 de noche cerrada */
@@ -96,17 +96,27 @@ export function decorateTree(ctx, season, x, y, w, h, wx, wy, opts = {}) {
             ctx.globalAlpha = b.on * glow;
             ctx.fillStyle = 'rgba(255,255,255,0.9)';
             ctx.fillRect(b.x - 0.5, b.y - 1, 1, 1);
-            addLight(b.x, b.y, 9, 0.35 * b.on * glow, b.c);
         }
     }
+    const star = w > 40 && rand(seedOf(wx, wy) + 3) < 0.25;
     // Estrella en lo alto de uno de cada cuatro árboles grandes
-    if (w > 40 && rand(seedOf(wx, wy) + 3) < 0.25) {
-        const sx = x + w / 2, sy = y + h * 0.13;
+    if (star) {
         ctx.globalAlpha = 1;
-        drawStar(ctx, sx, sy, 5, 2.2, 5, '#ffd84a');
-        addLight(sx, sy, 16, 0.6 * glow, [255, 220, 120]);
+        drawStar(ctx, x + w / 2, y + h * 0.13, 5, 2.2, 5, '#ffd84a');
     }
     ctx.restore();
+    // Luz de noche: las bombillas (y la estrella) del árbol como un grupo que parpadea junto
+    if (glow > 0) addLightCluster(`t|${wx},${wy},${w},${h}`, x, y, TREE_BULB_PERIOD_MS, (t) => treeLights(w, h, wx, wy, t, star), glow);
+}
+
+/** Periodo del parpadeo de las bombillas de los árboles (sin(now / 380)) */
+export const TREE_BULB_PERIOD_MS = 760 * Math.PI;
+
+/** Luces de un árbol con luces en el instante t, relativas a la esquina de su sprite (intensidad a glow 1) */
+export function treeLights(w, h, wx, wy, t, star = w > 40 && rand(seedOf(wx, wy) + 3) < 0.25) {
+    const out = treeBulbs(0, 0, w, h, wx, wy, t).map(b => ({ x: b.x, y: b.y, r: 9, i: 0.35 * b.on, c: b.c }));
+    if (star) out.push({ x: w / 2, y: h * 0.13, r: 16, i: 0.6, c: [255, 220, 120] });
+    return out;
 }
 
 function drawStar(ctx, x, y, R, r, points, fill) {
@@ -168,8 +178,26 @@ export function eaveBulbs(x, y, w, wx, wy, now = Date.now()) {
     return out;
 }
 
-/** Guirnalda de luces colgando del borde inferior del tejado */
-export function drawEaveLights(ctx, x, y, w, wx, wy, now = Date.now()) {
+/** Periodo del parpadeo de las guirnaldas de los aleros (sin(now / 420)) */
+export const EAVE_BULB_PERIOD_MS = 840 * Math.PI;
+
+/**
+ * Luces de un tramo de alero de n casillas (de ancho w) que empieza en la casilla (wx, wy), en el
+ * instante t y relativas al borde del tejado de la primera casilla
+ */
+export function eaveLights(n, w, wx, wy, t) {
+    const out = [];
+    for (let j = 0; j < n; j++) {
+        for (const b of eaveBulbs(j * w, 0, w, wx + j, wy, t)) out.push({ x: b.x, y: b.y + 1.5, r: 8, i: 0.3 * b.on, c: b.c });
+    }
+    return out;
+}
+
+/**
+ * Guirnalda de luces colgando del borde inferior del tejado. Su luz de noche la registra quien
+ * la llama, por tramos (eaveLights + addLightCluster); con opts.light también va aquí, una a una.
+ */
+export function drawEaveLights(ctx, x, y, w, wx, wy, now = Date.now(), opts = {}) {
     const bulbs = eaveBulbs(x, y, w, wx, wy, now);
     ctx.save();
     ctx.strokeStyle = 'rgba(30, 50, 25, 0.7)';
@@ -184,14 +212,28 @@ export function drawEaveLights(ctx, x, y, w, wx, wy, now = Date.now()) {
         ctx.beginPath(); ctx.arc(b.x, b.y + 1.5, 3.4, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 0.65 + 0.35 * b.on;
         ctx.beginPath(); ctx.arc(b.x, b.y + 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
-        addLight(b.x, b.y + 1.5, 8, 0.3 * b.on, b.c);
+        if (opts.light) addLight(b.x, b.y + 1.5, 8, 0.3 * b.on, b.c);
     }
     ctx.restore();
 }
 
 // Los abetos de plaza se dibujan en dos pasadas (pie y copa): sus luces se emiten solo en una
 let treeLightsMuted = false;
-const treeLight = (...a) => { if (!treeLightsMuted) addLight(...a); };
+let treeLightSink = null; // si está puesto, las luces se recogen aquí en vez de registrarse
+const treeLight = (x, y, r, i, c) => {
+    if (treeLightSink) treeLightSink.push({ x, y, r, i, c });
+    else if (!treeLightsMuted) addLight(x, y, r, i, c);
+};
+
+/** Luces de un abeto de plaza en el instante t, relativas a la base del tronco (intensidad a glow 1) */
+export function plazaTreeLights(model, h, seed, t) {
+    const draw = model === 'lightcone' ? drawLightConeTree : model === 'pine' ? drawPineTree : drawXmasTree;
+    const out = [];
+    const prev = [treeLightSink, lightsPass];
+    treeLightSink = out; lightsPass = true;
+    try { draw(NOOP_CTX, 0, 0, h, seed, t, 1); } finally { [treeLightSink, lightsPass] = prev; }
+    return out;
+}
 
 /** Abeto de Navidad de plaza: base del tronco en (cx, baseY), alto h */
 export function drawXmasTree(ctx, cx, baseY, h, seed = 0, now = Date.now(), glow = treeGlow(now)) {
@@ -597,9 +639,11 @@ export function drawPlazaItem(ctx, item, x, y, tile, now = Date.now(), part = 'a
                 ctx.drawImage(img.canvas, cx - img.ox, baseY - img.oy);
                 if (item.model === 'lightcone' && glow > 0) drawLightConeHalo(ctx, cx, baseY, h, glow);
                 // Las luces del sistema de iluminación se siguen calculando cada fotograma (posición y parpadeo reales)
+                // en un grupo que parpadea junto (el cono no parpadea: una sola fase)
                 if (part !== 'canopy' && glow > 0) {
-                    lightsPass = true;
-                    try { draw(NOOP_CTX, cx, baseY, h, item.seed, now, glow); } finally { lightsPass = false; }
+                    const model = item.model === 'lightcone' || item.model === 'pine' ? item.model : 'xmas';
+                    addLightCluster(`p|${model}|${item.seed}|${h}`, cx, baseY, model === 'lightcone' ? 0 : PLAZA_PERIOD_MS[model],
+                        (t) => plazaTreeLights(item.model, h, item.seed, t), glow);
                 }
             } else {
                 treeLightsMuted = part === 'canopy';

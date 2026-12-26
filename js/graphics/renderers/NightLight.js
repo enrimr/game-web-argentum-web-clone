@@ -56,8 +56,11 @@ let lights = [];
 // Grupos de luces fijas del fotograma (las del mapa): { key, build, ox, oy }
 let groups = [];
 
+// Grupos de luces que parpadean (bombillas de un árbol, de un alero...): { key, x, y, period, build, m }
+let clusters = [];
+
 /** Vacía las luces (al empezar cada fotograma) */
-export function beginLights() { lights = []; groups = []; }
+export function beginLights() { lights = []; groups = []; clusters = []; }
 
 /** Luces registradas en este fotograma (para tests) */
 export function getLights() { return lights; }
@@ -99,8 +102,90 @@ export function addStaticLights(key, build, ox, oy) {
 /** Grupos de luces fijas de este fotograma (para tests) */
 export function getStaticLightGroups() { return groups; }
 
+/**
+ * Añade un grupo de luces que parpadean juntas con periodo period (ms): build(t) devuelve sus luces
+ * { x, y, r, i, c } en el instante t, relativas a (x, y) en pantalla; m multiplica todas las
+ * intensidades (p. ej. el encendido de noche). Sus posiciones no cambian y su intensidad se repite
+ * cada periodo, así que se pintan una vez por fase (CLUSTER_PHASES por periodo, en un atlas
+ * cacheado por key) y cada fotograma se mezclan las dos fases más cercanas: dos dibujos por grupo
+ * en vez de uno por luz. La interpolación lineal de un seno con 24 fases se desvía menos de un 1 %
+ * de la amplitud del parpadeo (menos de 1 nivel de color). period 0: luces que no parpadean (una fase).
+ */
+export function addLightCluster(key, x, y, period, build, m = 1) {
+    if (key == null || typeof build !== 'function' || !(m > 0)) return;
+    clusters.push({ key, x, y, period: period > 0 ? period : 0, build, m });
+}
+
+/** Grupos de luces que parpadean de este fotograma (para tests) */
+export function getLightClusters() { return clusters; }
+
+/** Luces sueltas de un grupo en el instante now, en pantalla (como se pintaban antes, una a una) */
+export function expandCluster(cl, now) {
+    return (cl.build(now) || []).filter(Boolean).map(l => ({ ...l, x: l.x + cl.x, y: l.y + cl.y, i: l.i * cl.m }));
+}
+
+const CLUSTER_PHASES = 24;
+const CLUSTER_CACHE_MAX = 512;
+const clusterCache = new Map(); // key → { atlas, cols, fw, fh, x0, y0, q, done[] }
+function clusterEntry(cl) {
+    const id = cl.key + '|' + cl.period;
+    let e = clusterCache.get(id);
+    if (e) return e;
+    if (clusterCache.size >= CLUSTER_CACHE_MAX) clusterCache.clear();
+    const list = (cl.build(0) || []).filter(l => l && l.r > 0 && l.c);
+    e = { atlas: null, q: cl.period ? CLUSTER_PHASES : 1, done: [] };
+    if (list.length) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const l of list) { x0 = Math.min(x0, l.x - l.r); y0 = Math.min(y0, l.y - l.r); x1 = Math.max(x1, l.x + l.r); y1 = Math.max(y1, l.y + l.r); }
+        x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2;
+        // Cada fase en su celda del atlas, con 2 px transparentes alrededor (sin sangrado al filtrar)
+        const fw = Math.ceil((x1 - x0) * LIGHT_SCALE) + 2, fh = Math.ceil((y1 - y0) * LIGHT_SCALE) + 2;
+        const cols = Math.min(e.q, 6), rows = Math.ceil(e.q / cols);
+        const atlas = document.createElement('canvas');
+        atlas.width = cols * (fw + 2); atlas.height = rows * (fh + 2);
+        Object.assign(e, { atlas, cols, fw, fh, x0, y0 });
+    }
+    clusterCache.set(id, e);
+    return e;
+}
+/** Celda de la fase q (la pinta la primera vez que se necesita) */
+function clusterPhase(cl, e, q) {
+    const cx = (q % e.cols) * (e.fw + 2) + 1, cy = Math.floor(q / e.cols) * (e.fh + 2) + 1;
+    if (!e.done[q]) {
+        const G = e.atlas.getContext('2d');
+        G.save();
+        G.beginPath(); G.rect(cx, cy, e.fw, e.fh); G.clip();
+        G.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, cx - e.x0 * LIGHT_SCALE, cy - e.y0 * LIGHT_SCALE);
+        G.globalCompositeOperation = 'lighter';
+        for (const l of cl.build(cl.period * q / e.q) || []) {
+            if (!l || !(l.r > 0) || !(l.i > 0) || !l.c) continue;
+            G.globalAlpha = Math.min(1, l.i);
+            G.drawImage(lightSprite(l.c, l.r * LIGHT_SCALE), l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+        }
+        G.restore();
+        e.done[q] = true;
+    }
+    return { cx, cy };
+}
+
+const groupIds = new WeakMap();
+let nextGroupId = 1;
+const idOf = (k) => { if (typeof k !== 'object' || k === null) return String(k); let v = groupIds.get(k); if (!v) { v = 'g' + nextGroupId++; groupIds.set(k, v); } return v; };
+
+/** Une los grupos fijos con el mismo origen en uno solo (un dibujo por fotograma en vez de uno por grupo) */
+function mergeGroups(list) {
+    const out = [];
+    for (const g of list) {
+        const o = out.find(m => m.ox === g.ox && m.oy === g.oy);
+        if (!o) { out.push({ key: idOf(g.key), parts: [g], ox: g.ox, oy: g.oy }); continue; }
+        o.key += '+' + idOf(g.key); o.parts.push(g);
+    }
+    for (const o of out) { const parts = o.parts; o.build = () => parts.flatMap(p => p.build() || []); }
+    return out;
+}
+
 const groupCache = new Map(); // key → { canvas, x, y, n } (x, y: esquina en px del mundo)
-const GROUP_CACHE_MAX = 4;
+const GROUP_CACHE_MAX = 8;
 function groupLayer(g) {
     let e = groupCache.get(g.key);
     if (e) return e;
@@ -181,8 +266,9 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
     // luz y fotograma (en Navidad cada bombilla es una luz y eran cientos de degradados por fotograma).
     // Medida (__nlLegacy): como antes, las luces fijas una a una
     const legacy = typeof window !== 'undefined' && !!window.__nlLegacy;
-    const list = legacy && groups.length
-        ? lights.concat(...groups.map(g => (g.build() || []).filter(Boolean).map(l => ({ ...l, x: l.x + g.ox, y: l.y + g.oy }))))
+    const list = legacy && (groups.length || clusters.length)
+        ? lights.concat(...groups.map(g => (g.build() || []).filter(Boolean).map(l => ({ ...l, x: l.x + g.ox, y: l.y + g.oy }))),
+            ...clusters.map(cl => expandCluster(cl, now)))
         : lights;
     for (const li of list) {
         if (!(li.r > 0) || !(li.i > 0)) continue;
@@ -191,13 +277,29 @@ export function renderNightLight(ctx, w, h, { now = Date.now(), indoors = false 
         L.drawImage(lightSprite(li.c, li.r * LIGHT_SCALE), li.x - li.r, li.y - li.r, li.r * 2, li.r * 2);
     }
     // Luces fijas: un dibujo por grupo (cada uno con su intensidad ya sumada)
-    for (const g of legacy ? [] : groups) {
+    for (const g of legacy ? [] : mergeGroups(groups)) {
         const e = groupLayer(g);
         if (!e.canvas) continue;
         const gx = g.ox + e.x, gy = g.oy + e.y, gw = e.canvas.width / LIGHT_SCALE, gh = e.canvas.height / LIGHT_SCALE;
         if (gx + gw < 0 || gy + gh < 0 || gx > w || gy > h) continue;
         L.globalAlpha = Math.min(1, k * flick);
         L.drawImage(e.canvas, gx, gy, gw, gh);
+    }
+    // Luces que parpadean: por grupo, las dos fases cacheadas más cercanas a now
+    for (const cl of legacy ? [] : clusters) {
+        const e = clusterEntry(cl);
+        if (!e.atlas) continue;
+        const gx = cl.x + e.x0, gy = cl.y + e.y0, gw = e.fw / LIGHT_SCALE, gh = e.fh / LIGHT_SCALE;
+        if (gx + gw < 0 || gy + gh < 0 || gx > w || gy > h) continue;
+        let q0 = 0, f = 0;
+        if (cl.period) { const u = (((now % cl.period) + cl.period) % cl.period) / cl.period * e.q; q0 = Math.floor(u) % e.q; f = u - Math.floor(u); }
+        const a = cl.m * k * flick;
+        for (const [q, wq] of [[q0, 1 - f], [(q0 + 1) % e.q, f]]) {
+            if (!(wq > 1e-3)) continue;
+            const { cx, cy } = clusterPhase(cl, e, q);
+            L.globalAlpha = Math.min(1, a * wq);
+            L.drawImage(e.atlas, cx, cy, e.fw, e.fh, gx, gy, gw, gh);
+        }
     }
     L.globalAlpha = 1;
     // Medida (tools/prodPerf.mjs --bench): capa de luz y multiplicado por separado, forzando el rasterizado
