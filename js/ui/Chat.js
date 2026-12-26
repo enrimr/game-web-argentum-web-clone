@@ -5,7 +5,7 @@
 
 import { gameState } from '../state.js';
 import { addChatMessage } from './UI.js';
-import { worldToScreen } from '../graphics/renderers/RendererCore.js';
+import { worldToScreen, playerScreenPosition } from '../graphics/renderers/RendererCore.js';
 import { clampTextX } from './textLayout.js';
 
 // Tipos de destinatarios para mensajes (compatibles con el servidor)
@@ -545,7 +545,7 @@ export function renderOverheadMessages(ctx) {
     
     // Renderizar mensajes del jugador principal
     if (activeOverheadMessages.player.length > 0) {
-        const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
+        const playerScreenPos = playerScreenPosition();
         renderEntityMessages(ctx, playerScreenPos, activeOverheadMessages.player, currentTime);
     }
     

@@ -33,6 +33,9 @@ import { renderFairyVillageGround, renderFairyVillageFairies } from './FairyVill
 import { renderSeasonSky } from './SeasonalFx.js';
 import { currentSeason } from '../../systems/Seasons.js';
 import { computeCameraOffsetRows, cameraTopY, cameraLeftX } from '../CameraOffset.js';
+import { createStepTween, splitCamera } from '../SmoothCamera.js';
+import { moveDelayFor } from '../../systems/PoseSync.js';
+import { isWaterAt } from '../../systems/Boat.js';
 
 const { TILE_SIZE, MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 
@@ -109,7 +112,16 @@ export function render() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     beginLights();
 
-    const camera = getCameraPosition();
+    // Cámara suave: el jugador se ve deslizándose entre casillas y la cámara lo sigue. Las capas
+    // siguen recorriendo casillas enteras (y sus cachés) con una cámara entera; el resto de casilla
+    // se aplica como un desplazamiento en píxeles enteros de todo el dibujo del mundo, con una
+    // fila o una columna más (solo mientras se desliza en ese eje) para que no asome el borde.
+    const camera = beginFrameCamera();
+    const { shiftX, shiftY } = frame;
+    const vw = CONFIG.VIEWPORT_WIDTH, vh = CONFIG.VIEWPORT_HEIGHT;
+    CONFIG.VIEWPORT_WIDTH = vw + (shiftX ? 1 : 0); CONFIG.VIEWPORT_HEIGHT = vh + (shiftY ? 1 : 0);
+    try {
+    worldShift(true);
 
     // Draw base map (only visible tiles)
     layer('renderMap', () => renderMap(camera, ctx));
@@ -161,22 +173,25 @@ export function render() {
 
     // 🧘 Meditando: de noche da luz según el nivel de Meditar (su aura se dibuja después, por encima)
     if (gameState.player.animation?.state === 'meditating' || gameState.player.meditating) {
-        layer('meditationLight', () => addMeditationLight(worldToScreen(gameState.player.x, gameState.player.y), gameState.player.skills?.MEDITATE || 0));
+        layer('meditationLight', () => addMeditationLight(playerScreenPosition(), gameState.player.skills?.MEDITATE || 0));
     }
-    // Noche: oscurece el mundo y lo que brilla ilumina su entorno (dentro de los edificios no)
-    layer('renderNightLight', () => renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding }));
+    worldShift(false);
+    // Noche: oscurece el mundo y lo que brilla ilumina su entorno (dentro de los edificios no).
+    // La capa de luz se pinta en pantalla, con las luces corridas lo mismo que el mundo
+    layer('renderNightLight', () => renderNightLight(ctx, canvas.width, canvas.height, { indoors: !!gameState.playerInBuilding, shiftX, shiftY }));
 
     // Temporada (Navidad, Fin de Año, Reyes): nieve, fuegos, estrella... por encima de la noche
     layer('renderSeasonSky', () => renderSeasonSky(ctx, canvas.width, canvas.height, {
         season: currentSeason(), indoors: !!gameState.playerInBuilding,
-        camPx: { x: camera.x * TILE_SIZE, y: camera.y * TILE_SIZE }
+        camPx: { x: camera.x * TILE_SIZE + shiftX, y: camera.y * TILE_SIZE + shiftY }
     }));
+    worldShift(true);
 
     // Draw meditation effects on top of everything else (highest layer)
     // Verificamos tanto el estado de animación como la propiedad meditating
     if (gameState.player.animation?.state === 'meditating' || gameState.player.meditating) {
         layer('meditation', () => {
-            const playerScreenPos = worldToScreen(gameState.player.x, gameState.player.y);
+            const playerScreenPos = playerScreenPosition();
             // Usar los efectos Dragon Ball Z para el jugador también
             drawDBZMeditationEffects(playerScreenPos, ctx, gameState.player.skills?.MEDITATE || 0);
         });
@@ -184,6 +199,48 @@ export function render() {
 
     // Draw chat overhead messages above everything
     layer('renderOverheadMessages', () => renderOverheadMessages(ctx));
+    } finally {
+        worldShift(false);
+        CONFIG.VIEWPORT_WIDTH = vw; CONFIG.VIEWPORT_HEIGHT = vh;
+        frame.active = false;
+    }
+}
+
+// Cámara del fotograma en curso (render la fija; fuera de render se usa la lógica, por casilla)
+const frame = { active: false, x: 0, y: 0, shiftX: 0, shiftY: 0, playerX: 0, playerY: 0, shifted: false };
+const playerTween = createStepTween({ quantum: 1 / TILE_SIZE });
+
+function beginFrameCamera() {
+    const p = gameState.player;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const stepMs = moveDelayFor(p, CONFIG.PLAYER.MOVE_DELAY, isWaterAt(p.x, p.y));
+    const v = typeof window !== 'undefined' && window.__noSmoothCamera
+        ? { x: p.x, y: p.y }
+        : playerTween.update(p.x, p.y, gameState.currentMap, now, stepMs);
+    const cam = splitCamera(cameraLeftX(v.x, CONFIG.VIEWPORT_WIDTH),
+        cameraTopY(v.y, CONFIG.VIEWPORT_HEIGHT, MAP_HEIGHT, getCameraOffsetRows()), TILE_SIZE);
+    Object.assign(frame, cam, { active: true, playerX: v.x, playerY: v.y, shifted: false });
+    // Medida (tools/prodPerf.mjs --smooth-check): cámara en píxeles de cada fotograma
+    if (typeof window !== 'undefined' && window.__camTrace) window.__camTrace.push({ t: now, x: cam.x * TILE_SIZE + cam.shiftX, y: cam.y * TILE_SIZE + cam.shiftY, map: gameState.currentMap });
+    return { x: cam.x, y: cam.y };
+}
+
+/** Aplica (o quita) el desplazamiento de píxeles del fotograma al dibujo del mundo */
+function worldShift(on) {
+    frame.shifted = on;
+    ctx.setTransform(1, 0, 0, 1, on ? -frame.shiftX : 0, on ? -frame.shiftY : 0);
+}
+
+/**
+ * Posición en pantalla del jugador local tal como se dibuja (deslizándose entre casillas).
+ * Fuera del render coincide con worldToScreen(player.x, player.y).
+ */
+export function playerRenderTile() {
+    return frame.active ? { x: frame.playerX, y: frame.playerY } : { x: gameState.player.x, y: gameState.player.y };
+}
+export function playerScreenPosition() {
+    if (!frame.active) return worldToScreen(gameState.player.x, gameState.player.y);
+    return worldToScreen(frame.playerX, frame.playerY);
 }
 
 /**
@@ -205,6 +262,7 @@ function layer(name, fn) {
     } catch (error) {
         reportError(`render:${name}`, error);
         resetContextState(ctx);
+        if (frame.shifted) worldShift(true);
     }
     if (fl) ctx.getImageData(0, 0, 1, 1);
     if (lt) lt[name] = (lt[name] || 0) + performance.now() - t0;
@@ -227,6 +285,7 @@ export function resetContextState(c) {
  * @returns {Object} Camera position {x, y}
  */
 export function getCameraPosition() {
+    if (frame.active) return { x: frame.x, y: frame.y };
     const playerX = gameState.player.x;
     const playerY = gameState.player.y;
 
