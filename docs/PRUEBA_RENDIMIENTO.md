@@ -164,3 +164,34 @@ node tools/prodPerf.mjs --local-js            # mismo servidor, /js/** de este r
 node tools/prodPerf.mjs --profile             # + funciones con más tiempo propio por escenario
 node tools/prodPerf.mjs --cpu-throttle 4      # aproxima un móvil
 ```
+
+### Caché del suelo del mapa (diciembre 2026)
+
+`renderMap` pintaba cada fotograma las ~260 casillas visibles: para cada una elegía el sprite (máscaras de
+vecinos, variantes, montañas, fachadas) y la transición, con 2 `drawImage` por casilla. Ahora
+(`js/graphics/renderers/GroundCache.js`):
+
+- El suelo del mapa actual se pinta en un lienzo del tamaño del mapa, por trozos de 5×5 casillas y solo
+  cuando se ven. Cada fotograma se copia la parte visible con un único `drawImage`.
+- El agua sigue animada: sus casillas se dejan sin pintar en la caché y se pintan cada fotograma, con el
+  sprite y la transición ya resueltos.
+- La caché se invalida si cambia el mapa, el contenido de las capas (base, puertas, tejados, ventanas), los
+  sprites o la visibilidad de edificios. Comparar las capas cuesta microsegundos.
+- Dentro de un edificio (el exterior se atenúa por casilla) se pinta casilla a casilla como antes.
+- El suelo de los mapas contiguos se cachea por casilla en un lienzo por mapa. Primero se pintan las
+  casillas que faltan y luego se copian: alternar las dos cosas obliga a Chromium a copiar el lienzo entero.
+- `window.__noGroundCache = true` desactiva la caché. `prodPerf --bench` compara los píxeles de `renderMap`
+  con y sin caché en el sitio y en los cuatro bordes: 0 píxeles distintos.
+
+Medido con `node tools/prodPerf.mjs --local-js --cpu-throttle 4` contra producción:
+
+| Banco de render (150 fotogramas, mismo sitio) | Antes `renderMap` / total | Después `renderMap` / total |
+|---|---|---|
+| Navidad, día | 7,2 / 15,9 ms | < 0,2 / 5,5 ms |
+| Sin temporada, día | 6,8 / 12,6 ms | < 0,2 / 2,5 ms |
+| Navidad, noche | 6,6 / 21,7 ms | < 0,2 / 17,0 ms |
+| Sin temporada, noche | 6,9 / 17,5 ms | < 0,2 / 10,4 ms |
+
+Jugando, la media de `renderMap` por fotograma pasa de 5–14 ms a 0,7–5,7 ms. Ahora el coste solo aparece
+al pintar trozos nuevos. Los FPS jugando varían mucho entre pasadas, sobre todo por el día y la noche del
+juego, que siguen el reloj real.

@@ -98,9 +98,26 @@ const BENCH = async ({ season, time, n }) => {
     draws = P.cur.main; P.on = false; P.cur = null;
     render(); const shot = document.getElementById('gameCanvas')?.toDataURL('image/png');
     const lights = (await import('/js/graphics/renderers/NightLight.js')).getLights().length;
+    // Mismo suelo con y sin caché (window.__noGroundCache): píxeles distintos de renderMap
+    const mapDiff = await (async () => {
+        const { renderMap } = await import('/js/graphics/renderers/LayerRenderers.js');
+        const { getCameraPosition } = await import('/js/graphics/renderers/RendererCore.js');
+        const { gameState: gs } = await import('/js/state.js');
+        const cv = document.getElementById('gameCanvas'); const c = cv.getContext('2d');
+        const grab = (off) => { window.__noGroundCache = off; c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height); renderMap(getCameraPosition(), c); window.__noGroundCache = false; return c.getImageData(0, 0, cv.width, cv.height).data; };
+        const p0 = { x: gs.player.x, y: gs.player.y }; const out = {};
+        // En el sitio y en los cuatro bordes (se ve el suelo del mapa contiguo)
+        for (const [k, x, y] of [['aqui', p0.x, p0.y], ['oeste', 0, 20], ['este', 59, 20], ['norte', 30, 0], ['sur', 30, 39]]) {
+            gs.player.x = x; gs.player.y = y;
+            const a = grab(false), b = grab(true); let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) d++;
+            out[k] = d;
+        }
+        gs.player.x = p0.x; gs.player.y = p0.y;
+        return out;
+    })().catch(e => ({ error: String(e) }));
     ts.sort((a, b) => a - b); const r1 = (x) => Math.round(x * 100) / 100;
     localStorage.removeItem('calima_season'); localStorage.removeItem('calima_time');
-    return { shot, lights, avg: r1(ts.reduce((a, b) => a + b, 0) / n), p95: r1(ts[Math.floor(n * 0.95)]), draws: Math.round(draws / n),
+    return { shot, lights, mapDiff, avg: r1(ts.reduce((a, b) => a + b, 0) / n), p95: r1(ts[Math.floor(n * 0.95)]), draws: Math.round(draws / n),
         layers: Object.fromEntries(Object.entries(P.layers).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => [k.replace(/^render/, ''), r1(v / n)])) };
 };
 const WANDER = `async () => { const { gameState: s } = await import('/js/state.js'); const { setAutoMoveTarget, isPlayerAutoMoving } = await import('/js/core/AutoMovement.js');
@@ -216,7 +233,8 @@ async function main() {
             healthRttMs: { p50: pct(pings, 50), p95: pct(pings, 95) },
             // ms por fotograma de cada capa de render (las 8 más caras)
             layersMsPerFrame: Object.fromEntries(Object.entries(data.layers).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, r1(v / (fr.length || 1))])),
-            hot
+            hot,
+            groundCache: Object.fromEntries(Object.entries(data.layers).filter(([k]) => /^ground/.test(k)))
         };
         log(`${name}: ${res.fpsAvg} FPS (mín ${res.fpsMin}), frame p95 ${res.frameMs.p95} ms máx ${res.frameMs.max}, JS/frame ${res.jsMsPerFrame.avg} ms (p95 ${res.jsMsPerFrame.p95}), draw calls ${res.drawCalls.mainAvg} (+${res.drawCalls.auxAvg} aux), CPU ${res.cpuPct}%, heap ${res.heapMB} MB, red ${res.net.msgsPerSec} msg/s, RTT ${res.healthRttMs.p50} ms, vecino ${JSON.stringify(res.neighborView)}, capas ${JSON.stringify(res.layersMsPerFrame)}`);
         await me.page.screenshot({ path: path.join(args.out, `${name}.png`) }).catch(() => {});
@@ -232,7 +250,7 @@ async function main() {
             const { shot, ...rest } = r;
             if (shot) fs.writeFileSync(path.join(args.out, `bench-${season}-${time}.png`), Buffer.from(shot.split(',')[1], 'base64'));
             report.bench.push({ season, time, ...rest });
-            log(`bench ${season}/${time}: render ${r.avg} ms (p95 ${r.p95}), draw calls ${r.draws}, luces ${r.lights}, capas ${JSON.stringify(r.layers)}`);
+            log(`bench ${season}/${time}: suelo con/sin caché ${JSON.stringify(r.mapDiff)}, render ${r.avg} ms (p95 ${r.p95}), draw calls ${r.draws}, luces ${r.lights}, capas ${JSON.stringify(r.layers)}`);
         }
         return finish();
     }
@@ -242,11 +260,11 @@ async function main() {
     // Borde: el que mide se para a 2 casillas del borde; los acompañantes cruzan y esperan al otro lado
     const s0 = await me.state();
     const dir = ['north', 'east', 'south', 'west'].find(d => s0.adj[d]) || 'north';
-    for (const c of comp.filter(c => c.page)) { await c.page.evaluate(`(${GO_EDGE})(${JSON.stringify(dir)})`); }
+    for (const c of comp.filter(c => c.state)) { await c.page.evaluate(`(${GO_EDGE})(${JSON.stringify(dir)})`); }
     await me.page.evaluate(() => { window.__stopShort = 2; });
     await me.page.evaluate(`(${GO_EDGE})(${JSON.stringify(dir)})`);
     await waitStop(me);
-    for (const c of comp.filter(c => c.page)) await waitStop(c, 30000);
+    for (const c of comp.filter(c => c.state)) await waitStop(c, 30000);
     await sleep(2500);
     report.edgeDir = dir;
     report.scenarios.push(await measure('junto-al-borde'));
