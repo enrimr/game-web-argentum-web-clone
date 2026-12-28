@@ -615,6 +615,49 @@ export const CHARACTER_CLASSES = {
         canUseMagic: false,
         canShapeshift: true,        // Se transforma en un animal al azar, árbol o piedra (js/systems/Shapeshift.js)
         damageTakenMultiplier: 1.15 // Recibe un 15% más de daño (servidor: CLASS_DAMAGE_TAKEN)
+    },
+
+    SHEPHERD: {
+        id: 'shepherd',
+        name: 'Pastor',
+        description: 'Amigo de los animales: ninguno le ataca, ni siquiera las fieras. Los cura y los hace más fuertes (Curar Animal y Fortalecer Animal), pero pega poco',
+        icon: '🐑',
+        color: '#84cc16',
+        stats: {
+            hpMultiplier: 0.95,
+            manaMultiplier: 1.1,
+            strengthBonus: -1,
+            dexterityBonus: 0,
+            constitutionBonus: 1,
+            intelligenceBonus: 2,
+            charismaBonus: 3
+        },
+        skillModifiers: {
+            COMBAT: 2.0,
+            DEFENSE: 1.8,
+            RANGED: 1.8,
+            WRESTLING: 2.0,
+            TACTICS: 1.8,
+            MAGIC: 1.2,
+            MEDITATE: 1.0,
+            MINING: 1.5,
+            WOODCUTTING: 1.2,
+            FISHING: 1.2,
+            BLACKSMITHING: 2.0,
+            CARPENTRY: 1.5,
+            TRADING: 1.2,
+            LEADERSHIP: 1.3,
+            STEALING: 2.5,
+            HIDING: 1.5,
+            STABBING: 2.5,
+            TAMING: 1.0,
+            SURVIVAL: 1.0,
+            NAVIGATION: 1.5
+        },
+        startingItems: ['ROBE_MAGE', 'POTION_BLUE', 'POTION_RED'],
+        canUseHeavyArmor: false,
+        canUseMagic: true,
+        animalFriend: true // Los animales no le atacan (servidor: systems/AnimalCare.js)
     }
 };
 
@@ -687,5 +730,6 @@ export const AVAILABLE_CLASSES = [
     'BARD',
     'WORKER',
     'PIRATE',
-    'SHAPESHIFTER'
+    'SHAPESHIFTER',
+    'SHEPHERD'
 ];

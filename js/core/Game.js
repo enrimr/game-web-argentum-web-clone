@@ -315,6 +315,7 @@ function setupLoginEvents() {
                     hp: npcData.stats.hp,
                     maxHp: npcData.stats.maxHp,
                     level: npcData.stats.level,
+                    isAnimal: !!npcData.isAnimal,
                     behavior: npcData.behavior,
                     petOf: npcData.petOf || null,
                     isAlive: true
@@ -447,6 +448,7 @@ async function processMultiplayerInitData(data) {
                 hp: npcData.stats.hp,
                 maxHp: npcData.stats.maxHp,
                 level: npcData.stats.level,
+                isAnimal: !!npcData.isAnimal,
                 behavior: npcData.behavior,
                 petOf: npcData.petOf || null,
                 isAlive: true
@@ -694,6 +696,7 @@ function setupMultiplayerListeners() {
                     hp: npcData.stats.hp,
                     maxHp: npcData.stats.maxHp,
                     level: npcData.stats.level,
+                    isAnimal: !!npcData.isAnimal,
                     behavior: npcData.behavior,
                     petOf: npcData.petOf || null,
                     isAlive: true
@@ -972,6 +975,7 @@ function setupMultiplayerListeners() {
             hp: data.stats.hp,
             maxHp: data.stats.maxHp,
             level: data.stats.level,
+            isAnimal: !!data.isAnimal,
             behavior: data.behavior,
             petOf: data.petOf || null,
             isAlive: true
@@ -1008,6 +1012,7 @@ function setupMultiplayerListeners() {
             }
             npc.hp = data.hp;
             npc.maxHp = data.maxHp;
+            if (typeof data.level === 'number') npc.level = data.level;
             console.log(`💔 NPC recibió ${data.damage} de daño (HP: ${data.hp}/${data.maxHp})`);
         }
     });
@@ -1051,6 +1056,7 @@ function setupMultiplayerListeners() {
             hp: data.stats.hp,
             maxHp: data.stats.maxHp,
             level: data.stats.level,
+            isAnimal: !!data.isAnimal,
             behavior: data.behavior,
             petOf: data.petOf || null,
             isAlive: true
@@ -1435,6 +1441,32 @@ function setupMultiplayerListeners() {
     socketClient.on('player_faction_changed', (data) => {
         const other = data && gameState.onlinePlayers && gameState.onlinePlayers.get(data.socketId);
         if (other) other.faction = data.faction;
+    });
+
+    // 🐑 Pastor: resultado de Curar / Fortalecer Animal y aviso de animal fortalecido
+    socketClient.on('animal_care_result', (data) => {
+        const npc = gameState.syncedNPCs.get(data.instanceId);
+        const name = data.name || npc?.name || 'el animal';
+        if (!data.success) {
+            applyServerManaCorrection(data);
+            addChatMessage('system', `❌ ${data.message || 'No puedes hacer eso'}`);
+            return;
+        }
+        if (typeof data.mana === 'number' && gameState.player) gameState.player.mana = data.mana;
+        if (data.spellId === 'EMPOWER_ANIMAL') {
+            addChatMessage('player', `💪 ${name} se hace más fuerte: ahora es nivel ${data.level}.`);
+        } else {
+            addChatMessage('player', `💚 Curas a ${name} (+${data.healed} de vida).`);
+        }
+        updateUI();
+    });
+    socketClient.on('npc_empowered', (data) => {
+        const npc = gameState.syncedNPCs.get(data.instanceId);
+        if (!npc) return;
+        npc.level = data.level;
+        npc.bonusLevel = data.bonusLevel;
+        npc.hp = data.hp;
+        npc.maxHp = data.maxHp;
     });
 
     socketClient.on('attack_npc_result', (data) => {

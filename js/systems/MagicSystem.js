@@ -185,6 +185,12 @@ function isValidTarget(spell, target, ignoreRange = false) {
         return spell.target === SPELL_TARGETS.SELF;
     }
     
+    // 🐑 Hechizos del Pastor: solo sobre animales del servidor, vivos y al alcance
+    if (spell.animalOnly) {
+        return isSyncedNPC(target) && isAnimalNPC(target) && target.isAlive !== false && !target.petOf &&
+            target.map === gameState.currentMap && (ignoreRange || isInSpellRange(spell, target));
+    }
+
     // Si el objetivo es el jugador (directamente)
     if (target === gameState.player || target.isPlayer === true) {
         return spell.target === SPELL_TARGETS.SELF || 
@@ -250,6 +256,11 @@ export function isSyncedNPC(target) {
         target.instanceId !== undefined && gameState.syncedNPCs.get(target.instanceId) === target);
 }
 
+/** ¿Es un animal? (el servidor marca isAnimal: fauna y bestias como lobos u osos) */
+export function isAnimalNPC(npc) {
+    return !!(npc && (npc.isAnimal || npc.behavior?.animal));
+}
+
 /** ¿Es un guardia de ciudad gestionado por el servidor (partida online)? */
 export function isServerGuard(target) {
     return !!(target && gameState.isOnline && gameState.npcs && gameState.npcs.includes(target) &&
@@ -286,6 +297,11 @@ function isInSpellRange(spell, target) {
  * La respuesta llega por attack_npc_result / npc_hp_changed / npc_status_changed.
  */
 function castSpellOnServerNPC(spellKey, spell, npc, instanceId) {
+    // Curar / Fortalecer Animal: el servidor responde con animal_care_result
+    if (spell.animalOnly) {
+        socketClient.castStatusSpell(instanceId, spellKey);
+        return;
+    }
     if (spell.type === SPELL_TYPES.DAMAGE) {
         socketClient.attackNPC(instanceId, 'magic', { x: gameState.player.x, y: gameState.player.y }, spellKey);
     } else if (spell.type === SPELL_TYPES.DEBUFF) {

@@ -19,7 +19,8 @@ const SERVER_SPELLS = {
     MAGIC_ARROW: { mana: 10, cooldown: 2000 }, FIREBALL: { mana: 20, cooldown: 3000 },
     LIGHTNING: { mana: 35, cooldown: 4000 }, HEAL_WOUNDS: { mana: 15, cooldown: 3000 },
     PARALYZE: { mana: 25, cooldown: 10000 }, POISON: { mana: 22, cooldown: 8000 },
-    STRENGTHEN: { mana: 18, cooldown: 15000 }, ANTIDOTE: { mana: 12, cooldown: 5000 }
+    STRENGTHEN: { mana: 18, cooldown: 15000 }, ANTIDOTE: { mana: 12, cooldown: 5000 },
+    HEAL_ANIMAL: { mana: 12, cooldown: 2500 }, EMPOWER_ANIMAL: { mana: 40, cooldown: 20000 }
 };
 for (const [key, s] of Object.entries(SPELLS)) {
     assert.ok(SERVER_SPELLS[key], `el servidor no conoce ${key}`);
