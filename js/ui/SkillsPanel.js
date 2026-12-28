@@ -152,7 +152,11 @@ export function closeSkillsPanel() {
 export function updateSkillsPanel() {
     const container = document.getElementById('skillsContainer');
     if (!container) return;
-    
+
+    // Repintar vacía el contenedor: guardar el scroll (contenedor y panel) para no volver arriba
+    const panelEl = document.getElementById('skillsPanel');
+    const prevScroll = container.scrollTop;
+    const prevPanelScroll = panelEl ? panelEl.scrollTop : 0;
     container.innerHTML = '';
 
     // Profesiones: cada una con el nivel de su skill principal y su rango
@@ -246,6 +250,12 @@ export function updateSkillsPanel() {
         
         container.appendChild(typeSection);
     });
+
+    // Mantener la categoría seleccionada y la posición del scroll
+    const activeFilter = panelEl?.querySelector('.skills-filter-btn.active')?.dataset.filter || 'all';
+    filterSkills(activeFilter);
+    container.scrollTop = prevScroll;
+    if (panelEl) panelEl.scrollTop = prevPanelScroll;
 }
 
 /**
