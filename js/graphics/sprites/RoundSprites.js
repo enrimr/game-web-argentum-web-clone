@@ -578,7 +578,37 @@ function golem(P, Q, D, dir, anim, f) {
   if (!up) for (const x of [-2.6, 1]) { P.p(x, -23 + bob, 1.6, 1, rc); Q.p(x, -23 + bob, 1.6, 1, rc); }
   if (af === 3 || af === 4) for (let a = 0; a < 20; a++) Q.p(11.4 + Math.cos(a / 20 * 6.283) * (af * 2), Math.sin(a / 20 * 6.283) * af * .7 - .5, 1, 1, rgba(D.rune, .8));
 }
+// Dragón de frente (down) o de espaldas (up): alas abiertas a los lados, patas que se alternan al andar
+function dragonFB(P, Q, D, dir, anim, f) {
+  const { bob, s, af } = anims(anim, f), flap = anim === 'act' ? [0, -2, -3, -1, 1, 0][f] : anim === 'walk' ? s * 2 : [0, .6, 1, .6][f];
+  const c = D.col, wg = D.wing, by = -11 + bob, bel = D.belly || '#e8c88a', up = dir === 'up', hy = by - 12 + (af >= 2 && af <= 4 && !up ? 1 : 0);
+  const wings = () => { for (const m of [-1, 1]) {
+    P.g([[m * 4, by - 5], [m * 13, by - 17 - flap * 1.3], [m * 23, by - 12 - flap], [m * 20, by - 6 - flap * .6], [m * 15, by - 2], [m * 7, by + 1]], up ? wg : dk(wg));
+    for (const [x, y] of [[13, -17], [19, -13], [21, -8]]) P.l(m * 4.5, by - 4.5, m * x, by + y - flap * (y < -14 ? 1.3 : 1), dk(wg)); } };
+  const tail = (sx) => { P.g([[0, by + 2], [sx * 7, by + 6.4], [sx * 12, by + 9.6], [sx * 12, by + 10.6], [sx * 7, by + 8.4], [0, by + 6]], dk(c));
+    P.g([[sx * 11, by + 8.2], [sx * 16, by + 9.6], [sx * 11.6, by + 12.2]], wg); };
+  const leg = (x, lift, col) => { P.g([[x - 2.4, by + 2.5], [x + 2.4, by + 2.5], [x + 1.4, -1.4 - lift], [x - 1.4, -1.4 - lift]], col); P.p(x - 2, -1.6 - lift, 4, 1.6, dk(col));
+    if (!up) for (const cx of [x - 1.6, x, x + 1.6]) P.p(cx - .5, -.4 - lift, 1, 1, '#efe6cf'); };
+  const horns = () => { for (const m of [-1, 1]) { P.g([[m * 1.8, hy - 2.6], [m * 3.6, hy - 2], [m * 4.6, hy - 7]], '#efe6cf'); } };
+  if (!up) { wings(); tail(1); }
+  leg(-4.6, Math.max(0, s) * 1.5, up ? c : dk(c)); leg(4.6, Math.max(0, -s) * 1.5, up ? c : dk(c));
+  P.b(0, by, 8.6, 7.2, c);
+  if (up) {
+    for (const y of [-5, -2, 1, 4]) P.b(0, by + y, 1.2, 1.3, wg); // cresta del lomo
+    P.b(0, by - 7, 3.6, 3.4, c); horns(); P.b(0, hy, 4.6, 4, c); P.b(0, hy - 2.4, 1, 1.2, wg);
+    tail(-1); wings();
+  } else {
+    P.e(0, by + 1, 5.4, 6, bel, by - 3); for (const y of [-1, 2, 5]) P.l(-3.4, by + y, 3.4, by + y, dk(bel));
+    for (const m of [-1, 1]) P.b(m * 6.4, by + 3, 2, 2.2, c);
+    P.b(0, by - 7, 3.6, 3.4, c); horns(); P.b(0, hy, 4.6, 4, c);
+    P.b(0, hy + 2.6, 3.2, 2.2, c); for (const m of [-1, 1]) P.p(m * 1.2 - .5, hy + 3, 1, 1, dk(c));
+    for (const m of [-1, 1]) { P.p(m * 2.2 - .8, hy - 1.6, 1.6, 1.4, '#ffd23f'); if (D.magma) Q.p(m * 2.2 - .8, hy - 1.6, 1.6, 1.4, '#ffd23f'); }
+    if (af >= 2) for (let i = 0; i <= af - 2; i++) { const y = hy + 6 + i * 3; Q.e(0, y, 1.8 + i * .9, 1.3 + i * .6, 'rgba(255,140,50,.85)'); Q.e(0, y - .4, .9 + i * .5, .8 + i * .3, '#ffe08a'); }
+  }
+  if (D.magma) for (const [a, b, e, g] of [[-5, -1, -1, 2], [2, -3, 5, 1], [-6, 3, -2, 4]]) { P.l(a, by + b, e, by + g, '#ff8a2a'); Q.l(a, by + b, e, by + g, 'rgba(255,140,40,.95)'); }
+}
 function dragon(P, Q, D, dir, anim, f) {
+  if (dir === 'up' || dir === 'down') return dragonFB(P, Q, D, dir, anim, f);
   const { bob, s, af } = anims(anim, f), flap = anim === 'act' ? [0, -2, -3, -1, 1, 0][f] : anim === 'walk' ? s * 2 : [0, .6, 1, .6][f];
   const c = D.col, wg = D.wing, by = -11 + bob, bel = D.belly || '#e8c88a', sw = anim === 'walk' ? s * 2 : 0;
   P.e(-3, by - 9 - flap, 8, 4.4, dk(wg), undefined, by - 7 - flap);
@@ -789,7 +819,7 @@ function tint(src, col) { const n = mk(src.width, src.height), c = n.getContext(
 let SOFT = false; // movimiento blando (aplastar al pisar, respirar, pelo con retraso) o el rígido de antes, para compararlos
 
 /** Dibujos con vista propia de frente (down) y de espaldas (up); el resto solo de perfil */
-const DIR4_KINDS = new Set(['hum', 'mono', 'golem', 'quad', 'lizard', 'spider', 'scorpion']);
+const DIR4_KINDS = new Set(['hum', 'mono', 'golem', 'quad', 'lizard', 'spider', 'scorpion', 'dragon']);
 /** ¿Tiene el dibujo `id` vista de frente y de espaldas (no solo de perfil)? */
 export function hasFrontBackView(id) { return !!(SP[id] && DIR4_KINDS.has(SP[id].kind)); }
 const cache = new Map();
