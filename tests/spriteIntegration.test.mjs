@@ -42,7 +42,7 @@ assert.strictEqual(getCozyNatureSprite(sprites, [[T, T, T], [T, T, T], [T, T, T]
 
 // ── Monstruos en las cuatro direcciones ──
 const draw = (id, dir) => { rects = []; const sp = roundSprite(id, dir, 32); return { sp, sig: rects.filter(r => !r.img).map(r => `${r.x},${r.y},${r.w},${r.h},${r.c}`).join('|') }; };
-for (const id of ['giant_lizard', 'wolf', 'bear', 'lion', 'horse', 'cow', 'sheep', 'camel', 'majorera_goat', 'mountain_goat', 'spider', 'scorpion']) {
+for (const id of ['giant_lizard', 'wolf', 'bear', 'lion', 'horse', 'cow', 'sheep', 'camel', 'majorera_goat', 'mountain_goat', 'spider', 'scorpion', 'wyrmling', 'dragon', 'magma_dragon', 'great_dragon']) {
     const views = Object.fromEntries(['right', 'down', 'up'].map(d => [d, draw(id, d)]));
     for (const [d, { sp, sig }] of Object.entries(views)) {
         assert.ok(sp && sp.round, `${id} ${d}: se genera`);
@@ -71,6 +71,11 @@ assert.strictEqual(roundMobSprite('bat', undefined, 'down', 1, 32), roundSprite(
 assert.strictEqual(roundMobSprite('goblin', undefined, 'up', 1, 32), roundSprite('goblin', 'up', 32));
 assert.strictEqual(roundMobSprite('goblin', undefined, null, 1, 32), roundSprite('goblin', 'down', 32));
 assert.strictEqual(roundMobSprite('giant_lizard', undefined, 'down', 1, 32), roundSprite('giant_lizard', 'down', 32));
+// Dragones: de frente al bajar y de espaldas al subir; sin moverse aún, de perfil
+assert.strictEqual(roundMobSprite('dragon', undefined, 'down', -1, 32), roundSprite('dragon', 'down', 32));
+assert.strictEqual(roundMobSprite('great_dragon', undefined, 'up', 1, 32), roundSprite('great_dragon', 'up', 32));
+assert.strictEqual(roundMobSprite('dragon', undefined, null, -1, 32), roundSprite('dragon', 'left', 32));
+assert.strictEqual(roundMobSprite('magma_dragon', undefined, 'right', 1, 32), roundSprite('magma_dragon', 'right', 32));
 assert.strictEqual(roundMobSprite('giant_lizard', undefined, null, -1, 32), roundSprite('giant_lizard', 'left', 32));
 
 // ── El animador recuerda hacia dónde camina ──
