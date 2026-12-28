@@ -67,7 +67,10 @@ export function addMeditationLight(playerScreenPos, level = 0) {
 }
 
 export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0, now = Date.now()) {
-    const M = getMeditationTier(level), T = M.t, P = M.pal, col = P[2];
+    const M = getMeditationTier(level), T = M.t, V = M.vis;
+    // Niveles bajos: colores aclarados hacia blanco, trazos más gruesos y un resplandor a los pies
+    const P = V ? M.pal.map(c => c.map(v => Math.round(v + (255 - v) * 0.6 * V))) : M.pal, col = P[2];
+    const dot = V > 0.5 ? 2 : 1;
     const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
     const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
     const f = Math.floor(now / 160) % 8, a = f / 8 * Math.PI * 2;
@@ -75,6 +78,11 @@ export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0, now = 
     const top = fy - 22, bodyW = 14; // silueta sentada de la propuesta
     ctx.save();
     ctx.lineWidth = 1;
+    if (V) {
+        const gw = M.ring + 3 * V + 7, gr = ctx.createRadialGradient(cx, fy, 1, cx, fy, gw);
+        gr.addColorStop(0, rgba(P[0], (0.6 + 0.12 * Math.sin(a)) * V)); gr.addColorStop(1, rgba(P[0], 0));
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(cx, fy, gw, gw * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    }
     const ring = (x, y, r, c) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.36, 0, 0, Math.PI * 2); ctx.stroke(); };
 
     // Halo alrededor del cuerpo (desde nivel 50)
@@ -90,8 +98,10 @@ export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0, now = 
         ring(cx, fy, 8 + ph * M.ring * 1.6, rgba(P[1], (1 - ph) * 0.8));
     }
     // Anillo a los pies (y círculo de runas desde nivel 20)
-    const rx = M.ring + Math.sin(a);
-    ring(cx, fy, rx, rgba(col, 0.55 + 0.3 * Math.sin(a)));
+    const rx = M.ring + 3 * V + Math.sin(a);
+    ctx.lineWidth = 1 + V;
+    ring(cx, fy, rx, rgba(col, Math.max(0.55 + 0.3 * Math.sin(a), 0.95 * V)));
+    ctx.lineWidth = 1;
     if (M.runes) {
         const R = rx + 3; ring(cx, fy, R, rgba(P[0], 0.5));
         for (let k = 0; k < M.runes; k++) {
@@ -103,12 +113,12 @@ export function drawDBZMeditationEffects(playerScreenPos, ctx, level = 0, now = 
     for (let s = 0; s < M.spirals; s++) for (let j = 0; j < M.sp; j++) {
         const ph = (j / M.sp + f / 8 / 2) % 1, an = ph * 4 * Math.PI + a + s / M.spirals * Math.PI * 2;
         if (Math.cos(an) < 0) continue;
-        px(cx + Math.sin(an) * M.sr * (1 - ph * 0.4), fy - 2 - ph * M.h, 1, 1, rgba(P[s % 3], (1 - ph) * 0.95));
+        px(cx + Math.sin(an) * M.sr * (1 - ph * 0.4), fy - 2 - ph * M.h, dot, dot, rgba(P[s % 3], (1 - ph) * 0.95));
     }
     // Partículas que suben
     for (let k = 0; k < M.parts; k++) {
         const ph = (f / 8 + k / M.parts) % 1, x = cx + Math.sin(k * 2.3 + ph * 6) * M.sr * 0.8, y = fy - 1 - ph * M.h;
-        px(x, y, 1, k % 3 ? 1 : 2, rgba(P[k % 3], 1 - ph));
+        px(x, y, dot, k % 3 ? dot : dot + 1, rgba(P[k % 3], Math.max(1 - ph, 0.5 * V)));
     }
     // Destellos (desde nivel 40)
     for (let k = 0; k < M.sparks; k++) {

@@ -19,6 +19,9 @@ export const MED_PAL = [
 /** Umbrales de nivel en los que aparece cada efecto extra */
 export const MED_STEPS = { runes: 20, sparks: 40, halo: 50, bolts: 70, shock: 90 };
 
+/** Nivel a partir del cual el aura ya no necesita refuerzo de visibilidad */
+export const MED_VIS_UNTIL = 40;
+
 /**
  * @param {number} level - Nivel de la skill meditar (se recorta a 0-100)
  * @returns {Object} Parámetros del efecto (mismos nombres que la propuesta 5)
@@ -43,6 +46,9 @@ export function getMeditationTier(level) {
         halo: lv >= MED_STEPS.halo,
         bolts: lv >= MED_STEPS.bolts,
         shock: lv >= MED_STEPS.shock,
+        // Refuerzo de visibilidad para niveles bajos (1 a nivel 0 → 0 desde MED_VIS_UNTIL): el violeta
+        // oscuro de 1 px de la propuesta se confundía con la hierba; no cambia nada a partir de ese nivel
+        vis: Math.max(0, 1 - lv / MED_VIS_UNTIL),
         // Luz que da de noche (setMedLv de la propuesta 5): más grande, intensa y del color del nivel.
         // y: altura del centro respecto a los pies
         light: { y: -12, r: Math.round(28 + t * 40), i: +(0.6 + t * 0.3).toFixed(2), c: pal[2] },
