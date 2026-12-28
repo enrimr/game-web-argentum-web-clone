@@ -47,3 +47,8 @@ assert.match(fx, /export function addMeditationLight[\s\S]*?addLight\(/);
 assert.ok(core.indexOf("layer('meditationLight'") < core.indexOf("layer('renderNightLight'"));
 assert.match(core, /addMeditationLight\(screenPos, player\.meditation\.level\)/);
 console.log('meditationTiers OK');
+// Visibilidad a nivel bajo: refuerzo máximo a nivel 0, decrece con el nivel y desaparece desde 40
+assert.equal(t0.vis, 1); assert.ok(getMeditationTier(20).vis > 0 && getMeditationTier(20).vis < 1);
+for (const lv of [40, 50, 70, 100]) assert.equal(getMeditationTier(lv).vis, 0, `sin refuerzo a nivel ${lv}`);
+assert.match(fx, /const P = V \? M\.pal\.map/, 'el refuerzo aclara la paleta solo si vis > 0');
+console.log('meditationTiers vis OK');
