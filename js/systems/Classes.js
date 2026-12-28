@@ -620,7 +620,7 @@ export const CHARACTER_CLASSES = {
     SHEPHERD: {
         id: 'shepherd',
         name: 'Pastor',
-        description: 'Amigo de los animales: ninguno le ataca, ni siquiera las fieras. Los cura y los hace más fuertes (Curar Animal y Fortalecer Animal), pero pega poco',
+        description: 'Amigo de los animales: le detectan más tarde y le hacen un 30% menos de daño. Los cura y los hace más fuertes (Curar Animal y Fortalecer Animal), pero pega poco',
         icon: '🐑',
         color: '#84cc16',
         stats: {
@@ -657,7 +657,7 @@ export const CHARACTER_CLASSES = {
         startingItems: ['ROBE_MAGE', 'POTION_BLUE', 'POTION_RED'],
         canUseHeavyArmor: false,
         canUseMagic: true,
-        animalFriend: true // Los animales no le atacan (servidor: systems/AnimalCare.js)
+        animalFriend: true // Calma animal: le detectan a la mitad de distancia y le pegan un 30% menos (servidor: systems/AnimalCare.js)
     }
 };
 
