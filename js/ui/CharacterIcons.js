@@ -63,7 +63,7 @@ const PATHS = {
 const CLASS_ICON = {
     warrior: 'warrior', mage: 'mage', cleric: 'cleric', paladin: 'paladin', assassin: 'assassin',
     thief: 'thief', bandit: 'bandit', hunter: 'bow', archer: 'bow', druid: 'druid', bard: 'bard',
-    worker: 'worker', pirate: 'pirate', shapeshifter: 'mask'
+    worker: 'worker', pirate: 'pirate', shapeshifter: 'mask', shepherd: 'druid'
 };
 const RACE_ICON = { human: 'human', dwarf: 'dwarf', creature: 'creature', triton: 'triton', gallotia: 'lizard', elf: 'elf', orc: 'orc', drago: 'drago' };
 

@@ -11,6 +11,44 @@ import { buildPixelGrid, paintGrid } from './CozyItems.js';
 // ── Formas (16×16, '.' = transparente) ─────────────────────────────────────
 
 export const SPELL_SHAPES = {
+    // Curar Animal: huella con destellos
+    paw: [
+        '................',
+        '...ll......ll...',
+        '..lwmd....lwmd..',
+        '..lmmd....lmmd..',
+        '...dd......dd...',
+        '.ll...llll...ll.',
+        'lwmd.lwmmmd.lwmd',
+        'lmmd.lmmmmd.lmmd',
+        '.dd..lmmmmd..dd.',
+        '....lmmmmmmd....',
+        '...lmmmmmmmmd...',
+        '...lmmmmmmmmd...',
+        '...lmmmddmmmd...',
+        '....dddd.ddd....',
+        '..s.........s...',
+        '.sws.......sws..',
+    ],
+    // Fortalecer Animal: huella con flecha hacia arriba
+    pawUp: [
+        '......l.........',
+        '.....lwd........',
+        '....lwmmd.......',
+        '...lwmmmmd......',
+        '.....lmd...ll...',
+        '.....lmd..lwmd..',
+        '.....lmd..lmmd..',
+        '.....ddd...dd...',
+        '.ll...llll......',
+        'lwmd.lwmmmd.....',
+        'lmmd.lmmmmd.....',
+        '.dd.lmmmmmmd....',
+        '...lmmmmmmmmd...',
+        '...lmmmddmmmd...',
+        '....dddd.ddd..s.',
+        '.............sws',
+    ],
     // Flecha mágica: flecha violeta en diagonal con destello
     magicArrow: [
         '................',
@@ -177,6 +215,8 @@ export const SPELL_ICONS = {
     PARALYZE: ['ice', { l: '#cfeff8', w: '#ffffff', m: '#7ec8e8', d: '#3a78b8' }],
     POISON: ['poison', { l: '#b8e07a', w: '#f0ffd0', m: '#6fb04f', d: '#3a6a2a', k: '#2e4a1e', b: '#9fd86b' }],
     STRENGTHEN: ['strength', { l: '#f8c27a', w: '#fff1d0', m: '#e07a2a', d: '#8a3a12', ...sparkle }],
+    HEAL_ANIMAL: ['paw', { l: '#f0d58a', w: '#fff8e0', m: '#b8862e', d: '#6a4a12', ...sparkle }],
+    EMPOWER_ANIMAL: ['pawUp', { l: '#c8e07a', w: '#f6ffd8', m: '#7aa82e', d: '#3a5a12', ...sparkle }],
     ANTIDOTE: ['leaf', { l: '#9fe0c0', w: '#e0fff0', m: '#3fa37a', d: '#1e5a44', v: '#c8f0d8', s: '#7a5129' }],
 };
 

@@ -130,6 +130,42 @@ export const SPELLS = {
         }
     },
 
+    // 🐑 Solo del Pastor (servidor: systems/AnimalCare.js). Objetivo: un animal del servidor
+    HEAL_ANIMAL: {
+        id: 20,
+        name: 'Curar Animal',
+        icon: '🐾',
+        sprite: 'healWounds',
+        type: SPELL_TYPES.HEAL,
+        target: SPELL_TARGETS.FRIENDLY,
+        animalOnly: true,
+        manaRequired: 12,
+        minSkillRequired: 0,
+        range: 6,
+        cooldown: 2500,
+        words: 'BESTIA SANA',
+        description: 'Cura las heridas de un animal (20 + 4 por nivel del pastor).',
+        casterMessage: 'Curas a',
+        effects: { visual: 'heal_effect', sound: 'heal_sound' }
+    },
+    EMPOWER_ANIMAL: {
+        id: 21,
+        name: 'Fortalecer Animal',
+        icon: '💪',
+        sprite: 'strengthen',
+        type: SPELL_TYPES.BUFF,
+        target: SPELL_TARGETS.FRIENDLY,
+        animalOnly: true,
+        manaRequired: 40,
+        minSkillRequired: 0,
+        range: 6,
+        cooldown: 20000,
+        words: 'BESTIA FUERTE',
+        description: 'Sube un nivel a un animal (hasta +5): más vida máxima y más fuerza mientras viva.',
+        casterMessage: 'Fortaleces a',
+        effects: { visual: 'buff_effect', sound: 'buff_sound' }
+    },
+
     // Hechizos de estado
     PARALYZE: {
         id: 5,
