@@ -281,6 +281,9 @@ export const NPC_DEFINITIONS = {
             { itemType: 'SPELLBOOK_HEAL_WOUNDS', quantity: 5, price: 500 },
             { itemType: 'SPELLBOOK_PARALYZE', quantity: 2, price: 1200 },
             { itemType: 'SPELLBOOK_STRENGTHEN', quantity: 3, price: 700 },
+            { itemType: 'SPELLBOOK_ANTIDOTE', quantity: 5, price: 250 },
+            { itemType: 'SPELLBOOK_HEAL_ANIMAL', quantity: 3, price: 400 },
+            { itemType: 'SPELLBOOK_EMPOWER_ANIMAL', quantity: 2, price: 1000 },
             { itemType: 'SCROLL_LIGHTNING', quantity: 10, price: 150 },
             { itemType: 'SCROLL_POISON', quantity: 10, price: 100 },
             { itemType: 'POTION_BLUE', quantity: 100, price: 18 }  // Poción de maná más barata

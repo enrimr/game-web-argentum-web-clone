@@ -30,12 +30,12 @@ for (const [key, s] of Object.entries(SPELLS)) {
 const SERVER_BOW_RANGES = { BOW: 8, BOW_ELVEN: 10, BOW_LONG_ELVEN: 11 };
 for (const [id, r] of Object.entries(SERVER_BOW_RANGES)) assert.strictEqual(ITEM_TYPES[id].range, r, `alcance de ${id}`);
 
-// Iniciales = los del servidor (STARTER_SPELLS)
+// Sin hechizos iniciales (igual que el servidor: se compran)
 initMagicSystem();
-assert.deepStrictEqual(playerSpells.map(s => s.key), ['MAGIC_ARROW', 'HEAL_WOUNDS', 'ANTIDOTE']);
+assert.deepStrictEqual(playerSpells.map(s => s.key), []);
 // Aprendido sin libro (rechazado por el servidor): desaparece; los del servidor se mantienen
 addSpellToPlayer('LIGHTNING');
 setPlayerSpellsFromServer([{ spellId: 'FIREBALL', slot: 1 }]);
-assert.deepStrictEqual(playerSpells.map(s => s.key).sort(), ['ANTIDOTE', 'FIREBALL', 'HEAL_WOUNDS', 'MAGIC_ARROW']);
+assert.deepStrictEqual(playerSpells.map(s => s.key), ['FIREBALL']);
 
 console.log('✅ spellAmmoParity OK');

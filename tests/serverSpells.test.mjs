@@ -10,7 +10,7 @@ globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setI
 globalThis.Image = globalThis.Image || class {};
 
 const { gameState } = await import('../js/state.js');
-const { initMagicSystem, playerSpells, addSpellToPlayer, setPlayerSpellsFromServer } = await import('../js/systems/MagicSystem.js');
+const { initMagicSystem, playerSpells, addSpellToPlayer, setPlayerSpellsFromServer, canLearnSpell } = await import('../js/systems/MagicSystem.js');
 const keys = () => playerSpells.map(s => s.key);
 
 // Online: initMagicSystem no añade hechizos de demostración
@@ -32,15 +32,30 @@ assert.deepStrictEqual(keys(), [...S, 'PARALYZE', 'POISON']);
 assert.strictEqual(playerSpells[3].lastCast, 1234, 'conserva el enfriamiento');
 assert.strictEqual(playerSpells[4].lastCast, 0);
 
-// Lista antigua sin iniciales: se ponen delante (como withStarterSpells del servidor); ids desconocidos se ignoran
+// No se añade ningún hechizo gratis; ids desconocidos se ignoran
 setPlayerSpellsFromServer([{ spellId: 'NOPE', slot: 1 }, { spellId: 'FIREBALL', slot: 2 }]);
-assert.deepStrictEqual(keys(), [...S, 'FIREBALL']);
+assert.deepStrictEqual(keys(), ['FIREBALL']);
+// Personaje nuevo: el servidor manda la lista vacía y el libro de hechizos queda vacío
+setPlayerSpellsFromServer([]);
+assert.deepStrictEqual(keys(), [], 'personaje nuevo sin hechizos');
 playerSpells.length = 0;
 
-// Modo local: sigue habiendo hechizos iniciales
+// Modo local: tampoco hay hechizos iniciales
 gameState.isOnline = false;
 initMagicSystem();
-assert.deepStrictEqual(keys(), ['MAGIC_ARROW', 'HEAL_WOUNDS', 'ANTIDOTE'], 'local conserva los iniciales');
+assert.deepStrictEqual(keys(), [], 'local tampoco regala hechizos');
+
+// Comprar y usar un libro: se aprende el hechizo y el libro se gasta
+const { ITEM_TYPES } = await import('../js/systems/ItemTypes.js');
+const { NPC_DEFINITIONS } = await import('../js/entities/NPCTypes.js');
+const { SPELLS } = await import('../js/systems/SpellTypes.js');
+const sold = new Set(Object.values(NPC_DEFINITIONS).flatMap(n => (n.inventory || []).map(i => i.itemType)));
+const books = Object.entries(ITEM_TYPES).filter(([, d]) => d.type === 'spell' && d.spellKey).map(([id, d]) => [id, d.spellKey]);
+for (const key of ['MAGIC_ARROW', 'HEAL_WOUNDS', 'ANTIDOTE', 'HEAL_ANIMAL', 'EMPOWER_ANIMAL']) {
+    const book = books.find(([, k]) => k === key);
+    assert.ok(book && sold.has(book[0]) && SPELLS[key], `${key}: se puede comprar su libro`);
+}
+assert.ok(canLearnSpell('HEAL_ANIMAL', 'shepherd') && !canLearnSpell('HEAL_ANIMAL', 'warrior') && canLearnSpell('FIREBALL', 'warrior'));
 
 console.log('✅ serverSpells: OK');
 process.exit(0);

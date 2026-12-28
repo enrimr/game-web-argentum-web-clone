@@ -53,6 +53,37 @@ export const BASE_ITEM_TYPES = {
         spellKey: 'STRENGTHEN',
         description: 'Te enseña el hechizo "Fuerza"'
     },
+    SPELLBOOK_ANTIDOTE: {
+        name: 'Libro: Antídoto',
+        icon: '📓',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'spellBook',
+        type: 'spell',
+        spellKey: 'ANTIDOTE',
+        description: 'Te enseña el hechizo "Antídoto"'
+    },
+    // Libros del Pastor: solo los puede aprender esa clase (SpellRules.js del servidor)
+    SPELLBOOK_HEAL_ANIMAL: {
+        name: 'Libro: Curar Animal',
+        icon: '📗',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'spellBook',
+        type: 'spell',
+        spellKey: 'HEAL_ANIMAL',
+        description: 'Te enseña el hechizo "Curar Animal" (solo Pastor)'
+    },
+    SPELLBOOK_EMPOWER_ANIMAL: {
+        name: 'Libro: Fortalecer Animal',
+        icon: '📙',
+        stackable: false,
+        maxStack: 1,
+        sprite: 'spellBook',
+        type: 'spell',
+        spellKey: 'EMPOWER_ANIMAL',
+        description: 'Te enseña el hechizo "Fortalecer Animal" (solo Pastor)'
+    },
     SCROLL_LIGHTNING: { 
         name: 'Pergamino: Relámpago', 
         icon: '📜', 

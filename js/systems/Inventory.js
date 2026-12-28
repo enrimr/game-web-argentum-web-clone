@@ -11,7 +11,7 @@ import { equipmentAffixes } from './ItemRarity.js';
 import { TILES } from '../world/TileTypes.js';
 import { isVessel, getVesselBonus, boardVessel, leaveVessel } from './Boat.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
-import { addSpellToPlayer, castSpell } from './MagicSystem.js';
+import { addSpellToPlayer, castSpell, canLearnSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
 import { requestGroundDrop } from './GroundSmelted.js';
 import { inventoryToServer, equipmentToServer } from './CharacterFormat.js';
@@ -426,6 +426,11 @@ export function useSpellBook(slotIndex) {
     const itemDef = ITEM_TYPES[item.type];
     if (!itemDef || itemDef.type !== 'spell' || !itemDef.spellKey) return;
     
+    if (!canLearnSpell(itemDef.spellKey, gameState.player.class)) {
+        addChatMessage('system', '📖 Solo un Pastor puede aprender este hechizo.');
+        return;
+    }
+
     // Intentar aprender el hechizo
     const success = addSpellToPlayer(itemDef.spellKey);
     
