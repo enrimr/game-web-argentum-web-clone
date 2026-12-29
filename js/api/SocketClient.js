@@ -6,6 +6,7 @@ import { SERVER_CONFIG } from '../config.js';
 import { gameState } from '../state.js';
 import { applyNeighborView } from '../world/NeighborMaps.js';
 import { guardCityAnimalAttack } from '../systems/CityAnimalGuard.js';
+import { applyServerBalanceConfig } from '../systems/BalanceConfig.js';
 
 class SocketClient {
     constructor() {
@@ -65,9 +66,15 @@ class SocketClient {
             this.emit('error', error);
         });
 
+        // Configuración de balanceo del servidor (su BD manda): restricciones de clase, razas...
+        this.socket.on('balance_config', (cfg) => {
+            if (applyServerBalanceConfig(cfg)) this.emit('balance_config', cfg);
+        });
+
         // Evento: Juego unido exitosamente
         this.socket.on('game_joined', (data) => {
             console.log('🎮 Juego unido:', data);
+            if (data?.balanceConfig) applyServerBalanceConfig(data.balanceConfig);
             // Asegurar que tenemos nuestro socketId
             if (!this.mySocketId) {
                 this.mySocketId = this.socket.id;

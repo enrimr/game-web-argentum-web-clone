@@ -737,13 +737,13 @@ export const AVAILABLE_CLASSES = [
 /**
  * Restricciones de equipo y magia por clase: las mismas que aplica el servidor
  * (calima-online-server src/config/classes.js: HEAVY_ARMOR, MAGIC_ONLY_SPELLS, canEquipItem, canUseSpell).
- * Mantener iguales en los dos lados.
+ * Son los valores por defecto: al conectar, el servidor envía los de su BD (systems/BalanceConfig.js).
  */
 export const HEAVY_ARMOR = ['HELMET_FULL', 'SHIELD_IRON', 'ARMOR_PLATE', 'HELMET_GOLD', 'ARMOR_PLATE_GOLD'];
 export const MAGIC_ONLY_SPELLS = ['FIREBALL', 'LIGHTNING'];
 
 // Clase del servidor (español) -> clave del cliente
-const SERVER_CLASS_ALIASES = {
+export const SERVER_CLASS_ALIASES = {
     guerrero: 'WARRIOR', mago: 'MAGE', arquero: 'ARCHER', clerigo: 'CLERIC', asesino: 'ASSASSIN',
     paladin: 'PALADIN', bardo: 'BARD', ladron: 'THIEF', bandido: 'BANDIT', cazador: 'HUNTER',
     druida: 'DRUID', trabajador: 'WORKER', pirata: 'PIRATE', trampantojo: 'SHAPESHIFTER', pastor: 'SHEPHERD'
