@@ -9,6 +9,7 @@ import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { inventoryFromServer, inventoryToServer, equipmentToServer } from '../systems/CharacterFormat.js';
 import socketClient from '../api/SocketClient.js';
 import { addChatMessage, updateUI } from './UI.js';
+import { applyEquipmentRejected } from '../systems/EquipmentRules.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const itemLabel = (id) => `${ITEM_TYPES[id]?.icon || '📦'} ${esc(ITEM_TYPES[id]?.name || id)}`;
@@ -311,6 +312,15 @@ export function initSocial() {
 
     socketClient.on('bank_state', (d) => { bank = d; renderBank(); });
     socketClient.on('bank_error', (d) => sys(`🏦 ${d.reason}`));
+
+    // El servidor no acepta parte del equipo (p. ej. placas en una clase que no puede llevarlas):
+    // se quita de lo equipado para que la pantalla muestre lo mismo que guarda el servidor
+    socketClient.on('equipment_rejected', (d) => {
+        const removed = applyEquipmentRejected(gameState.player, d?.items);
+        if (!removed.length) return;
+        sys(`🛡️ ${d?.reason || 'Tu clase no puede llevar ese equipo'}: ${removed.map(id => ITEM_TYPES[id]?.name || id).join(', ')}`);
+        updateUI();
+    });
 
     // Inventario y oro autoritativos tras un comercio o una operación de banco
     socketClient.on('inventory_sync', (d) => {

@@ -13,6 +13,7 @@ import { getSkillSuccessRate } from './Skills.js';
 import socketClient from '../api/SocketClient.js';
 import { spellKeysFromServer } from './CharacterFormat.js';
 import { showSpellWords } from './SpellWords.js';
+import { canUseSpell } from './Classes.js';
 
 // Tiempo mínimo entre lanzamiento de hechizos (ms)
 const MIN_CAST_INTERVAL = 1500;
@@ -91,6 +92,12 @@ export function castSpell(spellKey, target = null) {
         return false;
     }
     
+    // Bola de fuego y Rayo: solo clases mágicas (Classes.js canUseMagic, igual que el servidor)
+    if (!canUseSpell(gameState.player.class, spellKey)) {
+        addChatMessage('system', `❌ Tu clase no puede usar ${spell.name}: solo las clases mágicas.`);
+        return false;
+    }
+
     // Verificar que el jugador conoce el hechizo
     const knownSpell = playerSpells.find(s => s.key === spellKey);
     if (!knownSpell) {

@@ -16,6 +16,7 @@ import { audioManager } from './AudioManager.js';
 import { requestGroundDrop } from './GroundSmelted.js';
 import { inventoryToServer, equipmentToServer } from './CharacterFormat.js';
 import { useTransformItem } from './Shapeshift.js';
+import { canEquipItem, canUseSpell } from './Classes.js';
 
 const { MAX_INVENTORY_SLOTS } = CONFIG;
 
@@ -249,6 +250,10 @@ export function equipItem(slotIndex) {
         // Unequip
         gameState.player.equipped[equipSlot] = null;
         addChatMessage('system', `📤 Has desequipado: ${itemDef.name}`);
+    } else if (!canEquipItem(gameState.player.class, item.type)) {
+        // Armadura pesada solo para las clases que pueden llevarla (el servidor la rechaza igual)
+        addChatMessage('system', `🛡️ Tu clase no puede llevar armadura pesada (${itemDef.name}).`);
+        return;
     } else {
         // Play equipment sound based on slot type
         if (equipSlot === 'head' || equipSlot === 'body' || equipSlot === 'shield') {
@@ -428,6 +433,10 @@ export function useSpellBook(slotIndex) {
     
     if (!canLearnSpell(itemDef.spellKey, gameState.player.class)) {
         addChatMessage('system', '📖 Solo un Pastor puede aprender este hechizo.');
+        return;
+    }
+    if (!canUseSpell(gameState.player.class, itemDef.spellKey)) {
+        addChatMessage('system', '📖 Tu clase no puede usar este hechizo: solo las clases mágicas.');
         return;
     }
 

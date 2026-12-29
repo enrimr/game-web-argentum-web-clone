@@ -733,3 +733,41 @@ export const AVAILABLE_CLASSES = [
     'SHAPESHIFTER',
     'SHEPHERD'
 ];
+
+/**
+ * Restricciones de equipo y magia por clase: las mismas que aplica el servidor
+ * (calima-online-server src/config/classes.js: HEAVY_ARMOR, MAGIC_ONLY_SPELLS, canEquipItem, canUseSpell).
+ * Mantener iguales en los dos lados.
+ */
+export const HEAVY_ARMOR = ['HELMET_FULL', 'SHIELD_IRON', 'ARMOR_PLATE', 'HELMET_GOLD', 'ARMOR_PLATE_GOLD'];
+export const MAGIC_ONLY_SPELLS = ['FIREBALL', 'LIGHTNING'];
+
+// Clase del servidor (español) -> clave del cliente
+const SERVER_CLASS_ALIASES = {
+    guerrero: 'WARRIOR', mago: 'MAGE', arquero: 'ARCHER', clerigo: 'CLERIC', asesino: 'ASSASSIN',
+    paladin: 'PALADIN', bardo: 'BARD', ladron: 'THIEF', bandido: 'BANDIT', cazador: 'HUNTER',
+    druida: 'DRUID', trabajador: 'WORKER', pirata: 'PIRATE', trampantojo: 'SHAPESHIFTER', pastor: 'SHEPHERD'
+};
+
+/** Datos de la clase aceptando el id del cliente o el del servidor (desconocida -> guerrero, como el servidor). */
+function classAbilities(cls) {
+    const raw = String(cls || '');
+    return CHARACTER_CLASSES[raw.toUpperCase()] || CHARACTER_CLASSES[SERVER_CLASS_ALIASES[raw.toLowerCase()]] ||
+        CHARACTER_CLASSES.WARRIOR;
+}
+
+export const canUseHeavyArmor = cls => !!classAbilities(cls).canUseHeavyArmor;
+export const canUseMagic = cls => !!classAbilities(cls).canUseMagic;
+
+/** ¿Es armadura pesada? (los ids con rareza, "BASE~rareza~afijos", cuentan como su objeto base) */
+export const isHeavyArmor = itemId => typeof itemId === 'string' && HEAVY_ARMOR.includes(itemId.split('~')[0]);
+
+/** ¿Puede la clase equipar el objeto? */
+export function canEquipItem(cls, itemId) {
+    return !isHeavyArmor(itemId) || canUseHeavyArmor(cls);
+}
+
+/** ¿Puede la clase aprender/lanzar el hechizo? */
+export function canUseSpell(cls, spellKey) {
+    return !MAGIC_ONLY_SPELLS.includes(spellKey) || canUseMagic(cls);
+}

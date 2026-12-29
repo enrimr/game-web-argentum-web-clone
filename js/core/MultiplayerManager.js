@@ -9,6 +9,7 @@ import { ITEM_TYPES } from '../systems/ItemTypes.js';
 import { getCarpentryLevel, getNavigationLevel, ensureBoatItem, equipBoat } from '../systems/Boat.js';
 import { playerSpells, setPlayerSpellsFromServer } from '../systems/MagicSystem.js';
 import { skillsToServer, applyServerSkills } from '../systems/Skills.js';
+import { canEquipItem } from '../systems/Classes.js';
 import {
     inventoryFromServer, inventoryToServer, equipmentFromServer, equipmentToServer,
     spellsToServer
@@ -247,7 +248,8 @@ class MultiplayerManager {
             player.equipped = equipmentFromServer(characterData.equipment, player.equipped);
             // Solo equipado si el objeto sigue en el inventario
             for (const slot of ['weapon', 'shield', 'body', 'head']) {
-                if (player.equipped[slot] && !player.inventory.some(i => i.type === player.equipped[slot])) {
+                if (player.equipped[slot] && (!player.inventory.some(i => i.type === player.equipped[slot]) ||
+                    !canEquipItem(characterData.class || player.class, player.equipped[slot]))) {
                     player.equipped[slot] = null;
                 }
             }
