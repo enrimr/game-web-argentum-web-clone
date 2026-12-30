@@ -1,3 +1,4 @@
+import { applyOnlineStatsTo, rollOnlineLoot, onlineDetectionRange } from '../systems/OfflineBalance.js';
 // Enemy types and stats
 export const ENEMY_STATS = {
     // Animales de ambiente en modo local (mismos datos que el servidor, onlineSpawns.js):
@@ -197,6 +198,10 @@ export const ENEMY_STATS = {
  * Animales por mapa en modo local: copia de ANIMAL_SPAWN_TABLE del servidor
  * (calima-online-server/src/data/onlineSpawns.js), con el tipo como nombre de dibujo.
  */
+// Modo local = online: vida, golpe, defensa, esquiva, nivel, experiencia y oro del monstruo
+// equivalente del servidor (OfflineBalance.js / OfflineBalanceData.js). moveDelay/attackDelay se quedan.
+for (const [type, def] of Object.entries(ENEMY_STATS)) applyOnlineStatsTo(type, def);
+
 export const LOCAL_ANIMAL_SPAWNS = {
     newbie_city:          { chicken: 5, bird: 4, horse: 2 },
     mountain_city:        { chicken: 3, bird: 3, sheep: 2 },
@@ -226,7 +231,8 @@ export const ENEMY_DETECTION_RANGE = {
 /** Distancia de detección de un tipo de enemigo (0 para animales: nunca persiguen) */
 export function getDetectionRange(type) {
     if (ENEMY_STATS[type]?.animal) return 0;
-    return ENEMY_DETECTION_RANGE[type] ?? DEFAULT_DETECTION_RANGE;
+    // Misma detección que el monstruo online equivalente (data/monsterLoot.js del servidor)
+    return onlineDetectionRange(type) ?? ENEMY_DETECTION_RANGE[type] ?? DEFAULT_DETECTION_RANGE;
 }
 
 /**
@@ -262,7 +268,11 @@ export const ENEMY_LOOT = {
  * @param {() => number} rng - Aleatorio en [0, 1) (inyectable en los tests)
  * @returns {Array<{item: string, amount: number}>}
  */
-export function rollEnemyLoot(type, rng = Math.random) {
+export function rollEnemyLoot(type, rng = Math.random, { date = new Date(), isEquippable } = {}) {
+    // Modo local = online: botín del monstruo equivalente del servidor (+ accesorios únicos,
+    // pieza navideña y rareza del equipo). ENEMY_LOOT queda para los tipos sin equivalente.
+    const online = rollOnlineLoot(type, { rng, date, isEquippable });
+    if (online) return online;
     const drops = [];
     for (const entry of ENEMY_LOOT[type] || []) {
         if (rng() >= entry.chance) continue;
