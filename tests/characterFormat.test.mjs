@@ -22,7 +22,10 @@ const eq = equipmentFromServer({ weapon: 'SWORD', helmet: 'HELMET_LEATHER', armo
 assert.strictEqual(eq.weapon, 'SWORD');
 assert.strictEqual(eq.head, 'HELMET_LEATHER', 'helmet -> head');
 assert.deepStrictEqual(equipmentToServer({ weapon: 'BOW', body: 'ARMOR_LEATHER', ammunition: 'ARROW' }),
-    { weapon: 'BOW', shield: null, helmet: null, armor: 'ARMOR_LEATHER' }, 'head/body -> helmet/armor');
+    { weapon: 'BOW', shield: null, helmet: null, armor: 'ARMOR_LEATHER', ring: null, amulet: null, belt: null }, 'head/body -> helmet/armor');
+assert.deepStrictEqual(equipmentToServer({ ring: 'RING_BEAR', belt: 'BELT_GIANT' }),
+    { weapon: null, shield: null, helmet: null, armor: null, ring: 'RING_BEAR', amulet: null, belt: 'BELT_GIANT' }, 'accesorios');
+assert.strictEqual(equipmentFromServer({ amulet: 'AMULET_GUAYOTA' }).amulet, 'AMULET_GUAYOTA');
 
 // Hechizos
 assert.deepStrictEqual(spellKeysFromServer([{ spellId: 'FIREBALL', slot: 2 }, { spellId: 'MAGIC_ARROW', slot: 1 }, 'HEAL_WOUNDS']),

@@ -7,6 +7,8 @@
  */
 import { CHARACTER_CLASSES, SERVER_CLASS_ALIASES, HEAVY_ARMOR, MAGIC_ONLY_SPELLS } from './Classes.js';
 import { RACES } from './CharacterManager.js';
+import { applyServerAccessories } from './Accessories.js';
+import { BASE_ITEM_TYPES } from './ItemTypes.js';
 
 let current = null;
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -22,6 +24,8 @@ export function applyServerBalanceConfig(cfg) {
     if (!isObj(cfg)) return false;
     replaceList(HEAVY_ARMOR, cfg.equipment?.heavyArmor);
     replaceList(MAGIC_ONLY_SPELLS, cfg.equipment?.magicOnlySpells);
+    // Accesorios únicos (anillos, amuletos, cinturones) definidos en la BD del servidor
+    applyServerAccessories(cfg.equipment?.accessories, BASE_ITEM_TYPES);
 
     const abilities = cfg.classes?.abilities;
     if (isObj(abilities)) {

@@ -1,5 +1,6 @@
 // Item types
 import { deriveItemDef, isRarityId } from './ItemRarity.js';
+import { installAccessoryItems } from './Accessories.js';
 
 export const BASE_ITEM_TYPES = {
     // Hechizos (libros y pergaminos)
@@ -934,6 +935,9 @@ export const BASE_ITEM_TYPES = {
         description: 'Escudo redondo de tilo con umbo de hierro en el centro, como los de los guerreros francos (+18 defensa)'
     }
 };
+
+// Accesorios únicos (anillos, amuletos, cinturones): js/systems/Accessories.js
+installAccessoryItems(BASE_ITEM_TYPES);
 
 /** Civilizaciones de Calima con su set de objetos (campo `civilization` de BASE_ITEM_TYPES) */
 export const CIVILIZATIONS = ['mahos', 'guanches', 'castellanos', 'atlantes', 'fenicios', 'bretones', 'francos'];

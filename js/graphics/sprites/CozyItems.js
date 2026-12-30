@@ -19,6 +19,61 @@ const OUTLINE = '#2b211d';
 // ── Formas (16×16, '.' = transparente) ─────────────────────────────────────
 
 export const ITEM_SHAPES = {
+    // Accesorios únicos (js/systems/Accessories.js)
+    ring: [
+        '................',
+        '................',
+        '................',
+        '.......NN.......',
+        '......NggN......',
+        '.......NN.......',
+        '.....llllll.....',
+        '....ll....ll....',
+        '...lm......md...',
+        '...lm......md...',
+        '...mm......dd...',
+        '....md....dd....',
+        '.....dddddd.....',
+        '................',
+        '................',
+        '................',
+    ],
+    amulet: [
+        '................',
+        '...l........l...',
+        '...l........l...',
+        '....l......l....',
+        '....m......m....',
+        '.....m....m.....',
+        '......m..m......',
+        '.......mm.......',
+        '......llll......',
+        '.....lggggd.....',
+        '.....lgNggd.....',
+        '.....lggggd.....',
+        '......dddd......',
+        '................',
+        '................',
+        '................',
+    ],
+    belt: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        'llllllNNNNllllll',
+        'mmmmmmNggNmmmmmm',
+        'mmmmmmNggNmmmmmm',
+        'ddddddNNNNdddddd',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+    ],
     potion: [
         '................',
         '................',
@@ -805,6 +860,12 @@ export const ITEM_ICONS = {
 };
 
 // Forma y paleta por nombre de sprite antiguo (objetos sin entrada propia)
+const ACCESSORY_ICONS = {
+    ring: ['ring', { l: '#f6d860', m: '#e0a526', d: '#a8701a', N: '#fff6b0', g: '#e0453a' }],
+    amulet: ['amulet', { l: '#d9d9e0', m: '#a9a9b8', d: '#3f6fb0', N: '#eaf6ff', g: '#5fa8f0' }],
+    belt: ['belt', { l: '#a8714a', m: '#7a4b2e', d: '#4e2e1b', N: '#e0a526', g: '#5a3a20' }]
+};
+
 const BY_SPRITE = {
     potion: 'POTION_RED', potionBlue: 'POTION_BLUE', potionGreen: 'POTION_GREEN',
     arrow: 'ARROW', sword: 'SWORD', shield: 'SHIELD', bow: 'BOW', spellBook: 'SPELLBOOK_MAGIC_ARROW',
@@ -820,6 +881,9 @@ const BY_SPRITE = {
 export function resolveItemIcon(itemType) {
     itemType = String(itemType ?? '').split('~')[0]; // objetos con rareza: icono del objeto base
     if (ITEM_ICONS[itemType]) return ITEM_ICONS[itemType];
+    // Accesorios únicos (también los que añade la BD del servidor): icono según el hueco
+    const acc = ITEM_TYPES[itemType];
+    if (acc?.type === 'accessory' && ACCESSORY_ICONS[acc.slot]) return ACCESSORY_ICONS[acc.slot];
     const alias = BY_SPRITE[ITEM_TYPES[itemType]?.sprite];
     return alias ? ITEM_ICONS[alias] : null;
 }
