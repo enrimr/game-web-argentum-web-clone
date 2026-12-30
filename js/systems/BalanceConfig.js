@@ -9,6 +9,13 @@ import { CHARACTER_CLASSES, SERVER_CLASS_ALIASES, HEAVY_ARMOR, MAGIC_ONLY_SPELLS
 import { RACES } from './CharacterManager.js';
 import { applyServerAccessories } from './Accessories.js';
 import { BASE_ITEM_TYPES } from './ItemTypes.js';
+import * as OB from './OfflineBalance.js';
+
+function replaceObj(target, next) {
+    if (!isObj(next)) return;
+    for (const k of Object.keys(target)) delete target[k];
+    Object.assign(target, structuredClone(next));
+}
 
 let current = null;
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -26,6 +33,20 @@ export function applyServerBalanceConfig(cfg) {
     replaceList(MAGIC_ONLY_SPELLS, cfg.equipment?.magicOnlySpells);
     // Accesorios únicos (anillos, amuletos, cinturones) definidos en la BD del servidor
     applyServerAccessories(cfg.equipment?.accessories, BASE_ITEM_TYPES);
+
+    // Daño, armadura y subida de nivel (los mismos que usa el modo local: OfflineBalance.js)
+    const d = cfg.damage || {};
+    replaceObj(OB.PLAYER_MELEE, d.playerMelee);
+    replaceObj(OB.WEAPON_BONUS, d.weaponBonus);
+    replaceObj(OB.ARMOR_REDUCTION, d.armorReduction);
+    replaceObj(OB.NPC_DEFENSE, d.npcDefense);
+    replaceObj(OB.SPELL_BALANCE, d.spells);
+    replaceObj(OB.CLASS_LEVEL_MODS, cfg.classes?.levelMods);
+    replaceObj(OB.CLASS_DAMAGE_TAKEN, cfg.classes?.damageTaken);
+    OB.setScalars({
+        defaultWeaponBonus: d.defaultWeaponBonus, maxArmorReduction: d.maxArmorReduction,
+        attributeNeutral: d.attributeBonus?.neutral, attributeDivisor: d.attributeBonus?.divisor
+    });
 
     const abilities = cfg.classes?.abilities;
     if (isObj(abilities)) {

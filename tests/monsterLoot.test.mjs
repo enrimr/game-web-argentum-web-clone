@@ -17,7 +17,8 @@ for (const t of Object.keys(ENEMY_STATS)) {
 for (const [t, list] of Object.entries(ENEMY_LOOT)) {
     for (const e of list) assert.ok(ITEM_TYPES[e.item], `${t}: ${e.item} existe`);
 }
-assert.deepStrictEqual(rollEnemyLoot('wolf', () => 0).map(d => d.item), ['PELT', 'FANG']);
+// (modo local = botín online del Lobo Salvaje; fecha fuera de Navidad)
+assert.deepStrictEqual(rollEnemyLoot('wolf', () => 0, { date: new Date('2026-06-01') }).map(d => d.item), ['PELT', 'FANG']);
 assert.deepStrictEqual(rollEnemyLoot('wolf', () => 0.999), []);
 for (const k of ['PELT', 'FANG', 'SLIME_GEL', 'DRAGON_SCALE']) assert.ok(ITEM_TYPES[k].sellPrice > 0, `${k} se vende`);
 

@@ -3,12 +3,14 @@
  *
  * La fuente maestra es la BD del servidor (calima-online-server src/config/accessories.js,
  * ruta `equipment.accessories` de la configuración de balanceo): llega al conectar en
- * 'balance_config' (BalanceConfig.js) y sustituye a esta tabla. Sin conexión se usa esta copia
- * (los mismos valores con los que el servidor siembra la BD).
+ * 'balance_config' (BalanceConfig.js) y sustituye a esta tabla. Sin conexión se usa la copia
+ * generada OfflineBalanceData.js (los mismos valores con los que el servidor siembra la BD).
  *
  * Los bonus no se guardan en el personaje: se calculan a partir de lo equipado (effectiveAttributes),
  * así que al desequipar vuelven los atributos base. Módulo sin dependencias (se prueba en Node).
  */
+
+import { UNIQUE_ACCESSORIES as SERVER_ACCESSORIES } from './OfflineBalanceData.js';
 
 export const ACCESSORY_SLOTS = ['ring', 'amulet', 'belt'];
 export const ATTRIBUTE_KEYS = ['strength', 'dexterity', 'intelligence', 'constitution', 'charisma'];
@@ -24,18 +26,9 @@ const SLOT_INFO = {
     belt: { icon: '🎗️', label: 'Cinturón' }
 };
 
-export const UNIQUE_ACCESSORIES = {
-    RING_BEAR: { name: 'Anillo del Oso Pardo', slot: 'ring', bonuses: { strength: 6, constitution: 2 } },
-    RING_HAWK: { name: 'Anillo del Halcón', slot: 'ring', bonuses: { dexterity: 6, charisma: 2 } },
-    RING_SAGE: { name: 'Anillo del Sabio Guanche', slot: 'ring', bonuses: { intelligence: 6, charisma: 2 } },
-    RING_MAGMA: { name: 'Anillo de Magma', slot: 'ring', bonuses: { strength: 4, intelligence: 4 } },
-    BELT_TROLL: { name: 'Cinturón del Troll', slot: 'belt', bonuses: { constitution: 6, defense: 3 } },
-    BELT_GIANT: { name: 'Cinturón del Gigante', slot: 'belt', bonuses: { strength: 8 } },
-    BELT_HUNTER: { name: 'Cinturón del Cazador', slot: 'belt', bonuses: { dexterity: 5, defense: 2 } },
-    AMULET_TIBICENA: { name: 'Amuleto del Tibicena', slot: 'amulet', bonuses: { strength: 3, dexterity: 3, constitution: 3 } },
-    AMULET_GUAYOTA: { name: 'Amuleto de Guayota', slot: 'amulet', bonuses: { intelligence: 8, defense: 2 } },
-    AMULET_DRAGON: { name: 'Amuleto del Dragón Ancestral', slot: 'amulet', bonuses: { strength: 5, intelligence: 5, defense: 4 } }
-};
+// Copia generada desde el servidor (tools/sync-offline-balance.mjs), con `drops`: qué monstruos los sueltan
+// (el modo local los usa igual que el servidor, OfflineBalance.js rollOnlineLoot).
+export const UNIQUE_ACCESSORIES = structuredClone(SERVER_ACCESSORIES);
 
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const validDef = d => isObj(d) && typeof d.name === 'string' && ACCESSORY_SLOTS.includes(d.slot);

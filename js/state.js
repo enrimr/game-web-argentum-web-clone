@@ -5,6 +5,7 @@
 
 import { CONFIG } from './config.js';
 import { MAP_DEFINITIONS } from './world/MapDefinitions.js';
+import { expForNextLevel } from './systems/OfflineBalance.js';
 
 // Estados de conexión para modo multijugador
 export const CONNECTION_STATUS = {
@@ -38,7 +39,7 @@ export const gameState = {
         maxMana: 50,
         level: 1,
         exp: 0,
-        expToNextLevel: 100,
+        expToNextLevel: expForNextLevel(1), // tabla del servidor
         gold: 0,
         skillPoints: 0, // Puntos de habilidad disponibles para distribuir
         facing: 'down', // Dirección del jugador: 'up', 'down', 'left', 'right'
@@ -179,7 +180,7 @@ export function resetGameState() {
         },
         level: CONFIG.LEVEL.STARTING_LEVEL,
         exp: CONFIG.LEVEL.STARTING_EXP,
-        expToNextLevel: CONFIG.LEVEL.BASE_EXP_TO_LEVEL,
+        expToNextLevel: expForNextLevel(CONFIG.LEVEL.STARTING_LEVEL), // tabla del servidor (online la manda él)
         skillPoints: 0, // Puntos de habilidad disponibles para distribuir
         isAlive: true,
         isGhost: false,

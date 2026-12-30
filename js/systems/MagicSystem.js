@@ -14,6 +14,8 @@ import socketClient from '../api/SocketClient.js';
 import { spellKeysFromServer } from './CharacterFormat.js';
 import { showSpellWords } from './SpellWords.js';
 import { canUseSpell } from './Classes.js';
+import { spellDamage as onlineSpellDamage, effectiveStats, applyNpcDefense } from './OfflineBalance.js';
+import { ENEMY_STATS } from '../entities/EnemyTypes.js';
 
 // Tiempo mínimo entre lanzamiento de hechizos (ms)
 const MIN_CAST_INTERVAL = 1500;
@@ -373,7 +375,15 @@ function applyDamageSpell(spell, target) {
     if (!target || !spell.damage) return;
     
     // Calcular daño aleatorio entre min y max
-    const damage = Math.floor(Math.random() * (spell.damage.max - spell.damage.min + 1)) + spell.damage.min;
+    // Modo local = online: daño del servidor (SPELL_BALANCE: base + nivel + Inteligencia con accesorios)
+    // y defensa mágica del monstruo; si el hechizo no está en la tabla, el rango de SpellTypes.js
+    const key = Object.keys(SPELLS).find(k => SPELLS[k] === spell);
+    const online = key ? onlineSpellDamage(key, gameState.player.level, Math.random, effectiveStats(gameState.player)) : null;
+    let damage = online ?? (Math.floor(Math.random() * (spell.damage.max - spell.damage.min + 1)) + spell.damage.min);
+    const enemyStats = ENEMY_STATS[target.type];
+    if (online !== null && enemyStats && gameState.enemies?.includes(target)) {
+        damage = applyNpcDefense(damage, enemyStats, { level: gameState.player.level, magic: true }).damage;
+    }
     
     // Aplicar daño al objetivo
     if (target.hp !== undefined) {

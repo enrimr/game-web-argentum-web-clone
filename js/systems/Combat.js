@@ -19,6 +19,9 @@ import { isWalkable } from '../world/MapGenerator.js';
 import { addExp } from './Experience.js';
 import { audioManager } from './AudioManager.js';
 import { notifyEnemyAttack } from '../graphics/renderers/EnemyAnimator.js';
+import { playerMeleeDamage, effectiveStats, applyArmor, applyNpcDefense } from './OfflineBalance.js';
+import { equipmentAffixes } from './ItemRarity.js';
+import { getVesselBonus } from './Boat.js';
 
 /**
  * Handle player attack interaction
@@ -35,7 +38,13 @@ export function playerAttack(enemy) {
         audioManager.play('battle/attackPunch', 'battle');
     }
 
-    const damage = calculatePlayerDamage();
+    // Esquiva y defensa del monstruo (como el servidor: applyNpcDefense)
+    const hit = applyNpcDefense(calculatePlayerDamage(), ENEMY_STATS[enemy.type], { level: gameState.player.level });
+    if (hit.missed) {
+        addChatMessage('player', `¡El ${enemy.type} esquiva tu ataque!`);
+        return;
+    }
+    const damage = hit.damage;
     enemy.hp -= damage;
     // El hada de los novatos ataca también a lo que ataca el jugador (FairyHelper.js)
     gameState.player.lastAttackedEnemy = { enemy, at: Date.now() };
@@ -58,9 +67,9 @@ export function enemyAttack(enemy) {
     audioManager.play(enemySoundKey, 'enemies');
 
     // 🎭 Clases frágiles (Trampantojo) reciben más daño (como CLASS_DAMAGE_TAKEN del servidor)
-    const taken = getClassData(gameState.player.class)?.damageTakenMultiplier || 1;
+    // (la clase ya se aplica en calculateEnemyDamage con applyArmor, igual que el servidor)
     // 🧚 Hada de defensa (novatos): para parte del golpe
-    const damage = fairyShield(gameState.player, Math.round(calculateEnemyDamage(enemy) * taken));
+    const damage = fairyShield(gameState.player, calculateEnemyDamage(enemy));
     gameState.player.hp -= damage;
 
     if (gameState.player.hp < 0) gameState.player.hp = 0;
@@ -355,7 +364,7 @@ export function handleEnemyDeath(enemy) {
     addExp(expGain);
 
     // Botín: pieles, colmillos, equipo... directo al inventario (si cabe)
-    const loot = rollEnemyLoot(enemy.type);
+    const loot = rollEnemyLoot(enemy.type, Math.random, { isEquippable: id => !!ITEM_TYPES[id]?.slot && ITEM_TYPES[id]?.type !== 'accessory' });
     const got = [], lost = [];
     for (const { item, amount } of loot) {
         const label = `${ITEM_TYPES[item]?.icon || '📦'} ${amount}x ${ITEM_TYPES[item]?.name || item}`;
@@ -385,11 +394,12 @@ export function handleEnemyDeath(enemy) {
  * @returns {number} Damage dealt by player
  */
 export function calculatePlayerDamage(target = null) {
-    let baseDamage = Math.floor(Math.random() * (CONFIG.PLAYER.BASE_DAMAGE_MAX - CONFIG.PLAYER.BASE_DAMAGE_MIN + 1)) + CONFIG.PLAYER.BASE_DAMAGE_MIN;
-    baseDamage += CONFIG.PLAYER.DAMAGE_PER_LEVEL * (gameState.player.level - 1);
-
-    // Bonus del arma equipada (se suma al daño base)
-    baseDamage += getEquippedWeaponDamage();
+    // Misma fórmula que el servidor (config/balance.js playerMeleeDamage): base + nivel + arma
+    // + Fuerza/Agilidad con los accesorios únicos + Fuerza de la rareza; + ataque de la embarcación
+    const p = gameState.player;
+    const ranged = hasRangedWeaponEquipped();
+    let baseDamage = playerMeleeDamage(p.level, p.equipped?.weapon, Math.random, effectiveStats(p), { ranged })
+        + equipmentAffixes(p.equipped).str + getVesselBonus().attack;
     
     // Apply faction damage bonus
     if (target && target.faction) {
@@ -413,11 +423,12 @@ export function calculatePlayerDamage(target = null) {
 export function calculateEnemyDamage(enemy) {
     const baseDamage = Math.floor(Math.random() * (enemy.damage.max - enemy.damage.min + 1)) + enemy.damage.min;
 
-    // Escudo, armadura y casco reducen un porcentaje del daño (mínimo 1)
-    const reductionPct = getEquippedArmorDefense();
-    const totalDamage = Math.max(1, Math.round(baseDamage * (100 - reductionPct) / 100));
-
-    return totalDamage;
+    // Armadura (tabla del servidor + rareza + accesorios, con tope) y clase (Trampantojo recibe más):
+    // config/balance.js applyArmor. La embarcación resta aparte, como antes.
+    const p = gameState.player;
+    const dmg = applyArmor(baseDamage, p.equipped, p.class);
+    const vessel = getVesselBonus().defense || 0;
+    return vessel ? Math.max(1, Math.round(dmg * (100 - vessel) / 100)) : dmg;
 }
 
 /**
@@ -452,7 +463,9 @@ export function shootArrow() {
         dx: gameState.player.facing === 'left' ? -1 : gameState.player.facing === 'right' ? 1 : 0,
         dy: gameState.player.facing === 'up' ? -1 : gameState.player.facing === 'down' ? 1 : 0,
         range: weaponDef.range,
-        damage: weaponDef.damage,
+        // Flecha: misma fórmula que el servidor (Agilidad en lugar de Fuerza)
+        damage: playerMeleeDamage(gameState.player.level, gameState.player.equipped.weapon, Math.random, effectiveStats(gameState.player), { ranged: true })
+            + equipmentAffixes(gameState.player.equipped).str,
         distanceTravelled: 0
     };
 
@@ -512,7 +525,10 @@ export function updateProjectiles() {
         let hitEnemy = false;
         for (let enemy of gameState.enemies) {
             if (enemy.x === projectile.x && enemy.y === projectile.y) {
-                // Apply damage
+                // Defensa y esquiva del monstruo (como el servidor)
+                const hit = applyNpcDefense(projectile.damage, ENEMY_STATS[enemy.type], { level: gameState.player.level });
+                projectile.damage = hit.damage;
+                if (hit.missed) addChatMessage('system', `🏹 ¡El ${enemy.type} esquiva la flecha!`);
                 enemy.hp -= projectile.damage;
 
                 // Show damage message

@@ -10,6 +10,7 @@ import { ITEM_TYPES } from './ItemTypes.js';
 import { equipmentAffixes } from './ItemRarity.js';
 import { TILES } from '../world/TileTypes.js';
 import { isVessel, getVesselBonus, boardVessel, leaveVessel } from './Boat.js';
+import { weaponBonus as onlineWeaponBonus, armorReduction } from './OfflineBalance.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { addSpellToPlayer, castSpell, canLearnSpell } from './MagicSystem.js';
 import { audioManager } from './AudioManager.js';
@@ -395,9 +396,8 @@ export function hasRangedWeaponEquipped() {
 export function getEquippedWeaponDamage() {
     // Bonus que SE SUMA al daño base (antes lo sustituía y comprar un arma empeoraba al jugador).
     // Misma escala que el servidor (calima-online-server/src/config/balance.js): Espada +6, Espada de hierro +10.
-    const weapon = gameState.player.equipped.weapon;
-    const weaponDef = weapon ? ITEM_TYPES[weapon] : null;
-    const weaponBonus = weaponDef && weaponDef.damage ? Math.floor(weaponDef.damage / 2.5) : 0;
+    // Tabla WEAPON_BONUS del servidor (OfflineBalance.js), la misma online y en modo local
+    const weaponBonus = onlineWeaponBonus(gameState.player.equipped.weapon);
     // ⛵ Ataque extra de la embarcación equipada (Carabela, Nao, Barco pirata)
     // + Fuerza de los objetos con rareza (ItemRarity.js), igual que el servidor
     return weaponBonus + getVesselBonus().attack + equipmentAffixes(gameState.player.equipped).str;
@@ -408,16 +408,9 @@ export function getEquippedWeaponDamage() {
  * @returns {number} Porcentaje de reducción
  */
 export function getEquippedArmorDefense() {
-    const { shield, body, head } = gameState.player.equipped;
-    let total = 0;
-    for (const id of [shield, body, head]) {
-        const def = id ? ITEM_TYPES[id] : null;
-        if (def && def.defense) total += Math.round(def.defense / 2);
-    }
-    // Defensa de los objetos con rareza: dentro del mismo tope (como el servidor)
-    total += equipmentAffixes(gameState.player.equipped).def;
+    // Tabla ARMOR_REDUCTION del servidor + rareza + accesorios únicos, con su tope (OfflineBalance.js)
     // ⛵ La defensa de la embarcación se suma aparte (no cuenta en el tope de la armadura)
-    return Math.min(45, total) + getVesselBonus().defense;
+    return armorReduction(gameState.player.equipped) + getVesselBonus().defense;
 }
 
 /**

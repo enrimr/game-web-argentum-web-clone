@@ -6,22 +6,21 @@
 import { gameState } from '../state.js';
 import { CONFIG } from '../config.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
+import { applyLevelUpStats, expForNextLevel, applyClassExpModifier } from './OfflineBalance.js';
 
 /**
  * Sube de nivel al jugador
  */
 export function levelUp() {
+    // Como el servidor: se conserva la experiencia sobrante
+    const p = gameState.player;
+    p.exp = Math.max(0, (p.exp || 0) - (p.expToNextLevel || 0));
     gameState.player.level++;
-    gameState.player.exp = 0;
-    gameState.player.expToNextLevel = Math.floor(gameState.player.expToNextLevel * CONFIG.LEVEL.EXP_MULTIPLIER);
-
-    // Increase stats on level up
-    const hpIncrease = CONFIG.LEVEL.HP_GAIN_PER_LEVEL;
-    const manaIncrease = CONFIG.LEVEL.MANA_GAIN_PER_LEVEL;
-
-    gameState.player.maxHp += hpIncrease;
+    // Como el servidor (models/Character.js levelUp): tabla de experiencia y subida de
+    // atributos, vida y maná según la clase (CLASS_LEVEL_MODS)
+    gameState.player.expToNextLevel = expForNextLevel(gameState.player.level);
+    const { hp: hpIncrease, mana: manaIncrease } = applyLevelUpStats(gameState.player);
     gameState.player.hp = gameState.player.maxHp; // Full heal on level up
-    gameState.player.maxMana += manaIncrease;
     gameState.player.mana = gameState.player.maxMana;
     
     // Otorgar 10 puntos de habilidad por nivel
@@ -42,10 +41,16 @@ export function levelUp() {
  * @param {number} amount - Cantidad de experiencia a añadir
  */
 export function addExp(amount) {
+    // Modo local = online: modificador de experiencia por clase y tabla de niveles del servidor
+    if (!gameState.isOnline) {
+        amount = applyClassExpModifier(amount, gameState.player.class);
+        gameState.player.expToNextLevel = expForNextLevel(gameState.player.level);
+        if (gameState.player.level >= 50) return;
+    }
     gameState.player.exp = (gameState.player.exp || 0) + amount;
 
     // Check for level up
-    while (gameState.player.exp >= gameState.player.expToNextLevel) {
+    while (gameState.player.exp >= gameState.player.expToNextLevel && gameState.player.level < 50) {
         levelUp();
     }
 }
