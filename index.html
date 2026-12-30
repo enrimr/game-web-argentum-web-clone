@@ -229,6 +229,12 @@
                     <div class="character-info">
                         <p><span class="stat-label">Nivel:</span> <span class="stat-value" id="charLevel">1</span></p>
                         <p><span class="stat-label">Clase:</span> <span class="stat-value" id="charClass">-</span></p>
+                        <p><span class="stat-label">Fuerza:</span> <span class="stat-value" id="charStr">-</span></p>
+                        <p><span class="stat-label">Agilidad:</span> <span class="stat-value" id="charDex">-</span></p>
+                        <p><span class="stat-label">Inteligencia:</span> <span class="stat-value" id="charInt">-</span></p>
+                        <p><span class="stat-label">Constitución:</span> <span class="stat-value" id="charCon">-</span></p>
+                        <p><span class="stat-label">Carisma:</span> <span class="stat-value" id="charCha">-</span></p>
+                        <p style="display:none"><span class="stat-label">Defensa extra:</span> <span class="stat-value" id="charAccDefense">-</span></p>
                         <p><span class="stat-label">Enemigos:</span> <span class="stat-value" id="enemiesKilled">0</span></p>
                         <p><span class="stat-label">Cofres:</span> <span class="stat-value" id="chestsOpened">0</span></p>
                     </div>
@@ -713,6 +719,8 @@
             const txt = id => document.getElementById(id)?.textContent || '';
             const rows = [
                 ['Nivel', txt('level') || '1'],
+                ['Fuerza', txt('charStr')], ['Agilidad', txt('charDex')], ['Inteligencia', txt('charInt')],
+                ['Constitución', txt('charCon')], ['Carisma', txt('charCha')],
                 ['HP', `${txt('hp') || '100'}/${txt('hpMax') || '100'}`],
                 ['Mana', `${txt('mana') || '50'}/${txt('manaMax') || '50'}`],
                 ['Oro', txt('gold') || '0'],

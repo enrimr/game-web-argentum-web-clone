@@ -72,7 +72,8 @@ export const gameState = {
             shield: null,
             ammunition: null,
             body: null,      // Armadura corporal
-            head: null       // Casco
+            head: null,      // Casco
+            ring: null, amulet: null, belt: null // Accesorios únicos (Accessories.js)
         },
         skills: {
             COMBAT: 1,
@@ -173,7 +174,8 @@ export function resetGameState() {
             shield: null,
             ammunition: null,
             body: null,      // Armadura corporal
-            head: null       // Casco
+            head: null,      // Casco
+            ring: null, amulet: null, belt: null // Accesorios únicos (Accessories.js)
         },
         level: CONFIG.LEVEL.STARTING_LEVEL,
         exp: CONFIG.LEVEL.STARTING_EXP,

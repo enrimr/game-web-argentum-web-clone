@@ -12,6 +12,7 @@ import { applyHpFeedback, barPercent, hpState } from './HudFeedback.js';
 import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { MAP_DEFINITIONS } from '../world/MapDefinitions.js';
 import { getClassData } from '../systems/Classes.js';
+import { ACCESSORY_SLOTS, effectiveAttributes, bonusText } from '../systems/Accessories.js';
 // Note: We import the Inventory module dynamically when needed to avoid circular dependencies
 
 const { MAX_INVENTORY_SLOTS, INVENTORY_SLOTS_PER_PAGE } = CONFIG;
@@ -100,6 +101,7 @@ function updatePlayerStats() {
     }
     setText('charLevel', gameState.player.level);
     setText('charClass', getClassDisplayName(gameState.player.class));
+    updateAttributesPanel();
     if (expEl) {
         const currentExp = gameState.player.experience || gameState.player.exp || 0;
         // Calcular siempre desde la tabla real del servidor según el nivel actual
@@ -299,7 +301,8 @@ function updateInventorySection(selector) {
             const isBodyEquipped = gameState.player.equipped.body === item.type;
             const isHeadEquipped = gameState.player.equipped.head === item.type ||
                 gameState.player.equipped.boat === item.type ||
-                gameState.player.equipped.ammunition === item.type;
+                gameState.player.equipped.ammunition === item.type ||
+                ACCESSORY_SLOTS.some(s => gameState.player.equipped[s] === item.type);
 
             if (isWeaponEquipped || isShieldEquipped || isBodyEquipped || isHeadEquipped) {
                 slotEl.classList.add('equipped');
@@ -307,7 +310,9 @@ function updateInventorySection(selector) {
 
             // Update title for tooltips
             const equipStatus = (isWeaponEquipped || isShieldEquipped || isBodyEquipped || isHeadEquipped) ? ' [EQUIPADO]' : '';
-            const rarityText = itemDef.rarity ? `\n${itemDef.rarityName}: ${itemDef.affixLines.join(', ')}` : '';
+            const rarityText = itemDef.rarity ? `\n${itemDef.rarityName}: ${itemDef.affixLines.join(', ')}`
+                : itemDef.unique ? `\nÚnico: ${bonusText(itemDef.bonuses)}` : '';
+            if (itemDef.unique) slotEl.classList.add('rarity-unique');
             slotEl.title = `${itemDef.name} ×${item.quantity}${equipStatus}${rarityText}\nSlot: ${actualIndex + 1}`;
         } else {
             slotEl.textContent = '-';
@@ -620,13 +625,14 @@ function showContextMenu(e, slotIndex, item) {
     if (itemDef.use === 'carpentry') {
         // El serrucho no se equipa: se usa para trabajar la madera
         useOption.innerHTML = '<span class="icon">🪚</span> Usar';
-    } else if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition') {
+    } else if (itemDef.type === 'weapon' || itemDef.type === 'armor' || itemDef.type === 'tool' || itemDef.type === 'ammunition' || itemDef.type === 'accessory') {
         const isEquipped = gameState.player.equipped.ammunition === item.type ||
                           gameState.player.equipped.weapon === item.type ||
                           gameState.player.equipped.shield === item.type ||
                           gameState.player.equipped.body === item.type ||
                           gameState.player.equipped.head === item.type ||
-                          gameState.player.equipped.boat === item.type;
+                          gameState.player.equipped.boat === item.type ||
+                          ACCESSORY_SLOTS.some(s => gameState.player.equipped[s] === item.type);
         
         useOption.innerHTML = isEquipped ? 
             '<span class="icon">📤</span> Desequipar' : 
@@ -895,4 +901,22 @@ export function addChatMessage(type, message) {
     p.innerHTML = `<span class="${type}">${prefix}:</span> ${message}`;
     chatLog.appendChild(p);
     chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+/** Atributos del personaje con el bonus de los accesorios únicos equipados (panel Personaje) */
+const ATTR_ROWS = [['strength', 'charStr'], ['dexterity', 'charDex'], ['intelligence', 'charInt'], ['constitution', 'charCon'], ['charisma', 'charCha']];
+function updateAttributesPanel() {
+    const attrs = effectiveAttributes(gameState.player);
+    for (const [k, id] of ATTR_ROWS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const a = attrs[k];
+        el.textContent = a.bonus ? `${a.total} (+${a.bonus})` : String(a.total);
+        el.classList.toggle('stat-boosted', a.bonus > 0);
+    }
+    const def = document.getElementById('charAccDefense');
+    if (def) {
+        def.parentElement.style.display = attrs.defense ? '' : 'none';
+        def.textContent = `+${attrs.defense}%`;
+    }
 }

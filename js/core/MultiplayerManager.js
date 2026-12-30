@@ -247,7 +247,7 @@ class MultiplayerManager {
         if (characterData.equipment) {
             player.equipped = equipmentFromServer(characterData.equipment, player.equipped);
             // Solo equipado si el objeto sigue en el inventario
-            for (const slot of ['weapon', 'shield', 'body', 'head']) {
+            for (const slot of ['weapon', 'shield', 'body', 'head', 'ring', 'amulet', 'belt']) {
                 if (player.equipped[slot] && (!player.inventory.some(i => i.type === player.equipped[slot]) ||
                     !canEquipItem(characterData.class || player.class, player.equipped[slot]))) {
                     player.equipped[slot] = null;

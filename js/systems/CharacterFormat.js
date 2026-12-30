@@ -8,7 +8,7 @@
  *   spells:    [{spellId, slot: 1..10}]
  * Web (gameState.player):
  *   inventory: [{type, quantity}]
- *   equipped:  {weapon, shield, head, body, ammunition}
+ *   equipped:  {weapon, shield, head, body, ammunition, ring, amulet, belt}
  *   playerSpells (MagicSystem): [{key, ...}]
  *
  * Funciones puras (sin dependencias) para poder probarlas en Node.
@@ -18,7 +18,8 @@ export const MAX_INVENTORY_SLOTS = 30;
 export const MAX_SPELL_SLOTS = 10;
 
 // equipped del web -> equipment del servidor
-const EQUIP_TO_SERVER = { weapon: 'weapon', shield: 'shield', head: 'helmet', body: 'armor' };
+// (ring/amulet/belt: accesorios únicos, js/systems/Accessories.js; mismo nombre en los dos)
+const EQUIP_TO_SERVER = { weapon: 'weapon', shield: 'shield', head: 'helmet', body: 'armor', ring: 'ring', amulet: 'amulet', belt: 'belt' };
 
 /** Inventario del servidor (o el antiguo del web) -> inventario del web */
 export function inventoryFromServer(list, isKnownItem = () => true) {
@@ -52,7 +53,7 @@ export function inventoryToServer(inventory) {
 
 /** equipment del servidor -> equipped del web (acepta también claves del web) */
 export function equipmentFromServer(equipment, current = {}) {
-    const out = { weapon: null, shield: null, ammunition: null, body: null, head: null, ...current };
+    const out = { weapon: null, shield: null, ammunition: null, body: null, head: null, ring: null, amulet: null, belt: null, ...current };
     if (!equipment || typeof equipment !== 'object') return out;
     for (const [web, server] of Object.entries(EQUIP_TO_SERVER)) {
         const id = equipment[server] ?? equipment[web];

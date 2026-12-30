@@ -79,7 +79,7 @@ function showPrompt(id, text, onYes, onNo) {
 
 // ---------------- Objetos equipados ----------------
 // Lo que llevas puesto sigue en el inventario: no se puede comerciar ni guardar en el banco.
-const EQUIP_SLOTS = ['weapon', 'shield', 'head', 'body', 'boat'];
+const EQUIP_SLOTS = ['weapon', 'shield', 'head', 'body', 'boat', 'ring', 'amulet', 'belt'];
 export function equippedUnits(type, equipped = gameState.player.equipped) {
     return EQUIP_SLOTS.filter(s => equipped?.[s] && equipped[s] === type).length;
 }

@@ -221,7 +221,7 @@
         'Magia': 'Magic', 'Robar': 'Steal', 'Ocultarse': 'Hide', 'Supervivencia': 'Survival', 'Talar': 'Woodcutting',
         'Pesca': 'Fishing', 'Minería': 'Mining', 'Herrería': 'Blacksmithing', 'Carpintería': 'Carpentry',
         'Sastrería': 'Tailoring', 'Alquimia': 'Alchemy', 'Cocina': 'Cooking', 'Navegación': 'Sailing',
-        'Liderazgo': 'Leadership', 'Defensa': 'Defense', 'Sabiduría': 'Wisdom', 'Fuerza': 'Strength',
+        'Liderazgo': 'Leadership', 'Defensa': 'Defense', 'Sabiduría': 'Wisdom', 'Fuerza': 'Strength', 'Agilidad': 'Agility', 'Inteligencia': 'Intelligence', 'Constitución': 'Constitution', 'Carisma': 'Charisma', 'Defensa extra': 'Extra defense',
         'Abrir Cerraduras': 'Lockpicking', 'Domar Animales': 'Animal Taming', 'Defensa con Escudos': 'Shield Defense',
         'Evasión en Combate': 'Combat Evasion', 'Combate Cuerpo a Cuerpo': 'Melee Combat',
         'Combate a Distancia': 'Ranged Combat', 'Combate con Armas': 'Weapon Combat', 'Apuñalar': 'Stab',
