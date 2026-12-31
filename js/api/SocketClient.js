@@ -429,6 +429,8 @@ class SocketClient {
         };
         // Hechizo ofensivo: el servidor usa el daño del hechizo (SPELL_DAMAGE)
         if (spellId) data.spellId = spellId;
+        // Para el sonido del resultado (GameSfx): la magia ya sonó al lanzar el hechizo
+        this.lastAttackWeaponType = weaponType;
 
         console.log('⚔️ Enviando ataque a NPC:', data);
         this.socket.emit('attack_npc', data);

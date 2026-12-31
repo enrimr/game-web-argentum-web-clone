@@ -11,6 +11,7 @@ import { gainSkillExperience } from '../systems/Skills.js';
 import { predictSkillExp } from '../systems/SkillPrediction.js';
 import { updateBoatButton } from '../ui/BoatButton.js';
 import { gameState } from '../state.js';
+import { sfx } from '../systems/GameSfx.js';
 import socketClient from '../api/SocketClient.js';
 import { requestHide } from '../systems/Hiding.js';
 import { syncMeditationState } from '../systems/MeditationSync.js';
@@ -420,6 +421,7 @@ function handleInteractions() {
                 interacted = true;
             } else if (obj.type === 'gold') {
                 gameState.player.gold += obj.amount;
+                sfx('gold');
                 addChatMessage('system', `¡Has recogido ${obj.amount} de oro!`);
                 gameState.objects.splice(i, 1);
                 interacted = true;
@@ -429,10 +431,12 @@ function handleInteractions() {
                 if (success) {
                     const itemName = ITEM_TYPES[obj.itemType].name;
                     const quantity = obj.quantity;
+                    sfx('pickup');
                     addChatMessage('system', `¡Has recogido ${quantity}x ${itemName}!`);
                     gameState.objects.splice(i, 1);
                     interacted = true;
                 } else {
+                    sfx('error');
                     addChatMessage('system', '❌ ¡Inventario lleno! No puedes recoger el item.');
                 }
             } else if (obj.type === 'portal') {
