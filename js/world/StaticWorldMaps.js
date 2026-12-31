@@ -24,7 +24,7 @@ const { MAP_WIDTH, MAP_HEIGHT } = CONFIG;
 export const STATIC_WORLD_MAPS = {
     // ===== CIUDAD PRINCIPAL =====
     'newbie_city': {
-        name: '🏘️ Ciudad de Ullathorpe',
+        name: '🏘️ Ciudad de Brezalia',
         description: 'Ciudad inicial para aventureros novatos',
         type: 'city',
         safeZone: true,
@@ -465,7 +465,7 @@ export const STATIC_WORLD_MAPS = {
     // ===== MAPAS LEGACY (MANTENIDOS PARA COMPATIBILIDAD) =====
     // Estos mapas usan layouts programáticos y no archivos JSON
     'newbie_field': {
-        name: '🏞️ Campos de Ullathorpe (Legacy)',
+        name: '🏞️ Campos de Brezalia (Legacy)',
         description: 'Campos abiertos cerca de la ciudad - versión legacy',
         type: 'field',
         safeZone: false,

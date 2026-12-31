@@ -1,4 +1,4 @@
-// Mapa del mundo y Ullathorpe sin conexión coherentes con js/world/maps/*.json
+// Mapa del mundo y Brezalia sin conexión coherentes con js/world/maps/*.json
 // Ejecutar: node tests/worldMap.test.mjs
 import assert from 'assert';
 import fs from 'fs';
@@ -31,7 +31,7 @@ for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
   assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${ids[i]} solapa ${ids[j]}`);
 }
 
-// Ullathorpe sin conexión se carga del JSON (portales nuevos), no del layout antiguo
+// Brezalia sin conexión se carga del JSON (portales nuevos), no del layout antiguo
 const cfg = fs.readFileSync('js/world/MapConfig.js', 'utf8');
 assert(/newbie_city:\s*{[^}]*type:\s*'static'/.test(cfg), 'newbie_city debe ser static');
 assert(!/canarias_capital|newbie_field/.test(JSON.stringify(maps.newbie_city.portals)));

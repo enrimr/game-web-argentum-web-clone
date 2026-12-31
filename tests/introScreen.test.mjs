@@ -9,7 +9,7 @@ const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null
 // Contenido: lore, presentación y qué hacer
 assert.ok(INTRO_SLIDES.length >= 3);
 const text = JSON.stringify(INTRO_SLIDES);
-for (const w of ['Ullathorpe', 'Piedra Alta', 'Arenaria', 'Sylvaran', 'Armada', 'Caos', 'Dragón', 'Misiones', 'NPC']) assert.ok(text.includes(w), `la intro menciona ${w}`);
+for (const w of ['Brezalia', 'Piedra Alta', 'Arenaria', 'Sylvaran', 'Armada', 'Caos', 'Dragón', 'Misiones', 'NPC']) assert.ok(text.includes(w), `la intro menciona ${w}`);
 assert.ok(INTRO_SLIDES.at(-1).list.length >= 3, 'la última pantalla lista los primeros pasos');
 
 // Versión inglesa con la misma estructura (el juego tiene modo EN)

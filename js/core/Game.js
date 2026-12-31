@@ -1916,8 +1916,8 @@ export function changeMap(targetMap, targetX, targetY) {
         'ruins': '🏛️ Ruinas Antiguas',
         'throne_room': '👑 Sala del Trono',
         // Static maps
-        'newbie_city': '🏘️ Ciudad de Ullathorpe',
-        'newbie_field': '🏞️ Campos de Ullathorpe',
+        'newbie_city': '🏘️ Ciudad de Brezalia',
+        'newbie_field': '🏞️ Campos de Brezalia',
         'dark_forest': '🌲 Bosque Oscuro',
         // Mapas Canarias
         'canarias_capital': '🏙️ Las Palmas de GC',

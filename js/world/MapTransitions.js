@@ -26,7 +26,7 @@ const WORLD_MAP_LAYOUT = {
         }
     },
 
-    // ===== ZONA 1: ULLATHORPE REGION =====
+    // ===== ZONA 1: BREZALIA REGION =====
     'training_fields': {
         worldPos: { x: 110, y: 100 },
         adjacentMaps: {

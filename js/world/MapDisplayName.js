@@ -7,7 +7,7 @@ import { MAP_DEFINITIONS } from './MapDefinitions.js';
 
 // Ids antiguos que ya no están en el mundo pero pueden quedar guardados en personajes
 const LEGACY_NAMES = {
-    newbie_field: 'Campos de Ullathorpe',
+    newbie_field: 'Campos de Brezalia',
     dark_forest: 'Bosque Oscuro',
     field: 'Campo Principal',
     city: 'Ciudad Imperial',

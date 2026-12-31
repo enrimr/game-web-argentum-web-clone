@@ -199,7 +199,7 @@ Los mapas de Canarias están conectados entre sí mediante un sistema de portale
 ]
 ```
 
-Además, existe una conexión especial desde la ciudad inicial (Ullathorpe) hacia Las Palmas, permitiendo a los jugadores nuevos acceder rápidamente a la nueva región.
+Además, existe una conexión especial desde la ciudad inicial (Brezalia) hacia Las Palmas, permitiendo a los jugadores nuevos acceder rápidamente a la nueva región.
 
 ## Optimizaciones y Mejoras Técnicas
 

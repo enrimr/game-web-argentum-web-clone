@@ -14,7 +14,7 @@ const I18N = createRequire(import.meta.url)('../js/i18n.js');
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u;
 
 assert.strictEqual(getMapDisplayName('fields_arenaria'), 'Llanos de Arenaria');
-assert.strictEqual(getMapDisplayName('newbie_city'), 'Ciudad de Ullathorpe');
+assert.strictEqual(getMapDisplayName('newbie_city'), 'Ciudad de Brezalia');
 assert.strictEqual(getMapDisplayName('canarias_capital'), 'Las Palmas de GC', 'ids antiguos');
 assert.strictEqual(getMapDisplayName('fields_nuevo_mapa'), 'Campos', 'familia por prefijo');
 assert.strictEqual(getMapDisplayName('zzz_raro'), UNKNOWN_MAP_NAME, 'nunca el id técnico');

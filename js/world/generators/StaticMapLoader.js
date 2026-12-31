@@ -123,7 +123,7 @@ function loadStaticMapData(mapType) {
     switch (mapType) {
         case 'newbie_field':
             return {
-                name: "🏞️ Campos de Ullathorpe",
+                name: "🏞️ Campos de Brezalia",
                 description: "Campos seguros para aventureros novatos",
                 type: "field",
                 safeZone: true,

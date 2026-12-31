@@ -2,7 +2,7 @@
 /**
  * Genera el mapa del poblado de las hadas (fairy_glade.json) en el cliente y, si está al lado,
  * en el servidor (../calima-online-server o /ws/related/calima-online-server).
- * Las casas salen de js/world/FairyVillage.js (FAIRY_HOUSES) y se construyen como las de Ullathorpe:
+ * Las casas salen de js/world/FairyVillage.js (FAIRY_HOUSES) y se construyen como las de Brezalia:
  * muros BUILDING, suelo interior, tejado (capa roofs), fila de ventanas (capa windows), fachada con una
  * celda de puerta abierta (capa doors) y escalón delante. Los sprites son los de las casas cozy con
  * paleta de hada (CozyObjects.js). Uso: node tools/buildFairyGlade.mjs
@@ -35,7 +35,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 for (let a = 0; a < Math.PI * 2; a += 0.01) set(Math.round(PX + Math.cos(a) * 9), Math.round(PY + Math.sin(a) * 6), T.PATH);
 for (let y = PY + 6; y <= 37; y++) set(30, y, T.PATH), set(29, y, T.PATH);
 for (let y = 9; y <= PY - 6; y++) set(30, y, T.PATH), set(29, y, T.PATH);
-// Casas (como las de Ullathorpe): muros, interior, ventanas, fachada con una puerta y escalón delante
+// Casas (como las de Brezalia): muros, interior, ventanas, fachada con una puerta y escalón delante
 const empty = () => Array.from({ length: H }, () => Array(W).fill(0));
 const roofs = empty(), doors = empty(), windows = empty();
 const doorTile = h => ({ x: h.x + Math.floor(h.w / 2), y: h.y + h.h - 1 });

@@ -16,12 +16,12 @@ assert.ok(!EMOJI.test(src), 'sin emojis');
 const { filterTargets, screenPos, townSpriteKey, TABS } = await import('../admin/js/adminWatch.js');
 
 const targets = {
-    players: [{ kind: 'player', id: 'c1', name: 'Ana', map: 'newbie_city', mapName: 'Ullathorpe' }, { kind: 'player', id: 'bot:1', name: 'Bot', map: 'x', mapName: 'Campo' }],
+    players: [{ kind: 'player', id: 'c1', name: 'Ana', map: 'newbie_city', mapName: 'Brezalia' }, { kind: 'player', id: 'bot:1', name: 'Bot', map: 'x', mapName: 'Campo' }],
     npcs: [{ kind: 'npc', id: 'n1', name: 'Lobo', map: 'x', mapName: 'Campo' }],
-    towns: [{ kind: 'town', id: 'newbie_city:0', name: 'Banquero', npcType: 'banker_city', map: 'newbie_city', mapName: 'Ullathorpe' }]
+    towns: [{ kind: 'town', id: 'newbie_city:0', name: 'Banquero', npcType: 'banker_city', map: 'newbie_city', mapName: 'Brezalia' }]
 };
 assert.deepStrictEqual(Object.keys(TABS), ['players', 'npcs', 'towns']);
-assert.deepStrictEqual(filterTargets(targets, 'players', 'ulla').map(t => t.id), ['c1']);
+assert.deepStrictEqual(filterTargets(targets, 'players', 'brez').map(t => t.id), ['c1']);
 assert.deepStrictEqual(filterTargets(targets, 'players', '').length, 2);
 assert.deepStrictEqual(filterTargets(targets, 'towns', 'banker').map(t => t.id), ['newbie_city:0']);
 assert.deepStrictEqual(filterTargets(null, 'npcs', ''), []);

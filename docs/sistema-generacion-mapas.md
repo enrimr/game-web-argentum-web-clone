@@ -190,7 +190,7 @@ Estos archivos contienen:
 Ejemplo de estructura JSON:
 ```json
 {
-  "name": "🏘️ Ciudad de Ullathorpe",
+  "name": "🏘️ Ciudad de Brezalia",
   "description": "Ciudad inicial para aventureros novatos",
   "type": "city",
   "layers": {

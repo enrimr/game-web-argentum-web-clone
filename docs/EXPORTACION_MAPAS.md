@@ -122,7 +122,7 @@ El JSON generado por el exportador sigue este formato:
 
 ```json
 {
-  "name": "🏘️ Ciudad de Ullathorpe (Exportado)",
+  "name": "🏘️ Ciudad de Brezalia (Exportado)",
   "description": "Estado del mapa newbie_city en momento de exportación",
   "type": "city",
   "safeZone": true,

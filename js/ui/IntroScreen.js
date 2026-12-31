@@ -9,9 +9,9 @@ export const INTRO_SEEN_KEY = 'introSeen.v1';
 export const INTRO_SLIDES = [
     {
         icon: '🏰',
-        title: 'Las Tierras de Argentum',
+        title: 'Las Tierras de Calima',
         body: [
-            'Hace generaciones el reino vivía en paz alrededor de sus ciudades: <strong>Ullathorpe</strong>, en los prados; <strong>Piedra Alta</strong>, en las montañas; <strong>Arenaria</strong>, junto al desierto, y la aldea élfica de <strong>Sylvaran</strong>, oculta en el bosque.',
+            'Hace generaciones el reino vivía en paz alrededor de sus ciudades: <strong>Brezalia</strong>, en los prados; <strong>Piedra Alta</strong>, en las montañas; <strong>Arenaria</strong>, junto al desierto, y la aldea élfica de <strong>Sylvaran</strong>, oculta en el bosque.',
             'Hoy los caminos ya no son seguros. Bandidos en los bosques, no-muertos en la <strong>Cripta Olvidada</strong>, fuego en el <strong>Cráter Ardiente</strong>… y en una isla a la que solo se llega en barca despierta el <strong>Gran Dragón Ancestral</strong>.'
         ]
     },
@@ -19,7 +19,7 @@ export const INTRO_SLIDES = [
         icon: '⚔️',
         title: 'Tu historia empieza aquí',
         body: [
-            'Eres un aventurero recién llegado a <strong>Ullathorpe</strong>. Nadie te conoce y llevas lo puesto.',
+            'Eres un aventurero recién llegado a <strong>Brezalia</strong>. Nadie te conoce y llevas lo puesto.',
             'Lucha contra monstruos, trabaja como minero, leñador, pescador o herrero, comercia, navega y únete a otros jugadores en party. Sirve al reino junto a la <strong>Armada Real</strong>… o abraza el <strong>Caos</strong> y vive fuera de la ley. Tú decides qué leyenda dejas.'
         ]
     },
@@ -40,9 +40,9 @@ export const INTRO_SLIDES = [
 export const INTRO_SLIDES_EN = [
     {
         icon: '🏰',
-        title: 'The Lands of Argentum',
+        title: 'The Lands of Calima',
         body: [
-            'For generations the kingdom lived in peace around its cities: <strong>Ullathorpe</strong>, in the meadows; <strong>Piedra Alta</strong>, in the mountains; <strong>Arenaria</strong>, by the desert; and the elven village of <strong>Sylvaran</strong>, hidden in the forest.',
+            'For generations the kingdom lived in peace around its cities: <strong>Brezalia</strong>, in the meadows; <strong>Piedra Alta</strong>, in the mountains; <strong>Arenaria</strong>, by the desert; and the elven village of <strong>Sylvaran</strong>, hidden in the forest.',
             'Today the roads are no longer safe. Bandits roam the woods, the undead stir in the <strong>Forgotten Crypt</strong>, fire rages in the <strong>Burning Crater</strong>… and on an island reachable only by boat, the <strong>Great Ancient Dragon</strong> awakens.'
         ]
     },
@@ -50,7 +50,7 @@ export const INTRO_SLIDES_EN = [
         icon: '⚔️',
         title: 'Your story begins here',
         body: [
-            'You are an adventurer who has just arrived in <strong>Ullathorpe</strong>. Nobody knows you and you own little more than your clothes.',
+            'You are an adventurer who has just arrived in <strong>Brezalia</strong>. Nobody knows you and you own little more than your clothes.',
             'Fight monsters, work as a miner, lumberjack, fisher or blacksmith, trade, sail and team up with other players in a party. Serve the kingdom with the <strong>Royal Navy</strong>… or embrace <strong>Chaos</strong> and live outside the law. You decide what legend you leave behind.'
         ]
     },

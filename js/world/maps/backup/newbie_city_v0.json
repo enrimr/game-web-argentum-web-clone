@@ -1,5 +1,5 @@
 {
-  "name": "🏘️ Ciudad de Ullathorpe",
+  "name": "🏘️ Ciudad de Brezalia",
   "description": "Ciudad inicial para aventureros novatos",
   "type": "city",
   "safeZone": true,
@@ -58,7 +58,7 @@
       "targetMap": "newbie_field",
       "targetX": 25,
       "targetY": 35,
-      "name": "Salida a Campos de Ullathorpe"
+      "name": "Salida a Campos de Brezalia"
     }
   ],
   "npcs": [
