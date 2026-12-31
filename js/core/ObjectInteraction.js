@@ -4,6 +4,7 @@
  */
 
 import { gameState } from '../state.js';
+import { sfx } from '../systems/GameSfx.js';
 import { addChatMessage } from '../ui/UI.js';
 
 /**
@@ -54,6 +55,7 @@ export function handleObjectInteraction(obj, opts = {}) {
                 return;
             }
             gameState.player.gold += obj.amount;
+            sfx('gold');
             addChatMessage('system', `¡Has recogido ${obj.amount} de oro!`);
             gameState.objects.splice(gameState.objects.indexOf(obj), 1);
         } else if (obj.type === 'item') {
@@ -76,9 +78,11 @@ export function handleObjectInteraction(obj, opts = {}) {
                     if (success) {
                         const itemName = ITEM_TYPES[obj.itemType].name;
                         const quantity = obj.quantity;
+                        sfx('pickup');
                         addChatMessage('system', `¡Has recogido ${quantity}x ${itemName}!`);
                         gameState.objects.splice(gameState.objects.indexOf(obj), 1);
                     } else {
+                        sfx('error');
                         addChatMessage('system', '❌ ¡Inventario lleno! No puedes recoger el item.');
                     }
                 });
@@ -138,13 +142,16 @@ function pickUpDroppedItem(obj) {
             if (droppedItem.equippedSlot) {
                 // Era un objeto equipado - añadir al slot correspondiente
                 gameState.player.equipped[droppedItem.equippedSlot] = droppedItem.type;
+                sfx('pickup');
                 addChatMessage('system', `⚔️ ¡Recogiste ${itemDef.name}!`);
             } else {
                 // Era un objeto de inventario - añadir al inventario
                 const success = addItemToInventory(droppedItem.type, droppedItem.quantity);
                 if (success) {
+                    sfx('pickup');
                     addChatMessage('system', `📦 ¡Recogiste ${droppedItem.quantity}x ${itemDef.name}!`);
                 } else {
+                    sfx('error');
                     addChatMessage('system', '❌ ¡Inventario lleno! No puedes recoger el objeto.');
                     return; // No hacer nada si no se pudo recoger
                 }

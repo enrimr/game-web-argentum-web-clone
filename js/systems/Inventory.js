@@ -6,6 +6,7 @@
 import { toggleFairy, isNewbie, FAIRY_MAX_LEVEL } from './PlayerLight.js';
 import { CONFIG } from '../config.js';
 import { gameState } from '../state.js';
+import { sfx } from './GameSfx.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import { equipmentAffixes } from './ItemRarity.js';
 import { TILES } from '../world/TileTypes.js';
@@ -346,6 +347,7 @@ export function dropItem(slotIndex, quantity = null) {
     const itemName = itemDef ? itemDef.name : 'Item';
     
     // Message
+    sfx('drop');
     addChatMessage('system', `🗑️ Has tirado ${quantity}x ${itemName} al suelo`);
     
     // Update UI

@@ -10,7 +10,7 @@ import { ITEM_TYPES } from './ItemTypes.js';
 import { addItemToInventory } from './Inventory.js';
 import { SKILLS, calculateSuccessChance, gainSkillExperience, calculateSkillExpRequired } from './Skills.js';
 import { getSkillModifier } from './Classes.js';
-import { audioManager } from './AudioManager.js';
+import { sfx, gatherEvent } from './GameSfx.js';
 import { startWork, stopWork, markWorkSuccess } from './WorkState.js';
 import { onlineSocket, requestServer, serverFailMessage, applyServerTraining } from './ServerEconomy.js';
 
@@ -291,6 +291,9 @@ function performGatheringAttempt() {
         return;
     }
 
+    // Cada golpe de hacha / pico / caña suena (online y offline), salga o no el recurso
+    playGatheringSound(resourceType);
+
     const socket = onlineSocket();
     if (socket) {
         serverGatheringAttempt(socket, resourceType, resourceObject);
@@ -303,8 +306,7 @@ function performGatheringAttempt() {
     const succeeded = randomRoll <= 3;
     
     if (succeeded) {
-        // Reproducir sonido de recolección según el tipo de recurso
-        playGatheringSound(resourceType);
+        sfx('pickup', { volume: 0.6 }); // has obtenido el recurso
 
         // Calcular cuántos recursos se extraen
         const resourcesExtracted = calculateResourcesExtracted(resourceType, skillLevel);
@@ -378,7 +380,7 @@ function serverGatheringAttempt(socket, resourceType, resourceObject) {
         if (Number.isFinite(Number(data.total))) resourceObject.totalResources = Number(data.total);
         if (Number.isFinite(Number(data.remaining))) resourceObject.remainingResources = Number(data.remaining);
         if (data.succeeded) {
-            playGatheringSound(resourceType);
+            sfx('pickup', { volume: 0.6 }); // has obtenido el recurso
             for (const it of data.items || []) {
                 addChatMessage('system', `✅ ¡Obtuviste ${it.amount}x ${ITEM_TYPES[it.itemId]?.name || it.itemId}!`);
             }
@@ -534,31 +536,7 @@ export function hasRequiredTool(toolType) {
  * @param {Object} resourceType - Tipo de recurso siendo recolectado
  */
 function playGatheringSound(resourceType) {
-    let soundKey = null;
-
-    switch (resourceType.id) {
-        case 'tree':
-            soundKey = 'gathering/gatherWood';
-            break;
-        case 'iron_vein':
-        case 'gold_vein':
-        case 'silver_vein':
-            soundKey = 'gathering/gatherMetal';
-            break;
-        case 'fishing_spot':
-            soundKey = 'gathering/gatherFish';
-            break;
-        case 'sheep':
-            // Por ahora usamos el sonido de madera para esquilar
-            soundKey = 'gathering/gatherWood';
-            break;
-        default:
-            soundKey = 'gathering/gatherWood';
-    }
-
-    if (soundKey) {
-        audioManager.play(soundKey, 'gathering');
-    }
+    sfx(gatherEvent(resourceType?.id));
 }
 
 /**

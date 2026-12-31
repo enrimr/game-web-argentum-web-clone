@@ -6,6 +6,7 @@
 
 import { canAttackSyncedNPC } from '../entities/MonsterLook.js';
 import { gameState } from '../state.js';
+import { sfx } from './GameSfx.js';
 import { SPELLS, SPELL_TYPES, SPELL_TARGETS } from './SpellTypes.js';
 import { addChatMessage, updateUI } from '../ui/UI.js';
 import { setPlayerAnimationState } from '../core/Renderer.js';
@@ -146,6 +147,7 @@ export function castSpell(spellKey, target = null) {
     
     if (Math.random() > successRate) {
         // El hechizo falla
+        sfx('spell_fail');
         addChatMessage('system', `✨ Has fallado al lanzar ${spell.name}.`);
         gameState.player.mana -= Math.floor(spell.manaRequired / 2); // Consumir la mitad del maná aunque falle
         updateUI();
@@ -161,6 +163,7 @@ export function castSpell(spellKey, target = null) {
     
     // Animar al jugador
     setPlayerAnimationState('casting');
+    sfx(spell.type === SPELL_TYPES.SUMMON ? 'summon' : spell.type === SPELL_TYPES.HEAL ? 'heal' : 'spell');
     
     // Decir las palabras mágicas: sobre la cabeza, como un mensaje dicho (color según el tipo)
     // y en partida online el servidor las reenvía a los jugadores del mapa
@@ -700,9 +703,11 @@ export function toggleMeditation() {
         console.log("🧘 Iniciando meditación");
         addChatMessage('player', '🧘 Has comenzado a meditar. Recuperarás maná gradualmente.');
         setPlayerAnimationState('meditating'); // Establecer animación de meditación
+        sfx('meditate_start');
     } else {
         console.log("🧘 Deteniendo meditación");
         addChatMessage('player', '🧘 Has dejado de meditar.');
+        sfx('meditate_stop');
         setPlayerAnimationState('idle'); // Volver a animación normal
     }
     

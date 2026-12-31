@@ -4,6 +4,7 @@
  */
 
 import { gameState } from '../state.js';
+import { sfx } from '../systems/GameSfx.js';
 import { addItemToInventory, dropItem } from '../systems/Inventory.js';
 import { addChatMessage, updateUI } from './UI.js';
 import { ITEM_TYPES } from '../systems/ItemTypes.js';
@@ -399,9 +400,11 @@ function executeTrade() {
                     if (data.stock) applyMerchantStock(merchant, data.stock);
                     else merchantItem.quantity = Math.max(0, merchantItem.quantity - quantity);
                     applyServerTraining(data.training, addChatMessage);
+                    sfx('gold');
                     addChatMessage('system', `✅ Has comprado ${quantity}x ${itemDef.name} por ${Number(data.cost) || totalCost} oro.`);
                 } else {
                     if (data.reason === 'no_stock' && Number.isFinite(Number(data.have))) merchantItem.quantity = Number(data.have);
+                    sfx('error');
                     addChatMessage('error', serverFailMessage(data));
                 }
                 if (tradeContainer && currentMerchant === merchant) {
@@ -420,6 +423,7 @@ function executeTrade() {
             trainTrading(totalCost);
             // Añadir item al inventario del jugador
             addItemToInventory(itemType, quantity);
+            sfx('gold');
             addChatMessage('system', `✅ ${result.message}`);
             
             // Actualizar oro del jugador
@@ -460,8 +464,10 @@ function executeTrade() {
                 if (ok) {
                     if (data.stock) applyMerchantStock(merchant, data.stock);
                     applyServerTraining(data.training, addChatMessage);
+                    sfx('gold');
                     addChatMessage('system', `✅ Has vendido ${quantity}x ${itemDef.name} por ${Number(data.earned) || 0} oro.`);
                 } else {
+                    sfx('error');
                     addChatMessage('error', serverFailMessage(data));
                 }
                 if (tradeContainer && currentMerchant === merchant) {
@@ -484,6 +490,8 @@ function executeTrade() {
             if (item.quantity <= 0) {
                 gameState.player.inventory.splice(index, 1);
             }
+            
+            sfx('gold');
             
             addChatMessage('system', `✅ ${result.message}`);
             

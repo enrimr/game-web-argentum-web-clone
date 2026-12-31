@@ -8,6 +8,11 @@ import { CONFIG } from '../config.js';
 class AudioManager {
     constructor() {
         this.enabled = CONFIG.AUDIO.ENABLED;
+        // Preferencia de efectos guardada por el jugador (botón 🔊 Efectos)
+        try {
+            const saved = typeof localStorage !== 'undefined' && localStorage.getItem('calima.sfxEnabled');
+            if (saved === '0' || saved === '1') CONFIG.AUDIO.SFX_ENABLED = saved === '1';
+        } catch { /* sin almacenamiento */ }
         this.volumes = CONFIG.AUDIO.VOLUMES;
         this.sounds = new Map();
         this.lastPlayed = new Map();
@@ -77,32 +82,30 @@ class AudioManager {
         this.sounds.set(key, pool);
     }
 
-    play(soundKey, category = null) {
-        if (!this.enabled || !this.isSfxEnabled()) return;
+    play(soundKey, category = null, opts = {}) {
+        if (!this.enabled || !this.isSfxEnabled()) return false;
 
-        // Verificar cooldown
+        // Verificar cooldown (por sonido; opts.cooldownMs lo alarga para golpes repetidos)
         const now = Date.now();
         const lastTime = this.lastPlayed.get(soundKey) || 0;
-        if (now - lastTime < this.cooldownMs) {
-            return;
+        if (now - lastTime < Math.max(this.cooldownMs, opts.cooldownMs || 0)) {
+            return false;
         }
 
         const pool = this.sounds.get(soundKey);
         if (!pool) {
             console.warn(`Sound not found: ${soundKey}`);
-            return;
+            return false;
         }
 
         // Buscar instancia disponible en el pool
         const audio = pool.find(a => a.paused || a.ended);
-        if (!audio) {
-            console.warn(`All audio instances busy for: ${soundKey}`);
-            return;
-        }
+        if (!audio) return false; // todas las instancias sonando: no se apila más
 
         // Calcular volumen
         const categoryVolume = category ? this.volumes[category.toUpperCase()] || 1.0 : 1.0;
-        audio.volume = this.volumes.MASTER * categoryVolume;
+        const extra = Number.isFinite(opts.volume) ? opts.volume : 1;
+        audio.volume = Math.max(0, Math.min(1, this.volumes.MASTER * categoryVolume * extra));
 
         // Reproducir
         audio.currentTime = 0;
@@ -111,6 +114,47 @@ class AudioManager {
         });
 
         this.lastPlayed.set(soundKey, now);
+        return true;
+    }
+
+    /**
+     * Efecto sintetizado con WebAudio para los eventos sin archivo de audio
+     * (fallo, hechizo, invocación, meditar, recoger, oro, comercio...).
+     * notes: [{f: Hz, t: inicio s, d: duración s, type?, to?: Hz final (glissando), g?: ganancia}]
+     */
+    playSynth(key, notes, opts = {}) {
+        if (!this.enabled || !this.isSfxEnabled()) return false;
+        const now = Date.now();
+        if (now - (this.lastPlayed.get(key) || 0) < Math.max(this.cooldownMs, opts.cooldownMs || 0)) return false;
+        const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+        if (!Ctx) return false;
+        try {
+            this.synthCtx = this.synthCtx || new Ctx();
+            const ctx = this.synthCtx;
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            const cat = opts.category ? (this.volumes[opts.category.toUpperCase()] ?? 1) : 1;
+            const volume = 0.22 * this.volumes.MASTER * cat * (Number.isFinite(opts.volume) ? opts.volume : 1);
+            const start = ctx.currentTime + 0.01;
+            for (const n of notes) {
+                const t = start + (n.t || 0);
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = n.type || 'sine';
+                osc.frequency.setValueAtTime(n.f, t);
+                if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, t + n.d);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume * (n.g ?? 1)), t + Math.min(0.02, n.d / 3));
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + n.d);
+                osc.connect(gain).connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + n.d + 0.05);
+            }
+            this.lastPlayed.set(key, now);
+            return true;
+        } catch (err) {
+            console.warn(`Failed to play ${key}:`, err);
+            return false;
+        }
     }
 
     /**
@@ -188,6 +232,7 @@ class AudioManager {
 
     setSfxEnabled(enabled) {
         CONFIG.AUDIO.SFX_ENABLED = enabled;
+        try { localStorage.setItem('calima.sfxEnabled', enabled ? '1' : '0'); } catch { /* sin almacenamiento */ }
     }
 
     isMusicEnabled() {

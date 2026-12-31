@@ -195,7 +195,7 @@ export const CONFIG = {
     AUDIO: {
         ENABLED: true,
         MUSIC_ENABLED: false,  // Control separado para música
-        SFX_ENABLED: false,    // Control separado para efectos de sonido
+        SFX_ENABLED: true,     // Efectos de sonido activados por defecto (el jugador puede apagarlos con 🔊 Efectos)
         VOLUMES: {
             MASTER: 1.0,
             MUSIC: 0.1,      // Volumen de música de fondo

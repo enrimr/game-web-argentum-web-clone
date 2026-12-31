@@ -7,6 +7,7 @@
  */
 import { removeNeighborDrop } from '../world/NeighborMaps.js';
 import { gameState } from '../state.js';
+import { sfx } from './GameSfx.js';
 import { ITEM_TYPES } from './ItemTypes.js';
 import socketClient from '../api/SocketClient.js';
 import { inventoryToServer, inventoryFromServer } from './CharacterFormat.js';
@@ -143,6 +144,7 @@ export function requestGoldDrop(amount) {
     gameState.player.gold = have - n;
     if (!Array.isArray(gameState.objects)) gameState.objects = [];
     gameState.objects.push({ type: 'gold', x: gameState.player.x, y: gameState.player.y, amount: n, thrownByMe: true });
+    sfx('gold');
     addChatMessage('system', `💰 Has tirado ${n} de oro al suelo`);
     updateUI();
     return { ok: true };

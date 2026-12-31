@@ -18,6 +18,7 @@ import { getStaticMap } from '../world/StaticWorldMaps.js';
 import { isWalkable } from '../world/MapGenerator.js';
 import { addExp } from './Experience.js';
 import { audioManager } from './AudioManager.js';
+import { sfx } from './GameSfx.js';
 import { notifyEnemyAttack } from '../graphics/renderers/EnemyAnimator.js';
 import { playerMeleeDamage, effectiveStats, applyArmor, applyNpcDefense } from './OfflineBalance.js';
 import { equipmentAffixes } from './ItemRarity.js';
@@ -41,6 +42,7 @@ export function playerAttack(enemy) {
     // Esquiva y defensa del monstruo (como el servidor: applyNpcDefense)
     const hit = applyNpcDefense(calculatePlayerDamage(), ENEMY_STATS[enemy.type], { level: gameState.player.level });
     if (hit.missed) {
+        sfx('miss');
         addChatMessage('player', `¡El ${enemy.type} esquiva tu ataque!`);
         return;
     }
@@ -71,6 +73,7 @@ export function enemyAttack(enemy) {
     // 🧚 Hada de defensa (novatos): para parte del golpe
     const damage = fairyShield(gameState.player, calculateEnemyDamage(enemy));
     gameState.player.hp -= damage;
+    sfx(damage > 0 ? 'hurt' : 'miss');
 
     if (gameState.player.hp < 0) gameState.player.hp = 0;
 
@@ -356,6 +359,7 @@ function dropAllPlayerItems() {
 export function handleEnemyDeath(enemy) {
     const goldDrop = Math.floor(Math.random() * (enemy.goldDrop.max - enemy.goldDrop.min + 1)) + enemy.goldDrop.min;
     const expGain = enemy.expReward;
+    setTimeout(() => sfx('kill'), 140);
 
     gameState.player.gold += goldDrop;
     gameState.stats.enemiesKilled++;
@@ -932,8 +936,7 @@ export function handlePlayerAttacked(data) {
     // Show damage message
     addChatMessage('system', `⚔️ ${attackerUsername} te ataca causando ${damage} de daño!`);
 
-    // Play damage sound
-    audioManager.play('battle/attackPunch', 'battle');
+    // El sonido del golpe recibido lo pone GameSfx (player_attacked)
 
     // Update UI
     updateUI();

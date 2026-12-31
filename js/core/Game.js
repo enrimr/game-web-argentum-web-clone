@@ -11,6 +11,7 @@ import { isTileWalkable, TILES } from '../world/TileTypes.js';
 import { applyBoatBuilt, applyBoatBuildFailed, canSail, BOAT_WOOD_COST } from '../systems/Boat.js';
 import { OnlinePlayer } from '../entities/OnlinePlayer.js';
 import socketClient from '../api/SocketClient.js';
+import { attachOnlineSfx } from '../systems/GameSfx.js';
 import { setFairyVillageRequester, setFairyVillageData, announceAssigned } from '../graphics/renderers/FairyVillageRenderer.js';
 import { FAIRY_VILLAGE_MAP } from '../world/FairyVillage.js';
 import { applyHideResult, applyPlayerHidden, updateHideButton } from '../systems/Hiding.js';
@@ -713,6 +714,9 @@ function setupMultiplayerListeners() {
             }
         }
     });
+
+    // Efectos de sonido de los eventos del servidor (golpes recibidos, ataques de otros, objetos, comercio...)
+    attachOnlineSfx(socketClient);
 
     // Mensajes de chat del servidor
     // Palabras mágicas de otro jugador del mapa: sobre su cabeza, con el color del tipo de hechizo
