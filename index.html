@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="styles/spells.css">
     <link rel="stylesheet" href="styles/skills.css">
     <link rel="stylesheet" href="styles/preloader.css">
+    <link rel="stylesheet" href="styles/intro.css">
     <link rel="stylesheet" href="styles/admin-panel.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/resources/images/favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/resources/images/favicon/favicon-16x16.png">
@@ -257,6 +258,7 @@
                 <div class="panel">
                     <h3>📖 Ayuda & Audio</h3>
                     <a href="/manual" target="_blank" class="minimap-toggle" style="display: block; text-align: center; text-decoration: none; margin-bottom: 8px;">Ver Manual del Juego</a>
+                    <button type="button" onclick="showIntro()" class="minimap-toggle" style="display: block; width: 100%; margin-bottom: 8px;">🏰 Ver intro del juego</button>
                     <button id="toggleMusicBtn" onclick="toggleMusic()" class="minimap-toggle" style="margin-bottom: 8px; background: #10b981;">🎵 Música: ON</button>
                     <button id="toggleSfxBtn" onclick="toggleSfx()" class="minimap-toggle" style="background: #10b981;">🔊 Efectos: ON</button>
                     <button type="button" data-i18n-switcher class="minimap-toggle" style="margin-top: 8px;">🌐 English</button>
@@ -340,6 +342,10 @@
                         <span class="menu-icon">📜</span>
                         <span>Misiones</span>
                     </button>
+                    <button onclick="showIntro(); closeMobileMenu();" class="menu-item">
+                        <span class="menu-icon">🏰</span>
+                        <span>Intro del juego</span>
+                    </button>
                     <button onclick="showCharacterStats(); closeMobileMenu();" class="menu-item">
                         <span class="menu-icon">⚔️</span>
                         <span>Estadísticas</span>
@@ -392,6 +398,8 @@
         import { SERVER_CONFIG } from './js/config.js';
         import { initBranding } from './js/core/Branding.js';
         import { loadServerContent } from './js/core/ContentClient.js';
+        import { showIntro } from './js/ui/IntroScreen.js';
+        window.showIntro = () => showIntro();
 
         // Nombre/logo configurables y contenido del servidor (con sus mods); sin servidor sigue en local
         initBranding({ apiUrl: SERVER_CONFIG.API_URL });
