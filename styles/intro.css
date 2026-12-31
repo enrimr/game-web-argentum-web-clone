@@ -1,0 +1,50 @@
+/* Intro del juego (lore y primeros pasos) */
+.intro-overlay {
+    position: fixed; inset: 0; z-index: 20000;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse at center, rgba(30, 20, 10, 0.85), rgba(0, 0, 0, 0.95));
+    animation: intro-fade 0.4s ease-out;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+@keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
+.intro-card {
+    position: relative; width: 100%; max-width: 560px; max-height: 100%;
+    display: flex; flex-direction: column; box-sizing: border-box;
+    padding: 28px 24px 18px;
+    background: linear-gradient(#2b2013, #1b140c);
+    border: 2px solid #b8913f; border-radius: 12px;
+    box-shadow: 0 0 40px rgba(184, 145, 63, 0.35);
+    color: #f1e6cf;
+}
+.intro-skip {
+    position: absolute; top: 8px; right: 10px;
+    background: transparent; border: 1px solid #7a6233; border-radius: 6px;
+    color: #d8c49a; font-size: 13px; padding: 4px 10px; cursor: pointer;
+}
+.intro-skip:hover { background: rgba(184, 145, 63, 0.2); }
+.intro-content { overflow-y: auto; min-height: 0; animation: intro-fade 0.35s ease-out; }
+.intro-icon { font-size: 44px; text-align: center; line-height: 1.2; }
+.intro-title { margin: 6px 0 12px; text-align: center; color: #f3c969; font-size: 24px; letter-spacing: 0.5px; }
+.intro-content p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+.intro-content strong { color: #f3c969; }
+.intro-list { margin: 0 0 10px; padding: 0; list-style: none; }
+.intro-list li { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+.intro-footer { font-size: 13px !important; color: #bfae8a; font-style: italic; }
+.intro-dots { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }
+.intro-dot { width: 8px; height: 8px; border-radius: 50%; background: #5d4a27; }
+.intro-dot.active { background: #f3c969; }
+.intro-nav { display: flex; justify-content: space-between; gap: 12px; }
+.intro-btn {
+    flex: 1; padding: 10px 14px; font-size: 16px; font-family: inherit; cursor: pointer;
+    background: #b8913f; color: #1b140c; border: none; border-radius: 8px; font-weight: bold;
+}
+.intro-btn:hover { background: #d4a94b; }
+.intro-btn-secondary { background: transparent; color: #d8c49a; border: 1px solid #7a6233; }
+.intro-btn-secondary:hover { background: rgba(184, 145, 63, 0.2); }
+@media (max-width: 480px) {
+    .intro-card { padding: 30px 16px 14px; }
+    .intro-title { font-size: 20px; }
+    .intro-content p { font-size: 15px; }
+    .intro-list li { font-size: 14px; }
+}

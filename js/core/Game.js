@@ -60,6 +60,7 @@ import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGro
 import { handleBonfireResult } from '../systems/Bonfire.js';
 import { POSE_MISSING_MSG } from '../systems/PoseSync.js';
 import { safeCall, reportError, withTimeout } from './SafeRun.js';
+import { maybeShowIntro } from '../ui/IntroScreen.js';
 
 // Helper functions (these are defined in ObjectGenerator.js but we need them here)
 function isWalkableOnMap(map, x, y) {
@@ -192,6 +193,8 @@ function setupLoginEvents() {
         console.log('🚀 Llamando a initGame()... gameState.onlinePlayers.size:', gameState.onlinePlayers?.size || 'null');
         await initGame();
         console.log('✅ initGame() completado. gameState.onlinePlayers.size:', gameState.onlinePlayers?.size || 'null');
+        // Primera entrada al mundo (online u offline): intro con el lore y los primeros pasos
+        safeCall('maybeShowIntro', () => maybeShowIntro());
     });
 
     // Evento cuando el multiplayer está listo (después de join_game)
