@@ -495,7 +495,7 @@ const PAVED = new Set([2, 6, 8]); // STONE, FLOOR, PATH (TileTypes.js)
 
 /**
  * Centros de plaza de un mapa: piedra/monumento rodeado de suelo empedrado
- * (la plaza de Ullathorpe y las de los pueblos). Como mucho `max`, separados.
+ * (la plaza de Brezalia y las de los pueblos). Como mucho `max`, separados.
  */
 export function findPlazaCenters(map, max = 2) {
     const out = [];
@@ -676,35 +676,54 @@ export function snowLayout(w, h, now = Date.now(), camPx = { x: 0, y: 0 }, count
     return out;
 }
 
-const FW_PERIOD = 700, FW_LIFE = 2200, FW_RISE = 550, FW_SPARKS = 40;
+const FW_PERIOD = 1400, FW_LIFE = 2200, FW_RISE = 550, FW_SPARKS = 40;
+const FW_CELL = 480;   // celda del mundo (px) con su propia secuencia de fuegos
+const FW_LIFT = 240;   // altura (px) desde la que sube el cohete hasta estallar
+const FW_PAD = 140;    // margen fuera de pantalla para no cortar estallidos en los bordes
 const FW_COLORS = [[255, 80, 80], [255, 210, 80], [120, 255, 140], [110, 170, 255], [230, 120, 255], [255, 255, 255]];
 
-/** Fuegos artificiales activos en un instante: [{x, y, phase, t, c, R}] */
-export function fireworksAt(w, h, now = Date.now()) {
+/**
+ * Fuegos artificiales activos en un instante: [{x, y, y0, phase, t, c, R, k}] en coordenadas
+ * de pantalla. Están anclados al mundo: cada celda de FW_CELL px tiene su propia secuencia,
+ * así que al moverse la cámara (camPx, en píxeles) se desplazan con el escenario y no
+ * siguen al jugador.
+ */
+export function fireworksAt(w, h, now = Date.now(), camPx = { x: 0, y: 0 }) {
     const out = [];
-    const last = Math.floor(now / FW_PERIOD);
-    for (let k = last - Math.ceil(FW_LIFE / FW_PERIOD); k <= last; k++) {
-        if (rand(k * 13 + 5) < 0.25) continue; // algunos huecos para que no sea constante
-        const age = now - k * FW_PERIOD;
-        if (age < 0 || age >= FW_LIFE) continue;
-        const x = w * (0.12 + rand(k * 13 + 1) * 0.76);
-        const y = h * (0.12 + rand(k * 13 + 2) * 0.33);
-        const c = FW_COLORS[Math.floor(rand(k * 13 + 3) * FW_COLORS.length)];
-        const R = Math.min(w, h) * (0.12 + rand(k * 13 + 4) * 0.1);
-        out.push(age < FW_RISE
-            ? { x, y, phase: 'rise', t: age / FW_RISE, c, R, h, k }
-            : { x, y, phase: 'burst', t: (age - FW_RISE) / (FW_LIFE - FW_RISE), c, R, h, k });
+    const cx0 = Math.floor((camPx.x - FW_PAD) / FW_CELL), cx1 = Math.floor((camPx.x + w + FW_PAD) / FW_CELL);
+    const cy0 = Math.floor((camPx.y - FW_PAD) / FW_CELL), cy1 = Math.floor((camPx.y + h + FW_LIFT + FW_PAD) / FW_CELL);
+    for (let cy = cy0; cy <= cy1; cy++) {
+        for (let cx = cx0; cx <= cx1; cx++) {
+            const cell = seedOf(cx, cy);
+            const shift = rand(cell + 7) * FW_PERIOD; // desfase por celda para que no estallen a la vez
+            const last = Math.floor((now + shift) / FW_PERIOD);
+            for (let k = last - Math.ceil(FW_LIFE / FW_PERIOD); k <= last; k++) {
+                const seed = (cell + Math.imul(k, 13)) | 0;
+                if (rand(seed + 5) < 0.25) continue; // algunos huecos para que no sea constante
+                const age = now + shift - k * FW_PERIOD;
+                if (age < 0 || age >= FW_LIFE) continue;
+                const x = cx * FW_CELL + FW_CELL * (0.1 + rand(seed + 1) * 0.8) - camPx.x;
+                const y = cy * FW_CELL + FW_CELL * rand(seed + 2) - camPx.y;
+                if (x < -FW_PAD || x > w + FW_PAD || y < -FW_PAD || y > h + FW_PAD) continue;
+                const c = FW_COLORS[Math.floor(rand(seed + 3) * FW_COLORS.length)];
+                const R = 60 + rand(seed + 4) * 45;
+                const y0 = y + FW_LIFT;
+                out.push(age < FW_RISE
+                    ? { x, y, y0, phase: 'rise', t: age / FW_RISE, c, R, k: seed }
+                    : { x, y, y0, phase: 'burst', t: (age - FW_RISE) / (FW_LIFE - FW_RISE), c, R, k: seed });
+            }
+        }
     }
     return out;
 }
 
-function drawFireworks(ctx, w, h, now) {
+function drawFireworks(ctx, w, h, now, camPx) {
     ctx.globalCompositeOperation = 'lighter';
-    for (const f of fireworksAt(w, h, now)) {
+    for (const f of fireworksAt(w, h, now, camPx)) {
         const [r, g, b] = f.c;
         if (f.phase === 'rise') {
             // Cohete subiendo con estela
-            const yy = f.h + 10 - (f.h + 10 - f.y) * (1 - (1 - f.t) ** 2);
+            const yy = f.y0 - (f.y0 - f.y) * (1 - (1 - f.t) ** 2);
             const grad = ctx.createLinearGradient(f.x, yy, f.x, yy + 28);
             grad.addColorStop(0, 'rgba(255,230,180,0.95)');
             grad.addColorStop(1, 'rgba(255,160,60,0)');
@@ -805,7 +824,7 @@ export function renderSeasonSky(ctx, w, h, { season, indoors = false, now = Date
     if (!season || indoors) return false;
     ctx.save();
     if (season === 'christmas') drawSnow(ctx, w, h, now, camPx);
-    else if (season === 'newyear') drawFireworks(ctx, w, h, now);
+    else if (season === 'newyear') drawFireworks(ctx, w, h, now, camPx);
     else if (season === 'reyes') drawReyes(ctx, w, h, now);
     ctx.restore();
     return true;

@@ -4,7 +4,7 @@
  *
  * Datos del servidor (evento fairy_village): población y hada asignada. Sin conexión se usa la
  * población base y la asignación por hash del nombre. Lógica pura en js/world/FairyVillage.js.
- * Las casas son casillas del mapa (muros, tejado, ventanas, puerta) como en Ullathorpe; sus sprites
+ * Las casas son casillas del mapa (muros, tejado, ventanas, puerta) como en Brezalia; sus sprites
  * con paleta de hada están en sprites/CozyObjects.js (FAIRY_THEMES).
  */
 import { addLight, getDaylight } from './NightLight.js';

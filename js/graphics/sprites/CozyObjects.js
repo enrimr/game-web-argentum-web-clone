@@ -32,7 +32,7 @@ export const HOUSE_PALETTE = {
 };
 
 /**
- * Casas del Claro de las Hadas: misma estructura y sprites que las de Ullathorpe, con otra paleta
+ * Casas del Claro de las Hadas: misma estructura y sprites que las de Brezalia, con otra paleta
  * por tipo de casa y algún detalle (motas en el tejado, enredaderas, ventanas que brillan,
  * puerta redonda de una sola hoja). La clave es `kind` de FAIRY_HOUSES (FairyVillage.js).
  */

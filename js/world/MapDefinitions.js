@@ -1,9 +1,9 @@
 // Map definitions for complex world system
-// Mundo principal de Calima Online - Zonas Ullathorpe
+// Mundo principal de Calima Online - Zonas Brezalia
 export const MAP_DEFINITIONS = {
     // ===== ZONA 0: CIUDAD INICIAL =====
     'newbie_city': {
-        name: '🏘️ Ciudad de Ullathorpe',
+        name: '🏘️ Ciudad de Brezalia',
         description: 'Ciudad inicial para aventureros novatos',
         worldX: 200, worldY: 750,
         zone: 'city',
@@ -280,7 +280,7 @@ export const WORLD_CONNECTIONS = [
     ['volcano_crater', 'lava_tube'],
     ['mountain_pass_upper', 'mountain_dungeon'],
 
-    // ===== CAMPOS ALREDEDOR DE ULLATHORPE =====
+    // ===== CAMPOS ALREDEDOR DE BREZALIA =====
     ['fields_arenaria', 'fields_farms'], ['desert_city', 'fields_arenaria'], ['fields_arenaria', 'fields_tuneras'],
     ['fields_arenaria', 'fields_dryland'], ['training_fields', 'fields_brook'], ['fields_brook', 'fields_ruins_road'],
     ['fields_brook', 'fields_east_pasture'], ['fields_brook', 'fields_south'], ['fields_coast_road', 'fields_east_pasture'],

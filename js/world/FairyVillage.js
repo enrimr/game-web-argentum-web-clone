@@ -11,7 +11,7 @@
  * - Idioma hada: frases inventadas, deterministas a partir de una semilla (sin traducción).
  *
  * Sin DOM ni gameState: se prueba en Node (tests/fairyVillage.test.mjs). El mapa lo genera
- * tools/buildFairyGlade.mjs a partir de FAIRY_HOUSES (casas navegables como las de Ullathorpe).
+ * tools/buildFairyGlade.mjs a partir de FAIRY_HOUSES (casas navegables como las de Brezalia).
  */
 
 export const FAIRY_VILLAGE_MAP = 'fairy_glade';
@@ -25,7 +25,7 @@ export const FAIRY_GLOW_RANGE = 6;
 export const FAIRY_TALK_RANGE = 3;
 
 /**
- * Casas de las hadas, con la misma estructura que las de Ullathorpe (StaticMapLayouts.js):
+ * Casas de las hadas, con la misma estructura que las de Brezalia (StaticMapLayouts.js):
  * x, y = esquina superior izquierda, w × h = tamaño. Muros (BUILDING) alrededor, suelo interior
  * pisable, tejado en la capa de techos (se oculta al entrar), fila de ventanas y fachada abajo con
  * UNA celda de puerta (abierta) en el centro. kind elige la paleta (CozyObjects.js, FAIRY_THEMES).

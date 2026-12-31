@@ -64,7 +64,7 @@ console.log('✅ fairyVillage tests passed');
     }
     for (const h of FAIRY_HOUSES) {
         const d = fairyHouseDoor(h);
-        // Estructura de Ullathorpe: puerta (capa doors) sobre suelo interior, escalón delante,
+        // Estructura de Brezalia: puerta (capa doors) sobre suelo interior, escalón delante,
         // fachada a los lados, ventanas encima, tejado sobre el interior y muros alrededor
         assert.strictEqual(d.y, h.y + h.h - 1);
         assert.strictEqual(base[d.y][d.x], 11, `puerta de ${h.kind} (${h.x},${h.y}) sin suelo`);

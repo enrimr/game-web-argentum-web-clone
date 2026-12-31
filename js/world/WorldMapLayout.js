@@ -34,7 +34,7 @@ export const WORLD_MAP_LAYOUT = {
      "x": 837,
      "y": 825,
      "to": "newbie_city",
-     "name": "🌀 Piedra de viaje: Ullathorpe"
+     "name": "🌀 Piedra de viaje: Brezalia"
     },
     {
      "x": 852,
@@ -100,7 +100,7 @@ export const WORLD_MAP_LAYOUT = {
      "x": 477,
      "y": 1674,
      "to": "newbie_city",
-     "name": "🌀 Piedra de viaje: Ullathorpe"
+     "name": "🌀 Piedra de viaje: Brezalia"
     }
    ]
   },
@@ -266,7 +266,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "fields_north": {
    "name": "🌾 Prados del Norte",
-   "description": "Prados al norte de Ullathorpe que se adentran en el bosque del Sendero del Norte. Niveles 1-3.",
+   "description": "Prados al norte de Brezalia que se adentran en el bosque del Sendero del Norte. Niveles 1-3.",
    "type": "field",
    "x": 576,
    "y": 1116,
@@ -276,7 +276,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "fields_northwest": {
    "name": "🌾 Huertas del Noroeste",
-   "description": "Huertas y setos entre Ullathorpe y las colinas. Niveles 1-3.",
+   "description": "Huertas y setos entre Brezalia y las colinas. Niveles 1-3.",
    "type": "field",
    "x": 396,
    "y": 1116,
@@ -296,7 +296,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "fields_south": {
    "name": "🌾 Campos del Sur",
-   "description": "Campos de cultivo a las puertas sur de Ullathorpe. Niveles 1-3.",
+   "description": "Campos de cultivo a las puertas sur de Brezalia. Niveles 1-3.",
    "type": "field",
    "x": 576,
    "y": 1356,
@@ -326,7 +326,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "fields_west": {
    "name": "🌾 Prados de Poniente",
-   "description": "Prados abiertos a las puertas oeste de Ullathorpe. Niveles 1-3.",
+   "description": "Prados abiertos a las puertas oeste de Brezalia. Niveles 1-3.",
    "type": "field",
    "x": 396,
    "y": 1236,
@@ -475,7 +475,7 @@ export const WORLD_MAP_LAYOUT = {
      "x": 477,
      "y": 474,
      "to": "newbie_city",
-     "name": "🌀 Piedra de viaje: Ullathorpe"
+     "name": "🌀 Piedra de viaje: Brezalia"
     },
     {
      "x": 495,
@@ -581,12 +581,12 @@ export const WORLD_MAP_LAYOUT = {
      "x": 858,
      "y": 135,
      "to": "newbie_city",
-     "name": "🌀 Piedra de viaje: Ullathorpe"
+     "name": "🌀 Piedra de viaje: Brezalia"
     }
    ]
   },
   "newbie_city": {
-   "name": "🏘️ Ciudad de Ullathorpe",
+   "name": "🏘️ Ciudad de Brezalia",
    "description": "Ciudad inicial. Al este, los Campos de Entrenamiento; en la plaza, las piedras de viaje.",
    "type": "city",
    "x": 576,
@@ -640,7 +640,7 @@ export const WORLD_MAP_LAYOUT = {
   },
   "training_fields": {
    "name": "🏞️ Campos de Entrenamiento",
-   "description": "Praderas al este de Ullathorpe. Niveles 1-4.",
+   "description": "Praderas al este de Brezalia. Niveles 1-4.",
    "type": "field",
    "x": 756,
    "y": 1236,

@@ -409,8 +409,8 @@ export function addExportButtonsToDebugPanel(debugPanel) {
 function getMapDisplayName(mapName) {
     // Nombres predefinidos para mapas conocidos
     const mapDisplayNames = {
-        'newbie_city': '🏘️ Ciudad de Ullathorpe',
-        'newbie_field': '🏞️ Campos de Ullathorpe',
+        'newbie_city': '🏘️ Ciudad de Brezalia',
+        'newbie_field': '🏞️ Campos de Brezalia',
         'dark_forest': '🌲 Bosque Oscuro',
         'canarias_capital': '🏙️ Las Palmas de Gran Canaria',
         'canarias_playa_canteras': '🏖️ Playa de Las Canteras',

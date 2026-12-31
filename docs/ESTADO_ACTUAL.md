@@ -48,7 +48,7 @@ El juego está organizado en una arquitectura modular con los siguientes compone
 El juego actualmente cuenta con varios tipos de mapas:
 
 ### Mapas Básicos (Iniciales)
-- **newbie_city**: Ciudad inicial para nuevos jugadores (Ullathorpe)
+- **newbie_city**: Ciudad inicial para nuevos jugadores (Brezalia)
 - **newbie_field**: Campos seguros alrededor de la ciudad inicial
 - **dark_forest**: Bosque con enemigos más peligrosos
 

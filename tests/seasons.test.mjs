@@ -66,16 +66,29 @@ await test('la nieve cae y se mantiene en pantalla', () => {
     assert.notDeepEqual(f0[0], f1[0]);
 });
 
-await test('fuegos artificiales en la mitad alta de la pantalla', () => {
+await test('fuegos artificiales visibles y anclados al mundo (no siguen al jugador)', () => {
     let seen = 0;
     for (let t = 0; t < 20000; t += 250) {
         for (const f of fireworksAt(640, 480, t)) {
             seen++;
             assert.ok(f.t >= 0 && f.t < 1);
-            assert.ok(f.y < 480 * 0.5 && f.x > 0 && f.x < 640);
+            assert.ok(f.x > -140 && f.x < 780 && f.y > -140 && f.y < 620 && f.y0 > f.y);
         }
     }
     assert.ok(seen > 20);
+    // Al mover la cámara, los mismos fuegos se desplazan en pantalla lo contrario que la cámara
+    const t = 5000;
+    const key = (f) => `${f.k}:${f.phase}:${f.t}`;
+    const a = new Map(fireworksAt(640, 480, t, { x: 1000, y: 800 }).map(f => [key(f), f]));
+    const b = fireworksAt(640, 480, t, { x: 1096, y: 832 });
+    let common = 0;
+    for (const f of b) {
+        const g = a.get(key(f));
+        if (!g) continue;
+        common++;
+        assert.ok(Math.abs(g.x - 96 - f.x) < 1e-6 && Math.abs(g.y - 32 - f.y) < 1e-6);
+    }
+    assert.ok(common > 0);
 });
 
 await test('la estrella de Reyes va por lo alto', () => {

@@ -10,7 +10,7 @@
  */
 export const MAP_CONFIG = {
     // Special newbie maps with enhanced features
-    // Ullathorpe se carga de js/world/maps/newbie_city.json (mismo mapa que servidor y Godot,
+    // Brezalia se carga de js/world/maps/newbie_city.json (mismo mapa que servidor y Godot,
     // generado por buildWorld.js); el layout antiguo solo queda como fallback.
     newbie_city: {
         type: 'static',

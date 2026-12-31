@@ -82,7 +82,7 @@ if (ONLY !== 'mobile') {
   await record(p, 'ui-desktop', { maxW: 1440, maxH: 900, scale: '1280:-2', poster: 0.55 }, async () => {
     await wait(p, 800);
     await hold(p, 'ArrowDown', 900); await hold(p, 'ArrowRight', 1400); await hold(p, 'ArrowDown', 700);
-    await p.click('#chatInput'); await p.keyboard.type('¡Hola, Ullathorpe!', { delay: 60 }); await p.keyboard.press('Enter');
+    await p.click('#chatInput'); await p.keyboard.type('¡Hola, Brezalia!', { delay: 60 }); await p.keyboard.press('Enter');
     await p.click('#gameCanvas', { position: { x: 10, y: 10 } }).catch(() => {});
     await wait(p, 600);
     await p.click('#toggleSkillsBtn'); await wait(p, 2600);

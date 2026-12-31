@@ -180,7 +180,7 @@ export class UnifiedMapGenerator {
             return mapData;
         }
 
-        // Ullathorpe: layout antiguo con edificios si el JSON no está disponible
+        // Brezalia: layout antiguo con edificios si el JSON no está disponible
         if (mapType === 'newbie_city') {
             return new SpecialMapStrategy().generate(mapType);
         }

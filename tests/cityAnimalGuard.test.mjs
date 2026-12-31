@@ -18,7 +18,7 @@ const { gameState } = await import('../js/state.js');
 const { default: socketClient } = await import('../js/api/SocketClient.js');
 
 const maps = {
-    newbie_city: { name: '🏘️ Ciudad de Ullathorpe', safeZone: true,
+    newbie_city: { name: '🏘️ Ciudad de Brezalia', safeZone: true,
         adjacentMaps: { east: 'training_fields', north: 'fields_north', west: 'dark' } },
     training_fields: { name: '🏞️ Campos de Entrenamiento', description: 'Praderas al este. Niveles 1-4.', safeZone: false },
     fields_north: { name: 'Campos del Norte', description: 'Niveles 3-6.', safeZone: false },
