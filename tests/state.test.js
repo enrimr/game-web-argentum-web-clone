@@ -27,9 +27,11 @@ export function runStateTests(runner, assert) {
         assert.equals(gameState.player.exp, CONFIG.LEVEL.STARTING_EXP, 'EXP inicial correcta');
     });
     
-    runner.test('Player inventory es un array vacío', () => {
+    runner.test('El inventario inicial incluye herramientas', () => {
         assert.isArray(gameState.player.inventory, 'Inventory debe ser array');
-        assert.equals(gameState.player.inventory.length, 0, 'Inventory debe estar vacío');
+        for (const tool of ['AXE', 'PICKAXE', 'FISHING_ROD']) {
+            assert.exists(gameState.player.inventory.find(item => item.type === tool), `Falta la herramienta inicial ${tool}`);
+        }
     });
     
     runner.test('Stats iniciales son cero', () => {

@@ -152,10 +152,7 @@
             runConfigTests(runner, assert);
             runStateTests(runner, assert);
 
-            // Agregar tests del MapGenerator
-            mapGeneratorTests.forEach(test => {
-                runner.test(test.name, test.test);
-            });
+            for (const { name, test } of mapGeneratorTests(assert)) runner.test(name, test);
 
             await runner.run();
         };

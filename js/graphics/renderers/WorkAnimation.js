@@ -4,6 +4,7 @@
  * trabaja en una profesión (talar, minar, pescar, esquilar, carpintería).
  * Lo usan el jugador local y los demás jugadores online.
  */
+import { getItemIcon } from '../sprites/CozyItems.js';
 
 /** Herramienta equipada -> tipo de animación */
 const TOOL_KINDS = {
@@ -48,7 +49,7 @@ export function getWorkPose(kind, elapsed) {
     if (kind === 'axe' || kind === 'pickaxe') {
         let angle;
         if (p < 0.55) angle = lerp(0.5, -1.3, ease(p / 0.55));          // levantar
-        else if (p < 0.7) angle = lerp(-1.3, 1.45, (p - 0.55) / 0.15); // golpe rápido
+        else if (p < 0.7) angle = lerp(-1.3, 1.45, ease((p - 0.55) / 0.15)); // golpe rápido
         else angle = lerp(1.45, 0.5, ease((p - 0.7) / 0.3));            // recuperar
         const impact = p >= 0.68 && p < 0.95 ? (p - 0.68) / 0.27 : 0;
         return { p, angle, impact, offset: 0 };
@@ -130,19 +131,28 @@ function drawTool(ctx, kind, item, t, pose) {
     }
 }
 
-function drawParticles(ctx, x, y, t, colors, impact, seed) {
-    const n = 6;
+function drawParticles(ctx, x, y, t, colors, impact, seed, mineral = false) {
+    const n = mineral ? 8 : 6;
+    ctx.save();
+    const opacity = ctx.globalAlpha;
+    if (mineral && impact < 0.32) {
+        const ray = t * (0.08 + impact * 0.32);
+        ctx.globalAlpha = opacity * (1 - impact / 0.32);
+        ctx.fillStyle = '#fff1c6';
+        ctx.fillRect(x - ray, y - 0.75, ray * 2, 1.5);
+        ctx.fillRect(x - 0.75, y - ray, 1.5, ray * 2);
+    }
     for (let i = 0; i < n; i++) {
-        const a = -Math.PI / 2 + ((i * 1.7 + seed) % n - n / 2) * 0.45;
-        const d = t * (0.15 + impact * 0.45) * (0.7 + (i % 3) * 0.2);
+        const a = -Math.PI / 2 + (((i * 1.7 + seed) % n + n) % n - n / 2) * 0.39;
+        const d = t * (0.08 + (1 - (1 - impact) ** 2) * 0.52) * (0.7 + (i % 3) * 0.2);
         const px = x + Math.cos(a) * d;
         const py = y + Math.sin(a) * d + impact * impact * t * 0.35; // cae por gravedad
-        ctx.globalAlpha = Math.max(0, 1 - impact);
+        ctx.globalAlpha = opacity * (1 - impact) ** 1.5;
         ctx.fillStyle = colors[i % colors.length];
-        const s = Math.max(1.5, t * 0.06);
-        ctx.fillRect(px - s / 2, py - s / 2, s, s);
+        const s = t * (0.04 + (i % 3) * 0.015);
+        ctx.fillRect(px - s / 2, py - s / 2, s, s * 0.75);
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
 }
 
 /** Duración (ms) del pez que sube tras una captura */
@@ -210,7 +220,7 @@ export function drawWorkAnimation(ctx, screenPos, t, work) {
         if (pose.impact) drawParticles(ctx, bobX, bobY, t, colors, pose.impact, cycle);
     } else if (pose.impact) {
         // Punto de golpe: delante del personaje
-        drawParticles(ctx, t * 0.85, screenPos.y + t * 0.55, t, colors, pose.impact, cycle);
+        drawParticles(ctx, t * 0.85, screenPos.y + t * 0.55, t, colors, pose.impact, cycle, kind === 'pickaxe');
     }
 
     ctx.translate(handX, handY);
@@ -222,12 +232,19 @@ export function drawWorkAnimation(ctx, screenPos, t, work) {
     // El pez solo sale cuando de verdad se ha pescado algo (work.successAt).
     const iconProgress = getWorkIconProgress(kind, pose, work, now);
     if (iconProgress !== null) {
-        const icon = { axe: '🪓', pickaxe: '⛏️', rod: '🐟', shears: '✂️' }[kind];
+        const x = screenPos.x + t / 2 + dir * t * 0.35;
+        const y = screenPos.y - t * 0.05 - iconProgress * t * 0.3;
+        const icon = getItemIcon({ axe: 'AXE', pickaxe: 'PICKAXE', rod: 'FISH', shears: 'SHEARS' }[kind], 16);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - iconProgress);
-        ctx.font = `${Math.round(t * 0.32)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText(icon, screenPos.x + t / 2 + dir * t * 0.35, screenPos.y - t * 0.05 - iconProgress * t * 0.3);
+        ctx.globalAlpha *= 1 - iconProgress;
+        if (icon) {
+            const size = Math.round(t * 0.5);
+            ctx.drawImage(icon, Math.round(x - size / 2), Math.round(y - size), size, size);
+        } else {
+            ctx.font = `${Math.round(t * 0.32)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('✂️', x, y);
+        }
         ctx.restore();
     }
     return true;

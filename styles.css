@@ -30,13 +30,13 @@
 
 .chat-target-selector:hover,
 .chat-player-selector:hover {
-    border-color: #ffd700;
+    border-color: var(--hud-accent, #f1d594);
 }
 
 .chat-input {
     flex: 1;
     background: rgba(0, 0, 0, 0.5);
-    border: 2px solid rgba(255, 215, 0, 0.3);
+    border: 2px solid #77644a;
     color: #fff;
     padding: 5px 8px;
     border-radius: 3px;
@@ -47,14 +47,14 @@
 }
 
 .chat-input:focus {
-    border-color: #ffd700;
+    border-color: var(--hud-accent, #f1d594);
     outline: none;
 }
 
 .chat-send-btn {
-    background: rgba(255, 215, 0, 0.2);
-    border: 2px solid rgba(255, 215, 0, 0.3);
-    color: #ffd700;
+    background: #40382d;
+    border: 2px solid #77644a;
+    color: var(--hud-accent, #f1d594);
     padding: 5px 8px;
     border-radius: 3px;
     cursor: pointer;
@@ -66,8 +66,8 @@
 }
 
 .chat-send-btn:hover {
-    background: rgba(255, 215, 0, 0.3);
-    border-color: #ffd700;
+    background: #77644a;
+    border-color: var(--hud-accent, #f1d594);
 }
 
 /* Estilos para mensajes según tipo de destinatario */
@@ -112,7 +112,7 @@
 
 body {
     font-family: 'Courier New', monospace;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    background: radial-gradient(ellipse at top, #243a3d, #111c25 75%);
     color: #fff;
     overflow: hidden;
     height: 100vh;
@@ -120,6 +120,10 @@ body {
 }
 
 .game-container {
+    --hud-surface: linear-gradient(155deg, #1b2a2d, #101a22);
+    --hud-frame: #907653;
+    --hud-rule: #5a5345;
+    --hud-accent: #f1d594;
     max-width: 1400px;
     margin: 0 auto;
     padding: 10px;
@@ -144,10 +148,10 @@ body {
 }
 
 .header {
-    background: rgba(0, 0, 0, 0.8);
+    background: var(--hud-surface, #142127);
     padding: 10px 15px;
     border-radius: 10px 10px 0 0;
-    border: 3px solid #ffd700;
+    border: 3px solid var(--hud-frame, #907653);
     border-bottom: none;
     display: flex;
     justify-content: space-between;
@@ -157,9 +161,9 @@ body {
 
 /* Experience bar */
 .exp-container {
-    background: rgba(0, 0, 0, 0.8);
+    background: var(--hud-surface, #142127);
     padding: 8px 15px;
-    border: 3px solid #ffd700;
+    border: 3px solid var(--hud-frame, #907653);
     border-top: none;
     border-radius: 0 0 10px 10px;
     margin-bottom: 5px;
@@ -169,13 +173,13 @@ body {
 .exp-label {
     font-size: 11px;
     margin-bottom: 4px;
-    color: #ffd700;
+    color: var(--hud-accent, #f1d594);
 }
 
 .exp-bar-bg {
     position: relative;
     background: rgba(0, 0, 0, 0.5);
-    border: 2px solid rgba(255, 215, 0, 0.3);
+    border: 2px solid var(--hud-rule, #5a5345);
     border-radius: 10px;
     height: 12px;
     overflow: hidden;
@@ -210,8 +214,8 @@ body {
 
 /* Chat section at the top */
 .chat-section {
-    background: rgba(0, 0, 0, 0.8);
-    border: 3px solid #ffd700;
+    background: var(--hud-surface, #142127);
+    border: 3px solid var(--hud-frame, #907653);
     border-radius: 10px;
     padding: 10px;
     margin-bottom: 5px;
@@ -219,10 +223,10 @@ body {
 }
 
 .chat-section h3 {
-    color: #ffd700;
+    color: var(--hud-accent, #f1d594);
     margin-bottom: 8px;
     font-size: 14px;
-    border-bottom: 2px solid #ffd700;
+    border-bottom: 1px solid var(--hud-rule, #5a5345);
     padding-bottom: 3px;
 }
 
@@ -275,7 +279,7 @@ body {
 #gameCanvas {
     display: block;
     background: #000;
-    border: 3px solid #ffd700;
+    border: 3px solid var(--hud-frame, #907653);
     border-radius: 10px 10px 0 0;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
@@ -288,9 +292,9 @@ body {
 }
 
 .controls {
-    background: rgba(0, 0, 0, 0.8);
+    background: var(--hud-surface, #142127);
     padding: 8px;
-    border: 3px solid #ffd700;
+    border: 3px solid var(--hud-frame, #907653);
     border-top: none;
     border-radius: 0 0 10px 10px;
     text-align: center;
@@ -311,18 +315,18 @@ body {
 }
 
 .panel {
-    background: rgba(0, 0, 0, 0.8);
-    border: 3px solid #ffd700;
+    background: var(--hud-surface, #142127);
+    border: 3px solid var(--hud-frame, #907653);
     border-radius: 10px;
     padding: 8px; /* Reduced padding from 12px to 8px */
     flex-shrink: 0;
 }
 
 .panel h3 {
-    color: #ffd700;
+    color: var(--hud-accent, #f1d594);
     margin-bottom: 6px; /* Reduced from 8px */
     font-size: 14px;
-    border-bottom: 2px solid #ffd700;
+    border-bottom: 1px solid var(--hud-rule, #5a5345);
     padding-bottom: 3px;
 }
 
@@ -335,8 +339,8 @@ body {
 
 .item-slot {
     aspect-ratio: 1;
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: radial-gradient(ellipse at 45% 35%, #2e3c3c, #1b242a);
+    border: 2px solid #535c56;
     border-radius: 5px;
     display: flex;
     align-items: center;
@@ -365,9 +369,9 @@ body {
 .stat-value.stat-boosted { color: #7CFC9A; }
 
 .item-slot:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: #354342;
     transform: scale(1.05);
-    border-color: #ffd700;
+    border-color: var(--hud-accent, #f1d594);
 }
 
 .item-slot.empty {
@@ -381,12 +385,12 @@ body {
     bottom: 2px;
     right: 2px;
     background: rgba(0, 0, 0, 0.8);
-    color: #ffd700;
+    color: var(--hud-accent, #f1d594);
     font-size: 9px; /* Reduced from 10px */
     font-weight: bold;
     padding: 1px 2px;
     border-radius: 2px;
-    border: 1px solid #ffd700;
+    border: 1px solid var(--hud-accent, #f1d594);
     min-width: 10px;
     text-align: center;
 }
@@ -420,8 +424,8 @@ body {
 
 /* Character stats panel - IMPROVED FOR BETTER VISIBILITY */
 .character-panel {
-    background: rgba(0, 0, 0, 0.8);
-    border: 3px solid #ffd700;
+    background: var(--hud-surface, #142127);
+    border: 3px solid var(--hud-frame, #907653);
     border-radius: 10px;
     padding: 8px; /* Reduced from 12px */
 }
@@ -604,7 +608,7 @@ body {
     .inventory-bottom {
         position: static !important;
         background: rgba(0, 0, 0, 0.85) !important;
-        border: 2px solid #ffd700 !important;
+        border: 2px solid var(--hud-frame, #907653) !important;
         border-radius: 6px !important;
         padding: 4px 6px !important;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
@@ -1435,7 +1439,7 @@ body {
     /* Bottom inventory bar for mobile */
     .inventory-bottom {
         background: rgba(0, 0, 0, 0.9);
-        border: 3px solid #ffd700;
+        border: 3px solid var(--hud-frame, #907653);
         border-radius: 10px;
         padding: 8px;
         margin-top: 5px;
@@ -1484,7 +1488,7 @@ body {
         left: 0;
         right: 0;
         background: rgba(0, 0, 0, 0.95);
-        border: 3px solid #ffd700;
+        border: 3px solid var(--hud-frame, #907653);
         border-radius: 15px 15px 0 0;
         padding: 20px;
         max-height: 70vh;

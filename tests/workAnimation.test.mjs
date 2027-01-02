@@ -22,16 +22,18 @@ assert(getWorkPose('rod', WORK_PERIODS.rod * 0.9).impact > 0, 'tirón de la cañ
 
 // Dibujo: no falla y no dibuja nada sin herramienta de profesión
 const calls = [];
-const ctx = new Proxy({}, {
+const ctx = new Proxy({ globalAlpha: 1 }, {
     get: (t, k) => k in t ? t[k] : (...a) => calls.push(k),
     set: (t, k, v) => { t[k] = v; return true; }
 });
+globalThis.document = { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) };
 for (const tool of ['AXE', 'PICKAXE', 'FISHING_ROD', 'SHEARS', 'CARPENTER_SAW']) {
     for (const ms of [0, 400, 650, 2000]) {
         assert.strictEqual(drawWorkAnimation(ctx, { x: 0, y: 0 }, 32, { tool, resource: 'tree', dirX: -1, dirY: 0, startTime: 0, now: ms }), true);
     }
 }
 assert(calls.includes('rotate') && calls.includes('fill'));
+assert(calls.includes('drawImage'), 'el golpe muestra un icono del inventario');
 assert.strictEqual(drawWorkAnimation(ctx, { x: 0, y: 0 }, 32, { tool: 'SWORD' }), false);
 
 // Jugadores online: el trabajo llega por evento y se borra al moverse

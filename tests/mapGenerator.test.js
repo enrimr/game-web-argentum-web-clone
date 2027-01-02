@@ -1,12 +1,11 @@
 /**
- * Tests para MapGenerator refactorizado con patrón Factory + Strategy
+ * Tests del generador unificado de mapas
  */
 
-import { generateMap, isWalkable } from '../js/world/MapGenerator.js';
+import { generateMap, isWalkable, UnifiedMapGenerator } from '../js/world/MapGenerator.js';
 import { createFallbackMap } from '../js/world/generators/BaseGenerator.js';
 
-// Tests para verificar que el patrón Factory + Strategy funciona correctamente
-const mapGeneratorTests = [
+export const mapGeneratorTests = assert => [
     {
         name: 'generateMap devuelve array válido para field',
         test: () => {
@@ -36,7 +35,7 @@ const mapGeneratorTests = [
     {
         name: 'generateMap devuelve mapa válido para newbie_city',
         test: () => {
-            const map = generateMap('newbie_city');
+            const map = generateMap('newbie_city').map;
             assert.isArray(map, 'Newbie city debería ser un array');
             assert.greaterThan(map.length, 0, 'Newbie city debería tener filas');
         }
@@ -44,7 +43,7 @@ const mapGeneratorTests = [
     {
         name: 'generateMap devuelve mapa válido para newbie_field',
         test: () => {
-            const map = generateMap('newbie_field');
+            const map = generateMap('newbie_field').map;
             assert.isArray(map, 'Newbie field debería ser un array');
             assert.greaterThan(map.length, 0, 'Newbie field debería tener filas');
         }
@@ -58,26 +57,16 @@ const mapGeneratorTests = [
             assert.exists(walkable, 'isWalkable debería devolver un booleano');
             // Probar posición fuera del mapa
             const notWalkable = isWalkable(map, -1, -1);
-            assert.isFalse(notWalkable, 'Posición fuera del mapa no debería ser caminable');
+            assert.equals(notWalkable, false, 'Posición fuera del mapa no debería ser caminable');
         }
     },
     {
-        name: 'MapGeneratorFactory devuelve estrategia correcta',
+        name: 'El generador unificado devuelve las casillas del mapa',
         test: () => {
-            // Importar factory para testear
-            const { MapGeneratorFactory } = require('../js/world/MapGenerator.js');
-
-            // Verificar que existe
-            assert.exists(MapGeneratorFactory, 'MapGeneratorFactory debería existir');
-            assert.isFunction(MapGeneratorFactory.getStrategy, 'getStrategy debería ser una función');
-
-            // Probar diferentes tipos
-            const fieldStrategy = MapGeneratorFactory.getStrategy('field');
-            assert.exists(fieldStrategy, 'Debería devolver estrategia para field');
-            assert.isFunction(fieldStrategy.generate, 'Estrategia debería tener método generate');
-
-            const newbieStrategy = MapGeneratorFactory.getStrategy('newbie_city');
-            assert.exists(newbieStrategy, 'Debería devolver estrategia para newbie_city');
+            const map = UnifiedMapGenerator.generateMap('newbie_city', { useCache: false }).map;
+            assert.isArray(map, 'El generador unificado devuelve filas');
+            assert.greaterThan(map.length, 0, 'El mapa debe tener filas');
+            assert.isArray(map[0], 'Cada fila contiene casillas');
         }
     },
     {
@@ -90,7 +79,3 @@ const mapGeneratorTests = [
         }
     }
 ];
-
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = mapGeneratorTests;
-}

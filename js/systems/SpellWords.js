@@ -5,6 +5,7 @@
  */
 
 import { SPELLS, SPELL_TYPES } from './SpellTypes.js';
+import { markCast } from '../graphics/renderers/CastEffect.js';
 
 export const SPELL_WORD_COLORS = {
     heal: { fill: '#5cff6a', stroke: '#0b4a14' },
@@ -30,6 +31,7 @@ export function spellWordsColor(spell) {
 export async function showSpellWords(entity, spellOrKey) {
     const spell = typeof spellOrKey === 'string' ? SPELLS[spellOrKey] : spellOrKey;
     if (!entity || !spell?.words) return false;
+    markCast(entity, spell.type === SPELL_TYPES.SUMMON ? 'summon' : spellWordsKind(spell));
     const { addOverheadMessage } = await import('../ui/Chat.js');
     addOverheadMessage(entity, spell.words, 'spell', spellWordsColor(spell));
     return true;

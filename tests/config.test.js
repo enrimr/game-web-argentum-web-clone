@@ -19,17 +19,17 @@ export function runConfigTests(runner, assert) {
     runner.test('Dimensiones del mapa están definidas', () => {
         assert.exists(CONFIG.MAP_WIDTH, 'MAP_WIDTH debería existir');
         assert.exists(CONFIG.MAP_HEIGHT, 'MAP_HEIGHT debería existir');
-        assert.equals(CONFIG.MAP_WIDTH, 20, 'MAP_WIDTH debería ser 20');
-        assert.equals(CONFIG.MAP_HEIGHT, 13, 'MAP_HEIGHT debería ser 13');
+        assert.equals(CONFIG.MAP_WIDTH, 60, 'MAP_WIDTH debería ser 60');
+        assert.equals(CONFIG.MAP_HEIGHT, 40, 'MAP_HEIGHT debería ser 40');
     });
     
     runner.test('Canvas tiene dimensiones correctas', () => {
         assert.equals(CONFIG.CANVAS_WIDTH, 640, 'CANVAS_WIDTH debería ser 640');
         assert.equals(CONFIG.CANVAS_HEIGHT, 416, 'CANVAS_HEIGHT debería ser 416');
-        assert.equals(CONFIG.CANVAS_WIDTH, CONFIG.MAP_WIDTH * CONFIG.TILE_SIZE, 
-            'Canvas width debe ser MAP_WIDTH * TILE_SIZE');
-        assert.equals(CONFIG.CANVAS_HEIGHT, CONFIG.MAP_HEIGHT * CONFIG.TILE_SIZE,
-            'Canvas height debe ser MAP_HEIGHT * TILE_SIZE');
+        assert.equals(CONFIG.CANVAS_WIDTH, CONFIG.VIEWPORT_WIDTH * CONFIG.TILE_SIZE,
+            'Canvas width debe ser VIEWPORT_WIDTH * TILE_SIZE');
+        assert.equals(CONFIG.CANVAS_HEIGHT, CONFIG.VIEWPORT_HEIGHT * CONFIG.TILE_SIZE,
+            'Canvas height debe ser VIEWPORT_HEIGHT * TILE_SIZE');
     });
     
     runner.test('Configuración del jugador existe', () => {

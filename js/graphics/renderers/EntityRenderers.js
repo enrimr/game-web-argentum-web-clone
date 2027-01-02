@@ -27,6 +27,7 @@ import { getItemGroundSprite } from '../sprites/CozyItems.js';
 import { getAnimatedPlayerSprite } from './AnimationHelpers.js';
 import { layerVisibility, sprites, TILE_SIZE } from './RendererCore.js';
 import { drawDBZMeditationEffects } from './EffectRenderers.js';
+import { drawCastEffect } from './CastEffect.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { generateCustomCharacterSprites, spriteForFacing } from '../sprites/CustomCharacterSprites.js';
@@ -142,19 +143,25 @@ export function renderPlayer(camera, ctx) {
     // Get animated player sprite based on direction and animation state
     let playerSprite = getAnimatedPlayerSprite();
     // Propuesta 5: el muñeco redondeado lleva el equipo dibujado (no se ponen capas encima)
-    const round = !!playerSprite?.round && !gameState.player.isGhost && !!sprites.playerAppearance;
+    const localAppearance = sprites.playerAppearance || (!gameState.isOnline && !gameState.player.appearance ? {
+        race: gameState.player.race, tunicColor: 'blue', hairColor: 'brown'
+    } : null);
+    const round = !gameState.player.isGhost && !!localAppearance && (!!playerSprite?.round || !sprites.playerAppearance);
     // ⛵ Navegando: con el muñeco redondeado la barca va en el propio sprite (pose «boat»)
     const swimming = isSwimming(gameState.player); // 🌊 tritón en el agua sin barca
     const sailing = !swimming && gameState.player.hasBoat && isSailingAt(gameState.player.x, gameState.player.y);
-    if (round) playerSprite = roundPlayerAnimSprite({ ...sprites.playerAppearance, class: gameState.player.class },
-        gameState.player.equipped, gameState.player.facing, TILE_SIZE, localPlayerAnim(gameState.player, sailing, Date.now(), swimming)) || playerSprite;
+    const now = Date.now();
+    const work = getLocalWork();
+    const equipped = work ? { ...gameState.player.equipped, weapon: null } : gameState.player.equipped;
+    if (round) playerSprite = roundPlayerAnimSprite({ ...localAppearance, class: gameState.player.class },
+        equipped, gameState.player.facing, TILE_SIZE, localPlayerAnim(gameState.player, sailing, now, swimming)) || playerSprite;
 
     // 🥷 Oculto: te ves translúcido (los demás no te ven)
     const hidden = isPlayerHidden();
     if (hidden) { ctx.save(); ctx.globalAlpha = 0.4; }
 
     // 🧚 Hada acompañante: por detrás del jugador en la mitad de su vuelta
-    const now = Date.now(), daylight = getDaylight(now);
+    const daylight = getDaylight(now);
     const fairy = hasFairy(gameState.player);
     if (fairy) drawFairy(ctx, 'local', pt.x, pt.y, worldToScreen, TILE_SIZE, 'back', now, 1 - daylight, gameState.player.fairyRole);
 
@@ -165,7 +172,6 @@ export function renderPlayer(camera, ctx) {
     if (drawShapeshiftedPlayer(ctx, gameState.player, playerScreenPos.x, playerScreenPos.y)) {
         if (hidden) ctx.restore();
     } else {
-    const work = getLocalWork();
     // Daño, parálisis y veneno se dibujan encima del sprite actual (StatusFx)
     drawWithStatusFx(ctx, gameState.player.isGhost ? null : gameState.player, playerSprite, playerScreenPos.x, playerScreenPos.y, () => {
     // Draw the base sprite
@@ -180,6 +186,7 @@ export function renderPlayer(camera, ctx) {
     }
     // 🪓 Trabajando (talar, minar, pescar...): herramienta en la mano con animación
     if (work && !gameState.player.isGhost) drawWorkAnimation(ctx, playerScreenPos, TILE_SIZE, work);
+    if (!gameState.player.isGhost) drawCastEffect(ctx, gameState.player, playerScreenPos, TILE_SIZE, now);
     // 🔥 Antorcha en la mano y brillo del arma fluorescente
     if (!gameState.player.isGhost) drawLightGear(ctx, gameState.player, playerScreenPos, TILE_SIZE, now, daylight, { round });
     });
@@ -606,6 +613,7 @@ export function renderSyncedNPCs(camera, ctx) {
                 }
             }
             
+            if (npc.petOf) drawCastEffect(ctx, npc, screenPos, TILE_SIZE, now);
             // Dibujar barra de salud (los animales solo si están heridos)
             if (!isAnimalNPC(npc) || npc.hp < npc.maxHp) {
                 renderHealthBar(screenPos.x, screenPos.y, npc.hp, npc.maxHp, ctx);

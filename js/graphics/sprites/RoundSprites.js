@@ -59,7 +59,7 @@ function pen(c, ox, oy, k) { const X = x => ox + x * k, Y = y => oy + y * k;
     p: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(X(x)), Math.round(Y(y)), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); },
     l: (x0, y0, x1, y1, col, t) => { line(c, X(x0), Y(y0), X(x1), Y(y1), col); if (t || k > 1.25) line(c, X(x0) + 1, Y(y0), X(x1) + 1, Y(y1), col); } }; }
 function anims(anim, f) { let bob = 0, s = 0, af = -1;
-  if (anim === 'idle') bob = f >= 2 ? 1 : 0; else if (anim === 'walk') { s = Math.sin(f / 6 * Math.PI * 2); bob = Math.abs(s) < .5 ? -1 : 0; } else af = f;
+  if (anim === 'idle') bob = f >= 2 ? 1 : 0; else if (anim === 'walk') { s = Math.sin((f + .35) / 6 * Math.PI * 2); bob = -.85 * (1 - Math.abs(s)); } else af = f;
   return { bob, s, af }; }
 
 // ---------- Catálogo ----------
@@ -187,9 +187,16 @@ function item(P, Q, D, dir, W, ang, af, act, bob) {
     if (it === 'hammer') P.b(ex, ey, 2.8, 2, '#7b8aa3');
     if (it === 'axe') P.b(ex - sa * 1.8, ey + ca * 1.8, 2.4, 2.4, D.blade || MET);
     if (it === 'pickaxe') P.l(ex - sa * 4, ey + ca * 4 - 1, ex + sa * 4, ey - ca * 4 - 1, D.blade || MET);
-    if (ang != null && af >= 2 && af <= 4) { const a0 = SLASH[dir][af - 1];
-      for (let k = 0; k <= 12; k++) { const aa = a0 + (ang - a0) * k / 12;
-        for (const r of [5, 7, 9, Lh]) Q.p(x + Math.cos(aa) * r, y + Math.sin(aa) * r, 1, 1, `rgba(210,235,255,${(k / 12) * (r / Lh) * .9})`); } }
+    if (ang != null && af >= 2 && af <= 4) {
+      const start = SLASH[dir][af - 1];
+      const fade = af === 4 ? .45 : .85;
+      for (let i = 1; i <= 12; i++) {
+        const t = i / 12, a = start + (ang - start) * t;
+        const u = Math.cos(a), v = Math.sin(a), width = Math.sin(t * Math.PI) * 3;
+        Q.p(x + u * (Lh - width), y + v * (Lh - width), 1.5, 1.5, rgba([119, 187, 211], t * fade));
+        Q.p(x + u * Lh, y + v * Lh, 1, 1, rgba([255, 240, 205], t * fade));
+      }
+    }
     return;
   }
   if (it === 'staff' || it === 'stick') { const lf = act === 'cast' && af >= 1 && af <= 4 ? 3 : 0, top = y - 15 - lf; P.l(x, y + 5 - lf, x, top + 1, '#7a5230');
@@ -369,11 +376,21 @@ function hum(P, Q, D, dir, anim, f, X) {
   if (D.race === 'lizard' && !up) tail();
   const brx = (D.robe ? 7.1 : 6.3) * (dw ? 1.2 : 1), bry = (D.robe ? 6.5 : 6.3) * (dw ? .86 : 1), bcy = D.robe ? by + .7 : by;
   P.b(0, bcy, brx, bry, D.body);
+  if (!D.bare && !D.ribs) {
+    const x = side ? 2 : -3.5;
+    P.l(x, by + 3, x + 4, by + 4, dk(D.body));
+    P.p(x + 1, by + 2.5, 2, 1, lt(D.body));
+  }
   if (D.fem && !D.robe && !D.bare) { P.e(0, by + 4.2, brx + 1.3, 2.4, D.body); P.e(0, by + 5.6, brx + 1.3, 1.1, dk(D.body)); } // falda de la túnica con vuelo
   if (D.belt) P.e(0, bcy, brx, bry, D.belt, by + .8, by + 1.6);
   if (!up) {
     if (D.apron) P.e(side ? 2.6 : 0, by + 2, side ? 3.4 : 4.4, 4.4, D.apron);
-    if (D.plate) P.b(side ? 1.8 : 0, by - 2, side ? 3.6 : 4.4, 3.2, D.plateCol || MET);
+    if (D.plate) {
+      const x = side ? 1.8 : 0, metal = D.plateCol || MET;
+      P.b(x, by - 2, side ? 3.6 : 4.4, 3.2, metal);
+      P.l(x - 2, by - 1, x + 1, by, dk(metal));
+      P.p(x + 1, by - 1, 1, 1, lt(metal));
+    }
     if (D.ribs) for (let i = 0; i < 3; i++) P.p(side ? 0 : -3, by - 3.5 + i * 2, side ? 4 : 6, 1, '#8f8a7a');
     if (D.race === 'lizard') { const x = side ? 2.6 : -1, y = by - 5.4; P.p(x, y, 2, 2, '#b5582e'); P.p(x, y, 1, 1, '#f0d9a8'); P.p(x + 1, y + 1, 1, 1, '#f0d9a8'); } // pintadera de barro al cuello
     if (D.cross && down) { P.p(-.5, by - 3, 1, 5, '#5fae6a'); P.p(-2.5, by - 1.5, 5, 1, '#5fae6a'); }
@@ -442,6 +459,7 @@ function quadFB(P, Q, D, dir, anim, f) {
     if (D.tail === 'long') P.b(wag * .3, ty + 1.6, 1.6, 4, D.hmane); };
   const body = () => { if (D.hump) P.b(0, by - bry * 1.05, 3.6, 3.2, fur);
     P.b(0, by, bw, bry, fur);
+    if (!D.wool && !D.spots) furTufts(P, 0, by, bw, bry, fur);
     if (D.belly && down) P.e(0, by + bry * .45, bw * .7, bry * .4, D.belly);
     if (D.spots) { P.e(-bw * .4, by - 1, 1.8, 1.4, D.spots); P.e(bw * .35, by + .6, 1.6, 1.2, D.spots); }
     if (D.wool) for (const [x, y] of [[-.6, -.4], [0, -.7], [.6, -.4], [-.65, .3], [0, .1], [.65, .3]]) P.b(x * bw, by + y * bry, 2.6, 2.4, fur); };
@@ -538,6 +556,11 @@ function scorpionFB(P, Q, D, dir, anim, f) {
     P.b(0, -16 - st * .6, 1, 1.2, '#e8d46a');
   }
 }
+function furTufts(P, x, y, rx, ry, fur) {
+  P.l(x - rx * .54, y - ry * .22, x - rx * .24, y - ry * .35, lt(fur));
+  P.l(x - rx * .25, y + ry * .44, x + rx * .17, y + ry * .50, dk(fur));
+}
+
 function quad(P, Q, D, dir, anim, f) {
   if (dir === 'up' || dir === 'down') return quadFB(P, Q, D, dir, anim, f);
   const ph = anim === 'walk' ? f / 6 * Math.PI * 2 : 0, bob = anim === 'idle' ? (f >= 2 ? .5 : 0) : anim === 'walk' && f % 3 === 1 ? -.6 : 0;
@@ -551,6 +574,7 @@ function quad(P, Q, D, dir, anim, f) {
   if (D.tail === 'long') P.b(-brx - 1.6, by + 1.5, 1.8, 4, D.hmane);
   if (D.hump) { P.b(-1 + lunge * .3, by - bry * 1.05, 4.6, 4, fur); } // joroba del dromedario
   P.b(lunge * .3, by, brx, bry, fur);
+  if (!D.wool && !D.spots) furTufts(P, lunge * .3, by, brx, bry, fur);
   if (D.belly) P.e(lunge * .3 + .5, by, brx * .8, bry * .9, D.belly, by + bry * .35);
   if (D.spots) { P.e(-2, by - 1, 2.4, 1.8, D.spots); P.e(3, by + 1, 1.8, 1.4, D.spots); }
   if (D.wool) for (const [x, y] of [[-5, -1.5], [-2, -3], [1.5, -3], [4.5, -1.5], [-4, 1.5], [0, 1], [4, 1.4]]) P.b(x, by + y, 2.6, 2.4, fur);

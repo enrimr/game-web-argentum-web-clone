@@ -14,6 +14,7 @@ const { SPELLS } = await import('../js/systems/SpellTypes.js');
 const { spellWordsKind, SPELL_WORD_COLORS, showSpellWords } = await import('../js/systems/SpellWords.js');
 const { castSpell, addSpellToPlayer } = await import('../js/systems/MagicSystem.js');
 const { renderOverheadMessages } = await import('../js/ui/Chat.js');
+const { drawCastEffect } = await import('../js/graphics/renderers/CastEffect.js');
 const { default: socketClient } = await import('../js/api/SocketClient.js');
 
 // Clasificación: sanación verde, daño rojo, efectos azul
@@ -42,6 +43,14 @@ renderOverheadMessages(ctx);
 const own = drawn.find(d => d.text === 'SANCTIS');
 assert.ok(own, 'SANCTIS sobre el jugador');
 assert.strictEqual(own.fill, SPELL_WORD_COLORS.heal.fill);
+const rings = [];
+const fxCtx = { globalAlpha: 1, beginPath() {}, ellipse() {}, save() {}, restore() {}, fillRect() {},
+    stroke() { rings.push(this.strokeStyle); } };
+drawCastEffect(fxCtx, gameState.player, { x: 10, y: 10 }, 32);
+assert.ok(rings.includes('#9aef95'), 'el hechizo de curación dibuja un anillo verde');
+const painted = rings.length;
+drawCastEffect(fxCtx, gameState.player, { x: 10, y: 10 }, 32, Date.now() + 1000);
+assert.strictEqual(rings.length, painted, 'el efecto desaparece tras el lanzamiento');
 
 // Otro jugador lanza un hechizo de daño: sus palabras salen en rojo sobre él
 const other = { socketId: 'sock_2', username: 'Otro', x: 12, y: 10 };
