@@ -55,6 +55,7 @@ import { handleSideQuestsUpdate, handleSideQuestResult, trackedSideQuests, quest
 import { handleDoorsState, handleDoorState } from '../systems/DoorSync.js';
 import { addBreathFx, ABILITY_FX } from '../graphics/renderers/DragonBreath.js';
 import { applyStatusChange, triggerHit } from '../graphics/renderers/StatusFx.js';
+import { markCast } from '../graphics/renderers/CastEffect.js';
 import { initGoldDrop } from '../ui/GoldDropDialog.js';
 import { applyGroundItems, applyGroundItemAdded, applyGroundItemRemoved, syncGroundObjects, announceGroundLoot } from '../systems/GroundSmelted.js';
 import { handleBonfireResult } from '../systems/Bonfire.js';
@@ -988,6 +989,7 @@ function setupMultiplayerListeners() {
             isAlive: true
         };
         
+        if (syncedNPC.petOf) markCast(syncedNPC, 'summon');
         gameState.syncedNPCs.set(data.instanceId, syncedNPC);
         console.log(`✨ NPC añadido: ${data.name} en (${data.position.x}, ${data.position.y})`);
     });

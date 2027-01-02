@@ -15,9 +15,9 @@ import { TILES } from '../../world/TileTypes.js';
 export const PX = 2;
 
 export const PALETTE = {
-    grass: '#6aa84f', grassDark: '#5a9442', grassLight: '#82bf5e', grassBlade: '#4f8638',
+    grass: '#73a65c', grassDark: '#679854', grassLight: '#88b66a', grassBlade: '#577f4c',
     flowerWhite: '#f4f1de', flowerYellow: '#f2d36b', flowerLilac: '#c3a6d8', pebble: '#9a9a8e',
-    water: '#4a7fc8', waterDark: '#3f6fb5', waterLight: '#8db8ec', foam: '#d8ecf7',
+    water: '#4387ad', waterDark: '#3b7c9f', waterLight: '#8fcbda', foam: '#d9eee5',
     bank: '#d9bf86', bankDark: '#c2a56c',
     dirt: '#c19a6b', dirtDark: '#a98258', dirtLight: '#d4b085',
     leaf: '#4c8f3c', leafDark: '#2f6430', leafLight: '#6fb04f', leafOutline: '#244a26',
@@ -126,18 +126,17 @@ function paintGrass(ctx, w, h, seed, decor) {
     for (let cy = 0; cy < n; cy++) {
         for (let cx = 0; cx < n; cx++) {
             const r = hash2(cx, cy, seed);
-            if (r < 0.06) px(ctx, cx, cy, PALETTE.grassDark);
-            else if (r > 0.97) px(ctx, cx, cy, PALETTE.grassLight);
+            if (r < 0.035) px(ctx, cx, cy, PALETTE.grassDark);
+            else if (r > 0.985) px(ctx, cx, cy, PALETTE.grassLight);
         }
     }
-    // Briznas: trazos verticales de 2 píxeles, claras con sombra debajo
-    for (let i = 0; i < 9; i++) {
-        const cx = Math.floor(hash2(i, 1, seed) * n);
-        const cy = Math.floor(hash2(i, 2, seed) * (n - 2));
-        const light = hash2(i, 3, seed) > 0.4;
-        px(ctx, cx, cy, light ? PALETTE.grassLight : PALETTE.grassBlade);
-        px(ctx, cx, cy + 1, light ? PALETTE.grassLight : PALETTE.grassBlade);
-        if (light) px(ctx, cx, cy + 2, PALETTE.grassBlade);
+    // Matas bajas con base sombreada y puntas separadas.
+    for (let i = 0; i < 5; i++) {
+        const cx = 1 + Math.floor(hash2(i, 1, seed) * (n - 2));
+        const cy = 1 + Math.floor(hash2(i, 2, seed) * (n - 2));
+        px(ctx, cx, cy + 1, PALETTE.grassBlade);
+        px(ctx, cx - 1, cy, PALETTE.grassDark);
+        px(ctx, cx + 1, cy, PALETTE.grassLight);
     }
     if (decor === 'flowers') {
         const colors = [PALETTE.flowerWhite, PALETTE.flowerYellow, PALETTE.flowerLilac];
@@ -146,6 +145,7 @@ function paintGrass(ctx, w, h, seed, decor) {
             const cx = 3 + Math.floor(hash2(i, 11, seed) * (n - 6));
             const cy = 3 + Math.floor(hash2(i, 12, seed) * (n - 6));
             px(ctx, cx, cy, color);
+            px(ctx, cx + 1, cy, PALETTE.flowerYellow);
             px(ctx, cx, cy + 1, PALETTE.grassBlade);
         }
     } else if (decor === 'pebbles') {

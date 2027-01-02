@@ -7,10 +7,12 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import * as manual from '../manual/js/server-data.js';
 import { ITEM_TYPES } from '../js/systems/ItemTypes.js';
 import { NPC_DEFINITIONS } from '../js/entities/NPCTypes.js';
+import { ROUND_NPCS } from '../js/graphics/sprites/RoundSprites.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-// Claves de generateNPCSprites (se leen del fuente: generarlas necesita canvas)
-const NPC_SPRITE_KEYS = [...fs.readFileSync(path.join(root, 'js/graphics/sprites/NPCSprites.js'), 'utf8').matchAll(/^\s+(npc\w*):/gm)].map(m => m[1]);
+// El catálogo de generación combina sprites heredados y sprites redondeados.
+const legacyNpcSprites = [...fs.readFileSync(path.join(root, 'js/graphics/sprites/NPCSprites.js'), 'utf8').matchAll(/^\s+(npc\w*):/gm)].map(m => m[1]);
+const npcSpriteKeys = new Set([...legacyNpcSprites, ...Object.keys(ROUND_NPCS)]);
 
 // Todo objeto del kit inicial y de las tablas existe en el juego web
 for (const kit of Object.values(manual.CLASS_STARTING_KITS)) {
@@ -18,7 +20,7 @@ for (const kit of Object.values(manual.CLASS_STARTING_KITS)) {
 }
 for (const id of [...Object.keys(manual.WEAPON_BONUS), ...Object.keys(manual.ARMOR_REDUCTION)]) assert.ok(ITEM_TYPES[id], `${id} existe`);
 assert.deepStrictEqual(Object.keys(manual.CLASS_STARTING_KITS).sort(), Object.keys(manual.CLASS_START_STATS).sort(), 'kit para cada clase');
-for (const npc of Object.values(NPC_DEFINITIONS)) assert.ok(NPC_SPRITE_KEYS.includes(npc.sprite), `${npc.name}: sprite ${npc.sprite}`);
+for (const npc of Object.values(NPC_DEFINITIONS)) assert.ok(npcSpriteKeys.has(npc.sprite), `${npc.name}: sprite ${npc.sprite}`);
 
 const serverDir = [process.env.SERVER_REPO, path.join(root, '../related/calima-online-server'), path.join(root, '../calima-online-server')]
     .find(d => d && fs.existsSync(path.join(d, 'src/config/balance.js')));
@@ -34,7 +36,10 @@ if (!serverDir) {
     assert.deepStrictEqual(manual.CLASS_LEVEL_MODS, classes.CLASS_LEVEL_MODS, 'CLASS_LEVEL_MODS igual que el servidor');
     assert.deepStrictEqual(manual.CLASS_STARTING_KITS, kits.CLASS_STARTING_KITS, 'CLASS_STARTING_KITS igual que el servidor');
     for (const cls of Object.keys(manual.CLASS_START_STATS)) {
-        for (const lv of [1, 10, 30]) assert.deepStrictEqual(manual.classMaxStats(cls, lv), classes.classMaxStats(cls, lv), `${cls} nv ${lv}`);
+        for (const lv of [1, 10, 30]) {
+            const { maxHp, maxMana } = classes.classMaxStats(cls, lv);
+            assert.deepStrictEqual(manual.classMaxStats(cls, lv), { maxHp, maxMana }, `${cls} nv ${lv}`);
+        }
     }
     // Cada monstruo del servidor sale en el manual con sus mismas cifras
     const { enemiesData } = await import('../manual/js/enemies-data.js');

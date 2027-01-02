@@ -23,6 +23,7 @@ import { renderOverheadMessages } from '../../ui/Chat.js';
 import { getFactionColor, isEvilFaction } from '../../systems/Factions.js';
 import { drawOutlinedSprite, drawOutlinedText } from './EntityOutline.js';
 import { drawWorkAnimation } from './WorkAnimation.js';
+import { drawCastEffect } from './CastEffect.js';
 import { drawWithStatusFx } from './StatusFx.js';
 import { renderEquipmentLayers, getPlayerVisualEquipment } from '../../systems/EquipmentSystem.js';
 import { equipmentFromServer } from '../../systems/CharacterFormat.js';
@@ -526,7 +527,7 @@ function renderOnlinePlayers(camera, ctx) {
                 // Propuesta 5: el muñeco redondeado se dibuja con su clase y su equipo puestos
                 const roundBody = !!bodySprite?.round;
                 const equipped = player.equipment ? equipmentFromServer(player.equipment) : {};
-                if (roundBody) bodySprite = roundPlayerAnimSprite({ ...appearanceData, class: player.class }, equipped, player.facing, TILE_SIZE, onlinePlayerAnim(player, sailing, Date.now(), swimming)) || bodySprite;
+                if (roundBody) bodySprite = roundPlayerAnimSprite({ ...appearanceData, class: player.class }, player.work ? { ...equipped, weapon: null } : equipped, player.facing, TILE_SIZE, onlinePlayerAnim(player, sailing, Date.now(), swimming)) || bodySprite;
                 drawWithStatusFx(ctx, player, bodySprite, screenPos.x, screenPos.y, () => {
                 drawOutlinedSprite(ctx, bodySprite, screenPos.x, screenPos.y, TILE_SIZE);
                 
@@ -538,6 +539,7 @@ function renderOnlinePlayers(camera, ctx) {
                 }
                 // 🪓 Trabajando: herramienta en la mano con animación
                 if (player.work) drawWorkAnimation(ctx, screenPos, TILE_SIZE, player.work);
+                drawCastEffect(ctx, player, screenPos, TILE_SIZE);
                 // 🔥 Antorcha y arma fluorescente (el hada de los demás no se ve: su inventario no se sincroniza)
                 if (!isGhost) drawLightGear(ctx, { equipped, facing: player.facing }, screenPos, TILE_SIZE, Date.now(), getDaylight(), { round: roundBody });
                 });

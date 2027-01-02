@@ -19,7 +19,7 @@ import { PX, hash2, N, E, S, W } from './CozyTerrain.js';
 import { FAIRY_VILLAGE_MAP, fairyHouseAt } from '../../world/FairyVillage.js';
 
 export const HOUSE_PALETTE = {
-    roof: '#c0573e', roofLight: '#d9724f', roofDark: '#97412f', roofOutline: '#5c2620', ridge: '#7d3328',
+    roof: '#b85e48', roofLight: '#d6825c', roofDark: '#8e4838', roofOutline: '#5c3028', ridge: '#823e32',
     plaster: '#efe0bd', plasterShade: '#dccaa2', plasterDark: '#bfa97c',
     timber: '#8a5a36', timberLight: '#a8714a', timberDark: '#5e3b22',
     stone: '#a8a294', stoneLight: '#c4beb0', stoneDark: '#847f72', mortar: '#6f6a5f',
@@ -319,11 +319,13 @@ export function getRoofSprite(mask, x, y, TILE_SIZE, theme = null) {
         for (let cy = 0; cy < n; cy++) {
             const row = Math.floor(cy / 4), r = cy % 4;
             for (let cx = 0; cx < n; cx++) {
-                let c = r === 0 ? P.roofLight : r === 3 ? P.roofDark : P.roof;
-                // juntas verticales escalonadas entre filas de tejas
-                if ((r === 1 || r === 2) && (cx + (row % 2) * 2 + v * 4) % 4 === 0) c = P.roofDark;
-                // alguna teja algo más oscura
-                if (r !== 0 && hash2(Math.floor((cx + (row % 2) * 2) / 4), row, 40 + v) < 0.12) c = c === P.roof ? P.roofDark : c;
+                const offset = cx + (row % 2) * 2;
+                const tileCol = offset % 4;
+                const worn = hash2(Math.floor(offset / 4), row, 40 + v) < 0.22;
+                // Tejas curvas con luz en una cara y sombra en el solape.
+                let c = P.roof;
+                if (r === 3 || (tileCol === 0 && r > 0)) c = P.roofDark;
+                else if (!worn && ((r === 0 && tileCol !== 0) || (r === 1 && tileCol === 1))) c = P.roofLight;
                 g[cy][cx] = c;
             }
         }
